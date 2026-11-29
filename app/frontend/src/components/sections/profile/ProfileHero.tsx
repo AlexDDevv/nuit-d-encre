@@ -168,7 +168,7 @@ export default function ProfileHero({
             <div className="@4xl:px-8 relative px-5 pb-6">
                 {/* Avatar chevauchant, éditable en place */}
                 <div className="@4xl:-top-14 @4xl:left-8 @4xl:translate-x-0 absolute -top-12 left-1/2 z-20 -translate-x-1/2">
-                    <div className="group/av relative">
+                    <div className="relative">
                         <GlassAvatar
                             className="@4xl:h-28 @4xl:w-28 h-24 w-24 shadow-[0_8px_30px_-6px_hsl(0_0%_0%/0.6)]"
                             face={
@@ -202,10 +202,19 @@ export default function ProfileHero({
                                 <UploadVeil rounded="rounded-full" />
                             )}
                         </GlassAvatar>
-                        {/* Pastille appareil photo (indice d'éditabilité) */}
+                        {/* Pastille appareil photo, centrée sur le bord à 45° (½ + ½·cos 45°) */}
                         {isOwner && (
-                            <span className="border-background bg-primary text-primary-foreground pointer-events-none absolute -bottom-0.5 -right-0.5 z-30 grid h-8 w-8 place-items-center rounded-full border-2 shadow-md transition-transform duration-200 group-hover/av:scale-110">
-                                <FaCamera />
+                            <span className="absolute left-[85.36%] top-[85.36%] z-30 -translate-x-1/2 -translate-y-1/2">
+                                <Button
+                                    variant="primary"
+                                    size="icon"
+                                    ariaLabel="Changer la photo de profil"
+                                    onClick={() => avatarInput.current?.click()}
+                                    disabled={busy === "avatar"}
+                                    className="hover:bg-background size-8 rounded-full"
+                                >
+                                    <FaCamera />
+                                </Button>
                             </span>
                         )}
                     </div>
