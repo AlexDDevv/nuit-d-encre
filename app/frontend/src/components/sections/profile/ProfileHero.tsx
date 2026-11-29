@@ -202,7 +202,6 @@ export default function ProfileHero({
                                 <UploadVeil rounded="rounded-full" />
                             )}
                         </GlassAvatar>
-                        <span className="ring-background pointer-events-none absolute inset-0 rounded-full ring-4" />
                         {/* Pastille appareil photo (indice d'éditabilité) */}
                         {isOwner && (
                             <span className="border-background bg-primary text-primary-foreground pointer-events-none absolute -bottom-0.5 -right-0.5 z-30 grid h-8 w-8 place-items-center rounded-full border-2 shadow-md transition-transform duration-200 group-hover/av:scale-110">
