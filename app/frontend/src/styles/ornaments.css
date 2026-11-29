@@ -199,6 +199,70 @@
     }
 }
 
+/* Anneau de verre de l'avatar (profil) : réfracte les bords de la photo, reflet tournant */
+.glass-avatar {
+    --glass-ring: 7px;
+    --glass-mask: radial-gradient(
+        closest-side,
+        transparent calc(100% - var(--glass-ring) - 0.5px),
+        #000 calc(100% - var(--glass-ring) + 0.5px)
+    );
+}
+.glass-avatar__lens,
+.glass-avatar__sheen {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    pointer-events: none;
+    -webkit-mask: var(--glass-mask);
+    mask: var(--glass-mask);
+}
+.glass-avatar__lens > * {
+    transform: scale(1.14);
+    filter: blur(5px) saturate(1.7) brightness(1.12);
+}
+.glass-avatar__sheen {
+    background: conic-gradient(
+        from 0deg,
+        transparent 0deg,
+        hsl(0 0% 100% / 0.7) 30deg,
+        transparent 70deg,
+        transparent 180deg,
+        hsl(0 0% 100% / 0.35) 215deg,
+        transparent 250deg
+    );
+    mix-blend-mode: overlay;
+}
+.glass-avatar__edge {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    pointer-events: none;
+    box-shadow:
+        inset 0 0 0 1px hsl(0 0% 100% / 0.28),
+        inset 0 2px 3px hsl(0 0% 100% / 0.35),
+        inset 0 -2px 4px hsl(0 0% 0% / 0.35);
+}
+.glass-avatar__edge::after {
+    content: "";
+    position: absolute;
+    inset: var(--glass-ring);
+    border-radius: 9999px;
+    box-shadow:
+        0 0 0 1px hsl(0 0% 100% / 0.22),
+        inset 0 0 10px hsl(0 0% 0% / 0.35);
+}
+@keyframes glassSpin {
+    to {
+        transform: rotate(1turn);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .glass-avatar__sheen {
+        animation: glassSpin 9s linear infinite;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .xp-shimmer::after,
     .xp-sweep::after,

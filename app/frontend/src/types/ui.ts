@@ -1,3 +1,4 @@
+import { ReactNode } from "react";
 import { IconType } from "react-icons";
 
 import { BookReviewComment } from "./book-review";
@@ -172,4 +173,12 @@ export type ProgressGaugeProps = {
     showScale?: boolean;
     /** Version mince, sans graduations, losange ni brillance (aperçu). */
     compact?: boolean;
+};
+
+export type GlassAvatarProps = {
+    /** Photo ou repli (initiales), rendu une seconde fois flouté dans l'anneau. */
+    face: ReactNode;
+    /** Superpositions au-dessus du verre (bouton de changement, voile d'envoi). */
+    children?: ReactNode;
+    className?: string;
 };
