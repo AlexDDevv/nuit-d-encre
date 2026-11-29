@@ -23,6 +23,7 @@ import { titleAt } from "@/constants/titles";
 import { User } from "@/types/types";
 import { Card } from "./ProfileUI";
 import UploadVeil from "./hero/UploadVeil";
+import GlassAvatar from "./hero/GlassAvatar";
 import TitlePlate from "./hero/TitlePlate";
 
 interface ProfileHeroProps {
@@ -168,18 +169,22 @@ export default function ProfileHero({
                 {/* Avatar chevauchant, éditable en place */}
                 <div className="@4xl:-top-14 @4xl:left-8 @4xl:translate-x-0 absolute -top-12 left-1/2 z-20 -translate-x-1/2">
                     <div className="group/av relative">
-                        <div className="ring-primary/70 @4xl:h-28 @4xl:w-28 relative h-24 w-24 overflow-hidden rounded-full shadow-[0_8px_30px_-6px_hsl(0_0%_0%/0.6)] ring-2">
-                            {user.avatar ? (
-                                <img
-                                    src={user.avatar}
-                                    alt={user.userName}
-                                    className="h-full w-full object-cover"
-                                />
-                            ) : (
-                                <div className="bg-linear-to-br font-title text-primary-foreground @4xl:text-4xl grid h-full w-full place-items-center from-[hsl(43_62%_82%)] to-[hsl(38_42%_50%)] text-3xl font-black">
-                                    {initials(user.userName)}
-                                </div>
-                            )}
+                        <GlassAvatar
+                            className="@4xl:h-28 @4xl:w-28 h-24 w-24 shadow-[0_8px_30px_-6px_hsl(0_0%_0%/0.6)]"
+                            face={
+                                user.avatar ? (
+                                    <img
+                                        src={user.avatar}
+                                        alt={user.userName}
+                                        className="h-full w-full object-cover"
+                                    />
+                                ) : (
+                                    <div className="bg-linear-to-br font-title text-primary-foreground @4xl:text-4xl grid h-full w-full place-items-center from-[hsl(43_62%_82%)] to-[hsl(38_42%_50%)] text-3xl font-black">
+                                        {initials(user.userName)}
+                                    </div>
+                                )
+                            }
+                        >
                             {isOwner && busy !== "avatar" && (
                                 <button
                                     type="button"
@@ -196,7 +201,7 @@ export default function ProfileHero({
                             {busy === "avatar" && (
                                 <UploadVeil rounded="rounded-full" />
                             )}
-                        </div>
+                        </GlassAvatar>
                         <span className="ring-background pointer-events-none absolute inset-0 rounded-full ring-4" />
                         {/* Pastille appareil photo (indice d'éditabilité) */}
                         {isOwner && (
