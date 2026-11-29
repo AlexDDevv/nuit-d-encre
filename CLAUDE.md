@@ -10,6 +10,7 @@ Plateforme sociale de bibliothèque en ligne (SPA + API GraphQL) permettant aux 
 docker compose up --build   # Démarre tous les services (frontend, backend, BDD)
 docker compose up           # Démarre sans rebuild
 docker compose down         # Arrête les services
+docker compose exec back pnpm seed:db   # Seed de démo complet dans le conteneur back (destructif : vide les tables métier)
 
 pnpm --filter backend test  # Tests d'un seul workspace depuis la racine
 pnpm --filter frontend test
@@ -36,7 +37,6 @@ pnpm test           # Suite Jest
 pnpm lint           # ESLint (src/, --max-warnings 0)
 pnpm build          # Compile TypeScript → dist/
 pnpm start:prod     # Démarre le serveur compilé
-pnpm seed:books     # Seed de données livres
 pnpm seed:db        # Seed de démo complet (utilisateurs, follows, critiques, commentaires…)
 ```
 
@@ -222,6 +222,7 @@ Nuit-d-Encre/
 
 - **Organisation par domaine** : `components/sections/<domaine>/` pour les composants fonctionnels
 - **UI générique** : `components/UI/` pour les composants purement visuels réutilisables
+- **Avatars de lecteurs** : toujours via `UI/GlassAvatar` (anneau de verre teinté par la photo, épaisseur proportionnelle à la taille), sans bordure ajoutée par l'appelant. `spin="hover"` dans une liste : le reflet ne tourne qu'au survol de la ligne (`li`, `tr`) ou du lien.
 - **Skeletons dédiés** : un squelette par page (`BookDetailsSkeleton`, `AuthorDetailsSkeleton`, etc.) utilisé dans les `<Suspense>`
 - **Guards HOC** : `ProtectedRoute`, `PublicRoute`, `AdminRoute` dans `components/hoc/`
 - **Aria labels** : générés via `buildBookAriaLabel()` et `buildAuthorAriaLabel()` depuis `@/lib/utils`
@@ -284,20 +285,20 @@ Nuit-d-Encre/
 ### Gamification
 
 - **XP par action** (défini dans `actionsXpMap.ts`) :
-  - Livre ajouté : 50 XP | Auteur ajouté : 30 XP
-  - Livre terminé : 70 XP | Critique rédigée : 100 XP (+50 si détaillée)
-  - Livre importé : 30 XP | Complété (livre/auteur) : 50 XP
-  - Défi de lecture atteint : 10 XP par livre visé, plafonné à 500 (montant variable passé en `xp` à `grantXpService`, une fois par année)
+    - Livre ajouté : 50 XP | Auteur ajouté : 30 XP
+    - Livre terminé : 70 XP | Critique rédigée : 100 XP (+50 si détaillée)
+    - Livre importé : 30 XP | Complété (livre/auteur) : 50 XP
+    - Défi de lecture atteint : 10 XP par livre visé, plafonné à 500 (montant variable passé en `xp` à `grantXpService`, une fois par année)
 - **Niveaux** : calculés depuis le total XP via `user-xp-service.ts`. `User.xp` est l'XP **du niveau en cours** ; l'XP cumulée se déduit par `totalXp(level, xp)` (`grind/total-xp.ts`, `TOTAL_XP_SQL` en SQL)
 - **Titres/Badges** : seedés en BDD via `seed-titles.ts`, débloqués selon le niveau
 - **Défi de lecture annuel** (`ReadingGoal`, un par lecteur et par année de Paris) : la progression compte les `UserBook` « lus » dont `finishedAt` tombe dans l'année, calculée à la lecture. Tout passage en « Lu » (ajout ou changement de statut) sans date fournie pose `finishedAt` au jour (Paris) ; le champ « Lu le » (bibliothèque, fiche livre) corrige la date d'une lecture ancienne. `checkReadingGoal` est appelé après chaque passage en lu ou datation. Visible des autres comme la bibliothèque (`canViewLibrary`) ; `READING_GOAL_REACHED` est une action de bibliothèque.
 - **Dates de lecture** : `startedAt` / `finishedAt` sont des colonnes `date`, exposées en `String` `YYYY-MM-DD` (TypeORM les lit en chaîne, que le scalaire `DateTimeISO` refuserait). Pas de date de fin dans le futur.
 - **Traçabilité** : entité `UserActions` — log de chaque action XP avec timestamp
 - **XP une seule fois par cible** : `grantXpService(user, type, { xpKey, … })` n'accorde rien si le triplet `(user, type, xpKey)` existe déjà en `user_actions` (colonne `xpKey` + index unique partiel, migration `1785000000000`). La déduplication est **par cible, pas globale** : recommander le livre A, retirer puis remettre la recommandation ne redonne pas d'XP, mais recommander le livre B en donne. Le service renvoie un booléen (`true` = XP accordée).
-  - Clés construites via `utils/xp-keys.ts` — `book(bookId)` (ajout en bibliothèque, livre terminé, critique + bonus détaillé, recommandation, complétion de fiche), `isbn13(isbn)` (livre créé ou importé), `author(authorId)` (complétion de fiche auteur), `helpfulVote(reviewId, voterId)` (vote utile : l'XP va à l'auteur de la critique, une fois par votant).
-  - Toujours dériver la clé d'un identifiant **stable** (le livre, l'ISBN, l'auteur), jamais de l'id d'une entité supprimable et recréable (`UserBook`, `BookReview`, `BookRecommendation`, `BookReviewVote`) — sinon annuler puis refaire l'action redonne de l'XP.
-  - `targetId` et `metadata` gardent leur rôle d'affichage (fil d'activité, liens `feedTargetHref`) et sont indépendants de `xpKey`.
-  - Les actions antérieures à la migration ont `xpKey = NULL` et ne dédupliquent rien : chaque cible déjà récompensée peut rapporter une dernière fois.
+    - Clés construites via `utils/xp-keys.ts` — `book(bookId)` (ajout en bibliothèque, livre terminé, critique + bonus détaillé, recommandation, complétion de fiche), `isbn13(isbn)` (livre créé ou importé), `author(authorId)` (complétion de fiche auteur), `helpfulVote(reviewId, voterId)` (vote utile : l'XP va à l'auteur de la critique, une fois par votant).
+    - Toujours dériver la clé d'un identifiant **stable** (le livre, l'ISBN, l'auteur), jamais de l'id d'une entité supprimable et recréable (`UserBook`, `BookReview`, `BookRecommendation`, `BookReviewVote`) — sinon annuler puis refaire l'action redonne de l'XP.
+    - `targetId` et `metadata` gardent leur rôle d'affichage (fil d'activité, liens `feedTargetHref`) et sont indépendants de `xpKey`.
+    - Les actions antérieures à la migration ont `xpKey = NULL` et ne dédupliquent rien : chaque cible déjà récompensée peut rapporter une dernière fois.
 
 ## Checklist : nouvel endpoint (resolver, query, mutation)
 
@@ -385,34 +386,34 @@ describe("updateReview", () => { ... });
 
 ### Backend (`app/backend/.env`)
 
-| Variable             | Rôle                                        |
-| -------------------- | ------------------------------------------- |
-| `APP_PORT`           | Port du serveur Apollo (3310)               |
-| `DB_HOST`            | Hôte PostgreSQL (`db` dans Docker)          |
-| `DB_PORT`            | Port PostgreSQL (5432)                      |
-| `POSTGRES_DB`        | Nom de la base de données                   |
-| `POSTGRES_USER`      | Utilisateur PostgreSQL                      |
-| `POSTGRES_PASSWORD`  | Mot de passe PostgreSQL                     |
-| `JWT_SECRET`         | Clé de signature des tokens JWT             |
-| `COOKIE_SECRET`      | Clé de signature des cookies                |
-| `ADMIN_EMAIL`        | Email de l'utilisateur admin initial        |
-| `ADMIN_PASSWORD`     | Mot de passe de l'admin initial             |
-| `ADMIN_NAME`         | Nom d'utilisateur de l'admin                |
-| `ADMIN_ROLE`         | Rôle admin (`ADMIN`)                        |
-| `CLOUDINARY_CLOUD_NAME` | Nom du cloud Cloudinary                  |
-| `CLOUDINARY_API_KEY` | Clé API Cloudinary                          |
-| `CLOUDINARY_API_SECRET` | Secret API Cloudinary                   |
-| `GOOGLE_CLIENT_ID` | Client ID OAuth Google (échange + audience)  |
-| `GOOGLE_CLIENT_SECRET` | Client secret OAuth Google                   |
-| `BREVO_API_KEY`      | Clé API Brevo (envoi des emails). Absente en dev : mails affichés dans les logs ; obligatoire en prod |
-| `MAIL_FROM_EMAIL` / `MAIL_FROM_NAME` | Expéditeur des emails (validé dans Brevo) |
-| `APP_URL`            | Origine publique du front pour les liens des emails (dev : `http://localhost:5173`) |
+| Variable                             | Rôle                                                                                                  |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `APP_PORT`                           | Port du serveur Apollo (3310)                                                                         |
+| `DB_HOST`                            | Hôte PostgreSQL (`db` dans Docker)                                                                    |
+| `DB_PORT`                            | Port PostgreSQL (5432)                                                                                |
+| `POSTGRES_DB`                        | Nom de la base de données                                                                             |
+| `POSTGRES_USER`                      | Utilisateur PostgreSQL                                                                                |
+| `POSTGRES_PASSWORD`                  | Mot de passe PostgreSQL                                                                               |
+| `JWT_SECRET`                         | Clé de signature des tokens JWT                                                                       |
+| `COOKIE_SECRET`                      | Clé de signature des cookies                                                                          |
+| `ADMIN_EMAIL`                        | Email de l'utilisateur admin initial                                                                  |
+| `ADMIN_PASSWORD`                     | Mot de passe de l'admin initial                                                                       |
+| `ADMIN_NAME`                         | Nom d'utilisateur de l'admin                                                                          |
+| `ADMIN_ROLE`                         | Rôle admin (`ADMIN`)                                                                                  |
+| `CLOUDINARY_CLOUD_NAME`              | Nom du cloud Cloudinary                                                                               |
+| `CLOUDINARY_API_KEY`                 | Clé API Cloudinary                                                                                    |
+| `CLOUDINARY_API_SECRET`              | Secret API Cloudinary                                                                                 |
+| `GOOGLE_CLIENT_ID`                   | Client ID OAuth Google (échange + audience)                                                           |
+| `GOOGLE_CLIENT_SECRET`               | Client secret OAuth Google                                                                            |
+| `BREVO_API_KEY`                      | Clé API Brevo (envoi des emails). Absente en dev : mails affichés dans les logs ; obligatoire en prod |
+| `MAIL_FROM_EMAIL` / `MAIL_FROM_NAME` | Expéditeur des emails (validé dans Brevo)                                                             |
+| `APP_URL`                            | Origine publique du front pour les liens des emails (dev : `http://localhost:5173`)                   |
 
 ### Frontend (`app/frontend/.env`)
 
-| Variable                       | Rôle                                        |
-| ------------------------------ | ------------------------------------------- |
-| `VITE_GOOGLE_CLIENT_ID`         | Client ID OAuth Google (public, GoogleOAuthProvider) |
+| Variable                | Rôle                                                 |
+| ----------------------- | ---------------------------------------------------- |
+| `VITE_GOOGLE_CLIENT_ID` | Client ID OAuth Google (public, GoogleOAuthProvider) |
 
 ## Deployment
 

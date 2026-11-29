@@ -139,8 +139,7 @@ Ces trois étapes sont idempotentes.
 ### Données de démonstration
 
 ```bash
-pnpm --filter backend seed:books   # jeu de livres
-pnpm --filter backend seed:db      # jeu de données complet
+docker compose exec back pnpm seed:db   # jeu de données complet (vide les tables métier)
 ```
 
 ## Variables d'environnement
