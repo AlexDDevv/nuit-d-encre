@@ -1,35 +1,37 @@
+import GlassAvatar from "@/components/UI/GlassAvatar";
 import { cn } from "@/lib/utils";
 import { monogram } from "@/lib/leaderboard";
 import { LeaderboardAvatarProps } from "@/types/types";
 
 /**
- * Médaillon d'un lecteur classé : son avatar, sinon son monogramme en serif
- * sur fond brun doré. Taille et anneau donnés par l'appelant.
+ * Médaillon d'un lecteur classé, cerclé de verre : son avatar, sinon son
+ * monogramme en serif sur fond brun doré. Taille donnée par l'appelant.
  */
 export default function LeaderboardAvatar({
     userName,
     avatar,
     className,
-    style,
+    spin,
 }: LeaderboardAvatarProps) {
     return (
-        <span
-            aria-hidden="true"
-            style={style}
-            className={cn(
-                "bg-secondary text-secondary-foreground font-quote inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-medium",
-                className,
-            )}
-        >
-            {avatar ? (
-                <img
-                    src={avatar}
-                    alt=""
-                    className="h-full w-full object-cover"
-                />
-            ) : (
-                monogram(userName)
-            )}
+        <span aria-hidden="true" className="contents">
+            <GlassAvatar
+                spin={spin}
+                className={cn("font-quote font-medium", className)}
+                face={
+                    avatar ? (
+                        <img
+                            src={avatar}
+                            alt=""
+                            className="h-full w-full object-cover"
+                        />
+                    ) : (
+                        <span className="bg-secondary text-secondary-foreground grid h-full w-full place-items-center">
+                            {monogram(userName)}
+                        </span>
+                    )
+                }
+            />
         </span>
     );
 }

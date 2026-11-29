@@ -66,7 +66,6 @@ export default function ReviewsTable({
                                         }
                                         avatar={r.user?.avatar ?? null}
                                         size={26}
-                                        ring={false}
                                     />
                                     <span className="font-body text-muted-foreground truncate text-xs">
                                         {r.user?.userName ?? "Lecteur supprimé"}
@@ -113,7 +112,6 @@ export default function ReviewsTable({
                                             }
                                             avatar={r.user?.avatar ?? null}
                                             size={24}
-                                            ring={false}
                                         />
                                         <span className="font-body text-muted-foreground text-xs">
                                             {r.user?.userName ??

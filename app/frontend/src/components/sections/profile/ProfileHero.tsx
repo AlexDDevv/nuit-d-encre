@@ -23,7 +23,7 @@ import { titleAt } from "@/constants/titles";
 import { User } from "@/types/types";
 import { Card } from "./ProfileUI";
 import UploadVeil from "./hero/UploadVeil";
-import GlassAvatar from "./hero/GlassAvatar";
+import GlassAvatar from "@/components/UI/GlassAvatar";
 import TitlePlate from "./hero/TitlePlate";
 
 interface ProfileHeroProps {

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import GlassAvatar from "@/components/UI/GlassAvatar";
 import { cn } from "@/lib/utils";
 import { UserLinkProps } from "@/types/types";
 
@@ -18,24 +19,28 @@ export default function UserLink({
 
     const content = (
         <>
-            {avatar ? (
-                <img
-                    src={avatar}
-                    alt=""
-                    className={cn("shrink-0 rounded-full object-cover", box)}
-                />
-            ) : (
-                <span
-                    className={cn(
-                        "text-primary font-quote grid shrink-0 place-items-center rounded-full leading-none",
-                        "bg-[radial-gradient(circle_at_32%_26%,hsl(43_30%_31%),hsl(20_3%_13%)_82%)]",
-                        "inset-ring inset-ring-primary/28",
-                        box,
-                    )}
-                >
-                    {initials}
-                </span>
-            )}
+            <GlassAvatar
+                spin="hover"
+                className={cn("font-quote leading-none", box)}
+                face={
+                    avatar ? (
+                        <img
+                            src={avatar}
+                            alt=""
+                            className="h-full w-full object-cover"
+                        />
+                    ) : (
+                        <span
+                            className={cn(
+                                "text-primary grid h-full w-full place-items-center",
+                                "bg-[radial-gradient(circle_at_32%_26%,hsl(43_30%_31%),hsl(20_3%_13%)_82%)]",
+                            )}
+                        >
+                            {initials}
+                        </span>
+                    )
+                }
+            />
             <span className="text-foreground group-hover:text-primary font-title text-sm font-medium transition-colors">
                 {userName}
             </span>

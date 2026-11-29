@@ -1,4 +1,4 @@
-import { cn } from "@/lib/utils";
+import GlassAvatar from "@/components/UI/GlassAvatar";
 
 /** Teintes d'avatars nocturnes (chaudes, faiblement saturées). */
 const AVATAR_TINTS: [string, string][] = [
@@ -32,43 +32,42 @@ type AvatarProps = {
     name: string;
     avatar?: string | null;
     size?: number;
-    ring?: boolean;
 };
 
 /**
- * Avatar utilisateur : affiche l'image si disponible, sinon les initiales sur
- * un dégradé teinté déterministe.
+ * Avatar utilisateur cerclé de verre : affiche l'image si disponible, sinon
+ * les initiales sur un dégradé teinté déterministe.
  */
-export function Avatar({ name, avatar, size = 38, ring = true }: AvatarProps) {
-    const ringClass = ring ? "border-2 border-primary/35" : "";
-
-    if (avatar) {
-        return (
-            <img
-                src={avatar}
-                alt=""
-                className={cn("shrink-0 rounded-full object-cover", ringClass)}
-                style={{ width: size, height: size }}
-            />
-        );
-    }
-
+export function Avatar({ name, avatar, size = 38 }: AvatarProps) {
     const [from, to] = tintFor(name);
 
     return (
-        <span
-            className={cn(
-                "font-title text-foreground/95 grid shrink-0 place-items-center rounded-full font-bold",
-                ringClass,
-            )}
+        <GlassAvatar
+            spin="hover"
+            className="font-title text-foreground/95 font-bold"
             style={{
                 width: size,
                 height: size,
-                backgroundImage: `linear-gradient(150deg, ${from}, ${to})`,
                 fontSize: Math.round(size * 0.36),
             }}
-        >
-            {initialsOf(name)}
-        </span>
+            face={
+                avatar ? (
+                    <img
+                        src={avatar}
+                        alt=""
+                        className="h-full w-full object-cover"
+                    />
+                ) : (
+                    <span
+                        className="grid h-full w-full place-items-center"
+                        style={{
+                            backgroundImage: `linear-gradient(150deg, ${from}, ${to})`,
+                        }}
+                    >
+                        {initialsOf(name)}
+                    </span>
+                )
+            }
+        />
     );
 }

@@ -38,12 +38,8 @@ export default function LeaderboardRow({
             <LeaderboardAvatar
                 userName={user.userName}
                 avatar={user.avatar}
+                spin="hover"
                 className="h-8.5 w-8.5 sm:h-10.5 sm:w-10.5 text-xs sm:text-sm"
-                style={
-                    isViewer
-                        ? { boxShadow: "0 0 0 2px hsl(43 59% 81%)" }
-                        : undefined
-                }
             />
             <div className="gap-0.75 flex min-w-0 flex-1 flex-col">
                 <div className="flex min-w-0 items-center gap-2">

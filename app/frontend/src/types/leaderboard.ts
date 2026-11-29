@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-
 export type LeaderboardPeriod = "MONTH" | "ALL_TIME";
 export type LeaderboardScope = "ALL" | "FOLLOWING";
 
@@ -46,7 +44,7 @@ export type LeaderboardAvatarProps = {
     userName: string;
     avatar?: string | null;
     className?: string;
-    style?: CSSProperties;
+    spin?: "always" | "hover";
 };
 
 export type LeaderboardViewerBannerProps = {

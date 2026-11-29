@@ -1,10 +1,6 @@
+import GlassAvatar from "@/components/UI/GlassAvatar";
 import { cn } from "@/lib/utils";
 import { FeedAvatarProps } from "@/types/types";
-
-const TONE_BORDER = {
-    gold: "border-primary/45",
-    deep: "border-secondary/70",
-} as const;
 
 const TONE_MONOGRAM = {
     gold: "from-primary/20 text-primary",
@@ -12,8 +8,9 @@ const TONE_MONOGRAM = {
 } as const;
 
 /**
- * Médaillon de l'acteur posé sur le filet du fil : avatar s'il existe, sinon
- * monogramme doré (abonnements) ou profond (découverte / communauté).
+ * Médaillon de l'acteur posé sur le filet du fil, cerclé de verre : avatar
+ * s'il existe, sinon monogramme doré (abonnements) ou profond (découverte /
+ * communauté).
  */
 export default function FeedAvatar({
     userName,
@@ -21,20 +18,6 @@ export default function FeedAvatar({
     tone = "gold",
     className,
 }: FeedAvatarProps) {
-    if (avatar) {
-        return (
-            <img
-                src={avatar}
-                alt=""
-                className={cn(
-                    "relative z-10 h-11 w-11 shrink-0 rounded-full border-2 object-cover",
-                    TONE_BORDER[tone],
-                    className,
-                )}
-            />
-        );
-    }
-
     const initials = userName
         .trim()
         .split(/\s+/)
@@ -44,16 +27,32 @@ export default function FeedAvatar({
         .toUpperCase();
 
     return (
-        <span
-            aria-hidden="true"
-            className={cn(
-                "bg-background font-title bg-linear-to-b relative z-10 grid h-11 w-11 shrink-0 place-items-center rounded-full border-2 to-transparent text-base font-black",
-                TONE_BORDER[tone],
-                TONE_MONOGRAM[tone],
-                className,
-            )}
-        >
-            {initials}
+        <span aria-hidden="true" className="contents">
+            <GlassAvatar
+                spin="hover"
+                className={cn(
+                    "bg-background font-title relative z-10 h-11 w-11 text-base font-black",
+                    className,
+                )}
+                face={
+                    avatar ? (
+                        <img
+                            src={avatar}
+                            alt=""
+                            className="h-full w-full object-cover"
+                        />
+                    ) : (
+                        <span
+                            className={cn(
+                                "bg-linear-to-b grid h-full w-full place-items-center to-transparent",
+                                TONE_MONOGRAM[tone],
+                            )}
+                        >
+                            {initials}
+                        </span>
+                    )
+                }
+            />
         </span>
     );
 }

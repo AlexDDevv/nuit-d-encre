@@ -58,9 +58,6 @@ function PodiumStep({ entry, isViewer, place }: PodiumStepProps) {
                         ? "sm:h-26 sm:w-26 h-12 w-12 text-lg sm:text-4xl"
                         : "h-10 w-10 text-sm sm:h-20 sm:w-20 sm:text-3xl",
                 )}
-                style={{
-                    boxShadow: `0 0 0 3px hsl(20 3% 17%), 0 0 0 5px ${tint}`,
-                }}
             />
             <span className="font-body max-w-full truncate text-sm font-bold sm:text-base">
                 {user.userName}

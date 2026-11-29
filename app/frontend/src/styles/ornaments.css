@@ -199,9 +199,11 @@
     }
 }
 
-/* Anneau de verre de l'avatar (profil) : réfracte les bords de la photo, reflet tournant */
+/* Anneau de verre des avatars : réfracte les bords de la photo, reflet tournant.
+   L'élément est un conteneur : anneau, flou et ombres suivent sa taille (7 px au profil, ~2,5 px en liste). */
 .glass-avatar {
-    --glass-ring: 7px;
+    container-type: size;
+    --glass-ring: clamp(2.5px, 7cqw, 7px);
     --glass-mask: radial-gradient(
         closest-side,
         transparent calc(100% - var(--glass-ring) - 0.5px),
@@ -210,6 +212,7 @@
 }
 .glass-avatar__lens,
 .glass-avatar__sheen {
+    display: block;
     position: absolute;
     inset: 0;
     border-radius: 9999px;
@@ -219,7 +222,7 @@
 }
 .glass-avatar__lens > * {
     transform: scale(1.14);
-    filter: blur(5px) saturate(1.7) brightness(1.12);
+    filter: blur(clamp(1.5px, 4.5cqw, 5px)) saturate(1.7) brightness(1.12);
 }
 .glass-avatar__sheen {
     background: conic-gradient(
@@ -240,8 +243,10 @@
     pointer-events: none;
     box-shadow:
         inset 0 0 0 1px hsl(0 0% 100% / 0.28),
-        inset 0 2px 3px hsl(0 0% 100% / 0.35),
-        inset 0 -2px 4px hsl(0 0% 0% / 0.35);
+        inset 0 clamp(1px, 2cqw, 2px) clamp(1.5px, 3cqw, 3px)
+            hsl(0 0% 100% / 0.35),
+        inset 0 calc(-1 * clamp(1px, 2cqw, 2px)) clamp(2px, 4cqw, 4px)
+            hsl(0 0% 0% / 0.35);
 }
 .glass-avatar__edge::after {
     content: "";
@@ -250,7 +255,7 @@
     border-radius: 9999px;
     box-shadow:
         0 0 0 1px hsl(0 0% 100% / 0.22),
-        inset 0 0 10px hsl(0 0% 0% / 0.35);
+        inset 0 0 clamp(3px, 9cqw, 10px) hsl(0 0% 0% / 0.35);
 }
 @keyframes glassSpin {
     to {
@@ -260,6 +265,14 @@
 @media (prefers-reduced-motion: no-preference) {
     .glass-avatar__sheen {
         animation: glassSpin 9s linear infinite;
+    }
+    /* Avatars de liste : reflet en pause, relancé au survol de la ligne, du lien ou de l'avatar */
+    .glass-avatar--hover-spin .glass-avatar__sheen {
+        animation-play-state: paused;
+    }
+    .glass-avatar--hover-spin:hover .glass-avatar__sheen,
+    :is(li, tr, a):hover .glass-avatar--hover-spin .glass-avatar__sheen {
+        animation-play-state: running;
     }
 }
 

@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { CSSProperties, ReactNode } from "react";
 import { IconType } from "react-icons";
 
 import { BookReviewComment } from "./book-review";
@@ -180,5 +180,9 @@ export type GlassAvatarProps = {
     face: ReactNode;
     /** Superpositions au-dessus du verre (bouton de changement, voile d'envoi). */
     children?: ReactNode;
+    /** Taille (largeur = hauteur) et typographie du repli. */
     className?: string;
+    style?: CSSProperties;
+    /** Reflet tournant en continu, ou seulement au survol (avatars de liste). */
+    spin?: "always" | "hover";
 };
