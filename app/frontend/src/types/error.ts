@@ -85,7 +85,10 @@ export type ErrorContext =
     | "createBookReviewComment"
     | "deleteBookReviewComment"
     | "setReadingGoal"
-    | "clearReadingGoal";
+    | "clearReadingGoal"
+    | "addReadingSession"
+    | "updateReadingSession"
+    | "deleteReadingSession";
 
 /**
  * Règle de traduction d'une erreur : reconnue à son code, et si besoin à un

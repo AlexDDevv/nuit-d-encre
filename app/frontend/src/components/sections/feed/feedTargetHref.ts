@@ -15,6 +15,7 @@ const AUTHOR_TYPES = new Set(["AUTHOR_ADDED", "AUTHOR_COMPLETED"]);
 
 function parseMeta(metadata: string | null): {
     title?: string;
+    bookId?: string;
     firstname?: string;
     lastname?: string;
 } {
@@ -43,6 +44,14 @@ export function feedTarget(entry: FeedEntry): FeedTarget | null {
             kind: "book",
             label: m.title,
             href: `/books/${entry.targetId}-${slugify(m.title)}`,
+        };
+    }
+    // targetId est la séance : le livre se lit dans les métadonnées.
+    if (entry.type === "READING_NOTE_SHARED" && m.bookId && m.title) {
+        return {
+            kind: "book",
+            label: m.title,
+            href: `/books/${m.bookId}-${slugify(m.title)}`,
         };
     }
     if (AUTHOR_TYPES.has(entry.type)) {

@@ -44,7 +44,10 @@ export type UserActionType =
     | "BOOK_IMPORTED"
     | "BOOK_COMPLETED"
     | "AUTHOR_COMPLETED"
-    | "READING_GOAL_REACHED";
+    | "READING_GOAL_REACHED"
+    | "READING_DAY"
+    | "READING_STREAK"
+    | "READING_NOTE_SHARED";
 
 export interface UserAction {
     type: UserActionType;
@@ -72,6 +75,8 @@ export interface FeedEntry {
     type: UserActionType;
     metadata: string | null;
     targetId: string | null;
+    /** Texte d'une note de lecture partagée (READING_NOTE_SHARED). */
+    note?: string | null;
     createdAt: string;
     actor: FeedActor;
 }

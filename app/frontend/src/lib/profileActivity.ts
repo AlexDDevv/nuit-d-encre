@@ -19,6 +19,8 @@ type ActionMeta = {
     target?: number;
     firstname?: string;
     lastname?: string;
+    days?: number;
+    page?: number;
 };
 
 const parseMeta = (metadata: string | null): ActionMeta => {
@@ -94,6 +96,22 @@ export function describeAction(action: UserAction): {
             return {
                 label: `A atteint son défi de lecture${year}${target}`,
                 kind: "finished",
+            };
+        }
+        case "READING_STREAK": {
+            const days = m.days
+                ? ` de ${m.days} jour${m.days > 1 ? "s" : ""}`
+                : "";
+            return {
+                label: `A tenu une série de lecture${days}`,
+                kind: "finished",
+            };
+        }
+        case "READING_NOTE_SHARED": {
+            const page = m.page ? ` (page ${m.page})` : "";
+            return {
+                label: `A partagé une note sur ${bookTitle(m)}${page}`,
+                kind: "review",
             };
         }
         default:

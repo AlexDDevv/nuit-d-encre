@@ -14,6 +14,12 @@ export interface UserBook {
     startedAt?: string | null;
     /** Date de fin de lecture `YYYY-MM-DD` ; compte pour le défi de son année. */
     finishedAt?: string | null;
+    /** Numéro de la lecture en cours (1 = première, 2 = relecture...). */
+    readingNumber?: number;
+    /** Page atteinte à la dernière séance de la lecture en cours. */
+    currentPage?: number | null;
+    /** Nombre de notes du carnet. */
+    noteCount?: number;
     isFavorite: boolean;
     favoriteRank: number | null;
     createdAt: string;

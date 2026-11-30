@@ -3,6 +3,8 @@ import {
     LuAward,
     LuBookOpen,
     LuCircleCheck,
+    LuFlame,
+    LuNotebookPen,
     LuFeather,
     LuSquarePen,
     LuStar,
@@ -29,6 +31,9 @@ const XP_ICON: Record<UserActionType, IconType> = {
     BOOK_COMPLETED: LuStar,
     AUTHOR_COMPLETED: LuStar,
     READING_GOAL_REACHED: LuTrophy,
+    READING_DAY: LuBookOpen,
+    READING_STREAK: LuFlame,
+    READING_NOTE_SHARED: LuNotebookPen,
 };
 
 const XP_VERB: Record<UserActionType, string> = {
@@ -44,6 +49,9 @@ const XP_VERB: Record<UserActionType, string> = {
     BOOK_COMPLETED: "a complété",
     AUTHOR_COMPLETED: "a complété l'auteur",
     READING_GOAL_REACHED: "a atteint son défi de lecture",
+    READING_DAY: "a lu aujourd'hui",
+    READING_STREAK: "a tenu une série de lecture",
+    READING_NOTE_SHARED: "a partagé une note sur",
 };
 
 export default function XpJournal({

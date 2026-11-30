@@ -272,6 +272,75 @@ const ERROR_MAP: Record<
                 "Impossible d'abandonner votre défi. Veuillez réessayer.",
         },
     },
+    addReadingSession: {
+        rules: [
+            {
+                code: badUserInput,
+                matches: "futur",
+                title: "Jour invalide",
+                description: "Le jour de lecture ne peut pas être à venir.",
+            },
+            {
+                code: badUserInput,
+                matches: "page",
+                title: "Page invalide",
+                description: "La page dépasse le nombre de pages du livre.",
+            },
+            {
+                code: notFound,
+                title: "Livre introuvable",
+                description: "Ce livre n'est plus dans votre bibliothèque.",
+            },
+            signInRequired("noter votre lecture"),
+        ],
+        fallback: {
+            title: "Échec de l'enregistrement",
+            description:
+                "Impossible d'enregistrer votre lecture. Veuillez réessayer.",
+        },
+    },
+    updateReadingSession: {
+        rules: [
+            {
+                code: badUserInput,
+                matches: "futur",
+                title: "Jour invalide",
+                description: "Le jour de lecture ne peut pas être à venir.",
+            },
+            {
+                code: badUserInput,
+                matches: "page",
+                title: "Page invalide",
+                description: "La page dépasse le nombre de pages du livre.",
+            },
+            {
+                code: notFound,
+                title: "Séance introuvable",
+                description: "Cette séance de lecture n'existe plus.",
+            },
+            signInRequired("modifier votre lecture"),
+        ],
+        fallback: {
+            title: "Échec de la modification",
+            description:
+                "Impossible de modifier cette séance. Veuillez réessayer.",
+        },
+    },
+    deleteReadingSession: {
+        rules: [
+            {
+                code: notFound,
+                title: "Séance introuvable",
+                description: "Cette séance de lecture n'existe plus.",
+            },
+            signInRequired("supprimer une séance de lecture"),
+        ],
+        fallback: {
+            title: "Échec de la suppression",
+            description:
+                "Impossible de supprimer cette séance. Veuillez réessayer.",
+        },
+    },
     deleteUserBook: {
         rules: [
             {

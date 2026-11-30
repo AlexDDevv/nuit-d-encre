@@ -5,6 +5,7 @@ const FEED_FIELDS = `
     type
     metadata
     targetId
+    note
     createdAt
     actor {
         id

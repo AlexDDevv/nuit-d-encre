@@ -37,6 +37,29 @@ describe("feedTarget", () => {
         });
     });
 
+    describe("notes de lecture", () => {
+        it("pointe le livre via bookId, pas via targetId (id de la séance)", () => {
+            expect(
+                feedTarget(
+                    entry(
+                        "READING_NOTE_SHARED",
+                        '{"bookId":"b1c2d3e4-0000-4000-8000-000000000001","title":"Dune","page":120}',
+                    ),
+                ),
+            ).toEqual({
+                kind: "book",
+                label: "Dune",
+                href: "/books/b1c2d3e4-0000-4000-8000-000000000001-dune",
+            });
+        });
+
+        it("n'a pas de lien sans bookId", () => {
+            expect(
+                feedTarget(entry("READING_NOTE_SHARED", '{"title":"Dune"}')),
+            ).toBeNull();
+        });
+    });
+
     describe("auteurs", () => {
         it.each<UserActionType>(["AUTHOR_ADDED", "AUTHOR_COMPLETED"])(
             "construit le lien de fiche pour %s",

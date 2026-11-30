@@ -30,6 +30,9 @@ export const GET_USER_BOOKS = gql`
                 }
                 status
                 finishedAt
+                readingNumber
+                currentPage
+                noteCount
             }
             totalCount
             page
@@ -75,6 +78,9 @@ export const GET_USER_BOOK = gql`
                 reviewCount
             }
             status
+            readingNumber
+            currentPage
+            noteCount
         }
     }
 `;
