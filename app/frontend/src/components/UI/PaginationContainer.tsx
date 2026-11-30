@@ -70,7 +70,7 @@ const PaginationPrevious = ({
     ...props
 }: ComponentProps<typeof PaginationLink>) => (
     <PaginationLink
-        aria-label="Go to previous page"
+        aria-label="Page précédente"
         size="sm"
         className={cn("gap-1 pl-2.5", className)}
         {...props}
@@ -86,7 +86,7 @@ const PaginationNext = ({
     ...props
 }: ComponentProps<typeof PaginationLink>) => (
     <PaginationLink
-        aria-label="Go to next page"
+        aria-label="Page suivante"
         size="sm"
         className={cn("gap-1 pr-2.5", className)}
         {...props}
