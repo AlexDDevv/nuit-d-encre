@@ -48,6 +48,10 @@ const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
                 )}
                 <Input
                     ref={ref}
+                    // Barre en <form> : la touche Entrée du clavier mobile
+                    // s'intitule « Rechercher » (et non « Retour »), le seul
+                    // geste qui soumet ; le « OK » d'iOS ne fait que le fermer.
+                    enterKeyHint={submit ? "search" : undefined}
                     errorMessage=""
                     hideErrorMessage
                     className={cn("pl-11", showClear && "pr-10", className)}

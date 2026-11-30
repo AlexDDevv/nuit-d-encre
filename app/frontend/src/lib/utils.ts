@@ -100,3 +100,15 @@ export const getRatingClasses = (rating: number): string => {
         return "border-l-accent-foreground hover:border-accent-foreground";
     return "border-l-destructive hover:border-destructive";
 };
+
+/**
+ * Ferme le clavier virtuel après une recherche, pour laisser voir les résultats.
+ * Seulement sur écran tactile : au clavier physique, le champ garde le focus
+ * pour affiner la requête.
+ */
+export function dismissKeyboard() {
+    if (!window.matchMedia("(hover: none)").matches) return;
+    if (document.activeElement instanceof HTMLElement) {
+        document.activeElement.blur();
+    }
+}

@@ -3,6 +3,7 @@ import { useForm } from "react-hook-form";
 import { useSearchParams } from "react-router-dom";
 import { Label } from "@/components/UI/form/Label";
 import SearchField from "@/components/sections/shared/fields/SearchField";
+import { dismissKeyboard } from "@/lib/utils";
 
 type FormValues = {
     search: string;
@@ -37,6 +38,7 @@ export default function SearchAuthor() {
         }
 
         setSearchParams(newParams, { preventScrollReset: true });
+        dismissKeyboard();
     };
 
     return (

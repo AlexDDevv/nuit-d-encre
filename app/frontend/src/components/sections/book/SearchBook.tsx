@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { useSearchParams } from "react-router-dom";
 import { Label } from "@/components/UI/form/Label";
 import SearchField from "@/components/sections/shared/fields/SearchField";
-import { cn } from "@/lib/utils";
+import { cn, dismissKeyboard } from "@/lib/utils";
 import { useDebounce } from "@/hooks/search/useDebounce";
 
 type FormValues = {
@@ -58,6 +58,7 @@ export default function SearchBook({ isInLibrary }: { isInLibrary?: boolean }) {
         }
 
         setSearchParams(newParams, { preventScrollReset: true });
+        dismissKeyboard();
     };
 
     return (
