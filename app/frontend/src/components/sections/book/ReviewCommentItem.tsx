@@ -40,7 +40,7 @@ export default function ReviewCommentItem({
                         <LuFeather size={9} /> Auteur de la critique
                     </span>
                 )}
-                <span className="text-muted-foreground/70 text-xxs font-mono">
+                <span className="text-muted-foreground/75 text-xxs font-mono">
                     · {timeAgo}
                 </span>
             </div>

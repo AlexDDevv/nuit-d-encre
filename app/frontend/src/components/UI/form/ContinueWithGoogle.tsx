@@ -26,7 +26,7 @@ export default function ContinueWithGoogle() {
             >
                 Continuer avec Google
             </Button>
-            <p className="text-muted-foreground/70 mt-2 text-center text-xs">
+            <p className="text-muted-foreground/75 mt-2 text-center text-xs">
                 En continuant avec Google, vous acceptez notre{" "}
                 <Link to="/terms-of-use" className="underline">
                     politique de confidentialité

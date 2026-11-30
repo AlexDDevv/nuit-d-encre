@@ -82,7 +82,7 @@ export default function FeedList({
                 entries.length > 0 && (
                     <div className="fade-up mt-9 flex flex-col items-center gap-3 text-center">
                         <Ornament width="w-12" />
-                        <p className="text-muted-foreground/70 font-quote text-sm italic">
+                        <p className="text-muted-foreground/75 font-quote text-sm italic">
                             Vous êtes à jour - la nuit reprend son cours.
                         </p>
                     </div>

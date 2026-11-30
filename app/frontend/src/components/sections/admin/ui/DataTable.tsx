@@ -142,7 +142,7 @@ export function DataTable<T extends { id: string }>({
                         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
                             {rest.map((c) => (
                                 <Fragment key={c.key}>
-                                    <dt className="font-body text-muted-foreground/70 text-xs font-bold uppercase tracking-widest">
+                                    <dt className="font-body text-muted-foreground/75 text-xs font-bold uppercase tracking-widest">
                                         {c.header}
                                     </dt>
                                     <dd className="font-body text-foreground/90 text-right text-sm">

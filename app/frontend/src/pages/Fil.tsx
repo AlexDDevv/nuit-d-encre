@@ -111,7 +111,7 @@ export default function Fil() {
 
             <footer className="mt-14 flex flex-col items-center gap-3 pb-6 text-center">
                 <Ornament />
-                <p className="text-muted-foreground/70 font-quote mx-auto max-w-md text-sm italic">
+                <p className="text-muted-foreground/75 font-quote mx-auto max-w-md text-sm italic">
                     « Lire, c'est veiller à côté de quelqu'un. »
                 </p>
             </footer>

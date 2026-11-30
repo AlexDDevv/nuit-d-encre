@@ -288,7 +288,7 @@ export default function ProfileHero({
                             {user.bio}
                         </p>
                     ) : (
-                        <p className="text-muted-foreground/70 font-quote max-w-xl text-base italic">
+                        <p className="text-muted-foreground/75 font-quote max-w-xl text-base italic">
                             {isOwner
                                 ? "Vous n'avez pas encore écrit votre préface."
                                 : "Ce lecteur n'a pas encore écrit sa préface."}

@@ -207,7 +207,7 @@ export default function TechNotice({ tech }: TechNoticeProps) {
 
             {open && (
                 <div className="max-h-[min(60vh,32rem)] overflow-auto px-4 py-3 leading-relaxed">
-                    <p className="text-muted-foreground/70 mb-2.5">
+                    <p className="text-muted-foreground/75 mb-2.5">
                         <span className="text-primary">❯</span> inspect
                         --last-error
                     </p>
@@ -237,7 +237,7 @@ export default function TechNotice({ tech }: TechNoticeProps) {
                             </pre>
                         </>
                     )}
-                    <p className="text-muted-foreground/70 mt-3">
+                    <p className="text-muted-foreground/75 mt-3">
                         <span className="text-primary">❯</span>{" "}
                         <span
                             aria-hidden

@@ -68,7 +68,7 @@ export default function LegalSection({
                                 {section.contact}
                             </GoldLink>
                         </p>
-                        <p className="text-muted-foreground/70 tracking-caps font-mono text-xs uppercase">
+                        <p className="text-muted-foreground/75 tracking-caps font-mono text-xs uppercase">
                             Dernière mise à jour :{" "}
                             <span className="text-primary/75">
                                 {lastUpdate}

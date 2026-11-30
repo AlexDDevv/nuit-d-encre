@@ -64,7 +64,7 @@ function EmptyCover({
             <span className="border-border text-muted-foreground/70 grid h-9 w-9 place-items-center rounded-full border-2">
                 {editable ? <FaPlus size={16} /> : <FaStar />}
             </span>
-            <span className="text-muted-foreground/70 font-quote text-sm italic">
+            <span className="text-muted-foreground/75 font-quote text-sm italic">
                 {editable ? "Ajouter un favori" : "Place à pourvoir"}
             </span>
             <span className="text-muted-foreground/75 font-title text-xs font-bold uppercase tracking-widest">

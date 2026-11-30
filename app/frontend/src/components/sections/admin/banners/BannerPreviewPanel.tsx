@@ -45,7 +45,7 @@ export default function BannerPreviewPanel({
                 <div className="border-border bg-background/60 inset-shadow-highlight rounded-2xl border-2 p-4">
                     {previewDismissed ? (
                         <div className="flex flex-col items-center gap-3 px-4 py-8 text-center">
-                            <p className="font-quote text-muted-foreground/70 text-base italic">
+                            <p className="font-quote text-muted-foreground/75 text-base italic">
                                 La bannière a été fermée par l'utilisateur.
                             </p>
                             <button

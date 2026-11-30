@@ -84,7 +84,7 @@ export default function PasswordStrengthMeter({
                                         "font-body text-xs transition-colors duration-200",
                                         ok
                                             ? "text-foreground/85"
-                                            : "text-muted-foreground/70",
+                                            : "text-muted-foreground/75",
                                     )}
                                 >
                                     {rule.label}

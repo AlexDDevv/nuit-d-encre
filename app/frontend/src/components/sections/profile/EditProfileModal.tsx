@@ -183,7 +183,7 @@ export default function EditProfileModal({
             ? "text-error"
             : bioLen > 270
               ? "text-warning"
-              : "text-muted-foreground/70";
+              : "text-muted-foreground/75";
 
     return (
         <div className="z-60 fixed inset-0 flex items-center justify-center px-4">

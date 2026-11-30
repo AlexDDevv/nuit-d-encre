@@ -24,7 +24,7 @@ export default function ProfileActivity({
             </SectionHeading>
             <Card glow={false} className="p-5 md:p-6">
                 {events.length === 0 ? (
-                    <p className="text-muted-foreground/70 font-quote py-6 text-center text-base italic">
+                    <p className="text-muted-foreground/75 font-quote py-6 text-center text-base italic">
                         Aucune activité pour le moment.
                     </p>
                 ) : (

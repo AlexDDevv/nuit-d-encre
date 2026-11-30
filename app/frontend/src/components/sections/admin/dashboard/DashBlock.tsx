@@ -22,7 +22,7 @@ function BlockHead({
                 </h3>
             </div>
             {meta && (
-                <span className="font-body text-muted-foreground/70 tracking-label text-xs uppercase">
+                <span className="font-body text-muted-foreground/75 tracking-label text-xs uppercase">
                     {meta}
                 </span>
             )}

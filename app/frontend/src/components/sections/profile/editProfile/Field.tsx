@@ -20,7 +20,7 @@ export default function Field({
                     {label}
                 </span>
                 {hint && (
-                    <span className="text-muted-foreground/70 font-body text-xs uppercase tracking-wider">
+                    <span className="text-muted-foreground/75 font-body text-xs uppercase tracking-wider">
                         {hint}
                     </span>
                 )}

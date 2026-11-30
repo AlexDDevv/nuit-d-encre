@@ -179,7 +179,7 @@ const TabsTriggerComponent: React.FC<TabsTriggerProps> = ({
                     className={
                         isActive
                             ? "text-primary"
-                            : "text-muted-foreground/70 group-hover:text-primary/70"
+                            : "text-muted-foreground/75 group-hover:text-primary/70"
                     }
                 >
                     {React.createElement(icon, { size: 16 })}
