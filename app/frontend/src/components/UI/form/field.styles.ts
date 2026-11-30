@@ -18,10 +18,10 @@ export const fieldVariants = cva(
             },
             state: {
                 default:
-                    "border-border hover:border-primary/40 focus-visible:border-primary focus-visible:shadow-focus-halo",
-                error: "border-error-border hover:border-error focus-visible:border-error focus-visible:shadow-focus-halo-error",
+                    "border-input-border hover:border-primary/60 focus-visible:border-primary focus-visible:shadow-focus-halo",
+                error: "border-error/70 hover:border-error focus-visible:border-error focus-visible:shadow-focus-halo-error",
                 success:
-                    "border-success-border hover:border-success focus-visible:border-success focus-visible:shadow-focus-halo-success",
+                    "border-success/70 hover:border-success focus-visible:border-success focus-visible:shadow-focus-halo-success",
             },
         },
         defaultVariants: { kind: "input", state: "default" },
@@ -30,4 +30,4 @@ export const fieldVariants = cva(
 
 /** Déclencheur de Select (Radix) aligné sur les champs ; l'erreur est posée par TypeSelect. */
 export const selectTriggerClass =
-    "h-10 rounded-lg border-2 border-border bg-popover/70 pr-3.5 text-sm text-foreground transition-all duration-200 hover:border-primary/40 focus:border-primary focus:ring-0 focus:shadow-focus-halo data-placeholder:text-muted-foreground/75 data-[state=open]:border-primary data-[state=open]:shadow-focus-halo";
+    "h-10 rounded-lg border-2 border-input-border bg-popover/70 pr-3.5 text-sm text-foreground transition-all duration-200 hover:border-primary/60 focus:border-primary focus:ring-0 focus:shadow-focus-halo data-placeholder:text-muted-foreground/75 data-[state=open]:border-primary data-[state=open]:shadow-focus-halo";

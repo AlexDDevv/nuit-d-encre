@@ -38,7 +38,7 @@ export default function TypeSelect<T extends FieldValues>({
             render={({ field, fieldState }) => {
                 const error = fieldState.error;
                 const classError = error
-                    ? "border-error-border hover:border-error focus:border-error focus:shadow-focus-halo-error data-[state=open]:border-error data-[state=open]:shadow-focus-halo-error"
+                    ? "border-error/70 hover:border-error focus:border-error focus:shadow-focus-halo-error data-[state=open]:border-error data-[state=open]:shadow-focus-halo-error"
                     : "";
 
                 return (

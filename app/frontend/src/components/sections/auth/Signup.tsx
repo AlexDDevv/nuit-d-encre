@@ -267,7 +267,7 @@ export default function Signup() {
                                     "Vous devez accepter les conditions pour créer un compte",
                             })}
                             aria-invalid={errors.acceptTerms ? "true" : "false"}
-                            className="border-border bg-input accent-primary mt-1 size-4 shrink-0 rounded-sm border outline-none"
+                            className="border-input-border bg-input accent-primary mt-1 size-4 shrink-0 rounded-sm border outline-none"
                         />
                         <span>
                             J'ai lu et j'accepte les{" "}

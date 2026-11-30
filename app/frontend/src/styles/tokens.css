@@ -109,6 +109,9 @@
     /* Séparateur clair à peine visible (pointillés internes, barres de pied) */
     --color-hairline: hsl(0 0% 100% / 0.07);
     --color-input: hsl(0 0% 27%);
+    /* Bordure au repos des champs, selects et cases à cocher : >= 3:1 sur card
+       et background (WCAG 1.4.11), seul repère du contour d'un champ. */
+    --color-input-border: hsl(0 0% 46%);
     --color-ring: hsl(43 59% 81%);
 
     /* Or : primary est l'or de la DA ; gold-muted l'or patiné des citations et

@@ -65,7 +65,7 @@ export default function FinishedAtField({
                     onChange?.(userBookId, event.target.value || null)
                 }
                 className={cn(
-                    "border-border bg-input text-foreground focus-visible:ring-ring h-6 min-w-0 rounded-md border px-1.5 text-xs [color-scheme:dark] focus-visible:outline-none focus-visible:ring-2",
+                    "border-input-border bg-input text-foreground focus-visible:ring-ring h-6 min-w-0 rounded-md border px-1.5 text-xs [color-scheme:dark] focus-visible:outline-none focus-visible:ring-2",
                     !finishedAt && "border-primary/50",
                 )}
             />

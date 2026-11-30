@@ -60,7 +60,7 @@ const SelectTrigger = forwardRef<
     <SelectTriggerBase
         ref={ref}
         className={cn(
-            "border-border data-placeholder:text-popover-foreground ring-offset-background focus:ring-focus group flex h-10 w-full cursor-pointer items-center justify-between whitespace-nowrap rounded-md border bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:min-w-0 [&>span]:truncate",
+            "border-input-border data-placeholder:text-popover-foreground ring-offset-background focus:ring-focus group flex h-10 w-full cursor-pointer items-center justify-between whitespace-nowrap rounded-md border bg-transparent px-3 py-2 text-sm focus:outline-none focus:ring-1 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:min-w-0 [&>span]:truncate",
             className,
         )}
         {...props}
