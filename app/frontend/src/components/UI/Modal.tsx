@@ -51,7 +51,7 @@ export default function Modal({
     return (
         <div
             className={cn(
-                "fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm",
+                "bg-scrim/78 fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm",
                 closing ? "overlay-out" : "overlay-in",
             )}
             onClick={requestClose}
