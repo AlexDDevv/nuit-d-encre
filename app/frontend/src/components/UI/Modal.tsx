@@ -62,8 +62,7 @@ export default function Modal({
                 className={cn(
                     "relative w-full overflow-hidden rounded-xl",
                     closing ? "modal-out" : "modal-in",
-                    "border-border border",
-                    "shadow-[0_0_0_1px_hsl(43_59%_81%/0.12),0_25px_60px_-10px_rgba(0,0,0,0.9)]",
+                    "border-primary/40 shadow-modal border",
                     sizeClasses[size],
                     className,
                 )}
