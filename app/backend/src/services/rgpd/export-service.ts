@@ -1,4 +1,5 @@
 import { User } from "../../database/entities/user/user";
+import { ReadingSession } from "../../database/entities/user/reading-session";
 import { AppError } from "../../middlewares/error-handler";
 
 /**
@@ -27,6 +28,16 @@ export const exportUserData = async (userId: string): Promise<string> => {
         throw new AppError("User not found", 404, "NotFoundError");
     }
 
+    const sessions = await ReadingSession.find({
+        where: { userBook: { user: { id: userId } } },
+        relations: { userBook: { book: true } },
+        order: {
+            userBook: { book: { title: "ASC" } },
+            readingNumber: "ASC",
+            readOn: "ASC",
+        },
+    });
+
     const payload = {
         exportDate: new Date().toISOString(),
         profil: {
@@ -44,6 +55,14 @@ export const exportUserData = async (userId: string): Promise<string> => {
             updatedAt: user.updatedAt,
         },
         bibliotheque: user.userBooks ?? [],
+        carnetDeLecture: sessions.map((session) => ({
+            livre: session.userBook.book.title,
+            lecture: session.readingNumber,
+            page: session.page,
+            date: session.readOn,
+            note: session.note ?? null,
+            partagee: session.isShared,
+        })),
         critiques: user.bookReviews ?? [],
         recommandations: user.bookRecommendations ?? [],
         votes: user.bookReviewVotes ?? [],

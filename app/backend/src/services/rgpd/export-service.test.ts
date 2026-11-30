@@ -1,7 +1,9 @@
 import { User } from "../../database/entities/user/user";
+import { ReadingSession } from "../../database/entities/user/reading-session";
 import { exportUserData } from "./export-service";
 
 jest.mock("../../database/entities/user/user");
+jest.mock("../../database/entities/user/reading-session");
 
 // Risque : l'export RGPD omet des données ou contient le hash du mot de passe.
 describe("exportUserData", () => {
@@ -26,6 +28,7 @@ describe("exportUserData", () => {
         };
 
         (User.findOne as jest.Mock) = jest.fn().mockResolvedValue(fakeUser);
+        (ReadingSession.find as jest.Mock) = jest.fn().mockResolvedValue([]);
 
         const json = await exportUserData("u1");
         const parsed = JSON.parse(json);
@@ -35,6 +38,37 @@ describe("exportUserData", () => {
         expect(parsed.bibliotheque).toHaveLength(1);
         expect(parsed.critiques[0].rating).toBe(5);
         expect(parsed.journalActivite[0].type).toBe("BOOK_ADDED");
+    });
+
+    it("inclut la note et le partage des sessions du carnet de lecture", async () => {
+        (User.findOne as jest.Mock) = jest.fn().mockResolvedValue({
+            id: "u1",
+            email: "reader@example.com",
+            userName: "Reader",
+        });
+        (ReadingSession.find as jest.Mock) = jest.fn().mockResolvedValue([
+            {
+                userBook: { book: { title: "Dune" } },
+                readingNumber: 2,
+                page: 120,
+                readOn: "2026-11-28",
+                note: "Passage sur les vers",
+                isShared: true,
+            },
+        ]);
+
+        const parsed = JSON.parse(await exportUserData("u1"));
+
+        expect(parsed.carnetDeLecture).toEqual([
+            {
+                livre: "Dune",
+                lecture: 2,
+                page: 120,
+                date: "2026-11-28",
+                note: "Passage sur les vers",
+                partagee: true,
+            },
+        ]);
     });
 
     it("échoue si l'utilisateur est introuvable", async () => {
