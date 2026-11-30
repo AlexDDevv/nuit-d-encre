@@ -166,12 +166,12 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 
 ### Contrastes au niveau WCAG AA
 
-- Décision : chaque token et chaque texte atténué par opacité a été mesuré sur les surfaces du thème (fond, carte, popover). Le gris de troisième rang `subtle-foreground` est éclairci et n'est plus atténué ; le rouge des boutons destructifs est assombri ; les textes atténués ont un plancher (`primary/65`, `muted-foreground/75`, `foreground/60`) ; la bordure des champs, selects et cases à cocher passe par un nouveau token `input-border` à 3:1.
+- Décision : chaque token et chaque texte atténué par opacité a été mesuré sur les surfaces du thème (fond, carte, popover). Le gris de troisième rang `subtle-foreground` est éclairci et n'est plus atténué ; le rouge des boutons destructifs est assombri ; les textes atténués ont un plancher (`primary/65`, `muted-foreground/75`, `foreground/60`) ; la bordure des champs, selects et cases à cocher passe par un nouveau token `input-border` à 3:1 sur le fond comme sur les cartes.
 - Intention : vérifier la conformité WCAG des couleurs, l'auteur soupçonnant des contrastes encore insuffisants après la refonte des tokens.
 - Constat de départ : les étiquettes des fiches (4,0:1), les textes d'exemple des champs (2,3:1), les indices et compteurs de formulaire, une vingtaine de textes en `muted-foreground/70` (4,1:1) et la bordure des champs (1,3:1, alors que le contour d'un champ doit atteindre 3:1) étaient sous le seuil. Une classe de couleur contenant des espaces n'était jamais appliquée.
 - Alternative écartée : éclaircir le token `border` partout. Seuls les champs ont besoin du contour à 3:1 ; les bordures des cartes, décoratives, gardent leur discrétion.
 - Effet : les textes lisibles atteignent 4,5:1 et les contours de champs 3:1. Les ornements, icônes décoratives, éléments désactivés et marques posées sur les couvertures factices gardent leur opacité (exemptés par WCAG).
-- Référence : `daf3c5c`, `fbfea66`, `c141c05`, `ba02003`, `930600a`.
+- Référence : `daf3c5c`, `fbfea66`, `c141c05`, `ba02003`, `81209db`, `930600a`.
 
 ### Activité publique, bibliothèque privée par défaut
 
