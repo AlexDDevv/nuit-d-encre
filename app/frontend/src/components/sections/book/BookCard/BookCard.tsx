@@ -1,7 +1,8 @@
-import { memo } from "react";
+import { memo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { activateOnKey, buildBookAriaLabel, cn, slugify } from "@/lib/utils";
 import { formatShortLabelMap } from "@/lib/filterMaps";
+import { bookCoverTransitionName } from "@/lib/coverTransition";
 import { interactiveCardShell } from "@/components/UI/cardShell";
 import IncompleteChip from "@/components/UI/IncompleteChip";
 import { BookCardProps } from "@/types/types";
@@ -27,7 +28,27 @@ function BookCard({ book, className, isInAuthorPage = false }: BookCardProps) {
         ? formatShortLabelMap[book.format]
         : undefined;
 
-    const openBook = () => navigate(bookPath);
+    const coverRef = useRef<HTMLDivElement>(null);
+
+    // La couverture ne reçoit son nom de transition qu'au clic : nommer toutes
+    // les cartes créerait des doublons, que le navigateur refuse.
+    const openBook = () => {
+        if (isCurrent || !coverRef.current) return navigate(bookPath);
+        coverRef.current.style.viewTransitionName = bookCoverTransitionName(
+            book.id,
+        );
+        navigate(bookPath, {
+            viewTransition: true,
+            state: {
+                cover: {
+                    id: book.id,
+                    title: book.title,
+                    author,
+                    coverUrl: book.coverUrl ?? null,
+                },
+            },
+        });
+    };
     const openAuthor = () => navigate(authorPath);
 
     const handleAuthorClick = (e: React.MouseEvent) => {
@@ -47,14 +68,20 @@ function BookCard({ book, className, isInAuthorPage = false }: BookCardProps) {
             onKeyDown={activateOnKey(openBook)}
             className={cn(interactiveCardShell, "aspect-2/3", className)}
         >
-            {/* couverture plein cadre */}
-            <BookCover
-                coverUrl={book.coverUrl}
-                title={book.title}
-                author={author}
-                className="bg-background absolute inset-0"
-                imgClassName="transition-transform duration-500 group-hover:scale-105"
-            />
+            {/* couverture plein cadre (arrondi intérieur repris pour la transition,
+                dont l'instantané ignore le découpage de la carte) */}
+            <div
+                ref={coverRef}
+                className="cover-transition absolute inset-0 overflow-hidden rounded-[10px]"
+            >
+                <BookCover
+                    coverUrl={book.coverUrl}
+                    title={book.title}
+                    author={author}
+                    className="bg-background absolute inset-0"
+                    imgClassName="transition-transform duration-500 group-hover:scale-105"
+                />
+            </div>
 
             {/* voile dégradé pour la lisibilité du texte */}
             <div className="cover-scrim pointer-events-none absolute inset-0" />

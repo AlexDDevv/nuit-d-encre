@@ -109,6 +109,14 @@ export type LayoutOptions = {
     value: LayoutOptionsValue;
 };
 
+/** Couverture transmise par une carte à la fiche, dans l'état de navigation. */
+export type BookCoverTransition = {
+    id: string;
+    title: string;
+    author: string;
+    coverUrl: string | null;
+};
+
 /* ──────────────────────────── Props de composants ──────────────────────────── */
 
 export type BookCardProps = {

@@ -68,6 +68,23 @@
     }
 }
 
+/* Transition couverture → fiche (View Transitions, cf. lib/coverTransition) :
+   la couverture voyage un peu plus lentement que le fondu du reste de la page. */
+.cover-transition {
+    view-transition-class: book-cover;
+}
+::view-transition-group(.book-cover) {
+    animation-duration: 0.45s;
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+
 /* Entrée / sortie des modales (voile + boîte) - pilotées par useModalTransition */
 @keyframes overlayIn {
     from {

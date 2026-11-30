@@ -1,4 +1,11 @@
+import { useLocation } from "react-router-dom";
 import { Skeleton } from "@/components/UI/skeleton/Skeleton";
+import BookCover from "@/components/sections/book/BookCover";
+import { ESTABLISHED_FRAME } from "@/components/sections/book/detail/establishedFrame";
+import {
+    bookCoverTransitionName,
+    readCoverTransition,
+} from "@/lib/coverTransition";
 
 const NOTICE_ROWS = [
     "w-1/4",
@@ -11,6 +18,10 @@ const NOTICE_ROWS = [
 ];
 
 export default function BookDetailsSkeleton() {
+    // Venu d'une carte : sa couverture est déjà connue, le squelette l'affiche
+    // à sa place définitive pour que la transition de vue ait une cible.
+    const cover = readCoverTransition(useLocation().state);
+
     return (
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-16">
             {/* retour */}
@@ -26,7 +37,27 @@ export default function BookDetailsSkeleton() {
             {/* héro */}
             <div className="grid gap-10 sm:gap-12 md:grid-cols-[300px_1fr] md:items-start">
                 <div className="md:pt-2">
-                    <Skeleton className="aspect-2/3 max-w-75 mx-auto w-full rounded-md" />
+                    {cover ? (
+                        <div className="max-w-75 mx-auto w-full">
+                            <div
+                                className={`cover-transition ${ESTABLISHED_FRAME}`}
+                                style={{
+                                    viewTransitionName: bookCoverTransitionName(
+                                        cover.id,
+                                    ),
+                                }}
+                            >
+                                <BookCover
+                                    coverUrl={cover.coverUrl}
+                                    title={cover.title}
+                                    author={cover.author}
+                                    className="bg-background absolute inset-0 rounded-md"
+                                />
+                            </div>
+                        </div>
+                    ) : (
+                        <Skeleton className="aspect-2/3 max-w-75 mx-auto w-full rounded-md" />
+                    )}
                 </div>
                 <div className="flex flex-col gap-6">
                     <div className="flex flex-col gap-3">

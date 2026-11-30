@@ -1,6 +1,8 @@
 import { FaFeatherPointed } from "react-icons/fa6";
 import { Book } from "@/types/types";
+import { bookCoverTransitionName } from "@/lib/coverTransition";
 import FallbackCover from "../FallbackCover";
+import { ESTABLISHED_FRAME } from "./establishedFrame";
 
 type AuthorIdentity = {
     id: string;
@@ -126,8 +128,11 @@ export default function EstablishedCover(props: EstablishedCoverProps) {
 
     return (
         <div className="max-w-75 relative mx-auto w-full">
-            {/* l'ouvrage - bordure pleine dorée */}
-            <div className="border-primary/85 aspect-2/3 shadow-cover relative overflow-hidden rounded-md border-2">
+            {/* l'ouvrage - bordure pleine dorée, cible de la transition depuis une carte */}
+            <div
+                className={`cover-transition ${ESTABLISHED_FRAME}`}
+                style={{ viewTransitionName: bookCoverTransitionName(book.id) }}
+            >
                 <div className="bg-background absolute inset-0 overflow-hidden rounded-md">
                     {book.coverUrl ? (
                         <img
