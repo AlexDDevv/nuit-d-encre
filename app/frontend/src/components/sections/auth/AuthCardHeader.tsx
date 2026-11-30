@@ -9,7 +9,7 @@ export default function AuthCardHeader({
     return (
         <div className="flex flex-col items-center text-center">
             <MoonMedallion size={64} ring />
-            <h1 className="font-title text-foreground mt-4 text-3xl font-black leading-none tracking-tight sm:text-4xl">
+            <h1 className="font-quote text-foreground mt-4 text-3xl font-medium leading-none tracking-tight sm:text-4xl">
                 Nuit d'Encre
             </h1>
             <p className="font-quote text-muted-foreground mt-2.5 max-w-[34ch] text-pretty text-base italic leading-snug">

@@ -238,7 +238,7 @@ export default function SealedAccessCard({
 
                 <h1
                     id={titleId}
-                    className="text-foreground font-title mt-2 text-2xl font-bold leading-tight"
+                    className="text-foreground font-quote mt-2 text-2xl font-medium leading-tight"
                 >
                     {title}
                 </h1>

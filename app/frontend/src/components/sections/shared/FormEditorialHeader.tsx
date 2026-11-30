@@ -23,7 +23,7 @@ export default function FormEditorialHeader({
             <span className="text-primary/70 tracking-ornament mt-4 flex items-center gap-2 font-mono text-xs font-medium uppercase">
                 <Icon size={13} /> {eyebrow}
             </span>
-            <h1 className="text-foreground font-title xs:text-3xl mt-3 text-2xl font-black leading-tight tracking-tight sm:text-4xl">
+            <h1 className="text-foreground font-quote xs:text-3xl mt-3 text-2xl font-medium leading-tight tracking-tight sm:text-4xl">
                 {title}
             </h1>
             <p className="text-muted-foreground font-quote mt-3 max-w-[52ch] text-pretty text-base italic leading-snug">

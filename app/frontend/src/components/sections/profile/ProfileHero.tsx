@@ -223,7 +223,7 @@ export default function ProfileHero({
                 <div className="@4xl:flex-row @4xl:items-end @4xl:justify-between @4xl:gap-6 @4xl:pl-40 @4xl:pt-4 @4xl:text-left flex flex-col items-center pt-16 text-center">
                     {/* Identité */}
                     <div className="@4xl:items-start flex min-w-0 flex-col items-center gap-3">
-                        <h1 className="text-foreground font-title @4xl:text-4xl text-2xl font-black leading-tight">
+                        <h1 className="text-foreground font-quote @4xl:text-4xl text-2xl font-medium leading-tight">
                             {user.userName}
                         </h1>
                         {since && (
