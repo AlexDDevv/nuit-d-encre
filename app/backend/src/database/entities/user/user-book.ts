@@ -20,12 +20,14 @@ import {
     Entity,
     Index,
     ManyToOne,
+    OneToMany,
     PrimaryGeneratedColumn,
     Unique,
     UpdateDateColumn,
 } from "typeorm";
 import { User } from "./user";
 import { Book } from "../book/book";
+import { ReadingSession } from "./reading-session";
 import { ReadingStatus } from "../../../types/types";
 
 /**
@@ -147,6 +149,18 @@ export class UserBook extends BaseEntity {
     @Field(() => String, { nullable: true })
     @Column({ type: "date", nullable: true })
     finishedAt?: string | null;
+
+    /**
+     * Numéro de la lecture en cours (1 pour la première, incrémenté à chaque
+     * relecture). Les séances de progression sont rattachées à ce numéro.
+     */
+    @Field(() => Int)
+    @Column({ type: "int", default: 1 })
+    readingNumber!: number;
+
+    /** Séances de progression (non exposées : passent par les resolvers). */
+    @OneToMany(() => ReadingSession, (session) => session.userBook)
+    sessions!: ReadingSession[];
 
     /**
      * Indicates whether this book is marked as a favorite

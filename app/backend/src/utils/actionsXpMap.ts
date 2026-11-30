@@ -14,4 +14,7 @@ export const ActionXPMap: Record<UserActionType, number> = {
     [UserActionType.AUTHOR_COMPLETED]: 50,
     // Montant réel calculé selon l'objectif (readingGoalXp), passé en `xp`.
     [UserActionType.READING_GOAL_REACHED]: 0,
+    [UserActionType.READING_DAY]: 5,
+    [UserActionType.READING_STREAK]: 50,
+    [UserActionType.READING_NOTE_SHARED]: 0,
 };

@@ -9,5 +9,7 @@ export const xpKeys = {
     author: (authorId: string) => `author:${authorId}`,
     helpfulVote: (reviewId: string, voterId: string) =>
         `review:${reviewId}:voter:${voterId}`,
+    readingDay: (day: string) => `reading-day:${day}`,
+    readingStreak: (day: string) => `reading-streak:${day}`,
     readingGoal: (year: number) => `reading-goal:${year}`,
 };
