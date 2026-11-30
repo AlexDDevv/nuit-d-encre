@@ -59,7 +59,7 @@ export default function Socle({
                         </span>
                     </span>
                 ) : (
-                    <span className="font-quote text-subtle-foreground/80 text-xs italic">
+                    <span className="font-quote text-subtle-foreground text-xs italic">
                         libre
                     </span>
                 )}

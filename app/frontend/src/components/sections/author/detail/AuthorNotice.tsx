@@ -6,7 +6,7 @@ import NoticePanel, {
     Missing,
 } from "@/components/sections/shared/Notice";
 
-const Dash = () => <span className="text-subtle-foreground/80">-</span>;
+const Dash = () => <span className="text-subtle-foreground">-</span>;
 
 /**
  * Notice monospace « Informations » de la fiche auteur (jumelle de la notice

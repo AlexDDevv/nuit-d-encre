@@ -91,8 +91,10 @@
     --color-foreground: hsl(43 59% 81%);
     --color-muted: hsl(20 12% 23%);
     --color-muted-foreground: hsl(20 12% 73%);
-    /* Texte de troisième rang : légendes mono, mentions de catalogue */
-    --color-subtle-foreground: hsl(20 12% 56%);
+    /* Texte de troisième rang : légendes mono, mentions de catalogue.
+       Plancher du texte lisible (>= 4,5:1 sur background et card) : ne pas
+       l'atténuer par opacité. */
+    --color-subtle-foreground: hsl(20 12% 60%);
     --color-popover: hsl(20 3% 16%);
     --color-popover-foreground: hsl(43 59% 91%);
     --color-card: hsl(20 3% 17%);
@@ -125,7 +127,7 @@
     --color-accent-foreground: hsl(20 3% 94%);
     /* Aplat des actions destructrices (bouton plein, texte blanc). Pour un
        message d'erreur en texte, utiliser --color-error, lisible sur sombre. */
-    --color-destructive: hsl(3 84% 51%);
+    --color-destructive: hsl(3 84% 48%);
     --color-destructive-foreground: hsl(0 0% 100%);
 
     /* ── États : tout ce qui informe (bannières, toasts, badges, messages) ──
