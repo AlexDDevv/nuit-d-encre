@@ -9,7 +9,7 @@ import ImportCard from "@/components/sections/book/search/ImportCard";
 import SearchSectionHeading from "@/components/sections/book/search/SearchSectionHeading";
 
 const GRID =
-    "grid grid-cols-2 gap-5 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 xl:grid-cols-5";
+    "stagger-in grid grid-cols-2 gap-5 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 xl:grid-cols-5";
 
 /** Adapte un résultat DB (plat) vers la forme attendue par la carte d'accueil. */
 function toBookCardData(result: BookSearchResult): BookCardData {

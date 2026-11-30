@@ -277,6 +277,13 @@
             animation-play-state: running;
         }
     }
+    /* Sans survol, seul l'avatar du lecteur connecté tourne dans une liste
+       (sa ligne porte aria-current) : il s'y repère d'un coup d'œil. */
+    @media (hover: none) {
+        [aria-current="true"] .glass-avatar--hover-spin .glass-avatar__sheen {
+            animation-play-state: running;
+        }
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

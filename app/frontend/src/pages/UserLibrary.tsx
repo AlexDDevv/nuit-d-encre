@@ -288,7 +288,7 @@ export default function UserLibrary() {
                     ))}
                 </div>
             ) : layout === "grid" ? (
-                <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 xl:grid-cols-5">
+                <div className="stagger-in grid grid-cols-2 gap-5 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 xl:grid-cols-5">
                     {userBooks.map((userBook: BookCardLibraryProps) => (
                         <LibraryGridCard
                             key={userBook.id}
@@ -311,7 +311,7 @@ export default function UserLibrary() {
                     ))}
                 </div>
             ) : (
-                <div className="flex flex-col gap-3">
+                <div className="stagger-in flex flex-col gap-3">
                     {userBooks.map((userBook: BookCardLibraryProps) => (
                         <LibraryListRow
                             key={userBook.id}

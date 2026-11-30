@@ -13,6 +13,61 @@
     }
 }
 
+/* Entrée en cascade d'une liste de cartes : chaque enfant direct apparaît avec un
+   décalage, plafonné au 12e pour qu'une longue liste n'attende pas. Remplissage
+   `backwards` seulement : après l'animation, la carte retrouve ses propres
+   transformations (agrandissement au survol, enfoncement à l'appui). Les clés
+   stables évitent de rejouer l'entrée quand Apollo rafraîchit la liste. */
+@keyframes staggerIn {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    .stagger-in > * {
+        animation: staggerIn 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+        animation-delay: calc(var(--stagger-step, 11) * 45ms);
+    }
+    .stagger-in > :nth-child(1) {
+        --stagger-step: 0;
+    }
+    .stagger-in > :nth-child(2) {
+        --stagger-step: 1;
+    }
+    .stagger-in > :nth-child(3) {
+        --stagger-step: 2;
+    }
+    .stagger-in > :nth-child(4) {
+        --stagger-step: 3;
+    }
+    .stagger-in > :nth-child(5) {
+        --stagger-step: 4;
+    }
+    .stagger-in > :nth-child(6) {
+        --stagger-step: 5;
+    }
+    .stagger-in > :nth-child(7) {
+        --stagger-step: 6;
+    }
+    .stagger-in > :nth-child(8) {
+        --stagger-step: 7;
+    }
+    .stagger-in > :nth-child(9) {
+        --stagger-step: 8;
+    }
+    .stagger-in > :nth-child(10) {
+        --stagger-step: 9;
+    }
+    .stagger-in > :nth-child(11) {
+        --stagger-step: 10;
+    }
+}
+
 /* Entrée / sortie des modales (voile + boîte) - pilotées par useModalTransition */
 @keyframes overlayIn {
     from {

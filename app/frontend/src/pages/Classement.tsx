@@ -169,7 +169,7 @@ export default function Classement() {
                             </div>
                             <ol
                                 aria-label="Classement à partir de la 4e place"
-                                className="m-0 flex list-none flex-col gap-2 p-0"
+                                className="stagger-in m-0 flex list-none flex-col gap-2 p-0"
                             >
                                 {shownRows.map((entry) => (
                                     <LeaderboardRow

@@ -69,7 +69,7 @@ export default function Authors() {
                         </p>
                     </div>
                 ) : (
-                    <div className="grid w-full grid-cols-[repeat(auto-fit,14rem)] justify-center gap-10">
+                    <div className="stagger-in grid w-full grid-cols-[repeat(auto-fit,14rem)] justify-center gap-10">
                         {authors.map((author: AuthorCardProps) => (
                             <AuthorCard
                                 key={author.id}
