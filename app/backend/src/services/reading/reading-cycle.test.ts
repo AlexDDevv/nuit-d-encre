@@ -52,6 +52,19 @@ describe("applyStatusTransition", () => {
         expect(ub.finishedAt).toBeNull();
     });
 
+    it("traite « lu » le jour même puis en cours comme une correction, pas une relecture", () => {
+        const ub = makeUserBook(TODAY);
+        applyStatusTransition(
+            ub,
+            ReadingStatus.READ,
+            ReadingStatus.READING,
+            TODAY,
+        );
+        expect(ub.readingNumber).toBe(1);
+        expect(ub.startedAt).toBe("2026-01-02");
+        expect(ub.finishedAt).toBeNull();
+    });
+
     it("ne change rien quand une relecture abandonnée est reprise", () => {
         const ub = makeUserBook("2026-03-01");
         ub.readingNumber = 2;

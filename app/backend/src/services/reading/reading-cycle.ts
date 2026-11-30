@@ -6,8 +6,9 @@ import { ReadingStatus } from "../../types/types";
  * sur la lecture en cours. Seule la sortie de « lu » compte :
  * - vers « en cours » ou « à lire » : une relecture s'ouvre (`readingNumber + 1`),
  *   la date de fin de la lecture précédente est conservée ;
- * - vers « en pause » ou « abandonné » : le statut « lu » était une erreur,
- *   la date de fin est effacée et le numéro de lecture ne change pas.
+ * - vers « en pause » ou « abandonné », ou vers n'importe quel statut quand la
+ *   date de fin est celle du jour : le statut « lu » était une erreur, la date
+ *   de fin est effacée, le numéro et la date de début ne changent pas.
  * Une relecture abandonnée puis reprise reste la même lecture.
  */
 export function applyStatusTransition(
@@ -18,7 +19,13 @@ export function applyStatusTransition(
 ): void {
     if (from === to || from !== ReadingStatus.READ) return;
 
-    if (to === ReadingStatus.READING || to === ReadingStatus.TO_READ) {
+    // Livre marqué « lu » le jour même : on annule une erreur de statut.
+    const isSameDayCorrection = userBook.finishedAt === today;
+
+    if (
+        (to === ReadingStatus.READING || to === ReadingStatus.TO_READ) &&
+        !isSameDayCorrection
+    ) {
         userBook.readingNumber += 1;
         userBook.startedAt = to === ReadingStatus.READING ? today : null;
     } else {
