@@ -42,7 +42,7 @@ export default function RatingStars({
                         className={cn(
                             sizeClasses[size],
                             isFilled
-                                ? "fill-yellow-400 text-yellow-400"
+                                ? "fill-primary text-primary"
                                 : "text-muted-foreground",
                         )}
                     />
