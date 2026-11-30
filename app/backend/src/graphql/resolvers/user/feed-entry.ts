@@ -29,6 +29,10 @@ export class FeedEntry {
     @Field(() => String, { nullable: true })
     targetId?: string | null;
 
+    /** Texte d'une note de lecture partagée (type READING_NOTE_SHARED seulement). */
+    @Field(() => String, { nullable: true })
+    note?: string | null;
+
     @Field()
     createdAt!: Date;
 

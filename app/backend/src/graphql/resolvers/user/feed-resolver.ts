@@ -1,7 +1,9 @@
+import { In } from "typeorm";
 import { Arg, Authorized, Ctx, Int, Query, Resolver } from "type-graphql";
 import { UserActions } from "../../../database/entities/user/user-actions";
 import { UserFollow } from "../../../database/entities/user/user-follow";
-import { Context } from "../../../types/types";
+import { ReadingSession } from "../../../database/entities/user/reading-session";
+import { Context, UserActionType } from "../../../types/types";
 import { FeedEntry } from "./feed-entry";
 import { onlyVisibleActions } from "../../../utils/visibility";
 import { requireUser } from "../../../utils/current-user";
@@ -21,6 +23,40 @@ export function toFeedEntry(action: UserActions): FeedEntry {
             level: action.user.level,
         },
     };
+}
+
+/**
+ * Pose le texte des notes partagées en une requête. Une entrée dont la session
+ * a disparu, n'est plus partagée ou n'a pas de texte est retirée : le fil ne
+ * montre jamais une note retirée (la page peut donc compter moins de `limit`).
+ */
+export async function attachSharedNotes(
+    entries: FeedEntry[],
+): Promise<FeedEntry[]> {
+    const ids = entries
+        .filter(
+            (entry) =>
+                entry.type === UserActionType.READING_NOTE_SHARED &&
+                entry.targetId,
+        )
+        .map((entry) => entry.targetId as string);
+    if (ids.length === 0) return entries;
+
+    const sessions = await ReadingSession.find({
+        where: { id: In(ids) },
+        select: { id: true, note: true, isShared: true },
+    });
+    const notes = new Map(
+        sessions
+            .filter((session) => session.isShared && session.note)
+            .map((session) => [session.id, session.note as string]),
+    );
+
+    return entries.flatMap((entry) => {
+        if (entry.type !== UserActionType.READING_NOTE_SHARED) return [entry];
+        const note = entry.targetId ? notes.get(entry.targetId) : undefined;
+        return note ? [{ ...entry, note }] : [];
+    });
 }
 
 @Resolver()
@@ -53,7 +89,7 @@ export class FeedResolver {
             "action",
             "user",
         ).getMany();
-        return actions.map(toFeedEntry);
+        return attachSharedNotes(actions.map(toFeedEntry));
     }
 
     /** Activité de tous les lecteurs (découverte), mêmes règles de visibilité. */
@@ -76,6 +112,6 @@ export class FeedResolver {
             "action",
             "user",
         ).getMany();
-        return actions.map(toFeedEntry);
+        return attachSharedNotes(actions.map(toFeedEntry));
     }
 }
