@@ -27,7 +27,9 @@ import { Category } from "../../../database/entities/category/category";
 import { UpdateBookInput } from "../../inputs/update/book/update-book-input";
 import { BooksResult } from "../../../database/filteredResults/books/books-result";
 import { BooksQueryInput } from "../../queries/books/books-query-input";
-import { Brackets } from "typeorm";
+import { Brackets, In } from "typeorm";
+import { ReadingSession } from "../../../database/entities/user/reading-session";
+import { UserActions } from "../../../database/entities/user/user-actions";
 import { dataSource } from "../../../database/config/datasource";
 import { clampPagination } from "../../../utils/pagination";
 import { isOwnerOrAdmin } from "../../../utils/authorizations";
@@ -395,6 +397,17 @@ export class BooksResolver {
                 403,
                 "ForbiddenError",
             );
+        }
+
+        const sessions = await ReadingSession.find({
+            where: { userBook: { book: { id } } },
+            select: { id: true },
+        });
+        if (sessions.length > 0) {
+            await UserActions.delete({
+                type: UserActionType.READING_NOTE_SHARED,
+                targetId: In(sessions.map((s) => s.id)),
+            });
         }
 
         await book.remove();

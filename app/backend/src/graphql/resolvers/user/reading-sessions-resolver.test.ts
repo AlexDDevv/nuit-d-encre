@@ -280,6 +280,21 @@ describe("ReadingSessionsResolver", () => {
             expect(action.xp).toBe(0);
             expect(action.metadata).not.toContain("secret");
         });
+
+        it("ne crée pas d'action de fil pour une note faite d'espaces", async () => {
+            jest.spyOn(UserBook, "findOne").mockResolvedValue(
+                makeUserBook(owner, ReadingStatus.READING, 300),
+            );
+            jest.spyOn(ReadingSession, "findOne").mockResolvedValue(null);
+
+            const session = await resolver.addReadingSession(
+                { userBookId: "ub-1", page: 40, note: "   ", isShared: true },
+                makeContext(owner),
+            );
+
+            expect(session.note).toBeNull();
+            expect(actionSave).not.toHaveBeenCalled();
+        });
     });
 
     // Risque : une note dépubliée reste visible dans le fil d'activité.

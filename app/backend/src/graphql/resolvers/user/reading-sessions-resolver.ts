@@ -115,7 +115,7 @@ export class ReadingSessionsResolver {
         session.readingNumber = userBook.readingNumber;
         session.page = data.page;
         session.readOn = readOn;
-        session.note = data.note || null;
+        session.note = data.note?.trim() || null;
         session.isShared = data.isShared ?? false;
         await session.save();
 
@@ -148,13 +148,13 @@ export class ReadingSessionsResolver {
         }
         const { book } = session.userBook;
 
-        if (data.page !== undefined) {
+        if (data.page != null) {
             assertPageWithinBook(data.page, book.pageCount);
             session.page = data.page;
         }
-        if (data.readOn !== undefined) session.readOn = data.readOn;
-        if (data.note !== undefined) session.note = data.note || null;
-        if (data.isShared !== undefined) session.isShared = data.isShared;
+        if (data.readOn != null) session.readOn = data.readOn;
+        if (data.note !== undefined) session.note = data.note?.trim() || null;
+        if (data.isShared != null) session.isShared = data.isShared;
         await session.save();
 
         const progressed =

@@ -1,4 +1,7 @@
 import { Book } from "../../../database/entities/book/book";
+import { ReadingSession } from "../../../database/entities/user/reading-session";
+import { UserActions } from "../../../database/entities/user/user-actions";
+import { In } from "typeorm";
 import { Category } from "../../../database/entities/category/category";
 import { grantXpService } from "../../../services/grind/grant-xp-service";
 import {
@@ -122,9 +125,28 @@ describe("BooksResolver", () => {
         ])("autorise la suppression par %s", async (_label, user) => {
             jest.spyOn(Book, "findOne").mockResolvedValue(makeBook());
 
+            jest.spyOn(ReadingSession, "find").mockResolvedValue([]);
+
             await resolver.deleteBook("book-1", makeContext(user));
 
             expect(Book.prototype.remove).toHaveBeenCalledTimes(1);
+        });
+
+        it("supprime les actions de note partagée des séances du livre", async () => {
+            jest.spyOn(Book, "findOne").mockResolvedValue(makeBook());
+            jest.spyOn(ReadingSession, "find").mockResolvedValue([
+                { id: "s-1" } as ReadingSession,
+            ]);
+            const del = jest
+                .spyOn(UserActions, "delete")
+                .mockResolvedValue({ raw: [], affected: 1 });
+
+            await resolver.deleteBook("book-1", makeContext(owner));
+
+            expect(del).toHaveBeenCalledWith({
+                type: UserActionType.READING_NOTE_SHARED,
+                targetId: In(["s-1"]),
+            });
         });
     });
 });
