@@ -270,9 +270,12 @@
     .glass-avatar--hover-spin .glass-avatar__sheen {
         animation-play-state: paused;
     }
-    .glass-avatar--hover-spin:hover .glass-avatar__sheen,
-    :is(li, tr, a):hover .glass-avatar--hover-spin .glass-avatar__sheen {
-        animation-play-state: running;
+    /* Sous (hover: hover) : sur écran tactile, un tap laisserait le :hover collé. */
+    @media (hover: hover) {
+        .glass-avatar--hover-spin:hover .glass-avatar__sheen,
+        :is(li, tr, a):hover .glass-avatar--hover-spin .glass-avatar__sheen {
+            animation-play-state: running;
+        }
     }
 }
 

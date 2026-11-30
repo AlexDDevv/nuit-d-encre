@@ -87,8 +87,8 @@ function AuthorCard({
                     </p>
                 )}
 
-                {/* méta, biographie et liens révélés au survol / focus */}
-                <div className="grid grid-rows-[0fr] opacity-0 transition-all duration-300 group-hover:grid-rows-[1fr] group-hover:opacity-100 group-focus-visible:grid-rows-[1fr] group-focus-visible:opacity-100 max-sm:grid-rows-[1fr] max-sm:opacity-100">
+                {/* méta, biographie et liens révélés au survol / focus, affichés d'office sans survol */}
+                <div className="touch:grid-rows-[1fr] touch:opacity-100 grid grid-rows-[0fr] opacity-0 transition-all duration-300 group-hover:grid-rows-[1fr] group-hover:opacity-100 group-focus-visible:grid-rows-[1fr] group-focus-visible:opacity-100">
                     <div className="overflow-hidden">
                         <div className="flex flex-col gap-1.5 pt-1.5">
                             <p className="text-foreground/60 font-body text-xxs flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-none">

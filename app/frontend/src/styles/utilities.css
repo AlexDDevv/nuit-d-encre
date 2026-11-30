@@ -1,3 +1,9 @@
+/* Écran tactile (pas de survol) : complément de `hover:`, que Tailwind 4 réserve
+   déjà aux appareils qui survolent. Sert à montrer d'office ce que le survol révèle
+   et à donner un retour à l'appui. Basé sur la capacité, pas sur la largeur :
+   une tablette tactile en profite, une fenêtre de bureau étroite non. */
+@custom-variant touch (@media (hover: none));
+
 /* Titre doré (profil, classement) */
 @utility text-gradient-gold {
     color: hsl(43 62% 84%);

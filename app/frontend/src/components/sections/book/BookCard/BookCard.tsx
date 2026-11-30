@@ -92,15 +92,18 @@ function BookCard({ book, className, isInAuthorPage = false }: BookCardProps) {
                     </span>
                 )}
 
-                {/* méta + note révélées au survol / focus */}
-                <div className="grid grid-rows-[0fr] opacity-0 transition-all duration-300 group-focus-within:grid-rows-[1fr] group-focus-within:opacity-100 group-hover:grid-rows-[1fr] group-hover:opacity-100">
+                {/* méta + note révélées au survol / focus ; sans survol, la
+                    note seule est affichée d'office (la méta reste à la fiche) */}
+                <div className="touch:grid-rows-[1fr] touch:opacity-100 grid grid-rows-[0fr] opacity-0 transition-all duration-300 group-focus-within:grid-rows-[1fr] group-focus-within:opacity-100 group-hover:grid-rows-[1fr] group-hover:opacity-100">
                     <div className="overflow-hidden">
                         <div className="flex flex-col gap-1.5 pt-1.5">
-                            <BookCardMeta
-                                category={book.category?.name}
-                                year={book.publishedYear}
-                                format={formatLabel}
-                            />
+                            <div className="touch:hidden empty:hidden">
+                                <BookCardMeta
+                                    category={book.category?.name}
+                                    year={book.publishedYear}
+                                    format={formatLabel}
+                                />
+                            </div>
                             <BookCardRating
                                 averageRating={book.averageRating}
                                 reviewCount={book.reviewCount}

@@ -1,5 +1,6 @@
 import { FaStar, FaCrown, FaCheck } from "react-icons/fa6";
 import { cn } from "@/lib/utils";
+import { pressFeedback } from "@/components/UI/cardShell";
 import { Rank, Slot, PLACE_LABEL } from "./podium";
 
 const ORDINAL: Record<Rank, string> = { 1: "ʳᵉ", 2: "ᵉ", 3: "ᵉ" };
@@ -78,6 +79,7 @@ export default function Socle({
                 }`}
                 className={cn(
                     "focus-visible:ring-primary focus-visible:ring-offset-popover group relative flex w-full cursor-pointer flex-col items-center justify-start gap-2 overflow-hidden rounded-t-xl border-2 pt-4 transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+                    pressFeedback,
                     HEIGHT[rank],
                     selected
                         ? cn(

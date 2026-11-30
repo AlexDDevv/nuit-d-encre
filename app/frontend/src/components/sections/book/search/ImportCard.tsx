@@ -74,9 +74,9 @@ export default function ImportCard({ result }: ImportCardProps) {
                         {author}
                     </p>
                 )}
-                {/* méta révélée au survol / focus */}
+                {/* méta révélée au survol / focus, affichée d'office sans survol */}
                 {result.year != null && (
-                    <div className="grid grid-rows-[0fr] opacity-0 transition-all duration-300 group-focus-within:grid-rows-[1fr] group-focus-within:opacity-100 group-hover:grid-rows-[1fr] group-hover:opacity-100">
+                    <div className="touch:grid-rows-[1fr] touch:opacity-100 grid grid-rows-[0fr] opacity-0 transition-all duration-300 group-focus-within:grid-rows-[1fr] group-focus-within:opacity-100 group-hover:grid-rows-[1fr] group-hover:opacity-100">
                         <div className="overflow-hidden">
                             <p className="text-foreground/60 font-body pt-1.5 text-xs">
                                 {result.year}

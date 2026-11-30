@@ -15,7 +15,8 @@ import {
     SET_FAVORITE_BOOK,
     REMOVE_FAVORITE_BOOK,
 } from "@/graphql/user/profile";
-import { slugify } from "@/lib/utils";
+import { cn, slugify } from "@/lib/utils";
+import { pressFeedback } from "@/components/UI/cardShell";
 import { UserBook } from "@/types/types";
 import { SectionHeading } from "./ProfileUI";
 import FavoriteBookPicker from "./FavoriteBookPicker";
@@ -34,7 +35,10 @@ function Cover({ fav, rank }: { fav: UserBook; rank: number }) {
     return (
         <Link
             to={`/books/${fav.book.id}-${slugify(fav.book.title)}`}
-            className="group/cover border-border hover:border-primary/50 aspect-2/3 relative block w-full overflow-hidden rounded-lg border-2 shadow-[0_10px_30px_-12px_hsl(0_0%_0%/0.8)] transition-all duration-200"
+            className={cn(
+                "group/cover border-border hover:border-primary/50 aspect-2/3 relative block w-full overflow-hidden rounded-lg border-2 shadow-[0_10px_30px_-12px_hsl(0_0%_0%/0.8)] transition-all duration-200",
+                pressFeedback,
+            )}
         >
             <BookCover
                 coverUrl={fav.book.coverUrl}

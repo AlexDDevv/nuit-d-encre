@@ -130,8 +130,8 @@ function PodiumStep({ entry, isViewer, place }: PodiumStepProps) {
 
                 <div className="flex flex-col items-center gap-1.5 self-center [grid-area:stack]">
                     {identity}
-                    {/* le reste révélé au survol / focus */}
-                    <div className="grid w-full grid-rows-[0fr] opacity-0 transition-all duration-300 group-focus-within:grid-rows-[1fr] group-focus-within:opacity-100 group-hover:grid-rows-[1fr] group-hover:opacity-100">
+                    {/* le reste révélé au survol / focus, affiché d'office sans survol */}
+                    <div className="touch:grid-rows-[1fr] touch:opacity-100 grid w-full grid-rows-[0fr] opacity-0 transition-all duration-300 group-focus-within:grid-rows-[1fr] group-focus-within:opacity-100 group-hover:grid-rows-[1fr] group-hover:opacity-100">
                         <div className="overflow-hidden">{details}</div>
                     </div>
                 </div>

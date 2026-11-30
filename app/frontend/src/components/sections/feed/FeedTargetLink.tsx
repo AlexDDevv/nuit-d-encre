@@ -1,5 +1,7 @@
 import { Link } from "react-router-dom";
 import { LuBookMarked, LuChevronRight } from "react-icons/lu";
+import { cn } from "@/lib/utils";
+import { pressFeedback } from "@/components/UI/cardShell";
 import { feedTarget } from "./feedTargetHref";
 import { FeedTargetLinkProps } from "@/types/types";
 
@@ -14,7 +16,10 @@ export default function FeedTargetLink({ entry }: FeedTargetLinkProps) {
     return (
         <Link
             to={target.href}
-            className="group/target border-border bg-popover/60 focus-visible:ring-primary/70 hover:border-primary/60 mt-2 inline-flex max-w-full items-center gap-2.5 rounded-lg border-2 py-1.5 pl-1.5 pr-2.5 transition-all duration-200 hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2"
+            className={cn(
+                "group/target border-border bg-popover/60 focus-visible:ring-primary/70 hover:border-primary/60 mt-2 inline-flex max-w-full items-center gap-2.5 rounded-lg border-2 py-1.5 pl-1.5 pr-2.5 transition-all duration-200 hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2",
+                pressFeedback,
+            )}
         >
             {target.kind === "book" ? (
                 <span
