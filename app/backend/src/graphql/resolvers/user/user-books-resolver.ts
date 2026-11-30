@@ -19,10 +19,13 @@ import {
     Arg,
     Authorized,
     Ctx,
+    FieldResolver,
     ID,
+    Int,
     Mutation,
     Query,
     Resolver,
+    Root,
 } from "type-graphql";
 import { AppError } from "../../../middlewares/error-handler";
 import { Context, ReadingStatus, UserActionType } from "../../../types/types";
@@ -526,5 +529,23 @@ export class UserBooksResolver {
         userBook.id = id;
 
         return userBook;
+    }
+
+    /** Page de la dernière session de la lecture en cours (null sans session). */
+    @FieldResolver(() => Int, { nullable: true })
+    currentPage(
+        @Root() userBook: UserBook,
+        @Ctx() context: Context,
+    ): Promise<number | null> {
+        return context.loaders.currentPage.load(userBook.id);
+    }
+
+    /** Nombre de notes de lecture ; null pour tout autre que le propriétaire. */
+    @FieldResolver(() => Int, { nullable: true })
+    noteCount(
+        @Root() userBook: UserBook,
+        @Ctx() context: Context,
+    ): Promise<number | null> {
+        return context.loaders.noteCount.load(userBook.id);
     }
 }

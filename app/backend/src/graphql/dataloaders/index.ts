@@ -23,6 +23,10 @@ import {
     libraryBookIds,
 } from "./user-book-flag-loaders";
 import {
+    batchCurrentPage,
+    makeNoteCountBatch,
+} from "./reading-session-loaders";
+import {
     batchFollowerCount,
     batchFollowingCount,
     makeIsFollowedByMeBatch,
@@ -43,6 +47,8 @@ export type Loaders = {
     reviewVoteCounts: DataLoader<string, ReviewVoteCounts>;
     myReview: DataLoader<string, BookReview | null>;
     myUserBook: DataLoader<string, UserBook | null>;
+    currentPage: DataLoader<string, number | null>;
+    noteCount: DataLoader<string, number | null>;
 };
 
 /**
@@ -74,5 +80,7 @@ export function createLoaders(getUser: () => Promise<User | null>): Loaders {
         reviewVoteCounts: new DataLoader((ids) => batchReviewVoteCounts(ids)),
         myReview: new DataLoader(makeMyReviewBatch(getUser)),
         myUserBook: new DataLoader(makeMyUserBookBatch(getUser)),
+        currentPage: new DataLoader((ids) => batchCurrentPage(ids)),
+        noteCount: new DataLoader(makeNoteCountBatch(getUser)),
     };
 }
