@@ -108,6 +108,8 @@ export const UPDATE_USER_BOOK = gql`
             }
             status
             finishedAt
+            readingNumber
+            currentPage
         }
     }
 `;

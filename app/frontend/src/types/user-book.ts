@@ -19,7 +19,7 @@ export interface UserBook {
     /** Page atteinte à la dernière séance de la lecture en cours. */
     currentPage?: number | null;
     /** Nombre de notes du carnet. */
-    noteCount?: number;
+    noteCount?: number | null;
     isFavorite: boolean;
     favoriteRank: number | null;
     createdAt: string;

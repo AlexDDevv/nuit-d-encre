@@ -49,7 +49,7 @@ const XP_VERB: Record<UserActionType, string> = {
     BOOK_COMPLETED: "a complété",
     AUTHOR_COMPLETED: "a complété l'auteur",
     READING_GOAL_REACHED: "a atteint son défi de lecture",
-    READING_DAY: "a lu aujourd'hui",
+    READING_DAY: "a avancé dans sa lecture",
     READING_STREAK: "a tenu une série de lecture",
     READING_NOTE_SHARED: "a partagé une note sur",
 };
