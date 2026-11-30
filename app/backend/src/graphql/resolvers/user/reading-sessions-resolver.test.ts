@@ -82,7 +82,7 @@ describe("ReadingSessionsResolver", () => {
                     { userBookId: "ub-1", page: 10 },
                     makeContext(null),
                 ),
-            ).rejects.toBeDefined();
+            ).rejects.toMatchObject({ statusCode: 401 });
         });
 
         it("renvoie 404 à un non-propriétaire (le where porte sur le propriétaire)", async () => {
@@ -327,7 +327,9 @@ describe("ReadingSessionsResolver", () => {
         });
 
         it("renvoie 404 pour la session d'un autre", async () => {
-            jest.spyOn(ReadingSession, "findOne").mockResolvedValue(null);
+            const find = jest
+                .spyOn(ReadingSession, "findOne")
+                .mockResolvedValue(null);
 
             await expect(
                 resolver.updateReadingSession(
@@ -335,6 +337,9 @@ describe("ReadingSessionsResolver", () => {
                     makeContext(stranger),
                 ),
             ).rejects.toMatchObject({ statusCode: 404 });
+            expect(find.mock.calls[0][0]).toMatchObject({
+                where: { userBook: { user: { id: "stranger" } } },
+            });
         });
     });
 
@@ -352,11 +357,16 @@ describe("ReadingSessionsResolver", () => {
         });
 
         it("renvoie 404 pour la session d'un autre", async () => {
-            jest.spyOn(ReadingSession, "findOne").mockResolvedValue(null);
+            const find = jest
+                .spyOn(ReadingSession, "findOne")
+                .mockResolvedValue(null);
 
             await expect(
                 resolver.deleteReadingSession("s-1", makeContext(stranger)),
             ).rejects.toMatchObject({ statusCode: 404 });
+            expect(find.mock.calls[0][0]).toMatchObject({
+                where: { userBook: { user: { id: "stranger" } } },
+            });
         });
     });
 });
