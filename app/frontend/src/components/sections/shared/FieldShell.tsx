@@ -17,7 +17,7 @@ export function CharCounter({ value, max }: { value: number; max: number }) {
                     ? "text-error"
                     : near
                       ? "text-warning"
-                      : "text-muted-foreground/55",
+                      : "text-muted-foreground/75",
             )}
         >
             {value.toLocaleString("fr-FR")} / {max.toLocaleString("fr-FR")}
@@ -64,7 +64,7 @@ export default function FieldShell({
                     className="text-primary/65 text-xxs tracking-caps font-mono font-medium uppercase"
                 >
                     {label}
-                    {required && <span className="text-primary/40"> *</span>}
+                    {required && <span className="text-primary/65"> *</span>}
                 </label>
                 {counter && (
                     <CharCounter value={counter.value} max={counter.max} />
@@ -97,7 +97,7 @@ export default function FieldShell({
                     {success}
                 </span>
             ) : hint ? (
-                <span className="text-muted-foreground/65 font-quote text-xs italic">
+                <span className="text-muted-foreground/75 font-quote text-xs italic">
                     {hint}
                 </span>
             ) : null}

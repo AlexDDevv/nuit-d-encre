@@ -4,7 +4,7 @@ import { PASSWORD_RULES, passwordScore } from "@/lib/password";
 import { PasswordStrengthMeterProps } from "@/types/types";
 
 const TIERS = [
-    { at: 0, label: "Trop faible", tone: "text-muted-foreground/60" },
+    { at: 0, label: "Trop faible", tone: "text-muted-foreground/75" },
     { at: 2, label: "Faible", tone: "text-error" },
     { at: 3, label: "Correct", tone: "text-warning" },
     { at: 4, label: "Solide", tone: "text-primary" },
@@ -45,7 +45,7 @@ export default function PasswordStrengthMeter({
                 <span
                     className={cn(
                         "text-xxs tracking-label min-w-[68px] text-right font-mono font-semibold uppercase",
-                        empty ? "text-muted-foreground/45" : tier.tone,
+                        empty ? "text-muted-foreground/75" : tier.tone,
                     )}
                 >
                     {empty ? "-" : tier.label}
@@ -70,7 +70,7 @@ export default function PasswordStrengthMeter({
                                         "grid h-[18px] w-[18px] shrink-0 place-items-center rounded-full border transition-all duration-200",
                                         ok
                                             ? "border-success/70 bg-success/15 text-success"
-                                            : "border-border text-muted-foreground/45",
+                                            : "border-border text-muted-foreground/65",
                                     )}
                                 >
                                     {ok ? (

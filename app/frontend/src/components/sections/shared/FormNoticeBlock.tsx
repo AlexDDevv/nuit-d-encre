@@ -30,7 +30,7 @@ export default function FormNoticeBlock({
                     </span>{" "}
                     Notice technique
                 </span>
-                <span className="text-muted-foreground/55 text-xxs tracking-label font-mono">
+                <span className="text-muted-foreground/75 text-xxs tracking-label font-mono">
                     {refLabel} {refValue}
                 </span>
             </div>

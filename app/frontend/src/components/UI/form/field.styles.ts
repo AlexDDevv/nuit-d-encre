@@ -7,7 +7,7 @@ import { cva } from "class-variance-authority";
  * Input et Textarea ; à utiliser tel quel sur un <input>/<textarea> natif.
  */
 export const fieldVariants = cva(
-    "flex w-full rounded-lg border-2 bg-popover/70 px-3 py-2 text-sm text-foreground ring-offset-input transition-all duration-200 placeholder:not-italic placeholder:text-muted-foreground/45 placeholder:opacity-85 focus-visible:bg-popover focus-visible:outline-none focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-50",
+    "flex w-full rounded-lg border-2 bg-popover/70 px-3 py-2 text-sm text-foreground ring-offset-input transition-all duration-200 placeholder:not-italic placeholder:text-muted-foreground/75 focus-visible:bg-popover focus-visible:outline-none focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-50",
     {
         variants: {
             kind: {
@@ -30,4 +30,4 @@ export const fieldVariants = cva(
 
 /** Déclencheur de Select (Radix) aligné sur les champs ; l'erreur est posée par TypeSelect. */
 export const selectTriggerClass =
-    "h-10 rounded-lg border-2 border-border bg-popover/70 pr-3.5 text-sm text-foreground transition-all duration-200 hover:border-primary/40 focus:border-primary focus:ring-0 focus:shadow-focus-halo data-placeholder:text-muted-foreground/45 data-[state=open]:border-primary data-[state=open]:shadow-focus-halo";
+    "h-10 rounded-lg border-2 border-border bg-popover/70 pr-3.5 text-sm text-foreground transition-all duration-200 hover:border-primary/40 focus:border-primary focus:ring-0 focus:shadow-focus-halo data-placeholder:text-muted-foreground/75 data-[state=open]:border-primary data-[state=open]:shadow-focus-halo";

@@ -29,7 +29,7 @@ export default function FieldGroupHeader({
                 />
             </div>
             {hint && (
-                <p className="text-muted-foreground/65 font-quote text-xs italic leading-snug">
+                <p className="text-muted-foreground/75 font-quote text-xs italic leading-snug">
                     {hint}
                 </p>
             )}
