@@ -59,6 +59,11 @@ describe("exportUserData", () => {
 
         const parsed = JSON.parse(await exportUserData("u1"));
 
+        expect(ReadingSession.find).toHaveBeenCalledWith(
+            expect.objectContaining({
+                where: { userBook: { user: { id: "u1" } } },
+            }),
+        );
         expect(parsed.carnetDeLecture).toEqual([
             {
                 livre: "Dune",

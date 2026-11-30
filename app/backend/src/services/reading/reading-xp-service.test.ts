@@ -2,7 +2,7 @@ import { UserActions } from "../../database/entities/user/user-actions";
 import { grantXpService } from "../grind/grant-xp-service";
 import { makeUser } from "../../test/factories";
 import { UserActionType } from "../../types/types";
-import { addDays, parisToday } from "../../utils/paris-date";
+import { addDays } from "../../utils/paris-date";
 import { grantReadingProgressXp } from "./reading-xp-service";
 
 jest.mock("../grind/grant-xp-service", () => ({ grantXpService: jest.fn() }));
@@ -12,15 +12,19 @@ const grant = grantXpService as jest.MockedFunction<typeof grantXpService>;
 // Risque : XP de régularité accordée sans progression, pour une date antidatée, ou série recalculée à tort.
 describe("grantReadingProgressXp", () => {
     const user = makeUser("u1");
-    const today = parisToday();
+    const today = "2026-11-29";
     let find: jest.SpyInstance;
 
     beforeEach(() => {
+        jest.useFakeTimers().setSystemTime(new Date("2026-11-29T12:00:00Z"));
         grant.mockReset();
         find = jest.spyOn(UserActions, "find").mockResolvedValue([]);
     });
 
-    afterEach(() => jest.restoreAllMocks());
+    afterEach(() => {
+        jest.useRealTimers();
+        jest.restoreAllMocks();
+    });
 
     it("n'accorde rien sans progression", async () => {
         const result = await grantReadingProgressXp(user, today, false);
