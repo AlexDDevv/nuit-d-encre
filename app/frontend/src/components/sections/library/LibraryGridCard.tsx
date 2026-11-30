@@ -150,9 +150,10 @@ export default function LibraryGridCard({
                     />
                 )}
 
-                {/* actions */}
+                {/* actions, alignées en bas de toutes les cartes de la rangée */}
+                {!readOnly && <div aria-hidden="true" className="h-1" />}
                 {!readOnly && (
-                    <div className="border-hairline mt-2.5 flex items-center gap-2 border-t border-dashed pt-2.5">
+                    <div className="border-hairline mt-auto flex items-center gap-2 border-t border-dashed pt-2.5">
                         <SelectBookStatus
                             value={status}
                             onChange={(newStatus) =>
