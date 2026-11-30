@@ -22,7 +22,7 @@ export class AddReadingSession1791000000000 implements MigrationInterface {
             `CREATE INDEX "IDX_reading_session_book_reading" ON "reading_session" ("userBookId", "readingNumber", "readOn")`,
         );
         await queryRunner.query(
-            `UPDATE "user_book" SET "finishedAt" = NULL WHERE "status" <> 'READ' AND "finishedAt" IS NOT NULL`,
+            `UPDATE "user_book" SET "finishedAt" = NULL WHERE "status" <> 'read' AND "finishedAt" IS NOT NULL`,
         );
     }
 
