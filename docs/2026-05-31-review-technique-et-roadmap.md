@@ -151,6 +151,8 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
       note optionnelle). Ouvre les relectures (plusieurs lectures d'un même livre),
       alimente le fil d'activité et permet de l'XP de régularité. Visibilité : action de
       bibliothèque, soumise à `isLibraryPublic` (`canViewLibrary`, `onlyVisibleActions`).
+      *Back et données front livrés (2026-11-30, branche `feat/reading-progress`), interface en
+      conception (Claude Design).* Cocher une fois l'UI livrée.
 - [ ] **Citations** : entité `Quote` (livre, texte, page, auteur de la saisie), likes,
       onglet sur la fiche livre et sur le profil.
 - [ ] **Listes perso** publiques ou privées (« Mes polars nordiques »), partageables.
@@ -200,5 +202,9 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
   palier 2. Envoi par Brevo de préférence (français, UE), Resend en alternative.
   Le même jour : palier livré et déployé (Brevo configuré, domaine authentifié), écrans
   de compte retouchés.
+- **2026-11-30** : progression de lecture, back livré (sessions numérotées par lecture, notes
+  partageables une à une, XP du jour 5 et série de 7 jours 50, limités à aujourd'hui et hier ;
+  le défi compte la date de fin quel que soit le statut). Commentaires sur session reportés
+  au palier 3 avec les notifications. Interface en conception.
 
 Specs et plans détaillés : `docs/superpowers/specs/` et `docs/superpowers/plans/`.
