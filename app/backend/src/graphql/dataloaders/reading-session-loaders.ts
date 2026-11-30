@@ -1,5 +1,6 @@
 import { dataSource } from "../../database/config/datasource";
 import { User } from "../../database/entities/user/user";
+import { Roles } from "../../types/types";
 
 type GetUser = () => Promise<User | null | undefined>;
 
@@ -16,24 +17,32 @@ export function alignByKey<T>(
 /**
  * Page de la dernière session de la lecture en cours de chaque entrée
  * (même `readingNumber` que l'entrée ; `readOn` puis `createdAt` décroissants).
+ * Même règle que `canViewLibrary` : null sauf pour le propriétaire, l'admin
+ * ou si la bibliothèque du propriétaire est partagée.
  */
-export async function batchCurrentPage(
-    userBookIds: readonly string[],
-): Promise<(number | null)[]> {
-    const rows: { userBookId: string; page: number }[] = await dataSource.query(
-        `SELECT DISTINCT ON (rs."userBookId") rs."userBookId" AS "userBookId", rs."page" AS "page"
+export function makeCurrentPageBatch(getUser: GetUser) {
+    return async (
+        userBookIds: readonly string[],
+    ): Promise<(number | null)[]> => {
+        const viewer = await getUser();
+        const rows: { userBookId: string; page: number }[] =
+            await dataSource.query(
+                `SELECT DISTINCT ON (rs."userBookId") rs."userBookId" AS "userBookId", rs."page" AS "page"
              FROM "reading_session" rs
              JOIN "user_book" ub ON ub."id" = rs."userBookId"
+             JOIN "user" u ON u."id" = ub."userId"
              WHERE rs."userBookId" = ANY($1)
                AND rs."readingNumber" = ub."readingNumber"
+               AND (u."isLibraryPublic" = true OR ub."userId" = $2 OR $3 = true)
              ORDER BY rs."userBookId", rs."readOn" DESC, rs."createdAt" DESC`,
-        [userBookIds],
-    );
-    return alignByKey(
-        userBookIds,
-        rows.map((r) => ({ userBookId: r.userBookId, value: r.page })),
-        null,
-    );
+                [userBookIds, viewer?.id ?? null, viewer?.role === Roles.Admin],
+            );
+        return alignByKey(
+            userBookIds,
+            rows.map((r) => ({ userBookId: r.userBookId, value: r.page })),
+            null,
+        );
+    };
 }
 
 /**

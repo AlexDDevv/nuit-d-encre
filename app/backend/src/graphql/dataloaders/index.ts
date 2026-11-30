@@ -23,7 +23,7 @@ import {
     libraryBookIds,
 } from "./user-book-flag-loaders";
 import {
-    batchCurrentPage,
+    makeCurrentPageBatch,
     makeNoteCountBatch,
 } from "./reading-session-loaders";
 import {
@@ -80,7 +80,7 @@ export function createLoaders(getUser: () => Promise<User | null>): Loaders {
         reviewVoteCounts: new DataLoader((ids) => batchReviewVoteCounts(ids)),
         myReview: new DataLoader(makeMyReviewBatch(getUser)),
         myUserBook: new DataLoader(makeMyUserBookBatch(getUser)),
-        currentPage: new DataLoader((ids) => batchCurrentPage(ids)),
+        currentPage: new DataLoader(makeCurrentPageBatch(getUser)),
         noteCount: new DataLoader(makeNoteCountBatch(getUser)),
     };
 }

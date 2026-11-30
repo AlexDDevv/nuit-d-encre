@@ -98,7 +98,9 @@ describe("onlyVisibleActions", () => {
         expect(excludesSilent(run(makeUser("owner")))).toBe(true);
     });
 
-    it("laisse l'admin tout voir", () => {
-        expect(run(makeUser("admin", Roles.Admin))).toHaveLength(0);
+    it("laisse l'admin voir les actions de bibliothèques privées mais pas les silencieuses", () => {
+        const calls = run(makeUser("admin", Roles.Admin));
+        expect(excludesSilent(calls)).toBe(true);
+        expect(calls).toHaveLength(1);
     });
 });

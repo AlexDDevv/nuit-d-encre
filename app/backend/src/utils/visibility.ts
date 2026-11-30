@@ -19,7 +19,7 @@ export const LIBRARY_ACTION_TYPES: readonly UserActionType[] = [
 
 /**
  * Actions qui servent seulement de journal d'XP : jamais affichées dans les
- * fils ni dans l'activité d'un profil, même au propriétaire (l'admin voit tout).
+ * fils ni dans l'activité d'un profil, même au propriétaire ou à l'admin.
  */
 export const SILENT_ACTION_TYPES: readonly UserActionType[] = [
     UserActionType.READING_DAY,
@@ -50,10 +50,10 @@ export function onlyVisibleActions<T extends object>(
     actionAlias: string,
     userAlias: string,
 ): SelectQueryBuilder<T> {
-    if (viewer?.role === Roles.Admin) return qb;
     qb.andWhere(`${actionAlias}.type NOT IN (:...silentActionTypes)`, {
         silentActionTypes: SILENT_ACTION_TYPES,
     });
+    if (viewer?.role === Roles.Admin) return qb;
     return qb.andWhere(
         new Brackets((w) => {
             w.where(`${actionAlias}.type NOT IN (:...libraryActionTypes)`, {
