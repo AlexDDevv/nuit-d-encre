@@ -28,7 +28,7 @@ export default function FicheCatalogue({
                         key={r.k}
                         className="border-border/40 flex flex-col gap-0.5 border-b py-3 last:border-b-0 sm:flex-row sm:items-baseline sm:gap-4"
                     >
-                        <dt className="text-primary/55 text-xxs tracking-label shrink-0 font-mono font-medium uppercase sm:w-[42%]">
+                        <dt className="text-primary/65 text-xxs tracking-label shrink-0 font-mono font-medium uppercase sm:w-[42%]">
                             {r.k}
                         </dt>
                         <dd className="text-foreground/90 font-mono text-xs leading-relaxed">

@@ -55,7 +55,7 @@ export default function EditorialPanel({ mode }: EditorialPanelProps) {
                     <br />
                     {c.quote[1]}
                 </blockquote>
-                <p className="font-body text-primary/55 tracking-caps mt-4 text-xs uppercase">
+                <p className="font-body text-primary/65 tracking-caps mt-4 text-xs uppercase">
                     {c.quoteBy}
                 </p>
             </div>

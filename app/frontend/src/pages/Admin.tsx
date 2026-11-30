@@ -139,7 +139,7 @@ export default function Admin() {
                 {/* Épigraphe de pied */}
                 <footer className="mt-14 flex flex-col items-center gap-3 pb-6 text-center">
                     <Ornament />
-                    <p className="font-quote text-muted-foreground/65 max-w-md text-sm italic">
+                    <p className="font-quote text-muted-foreground/75 max-w-md text-sm italic">
                         « Un bibliothécaire est un veilleur : il garde la nuit
                         pour que d'autres y trouvent le jour. »
                     </p>

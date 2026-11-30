@@ -20,7 +20,7 @@ export function EmptyState({
                     {message}
                 </p>
                 {hint && (
-                    <p className="font-body text-muted-foreground/60 text-sm">
+                    <p className="font-body text-muted-foreground/75 text-sm">
                         {hint}
                     </p>
                 )}

@@ -67,7 +67,7 @@ function EmptyCover({
             <span className="text-muted-foreground/70 font-quote text-sm italic">
                 {editable ? "Ajouter un favori" : "Place à pourvoir"}
             </span>
-            <span className="text-muted-foreground/40 font-title text-xs font-bold uppercase tracking-widest">
+            <span className="text-muted-foreground/75 font-title text-xs font-bold uppercase tracking-widest">
                 Rang {rank}
             </span>
         </>

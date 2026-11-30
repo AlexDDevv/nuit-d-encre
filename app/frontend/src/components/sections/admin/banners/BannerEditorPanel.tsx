@@ -167,7 +167,7 @@ export default function BannerEditorPanel({
                             >
                                 Réserver aux membres connectés
                             </Label>
-                            <p className="font-body text-muted-foreground/55 mt-0.5 text-xs">
+                            <p className="font-body text-muted-foreground/75 mt-0.5 text-xs">
                                 Si activé, seuls les lecteurs connectés voient
                                 la bannière ; sinon elle est visible par tous.
                             </p>
@@ -198,7 +198,7 @@ export default function BannerEditorPanel({
                             >
                                 L'utilisateur peut fermer la bannière
                             </Label>
-                            <p className="font-body text-muted-foreground/55 mt-0.5 text-xs">
+                            <p className="font-body text-muted-foreground/75 mt-0.5 text-xs">
                                 Affiche une croix de fermeture à droite.
                             </p>
                         </div>

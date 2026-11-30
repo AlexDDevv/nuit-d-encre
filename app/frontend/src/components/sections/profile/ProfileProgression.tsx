@@ -107,7 +107,7 @@ function TitleFrieze({ level }: { level: number }) {
                             <span
                                 className={`mt-2 text-xs font-bold ${
                                     status === "future"
-                                        ? "text-muted-foreground/55"
+                                        ? "text-muted-foreground/75"
                                         : "text-primary/80"
                                 }`}
                             >

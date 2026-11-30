@@ -51,14 +51,14 @@ export function Field({
                 {I && <I className="text-primary/70" />}
                 {label}
                 {optional && (
-                    <span className="font-body text-xxs text-muted-foreground/55 font-medium normal-case tracking-normal">
+                    <span className="font-body text-xxs text-muted-foreground/75 font-medium normal-case tracking-normal">
                         facultatif
                     </span>
                 )}
             </Label>
             {children}
             {hint && (
-                <p className="font-body text-muted-foreground/55 text-xs leading-snug">
+                <p className="font-body text-muted-foreground/75 text-xs leading-snug">
                     {hint}
                 </p>
             )}
@@ -200,7 +200,7 @@ export function SavedBannerRow({
                             En ligne
                         </span>
                     )}
-                    <span className="font-body text-muted-foreground/55 ml-auto shrink-0 text-xs">
+                    <span className="font-body text-muted-foreground/75 ml-auto shrink-0 text-xs">
                         {item.date}
                     </span>
                 </div>

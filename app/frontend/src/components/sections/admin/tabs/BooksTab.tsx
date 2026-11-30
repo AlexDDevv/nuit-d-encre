@@ -113,7 +113,7 @@ export function BooksTab() {
                         {b.category.name}
                     </span>
                 ) : (
-                    <span className="text-muted-foreground/60">-</span>
+                    <span className="text-muted-foreground/75">-</span>
                 ),
         },
         {

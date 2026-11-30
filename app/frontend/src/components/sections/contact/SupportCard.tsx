@@ -72,7 +72,7 @@ export default function SupportCard({
                         key={r.k}
                         className="border-border/40 flex flex-col gap-1.5 border-b py-4 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                     >
-                        <dt className="text-primary/55 text-xxs tracking-label shrink-0 font-mono font-medium uppercase">
+                        <dt className="text-primary/65 text-xxs tracking-label shrink-0 font-mono font-medium uppercase">
                             {r.k}
                         </dt>
                         <dd className="text-foreground/90 font-mono text-xs leading-relaxed">

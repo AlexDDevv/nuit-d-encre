@@ -41,7 +41,7 @@ function clampToViewport(
 function TechLine({ label, tone, children }: TechLineProps) {
     return (
         <div className="grid grid-cols-[5.5rem_1fr] gap-3">
-            <dt className="text-primary/45">{label}</dt>
+            <dt className="text-primary/65">{label}</dt>
             <dd
                 className={cn(
                     "wrap-break-word min-w-0",
@@ -229,7 +229,7 @@ export default function TechNotice({ tech }: TechNoticeProps) {
                     </dl>
                     {tech.stack && (
                         <>
-                            <p className="text-primary/45 mb-1.5 mt-4">
+                            <p className="text-primary/65 mb-1.5 mt-4">
                                 ── stack trace
                             </p>
                             <pre className="text-muted-foreground/85 text-xxs whitespace-pre leading-relaxed">

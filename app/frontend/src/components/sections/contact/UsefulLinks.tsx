@@ -18,7 +18,7 @@ function LinkBody({ link }: { link: UsefulLinkType }) {
             <span className="text-muted-foreground group-hover:text-foreground group-hover:decoration-primary/70 font-body text-sm font-medium underline decoration-transparent underline-offset-4 transition-all duration-200">
                 {link.label}
                 {link.sister && (
-                    <span className="text-primary/45 text-xxs tracking-label ml-1.5 align-middle font-mono uppercase">
+                    <span className="text-primary/65 text-xxs tracking-label ml-1.5 align-middle font-mono uppercase">
                         page sœur
                     </span>
                 )}

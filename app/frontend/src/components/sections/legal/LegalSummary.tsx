@@ -43,7 +43,7 @@ function TocEntry({
                     "font-mono text-xs font-semibold tabular-nums transition-colors duration-200",
                     active
                         ? "text-primary"
-                        : "text-primary/45 group-hover/toc:text-primary/80",
+                        : "text-primary/65 group-hover/toc:text-primary/80",
                 )}
             >
                 {section.num}
