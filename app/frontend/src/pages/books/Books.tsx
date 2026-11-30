@@ -75,7 +75,7 @@ export default function Books() {
             ) : (
                 <section className="flex flex-1 flex-col items-center justify-center gap-20">
                     <div className="flex w-full flex-col items-center justify-center gap-6">
-                        <h1 className="text-foreground text-center text-3xl font-bold sm:text-4xl">
+                        <h1 className="text-foreground font-quote text-center text-3xl font-medium sm:text-4xl">
                             Rechercher un livre
                         </h1>
                         <p className="font-quote text-muted-foreground max-w-md text-center text-base italic">
