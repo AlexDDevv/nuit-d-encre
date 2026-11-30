@@ -1,4 +1,5 @@
 import { Brackets, SelectQueryBuilder } from "typeorm";
+import { ReadingSession } from "../database/entities/user/reading-session";
 import { User } from "../database/entities/user/user";
 import { Roles, UserActionType } from "../types/types";
 
@@ -12,6 +13,16 @@ export const LIBRARY_ACTION_TYPES: readonly UserActionType[] = [
     UserActionType.BOOK_ADDED_TO_LIBRARY,
     UserActionType.BOOK_FINISHED,
     UserActionType.READING_GOAL_REACHED,
+    UserActionType.READING_STREAK,
+    UserActionType.READING_NOTE_SHARED,
+];
+
+/**
+ * Actions qui servent seulement de journal d'XP : jamais affichées dans les
+ * fils ni dans l'activité d'un profil, même au propriétaire (l'admin voit tout).
+ */
+export const SILENT_ACTION_TYPES: readonly UserActionType[] = [
+    UserActionType.READING_DAY,
 ];
 
 /** Le visiteur peut-il voir la bibliothèque (et son activité) du propriétaire ? */
@@ -40,6 +51,9 @@ export function onlyVisibleActions<T extends object>(
     userAlias: string,
 ): SelectQueryBuilder<T> {
     if (viewer?.role === Roles.Admin) return qb;
+    qb.andWhere(`${actionAlias}.type NOT IN (:...silentActionTypes)`, {
+        silentActionTypes: SILENT_ACTION_TYPES,
+    });
     return qb.andWhere(
         new Brackets((w) => {
             w.where(`${actionAlias}.type NOT IN (:...libraryActionTypes)`, {
@@ -52,4 +66,20 @@ export function onlyVisibleActions<T extends object>(
             }
         }),
     );
+}
+
+/**
+ * Le visiteur peut-il lire la note d'une session de lecture ? Le propriétaire
+ * et l'admin toujours ; un tiers seulement si la note est partagée et la
+ * bibliothèque visible.
+ */
+export function canViewSessionNote(
+    viewer: User | null | undefined,
+    owner: Pick<User, "id" | "isLibraryPublic">,
+    session: Pick<ReadingSession, "isShared">,
+): boolean {
+    if (viewer && (viewer.id === owner.id || viewer.role === Roles.Admin)) {
+        return true;
+    }
+    return canViewLibrary(viewer, owner) && session.isShared;
 }
