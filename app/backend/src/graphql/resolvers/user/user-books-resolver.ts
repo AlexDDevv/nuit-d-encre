@@ -27,7 +27,7 @@ import {
 import { AppError } from "../../../middlewares/error-handler";
 import { Context, ReadingStatus, UserActionType } from "../../../types/types";
 import { Book } from "../../../database/entities/book/book";
-import { Brackets } from "typeorm";
+import { Brackets, In } from "typeorm";
 import { grantXpService } from "../../../services/grind/grant-xp-service";
 import { xpKeys } from "../../../utils/xp-keys";
 import { UserBooksResult } from "../../../database/filteredResults/user/user-books-result";
@@ -41,6 +41,9 @@ import { parisToday } from "../../../utils/paris-date";
 import { requireUser } from "../../../utils/current-user";
 import { canViewLibrary } from "../../../utils/visibility";
 import { User } from "../../../database/entities/user/user";
+import { ReadingSession } from "../../../database/entities/user/reading-session";
+import { UserActions } from "../../../database/entities/user/user-actions";
+import { applyStatusTransition } from "../../../services/reading/reading-cycle";
 
 /** Une lecture ne peut pas se terminer après aujourd'hui (heure de Paris). */
 function assertNotInFuture(finishedAt?: string | null) {
@@ -430,8 +433,23 @@ export class UserBooksResolver {
 
         const { id, ...updateData } = data;
 
-        // Apply updates
-        Object.assign(userBook, updateData);
+        // Sortie de « lu » : relecture ou correction, avant les dates fournies
+        if (data.status && data.status !== userBook.status) {
+            applyStatusTransition(
+                userBook,
+                userBook.status,
+                data.status,
+                parisToday(),
+            );
+        }
+
+        // Apply updates (une date fournie l'emporte sur la transition)
+        Object.assign(
+            userBook,
+            Object.fromEntries(
+                Object.entries(updateData).filter(([, v]) => v !== undefined),
+            ),
+        );
 
         // Lecture terminée dans l'app : datée du jour, sauf date fournie.
         const becameRead = !wasRead && userBook.status === ReadingStatus.READ;
@@ -502,6 +520,17 @@ export class UserBooksResolver {
 
         if (!userBook) {
             throw new AppError("Book not found", 404, "BookNotFoundError");
+        }
+
+        const sessions = await ReadingSession.find({
+            where: { userBook: { id } },
+            select: { id: true },
+        });
+        if (sessions.length > 0) {
+            await UserActions.delete({
+                type: UserActionType.READING_NOTE_SHARED,
+                targetId: In(sessions.map((s) => s.id)),
+            });
         }
 
         await userBook.remove();

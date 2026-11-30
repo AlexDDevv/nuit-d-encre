@@ -2,7 +2,7 @@ import { Between } from "typeorm";
 import { ReadingGoal } from "../../database/entities/gamification/reading-goal";
 import { User } from "../../database/entities/user/user";
 import { UserBook } from "../../database/entities/user/user-book";
-import { ReadingStatus, UserActionType } from "../../types/types";
+import { UserActionType } from "../../types/types";
 import { parisYear } from "../../utils/paris-date";
 import { xpKeys } from "../../utils/xp-keys";
 import { grantXpService } from "../grind/grant-xp-service";
@@ -16,7 +16,10 @@ export function readingGoalXp(target: number): number {
     return Math.min(target * XP_PER_TARGET_BOOK, MAX_GOAL_XP);
 }
 
-/** Livres « lus » dont la date de fin tombe dans l'année. */
+/**
+ * Livres dont la date de fin tombe dans l'année, quel que soit leur statut
+ * actuel : une relecture en cours ne retire pas du défi la lecture terminée.
+ */
 export function countBooksReadInYear(
     userId: string,
     year: number,
@@ -24,7 +27,6 @@ export function countBooksReadInYear(
     return UserBook.count({
         where: {
             user: { id: userId },
-            status: ReadingStatus.READ,
             finishedAt: Between(`${year}-01-01`, `${year}-12-31`),
         },
     });

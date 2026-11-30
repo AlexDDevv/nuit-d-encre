@@ -1,5 +1,8 @@
 import { Book } from "../../../database/entities/book/book";
 import { User } from "../../../database/entities/user/user";
+import { ReadingSession } from "../../../database/entities/user/reading-session";
+import { UserActions } from "../../../database/entities/user/user-actions";
+import { In } from "typeorm";
 import { UserBook } from "../../../database/entities/user/user-book";
 import { grantXpService } from "../../../services/grind/grant-xp-service";
 import { checkReadingGoal } from "../../../services/gamification/reading-goal-service";
@@ -202,6 +205,23 @@ describe("UserBooksResolver", () => {
             expect(userBook.finishedAt).toBe("2025-06-01");
         });
 
+        it("ouvre une relecture quand un livre lu repasse en cours, sans toucher à la date de fin", async () => {
+            const userBook = existingUserBook(ReadingStatus.READ);
+            userBook.readingNumber = 1;
+            userBook.finishedAt = "2026-03-01";
+            jest.spyOn(UserBook, "findOne")
+                .mockResolvedValueOnce(userBook)
+                .mockResolvedValueOnce(new UserBook());
+
+            await resolver.updateUserBook(
+                { id: "ub-1", status: ReadingStatus.READING },
+                makeContext(user),
+            );
+
+            expect(userBook.readingNumber).toBe(2);
+            expect(userBook.finishedAt).toBe("2026-03-01");
+        });
+
         it("refuse une date de fin dans le futur", async () => {
             const findOne = jest.spyOn(UserBook, "findOne");
 
@@ -240,6 +260,28 @@ describe("UserBooksResolver", () => {
                     where: { id: "ub-other", user: { id: "user-1" } },
                 }),
             );
+        });
+    });
+
+    describe("deleteUserBook", () => {
+        it("retire les actions de note partagée de ses sessions", async () => {
+            const userBook = new UserBook();
+            userBook.id = "ub-1";
+            userBook.user = user;
+            jest.spyOn(UserBook, "findOne").mockResolvedValue(userBook);
+            jest.spyOn(ReadingSession, "find").mockResolvedValue([
+                { id: "s1" } as ReadingSession,
+            ]);
+            const del = jest
+                .spyOn(UserActions, "delete")
+                .mockResolvedValue({ raw: [], affected: 1 });
+
+            await resolver.deleteUserBook("ub-1", makeContext(user));
+
+            expect(del).toHaveBeenCalledWith({
+                type: UserActionType.READING_NOTE_SHARED,
+                targetId: In(["s1"]),
+            });
         });
     });
 
