@@ -37,24 +37,13 @@ import { UserBook } from "../../../database/entities/user/user-book";
 import { CreateUserBookInput } from "../../inputs/create/user/create-user-book-input";
 import { UpdateUserBookInput } from "../../inputs/update/user/update-user-book-input";
 import { checkReadingGoal } from "../../../services/gamification/reading-goal-service";
-import { parisToday } from "../../../utils/paris-date";
+import { assertNotInFuture, parisToday } from "../../../utils/paris-date";
 import { requireUser } from "../../../utils/current-user";
 import { canViewLibrary } from "../../../utils/visibility";
 import { User } from "../../../database/entities/user/user";
 import { ReadingSession } from "../../../database/entities/user/reading-session";
 import { UserActions } from "../../../database/entities/user/user-actions";
 import { applyStatusTransition } from "../../../services/reading/reading-cycle";
-
-/** Une lecture ne peut pas se terminer après aujourd'hui (heure de Paris). */
-function assertNotInFuture(finishedAt?: string | null) {
-    if (finishedAt && finishedAt > parisToday()) {
-        throw new AppError(
-            "La date de fin de lecture ne peut pas être dans le futur",
-            400,
-            "BadRequestError",
-        );
-    }
-}
 
 /**
  * Bibliothèque consultée : celle de l'utilisateur connecté par défaut, ou

@@ -15,6 +15,7 @@ import { CategoryResolver } from "./graphql/resolvers/category/category-resolver
 import { BooksResolver } from "./graphql/resolvers/book/book-resolver";
 import { AuthorsResolver } from "./graphql/resolvers/author/author-resolver";
 import { UserActionsResolver } from "./graphql/resolvers/user/user-actions-resolver";
+import { ReadingSessionsResolver } from "./graphql/resolvers/user/reading-sessions-resolver";
 import { UserBooksResolver } from "./graphql/resolvers/user/user-books-resolver";
 import { BookReviewsResolver } from "./graphql/resolvers/book/book-review-resolver";
 import { BookReviewVotesResolver } from "./graphql/resolvers/book/book-review-vote-resolver";
@@ -73,6 +74,7 @@ for (const name of ["COOKIE_SECRET", "JWT_SECRET", "APP_PORT"]) {
                 AuthorsResolver,
                 UserActionsResolver,
                 UserBooksResolver,
+                ReadingSessionsResolver,
                 BookReviewsResolver,
                 BookReviewVotesResolver,
                 BookReviewCommentsResolver,

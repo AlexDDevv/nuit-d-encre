@@ -1,3 +1,5 @@
+import { AppError } from "../middlewares/error-handler";
+
 const PARIS = "Europe/Paris";
 
 /** Date du jour à Paris, au format `YYYY-MM-DD` des colonnes `date`. */
@@ -25,3 +27,13 @@ export function parisYesterday(now: Date = new Date()): string {
 
 /** Format des dates de lecture échangées avec le front (colonnes `date`). */
 export const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Une date de lecture ne peut pas tomber après aujourd'hui (heure de Paris). */
+export function assertNotInFuture(
+    day?: string | null,
+    message = "La date de fin de lecture ne peut pas être dans le futur",
+) {
+    if (day && day > parisToday()) {
+        throw new AppError(message, 400, "BadRequestError");
+    }
+}
