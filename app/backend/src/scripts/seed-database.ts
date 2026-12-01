@@ -57,9 +57,14 @@ import { BookReviewComment } from "../database/entities/book/bookReviewComment";
 import { BookRecommendation } from "../database/entities/book/bookRecommendation";
 import { UserFollow } from "../database/entities/user/user-follow";
 import { UserActions } from "../database/entities/user/user-actions";
+import { ReadingSession } from "../database/entities/user/reading-session";
 import { ReadingGoal } from "../database/entities/gamification/reading-goal";
 import { addDays, parisToday, parisYear } from "../utils/paris-date";
 import { readingGoalXp } from "../services/gamification/reading-goal-service";
+import {
+    STREAK_LENGTH,
+    streakMilestoneDays,
+} from "../services/reading/reading-streak";
 import { xpKeys } from "../utils/xp-keys";
 import { SiteBanner } from "../database/entities/banner/site-banner";
 import { register } from "../services/auth-service";
@@ -162,6 +167,8 @@ const usersData: UserSeed[] = [
         // cas limite responsive : pseudo long, bio à 300 caractères (max)
         userName: "Bibliothécaire_Insomniaque_des_Grands_Boulevards",
         role: Roles.User,
+        // seconde bibliothèque partagée : son carnet se lit depuis le fil
+        isLibraryPublic: true,
         avatar: "https://i.pravatar.cc/300?img=32",
         banner: "https://picsum.photos/seed/insomniaque-banner/1600/400",
         bio: "Je lis la nuit, je relis à l'aube et je note tout dans des carnets qui débordent des étagères. Amatrice de sommes interminables, de notes de bas de page et de digressions, je laisse des critiques beaucoup trop longues. Si vous cherchez un avis concis, passez votre chemin : ici on prend son temps.",
@@ -1157,6 +1164,9 @@ type LibrarySeed = {
     status: ReadingStatus;
     started?: DaySpec;
     finished?: DaySpec;
+    // Relecture : numéro de la lecture en cours, `finished` = fin de la
+    // précédente (conservée, comme `applyStatusTransition`).
+    readingNumber?: number;
     isFavorite?: boolean;
     favoriteRank?: number;
 };
@@ -1174,10 +1184,19 @@ const libraryData: LibrarySeed[] = [
         favoriteRank: 1,
     },
     {
+        // Relecture : lu il y a cinq mois, repris il y a six jours.
         user: "elise",
         book: "dune",
         status: ReadingStatus.READING,
-        started: { ago: 20 },
+        readingNumber: 2,
+        started: { ago: 6 },
+        finished: { ago: 150 },
+    },
+    {
+        user: "elise",
+        book: "etranger",
+        status: ReadingStatus.READING,
+        started: { ago: 5 },
     },
     {
         user: "elise",
@@ -1272,7 +1291,8 @@ const libraryData: LibrarySeed[] = [
         status: ReadingStatus.TO_READ,
     },
     // Nora : aucune entrée (état vide volontaire)
-    // Insomniaque : contenus longs, trois favoris ordonnés, défi atteint
+    // Insomniaque : bibliothèque partagée, contenus longs, trois favoris
+    // ordonnés, défi atteint
     {
         user: "insomniaque",
         book: "longtitle",
@@ -1335,6 +1355,187 @@ const libraryData: LibrarySeed[] = [
         isFavorite: true,
         favoriteRank: 1,
     },
+];
+
+// Carnet de lecture : séances (page atteinte, jour, note facultative).
+// Invariants vérifiés à l'insertion : pages croissantes au fil d'une même
+// lecture, pas de séance avant le début de la lecture en cours ni après la
+// fin d'une lecture terminée, note de 2 000 caractères au plus.
+// `shared` n'a d'effet visible que si la bibliothèque est partagée : la note
+// partagée de Marc (bibliothèque privée) ne doit apparaître nulle part.
+type SessionSeed = {
+    user: string;
+    book: string;
+    // Numéro de la lecture (1 par défaut) ; relecture = 2.
+    reading?: number;
+    day: DaySpec;
+    page: number;
+    note?: string;
+    shared?: boolean;
+};
+
+const INSOMNIAQUE_LONG_NOTE = [
+    "Page 402, et je dois m'arrêter pour écrire, sinon je vais tout oublier. Le chapitre sur la formation m'a retournée : l'idée que l'on n'apprend pas seulement à être une femme mais qu'on apprend à s'excuser de l'être, à se tenir, à se taire, à se trouver trop grande ou trop bruyante. J'ai reconnu des phrases entières de mon enfance, prononcées par des gens qui m'aimaient et qui ne pensaient pas à mal.",
+    "Ce qui me frappe, c'est la méthode. Beauvoir ne s'indigne presque jamais : elle décrit, elle cite, elle accumule, et c'est l'accumulation qui finit par faire scandale. Les notes de bas de page sont des mondes à elles seules ; j'en ai recopié trois dans le carnet bleu, celui des citations, avant de me rendre compte que je recopiais la moitié du livre.",
+    "Je relis certains paragraphes à voix basse, la nuit, pour en sentir le rythme. Il y a une phrase sur l'adolescente qui regarde par la fenêtre et attend que sa vie commence ; je l'ai lue quatre fois. Je ne sais pas si c'est de la philosophie, de la sociologie ou un roman déguisé, et je crois que c'est justement ce qui la rend si vivante soixante-dix ans plus tard.",
+    "Reste six cents pages. Au rythme actuel, j'en ai jusqu'à la fin de l'hiver, et c'est très bien ainsi : certains livres se lisent comme on traverse une saison, sans chercher à arriver.",
+].join("\n\n");
+
+const sessionsData: SessionSeed[] = [
+    // Elise, Dune, première lecture (terminée il y a cinq mois) : ses notes
+    // restent dans le carnet sous « Lecture 1 ».
+    {
+        user: "elise",
+        book: "dune",
+        day: { ago: 168 },
+        page: 60,
+        note: "Le glossaire en fin de volume est indispensable, je le garde ouvert à côté.",
+    },
+    { user: "elise", book: "dune", day: { ago: 163 }, page: 180 },
+    {
+        user: "elise",
+        book: "dune",
+        day: { ago: 157 },
+        page: 310,
+        note: "La scène du test de la boîte de douleur relue deux fois. Tout le livre tient dans cette patience.",
+        shared: true,
+    },
+    {
+        user: "elise",
+        book: "dune",
+        day: { ago: 150 },
+        page: 412,
+        note: "Fini. Je sais déjà que j'y reviendrai.",
+    },
+    // Elise, Dune, relecture (lecture 2) : série de 7 jours jusqu'à
+    // aujourd'hui, en alternance avec L'Étranger.
+    { user: "elise", book: "dune", reading: 2, day: { ago: 6 }, page: 40 },
+    {
+        user: "elise",
+        book: "dune",
+        reading: 2,
+        day: { ago: 4 },
+        page: 95,
+        note: "En relecture, on voit tout ce que les épigraphes annoncent. Herbert ne cache rien, il suffisait de lire les débuts de chapitre.",
+        shared: true,
+    },
+    {
+        user: "elise",
+        book: "dune",
+        reading: 2,
+        day: { ago: 2 },
+        page: 140,
+        note: "Note pour moi : comparer avec la traduction de Michel Demuth, les noms de lieux changent.",
+    },
+    {
+        user: "elise",
+        book: "dune",
+        reading: 2,
+        day: { ago: 0 },
+        page: 188,
+        note: "Le désert ne m'avait pas paru si silencieux la première fois. Cette relecture est plus lente, et meilleure.",
+        shared: true,
+    },
+    { user: "elise", book: "etranger", day: { ago: 5 }, page: 30 },
+    {
+        user: "elise",
+        book: "etranger",
+        day: { ago: 3 },
+        page: 72,
+        note: "« Aujourd'hui, maman est morte. » Cent fois citée, et pourtant elle cogne encore.",
+        shared: true,
+    },
+    { user: "elise", book: "etranger", day: { ago: 1 }, page: 110 },
+    // Elise, Kafka sur le rivage : mis en pause, la jauge reste à mi-chemin.
+    { user: "elise", book: "kafka", day: { ago: 20 }, page: 120 },
+    {
+        user: "elise",
+        book: "kafka",
+        day: { ago: 16 },
+        page: 210,
+        note: "Je mets en pause : trop de chats qui parlent pour mon humeur du moment.",
+    },
+    // Elise, 1984 : lecture terminée dans l'année, journal court.
+    { user: "elise", book: "1984", day: { inYear: 0.21 }, page: 90 },
+    {
+        user: "elise",
+        book: "1984",
+        day: { inYear: 0.23 },
+        page: 240,
+        note: "La novlangue me fait plus peur que Big Brother.",
+        shared: true,
+    },
+    // Marc (bibliothèque privée) : six jours d'affilée jusqu'à hier, rien
+    // aujourd'hui, pour qu'une séance saisie le jour même rapporte +5 XP et
+    // le bonus de série de 7 jours.
+    { user: "marc", book: "1984", day: { ago: 6 }, page: 40 },
+    {
+        user: "marc",
+        book: "1984",
+        day: { ago: 5 },
+        page: 85,
+        note: "Note privée de Marc : relire le passage sur les Deux Minutes de la Haine.",
+    },
+    {
+        user: "marc",
+        book: "1984",
+        day: { ago: 4 },
+        page: 120,
+        note: "Note partagée de Marc, mais bibliothèque privée : invisible pour les autres.",
+        shared: true,
+    },
+    { user: "marc", book: "1984", day: { ago: 3 }, page: 160 },
+    { user: "marc", book: "1984", day: { ago: 2 }, page: 205 },
+    {
+        user: "marc",
+        book: "1984",
+        day: { ago: 1 },
+        page: 240,
+        note: "O'Brien entre en scène. Je me méfie de lui depuis la page 20.",
+    },
+    // Insomniaque (bibliothèque partagée) : un pavé sur trois semaines,
+    // notes longues pour le responsive, une note privée.
+    {
+        user: "insomniaque",
+        book: "deuxiemesexe",
+        day: { ago: 21 },
+        page: 45,
+        note: "Commencé ce soir, crayon à la main. L'introduction pose la question en une ligne : qu'est-ce qu'une femme ? Et mille pages pour y répondre, ou plutôt pour montrer pourquoi la question est piégée.",
+        shared: true,
+    },
+    { user: "insomniaque", book: "deuxiemesexe", day: { ago: 18 }, page: 120 },
+    {
+        user: "insomniaque",
+        book: "deuxiemesexe",
+        day: { ago: 14 },
+        page: 210,
+        note: "Note privée : penser à demander l'édition Folio à la médiathèque, la mienne perd ses pages.",
+    },
+    {
+        user: "insomniaque",
+        book: "deuxiemesexe",
+        day: { ago: 11 },
+        page: 260,
+        note: "Les mythes, chapitre dense. Montherlant en prend pour son grade.",
+        shared: true,
+    },
+    { user: "insomniaque", book: "deuxiemesexe", day: { ago: 8 }, page: 330 },
+    {
+        user: "insomniaque",
+        book: "deuxiemesexe",
+        day: { ago: 3 },
+        page: 402,
+        note: INSOMNIAQUE_LONG_NOTE,
+        shared: true,
+    },
+    {
+        user: "insomniaque",
+        book: "sisyphe",
+        day: { ago: 38 },
+        page: 40,
+        note: "« Il faut imaginer Sisyphe heureux. » J'essaie, mais pas ce soir.",
+    },
+    { user: "insomniaque", book: "sisyphe", day: { ago: 30 }, page: 88 },
 ];
 
 // Défis de l'année en cours : Elise en cours (5 ou 6 lectures sur 10,
@@ -1555,6 +1756,7 @@ const followsData: FollowSeed[] = [
     { follower: "insomniaque", following: "elise" },
     { follower: "insomniaque", following: "power" },
     { follower: "elise", following: "insomniaque" },
+    { follower: "marc", following: "insomniaque" },
     { follower: "filler5", following: "insomniaque" },
     { follower: "gaspard", following: "power" },
 ];
@@ -1753,6 +1955,8 @@ async function seed() {
     await dataSource.query(
         `TRUNCATE TABLE
             "user_actions",
+            "reading_session",
+            "email_token",
             "user_follow",
             "book_review_comment",
             "book_review_vote",
@@ -1953,6 +2157,8 @@ async function seed() {
     // --- Bibliothèques -------------------------------------------------------
     // Jours de fin de lecture par lecteur, pour le défi annuel.
     const finishedDaysByUser = new Map<string, string[]>();
+    // clé = `${userKey}|${bookKey}`
+    const entriesByKey = new Map<string, UserBook>();
     for (const l of libraryData) {
         const startedAt = l.started ? toDay(l.started) : null;
         const finishedAt = l.finished ? toDay(l.finished) : null;
@@ -1963,15 +2169,27 @@ async function seed() {
             status: l.status,
             startedAt,
             finishedAt,
+            readingNumber: l.readingNumber ?? 1,
             isFavorite: l.isFavorite ?? false,
             favoriteRank: l.favoriteRank ?? null,
         });
         await entry.save();
+        entriesByKey.set(`${l.user}|${l.book}`, entry);
+        // Ajouté au plus tard au début de la lecture ou à la première séance
+        // (une relecture a commencé bien avant son `startedAt`).
+        const addedOn = [
+            startedAt,
+            ...sessionsData
+                .filter((x) => x.user === l.user && x.book === l.book)
+                .map((x) => toDay(x.day)),
+        ]
+            .filter((day): day is string => day !== null)
+            .sort()[0];
         pushAction(l.user, UserActionType.BOOK_ADDED_TO_LIBRARY, {
             targetId: entry.id,
             metadata: { title: book.title },
             xpKey: xpKeys.book(book.id),
-            at: startedAt ? at(startedAt) : undefined,
+            at: addedOn ? at(addedOn) : undefined,
         });
         if (finishedAt) {
             pushAction(l.user, UserActionType.BOOK_FINISHED, {
@@ -1985,6 +2203,95 @@ async function seed() {
         }
     }
     console.log(`📖 ${libraryData.length} entrées de bibliothèque créées`);
+
+    // --- Carnet de lecture ---------------------------------------------------
+    const lastPageByReading = new Map<string, number>();
+    const readingDaysByUser = new Map<string, Set<string>>();
+    for (const x of sessionsData) {
+        const entry = entriesByKey.get(`${x.user}|${x.book}`)!;
+        const reading = x.reading ?? 1;
+        const readOn = toDay(x.day);
+        const where = `${x.user} / ${x.book} / lecture ${reading} / ${readOn}`;
+        const readingKey = `${entry.id}|${reading}`;
+        const previousPage = lastPageByReading.get(readingKey) ?? 0;
+        const isCurrent = reading === entry.readingNumber;
+        const invariants: [boolean, string][] = [
+            [reading <= entry.readingNumber, "lecture à venir"],
+            [x.page > previousPage, "page non croissante"],
+            [
+                entry.book.pageCount === 0 || x.page <= entry.book.pageCount,
+                "page au-delà du livre",
+            ],
+            [(x.note ?? "").length <= 2000, "note trop longue"],
+            [
+                !isCurrent || !entry.startedAt || readOn >= entry.startedAt,
+                "séance avant le début de la lecture",
+            ],
+            [
+                (isCurrent && entry.status !== ReadingStatus.READ) ||
+                    !entry.finishedAt ||
+                    readOn <= entry.finishedAt,
+                "séance après la fin de la lecture",
+            ],
+        ];
+        for (const [ok, message] of invariants) {
+            if (!ok) throw new Error(`Séance invalide (${where}) : ${message}`);
+        }
+        lastPageByReading.set(readingKey, x.page);
+
+        const session = await ReadingSession.create({
+            userBook: entry,
+            readingNumber: reading,
+            page: x.page,
+            readOn,
+            note: x.note ?? null,
+            isShared: x.shared ?? false,
+            createdAt: at(readOn),
+        }).save();
+
+        // Comme `syncSharedNoteAction` : 0 XP, jamais le texte de la note.
+        if (session.isShared && session.note) {
+            pushAction(x.user, UserActionType.READING_NOTE_SHARED, {
+                targetId: session.id,
+                metadata: {
+                    bookId: entry.book.id,
+                    userBookId: entry.id,
+                    title: entry.book.title,
+                    page: session.page,
+                },
+                at: at(readOn),
+            });
+        }
+        const days = readingDaysByUser.get(x.user) ?? new Set<string>();
+        readingDaysByUser.set(x.user, days.add(readOn));
+    }
+
+    // XP de régularité, comme `grantReadingProgressXp` pour des séances
+    // saisies le jour même : 5 XP par jour de lecture, bonus à chaque
+    // septième jour consécutif.
+    for (const [userKey, daySet] of readingDaysByUser) {
+        const rewarded: string[] = [];
+        const streaks = new Set<string>();
+        for (const day of [...daySet].sort()) {
+            pushAction(userKey, UserActionType.READING_DAY, {
+                metadata: { day },
+                xpKey: xpKeys.readingDay(day),
+                at: at(day),
+            });
+            const milestones = streakMilestoneDays(rewarded, day);
+            rewarded.push(day);
+            for (const [i, milestone] of milestones.entries()) {
+                if (streaks.has(milestone)) continue;
+                streaks.add(milestone);
+                pushAction(userKey, UserActionType.READING_STREAK, {
+                    metadata: { days: (i + 1) * STREAK_LENGTH },
+                    xpKey: xpKeys.readingStreak(milestone),
+                    at: at(day),
+                });
+            }
+        }
+    }
+    console.log(`📝 ${sessionsData.length} séances de lecture créées`);
 
     // --- Défis de lecture (année en cours) ----------------------------------
     // Comme `checkReadingGoal` : la lecture qui atteint l'objectif rapporte
