@@ -10,11 +10,14 @@ import {
     UpdateReadingSessionInput,
 } from "@/types/types";
 
-// Page, statut et compteur de notes de la bibliothèque et de la fiche livre ;
+// Page, statut et compteur de notes de la bibliothèque et de la fiche livre
+// (une séance fait passer un livre « à lire » en « en cours ») ;
 // l'XP du jour et de la série font bouger le niveau du profil.
 const REFRESH_AFTER_CHANGE = [
     "UserBooks",
     "UserBook",
+    "UserBookStatusCounts",
+    "Book",
     "ReadingSessions",
     "GetUserProfile",
     "Whoami",

@@ -23,6 +23,10 @@ export const ADD_READING_SESSION = gql`
     mutation AddReadingSession($data: AddReadingSessionInput!) {
         addReadingSession(data: $data) {
             ${SESSION_FIELDS}
+            reward {
+                xp
+                streakDays
+            }
         }
     }
 `;
@@ -31,6 +35,10 @@ export const UPDATE_READING_SESSION = gql`
     mutation UpdateReadingSession($data: UpdateReadingSessionInput!) {
         updateReadingSession(data: $data) {
             ${SESSION_FIELDS}
+            reward {
+                xp
+                streakDays
+            }
         }
     }
 `;

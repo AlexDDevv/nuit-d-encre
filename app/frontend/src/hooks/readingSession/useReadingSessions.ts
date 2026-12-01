@@ -6,7 +6,7 @@ import { ReadingSession } from "@/types/types";
 
 /** Séances d'une entrée de bibliothèque, rangées par lecture (la plus récente d'abord). */
 export function useReadingSessions(userBookId?: string) {
-    const { data, loading, error } = useQuery<{
+    const { data, loading, error, refetch } = useQuery<{
         readingSessions: ReadingSession[];
     }>(GET_READING_SESSIONS, {
         variables: { filters: { userBookId } },
@@ -22,5 +22,5 @@ export function useReadingSessions(userBookId?: string) {
         [sessions],
     );
 
-    return { sessions, readings, loading, error };
+    return { sessions, readings, loading, error, refetch };
 }
