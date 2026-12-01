@@ -1576,7 +1576,7 @@ const reviewsData: ReviewSeed[] = [
         book: "dune",
         rating: 4,
         text: DETAILED(
-            "Un univers d'une densité rare : politique, écologie, religion et économie de l'épice s'entremêlent sans jamais perdre le lecteur. Herbert prend le temps d'installer Arrakis et ses enjeux, et la patience est récompensée. Quelques longueurs dans les passages contemplatifs, mais la construction du monde force le respect.",
+            "Un univers d'une densité rare : politique, écologie, religion et économie de l'épice s'entremêlent sans jamais perdre le lecteur. Herbert prend le temps d'installer Arrakis et ses enjeux, et la patience est récompensée : ||la trahison du docteur Yueh et la chute des Atréides au milieu du livre|| changent tout. Quelques longueurs dans les passages contemplatifs, mais la construction du monde force le respect.",
         ),
     },
     {
@@ -1598,7 +1598,7 @@ const reviewsData: ReviewSeed[] = [
         book: "orient",
         rating: 5,
         text: DETAILED(
-            "Le huis clos parfait. Christie distribue les indices avec une élégance redoutable et la résolution, audacieuse, relit toute l'enquête. Poirot y est au sommet de son art. Un modèle de mécanique narrative qu'on a envie de relire aussitôt pour repérer ce qu'on avait manqué.",
+            "Le huis clos parfait. Christie distribue les indices avec une élégance redoutable et la résolution, audacieuse (||tous les passagers sont coupables, chacun a porté un coup||), relit toute l'enquête. Poirot y est au sommet de son art. Un modèle de mécanique narrative qu'on a envie de relire aussitôt pour repérer ce qu'on avait manqué.",
         ),
     },
     {
@@ -1638,7 +1638,7 @@ const reviewsData: ReviewSeed[] = [
             "Il m'a fallu près de deux mois pour venir à bout de ces mille cinq cents pages, et je ne regrette pas une seule minute passée au château d'If ou dans les salons parisiens. Dumas a ce talent rare de rendre chaque chapitre indispensable tout en donnant l'impression d'improviser au fil de la plume.",
             "La première partie, celle de l'emprisonnement d'Edmond Dantès, est un sommet. La rencontre avec l'abbé Faria, l'apprentissage des langues, des sciences et de la patience, puis l'évasion dans le linceul : tout y est haletant, et pourtant d'une grande profondeur. On assiste à la mort d'un homme et à la naissance d'un autre, plus froid, plus lucide, plus terrible.",
             "Vient ensuite la longue mécanique de la vengeance. Certains lecteurs la trouvent interminable ; je l'ai savourée comme une partie d'échecs dont on connaîtrait l'issue sans deviner les coups. Fernand, Danglars, Villefort : chacun tombe par où il a péché, et Monte-Cristo ne fait souvent que tirer sur le fil que leurs propres fautes ont tissé.",
-            "Ce qui m'a le plus frappée, c'est la façon dont le roman interroge la légitimité de cette justice privée. Plus le comte triomphe, plus il doute. La mort du petit Édouard est un point de bascule bouleversant : le justicier découvre qu'il n'est pas la Providence, et que la vengeance a un prix qu'on ne choisit pas de payer.",
+            "Ce qui m'a le plus frappée, c'est la façon dont le roman interroge la légitimité de cette justice privée. Plus le comte triomphe, plus il doute. ||La mort du petit Édouard|| est un point de bascule bouleversant : le justicier découvre qu'il n'est pas la Providence, et que la vengeance a un prix qu'on ne choisit pas de payer.",
             "Quelques bémols tout de même : certains personnages secondaires restent des silhouettes, les coïncidences s'accumulent parfois un peu trop commodément, et les dialogues ont les défauts de leurs qualités feuilletonesques. Mais qu'importe : « Attendre et espérer », la dernière phrase, résonne longtemps après avoir refermé le livre. Un monument à lire au moins une fois, idéalement lors d'un long hiver.",
         ].join("\n\n"),
     },
@@ -1847,7 +1847,7 @@ const commentsData: CommentSeed[] = [
         review: "insomniaque|montecristo",
         user: "elise",
         content:
-            "Ta critique est presque aussi longue que le roman, et je l'ai lue d'une traite. La partie sur la mort d'Édouard m'a convaincue de le relire cet hiver.",
+            "Ta critique est presque aussi longue que le roman, et je l'ai lue d'une traite. La partie sur ||la mort d'Édouard|| m'a convaincue de le relire cet hiver.",
     },
     {
         review: "insomniaque|montecristo",
