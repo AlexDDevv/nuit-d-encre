@@ -212,5 +212,9 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
   lecture seule, notes partagées et séries dans le fil, toasts d'XP. Retouches mobiles de la
   bibliothèque (barre de filtres, statut, date « Lu le », méta des cartes). Poussé et déployé
   le même jour ; prochaine étape : les citations.
+- **2026-12-01** : séparation des environnements. La prod tournait sur `test` : elle passe
+  sur `main`, et `test` part sur une préprod (`staging.nuitdencre.fr`, mot de passe HTTP,
+  `noindex`, seed de démo). Scripts `deploy:staging` / `deploy:prod`, procédure dans
+  `docs/staging-setup.md`.
 
 Specs et plans détaillés : `docs/superpowers/specs/` et `docs/superpowers/plans/`.

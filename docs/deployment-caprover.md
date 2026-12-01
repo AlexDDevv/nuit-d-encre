@@ -24,12 +24,25 @@ saisies dans le dashboard CapRover (App Configs → Environmental Variables).
    depuis `app/frontend`. Activer HTTPS + le domaine. Régler le **Container HTTP
    Port** sur `8080` (App Configs).
 
-Déploiement d'une app depuis le monorepo (CLI CapRover), **depuis la racine du
-repo**, depuis `origin/test` (ce que la CI a vérifié) :
+Deux environnements, chacun lié à une branche (mise en place de la préprod :
+[`staging-setup.md`](./staging-setup.md)) :
 
-    pnpm deploy:back     # scripts/caprover-archive.sh backend test + caprover deploy
-    pnpm deploy:front    # idem pour le front
-    pnpm deploy:all      # les deux, back puis front
+| | Prod | Préprod |
+|---|---|---|
+| Branche | `origin/main` | `origin/test` |
+| Apps | `nuit-encre-{front,back,db}` | `staging-nuit-encre-{front,back,db}` |
+| Domaine | `nuitdencre.fr` | `staging.nuitdencre.fr` (mot de passe HTTP, `noindex`) |
+
+Déploiement **depuis la racine du repo** (`scripts/deploy.sh`) :
+
+    pnpm deploy:staging          # back puis front, depuis origin/test
+    pnpm deploy:staging:back     # ou :front
+    pnpm deploy:prod             # back puis front, depuis origin/main
+    pnpm deploy:prod:back        # ou :front
+
+Circuit : push sur `test`, CI verte, `deploy:staging` et essais en ligne, puis
+`git push origin origin/test:main` (même commit, exigé par le ruleset de
+`main`) et `deploy:prod`.
 
 > Ne pas taper `pnpm deploy` : c'est une commande intégrée de pnpm (copie
 > d'un paquet du workspace), qui masque tout script du même nom.
@@ -38,11 +51,12 @@ repo**, depuis `origin/test` (ce que la CI a vérifié) :
 > (`caprover deploy -b`) archive **toute la racine du repo** : CapRover n'y
 > trouve pas de `captain-definition`, et le contexte de build ne serait pas le
 > dossier de l'app. `scripts/caprover-archive.sh` place le dossier de l'app
-> (`git archive origin/test:app/<app>`) **à la racine de l'archive** et y ajoute
+> (`git archive <ref>:app/<app>`) **à la racine de l'archive** et y ajoute
 > `_workspace/` : le `pnpm-lock.yaml` du monorepo et les manifestes du
 > workspace. `Dockerfile.prod` installe avec `pnpm install --frozen-lockfile` :
 > la prod reçoit exactement les versions vérifiées par la CI. Seuls les fichiers
-> poussés sur `origin/test` partent, récupérés juste avant (jamais des commits locaux non poussés) (pas de `.env` local, pas de `node_modules`). Un
+> poussés sur la branche de l'environnement partent, récupérés juste avant
+> (jamais des commits locaux non poussés, ni `.env` local, ni `node_modules`). Un
 > `Dockerfile.prod` construit sans cette archive échoue (`_workspace/` absent).
 
 Procédure détaillée d'installation du serveur : voir
@@ -66,6 +80,8 @@ Procédure détaillée d'installation du serveur : voir
 | `BREVO_API_KEY` | absente : les mails s'affichent dans les logs du back | clé API Brevo (**obligatoire** : sans elle, aucun compte ne peut être confirmé) |
 | `MAIL_FROM_EMAIL` / `MAIL_FROM_NAME` | inutiles sans clé | expéditeur validé dans Brevo (domaine authentifié SPF/DKIM chez OVH) ; nom par défaut « Nuit d'Encre » |
 | `APP_URL` | absente (`http://localhost:5173`) | origine publique du front, sans slash final (liens des emails) |
+| `CLOUDINARY_ROOT_FOLDER` | absente | absente en prod ; `staging` en préprod (images rangées sous `staging/`) |
+| `SEED_PASSWORD` / `ALLOW_DESTRUCTIVE_SEED` | absentes | **jamais en prod** ; en préprod seulement, pour autoriser le seed (destructif) |
 
 Configuration de Brevo (domaine, DNS OVH, expéditeur, clé API, IP autorisées) :
 [`brevo-setup.md`](./brevo-setup.md).
@@ -77,6 +93,7 @@ App `front` (CapRover) — les deux se saisissent au même endroit (App Configs 
 |---|---|---|
 | `BACKEND_URL` | `http://srv-captain--nuit-encre-back:3310` (**sans** slash final) | au démarrage du conteneur nginx |
 | `VITE_GOOGLE_CLIENT_ID` | Client ID OAuth Google de prod (identifiant public) | **au build** (inlinée dans le bundle) |
+| `VITE_APP_ENV` | absente en prod ; `staging` en préprod (bandeau « Préprod ») | **au build** |
 
 CapRover passe les variables d'environnement de l'app en `--build-arg` au
 `docker build` ; le `Dockerfile.prod` du front les récupère via `ARG`/`ENV`

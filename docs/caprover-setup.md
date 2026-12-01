@@ -251,21 +251,23 @@ Trois pièges de configuration :
 Depuis la **racine du repo**, sur ta machine :
 
 ```bash
-pnpm deploy:back
+pnpm deploy:prod:back
 ```
 
-Le script `scripts/caprover-archive.sh backend test /tmp/back.tar` construit
-l'archive, puis `caprover deploy -a nuit-encre-back -t /tmp/back.tar` l'envoie.
+`scripts/deploy.sh` construit l'archive de `origin/main` avec
+`scripts/caprover-archive.sh`, puis `caprover deploy -a nuit-encre-back`
+l'envoie.
 
 > **Pourquoi une archive construite par script ?** Le déploiement par branche
 > (`caprover deploy -b`) archive **toute la racine du repo** : CapRover n'y
 > trouve pas de `captain-definition`, et le contexte de build ne serait pas le
 > dossier de l'app. `scripts/caprover-archive.sh` place le dossier de l'app
-> (`git archive origin/test:app/<app>`) **à la racine de l'archive** et y ajoute
+> (`git archive origin/main:app/<app>`) **à la racine de l'archive** et y ajoute
 > `_workspace/` : le `pnpm-lock.yaml` du monorepo et les manifestes du
 > workspace. `Dockerfile.prod` installe avec `pnpm install --frozen-lockfile` :
 > la prod reçoit exactement les versions vérifiées par la CI. Seuls les fichiers
-> poussés sur `origin/test` partent, récupérés juste avant (jamais des commits locaux non poussés) (pas de `.env` local, pas de `node_modules`). Un
+> poussés sur `origin/main` partent, récupérés juste avant (jamais des commits
+> locaux non poussés, ni `.env` local, ni `node_modules`). Un
 > `Dockerfile.prod` construit sans cette archive échoue (`_workspace/` absent).
 
 Le build prend plusieurs minutes la première fois (installation des dépendances
@@ -318,7 +320,7 @@ clair. Si le login échoue silencieusement, vérifie HTTPS en premier.
 Déploie, depuis la racine du repo :
 
 ```bash
-pnpm deploy:front
+pnpm deploy:prod:front
 ```
 
 ✅ *Vérification* : `https://nuitdencre.fr` affiche le site avec un cadenas
@@ -348,10 +350,11 @@ Dans l'ordre, du plus bas niveau au plus visible :
 
 ## 11. Redéployer plus tard
 
-C'est la même commande, à relancer après chaque merge sur `test` :
+La prod se déploie depuis `main`, après un passage par la préprod (voir
+[`staging-setup.md`](./staging-setup.md), « Au quotidien ») :
 
 ```bash
-pnpm deploy:all      # ou deploy:back / deploy:front pour une seule app
+pnpm deploy:prod     # ou deploy:prod:back / deploy:prod:front pour une seule app
 ```
 
 Quelques réflexes :
@@ -368,29 +371,10 @@ Quelques réflexes :
 
 ---
 
-## 12. Ajouter un environnement de staging
+## 12. Ajouter la préprod
 
-Rien à dupliquer dans le repo : tu crées un second jeu d'apps, alimenté par une
-autre branche.
-
-| | Prod | Staging |
-|---|---|---|
-| Apps | `nuit-encre-{front,back,db}` | `staging-nuit-encre-{front,back,db}` |
-| Branche | `test` | `develop` |
-| Domaine | `nuitdencre.fr` | `staging.nuitdencre.fr` |
-| `BACKEND_URL` | `http://srv-captain--nuit-encre-back:3310` | `http://srv-captain--staging-nuit-encre-back:3310` |
-| `DB_HOST` | `srv-captain--nuit-encre-db` | `srv-captain--staging-nuit-encre-db` |
-| Secrets, `ADMIN_*` | valeurs de prod | valeurs distinctes |
-
-Trois points de vigilance :
-
-1. **Deux bases séparées, jamais partagées.** C'est l'erreur classique : un test
-   sur le staging écrase les données de prod.
-2. **Origines OAuth Google** : ajoute `https://staging.nuitdencre.fr` aux
-   origines autorisées (ou crée un client OAuth dédié), sinon la connexion
-   Google y sera cassée.
-3. **RAM** : 6 conteneurs plus les builds. En dessous de 4 Go ça devient
-   inconfortable.
+Procédure complète (DNS, apps, variables, mot de passe HTTP, seed) :
+[`staging-setup.md`](./staging-setup.md).
 
 ---
 
@@ -404,7 +388,7 @@ Trois points de vigilance :
 | 404 en rechargeant une URL profonde | Le fallback SPA ne s'applique pas — l'image front n'est pas à jour |
 | Login sans effet, déconnecté au rechargement | HTTPS non activé : le cookie `secure` est rejeté |
 | Le back redémarre en boucle | Variable manquante (`COOKIE_SECRET`, `APP_PORT`), identifiants base faux, ou migration en échec — regarde les logs |
-| `captain-definition` introuvable au déploiement | Déploiement par branche au lieu de `pnpm deploy:<app>` (étape 8) |
+| `captain-definition` introuvable au déploiement | Déploiement par branche au lieu de `pnpm deploy:prod` / `deploy:staging` (étape 8) |
 | Bouton Google sans effet | `VITE_GOOGLE_CLIENT_ID` absente au build, ou origine non déclarée côté Google Cloud |
 | Build tué sans message (`Killed`) | Mémoire insuffisante — ajoute un swap (étape 1) |
 

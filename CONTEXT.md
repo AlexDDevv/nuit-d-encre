@@ -102,6 +102,14 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Coût : un `Dockerfile.prod` ne se construit plus qu'à partir de cette archive.
 - Référence : `d7c4b06`.
 
+### Une préprod séparée de la prod
+
+- Décision : deux environnements CapRover sur le même VPS, liés chacun à une branche. `test` part en préprod (`staging.nuitdencre.fr`, protégée par mot de passe HTTP, non indexée, base remplie par le seed), `main` part en prod. Un commit n'arrive sur `main` qu'après être passé par la CI de `test`, ce que le ruleset GitHub impose déjà.
+- Intention : jusque-là la prod tournait sur `test`, si bien qu'une fonctionnalité en cours, déployée pour l'essayer en ligne, était visible de tous. Les migrations, jouées au boot, ne rencontraient une vraie base qu'en prod.
+- Garde-fous : secrets de session distincts, liens des emails vers la préprod (`APP_URL`), images rangées sous un dossier Cloudinary à part (`CLOUDINARY_ROOT_FOLDER`), seed refusé en `NODE_ENV=production` sans `ALLOW_DESTRUCTIVE_SEED`, posée sur la préprod seulement. Les données de prod ne sont jamais copiées en préprod (RGPD).
+- Coût : trois conteneurs de plus sur le VPS (RAM), et un passage obligé par la préprod avant chaque mise en prod.
+- Référence : `docs/staging-setup.md`, `scripts/deploy.sh`.
+
 ### Une seule source pour l'utilisateur courant
 
 - Décision : l'utilisateur de la session est résolu une fois par requête (`context.getUser()`, mémoïsé) et lu par `requireUser` / `getCurrentUser` dans les resolvers, par l'authChecker et par les DataLoaders (`utils/current-user.ts`).

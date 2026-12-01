@@ -218,7 +218,10 @@ jamais le navigateur.
 ## 8. Déployer
 
 Comme d'habitude (voir [`deployment-caprover.md`](./deployment-caprover.md)) :
-pousser sur `test`, attendre la CI verte, puis `pnpm deploy:all`. La migration
+pousser sur `test`, attendre la CI verte, `pnpm deploy:staging`, puis passer
+le commit sur `main` et `pnpm deploy:prod`. La préprod a sa propre
+configuration d'envoi (même clé, nom d'expéditeur et `APP_URL` distincts) :
+voir [`staging-setup.md`](./staging-setup.md). La migration
 `EmailVerification1790000000000` est jouée au démarrage du back.
 
 À savoir : les comptes existants créés par email et mot de passe ne sont pas
