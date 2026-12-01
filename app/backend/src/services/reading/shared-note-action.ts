@@ -7,12 +7,13 @@ import { UserActionType } from "../../types/types";
 /**
  * Aligne le fil d'activité sur la session : une action `READING_NOTE_SHARED`
  * (0 XP) existe si et seulement si la note est partagée et non vide. Le texte
- * de la note n'y figure jamais.
+ * de la note n'y figure jamais. `userBookId` mène au carnet du lecteur.
  */
 export async function syncSharedNoteAction(
     session: Pick<ReadingSession, "id" | "page" | "isShared" | "note">,
     user: User,
     book: Pick<Book, "id" | "title">,
+    userBookId: string,
 ): Promise<void> {
     const where = {
         type: UserActionType.READING_NOTE_SHARED,
@@ -32,6 +33,7 @@ export async function syncSharedNoteAction(
     action.targetId = session.id;
     action.metadata = JSON.stringify({
         bookId: book.id,
+        userBookId,
         title: book.title,
         page: session.page,
     });

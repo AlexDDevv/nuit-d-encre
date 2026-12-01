@@ -267,8 +267,9 @@ export class UserBooksResolver {
      * @returns A UserBook object if found, or null if not.
      *
      * This query retrieves a specific user book along with its user and book data.
+     * Celle d'un autre lecteur se lit si sa bibliothèque est partagée (`canViewLibrary`).
      *
-     * @throws AppError - If the user book is not found or if a server error occurs.
+     * @throws AppError - 404 si l'entrée n'existe pas, 403 si la bibliothèque est privée.
      */
     @Authorized()
     @Query(() => UserBook, { nullable: true })
@@ -276,10 +277,10 @@ export class UserBooksResolver {
         @Arg("id", () => ID) id: string,
         @Ctx() context: Context,
     ): Promise<UserBook | null> {
-        const user = await requireUser(context);
+        const viewer = await requireUser(context);
 
         const userBook = await UserBook.findOne({
-            where: { id, user: { id: user.id } },
+            where: { id },
             relations: {
                 user: true,
                 book: true,
@@ -288,6 +289,14 @@ export class UserBooksResolver {
 
         if (!userBook) {
             throw new AppError("Book not found", 404, "NotFoundError");
+        }
+        // Carnet d'un autre lecteur : même règle que sa bibliothèque.
+        if (!canViewLibrary(viewer, userBook.user)) {
+            throw new AppError(
+                "Cette bibliothèque est privée",
+                403,
+                "ForbiddenError",
+            );
         }
 
         return userBook;

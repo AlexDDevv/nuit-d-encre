@@ -330,4 +330,41 @@ describe("UserBooksResolver", () => {
             });
         });
     });
+
+    // Risque : le carnet (entrée de bibliothèque) d'un lecteur privé est lisible par un tiers.
+    describe("userBook", () => {
+        const entryOf = (isLibraryPublic: boolean) =>
+            Object.assign(new UserBook(), {
+                id: "ub-9",
+                user: Object.assign(new User(), {
+                    id: "owner",
+                    isLibraryPublic,
+                }),
+                book: makeBook("book-9"),
+            });
+
+        it("refuse l'entrée d'une bibliothèque privée à un autre lecteur", async () => {
+            jest.spyOn(UserBook, "findOne").mockResolvedValue(entryOf(false));
+
+            await expect(
+                resolver.userBook("ub-9", makeContext(user)),
+            ).rejects.toMatchObject({ statusCode: 403 });
+        });
+
+        it("ouvre l'entrée d'une bibliothèque partagée", async () => {
+            jest.spyOn(UserBook, "findOne").mockResolvedValue(entryOf(true));
+
+            await expect(
+                resolver.userBook("ub-9", makeContext(user)),
+            ).resolves.toMatchObject({ id: "ub-9" });
+        });
+
+        it("ouvre une bibliothèque privée à son propriétaire", async () => {
+            jest.spyOn(UserBook, "findOne").mockResolvedValue(entryOf(false));
+
+            await expect(
+                resolver.userBook("ub-9", makeContext(makeUser("owner"))),
+            ).resolves.toMatchObject({ id: "ub-9" });
+        });
+    });
 });

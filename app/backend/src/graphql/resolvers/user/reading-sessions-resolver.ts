@@ -119,8 +119,8 @@ export class ReadingSessionsResolver {
         session.isShared = data.isShared ?? false;
         await session.save();
 
-        await grantReadingProgressXp(user, readOn, progressed);
-        await syncSharedNoteAction(session, user, userBook.book);
+        session.reward = await grantReadingProgressXp(user, readOn, progressed);
+        await syncSharedNoteAction(session, user, userBook.book, userBook.id);
 
         return session;
     }
@@ -165,8 +165,12 @@ export class ReadingSessionsResolver {
                 session.readOn,
                 session,
             ));
-        await grantReadingProgressXp(user, session.readOn, progressed);
-        await syncSharedNoteAction(session, user, book);
+        session.reward = await grantReadingProgressXp(
+            user,
+            session.readOn,
+            progressed,
+        );
+        await syncSharedNoteAction(session, user, book, session.userBook.id);
 
         return session;
     }
