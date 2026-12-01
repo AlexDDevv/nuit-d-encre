@@ -6,6 +6,7 @@ import XpPill from "@/components/UI/Banner/XpPill";
 import SelectBookStatus from "@/components/sections/book/SelectBookStatus";
 import FinishedAtField from "@/components/sections/library/UI/FinishedAtField";
 import BookReviews from "@/components/sections/book/BookReviews";
+import MyReadingBlock from "@/components/sections/reading/MyReadingBlock";
 import BookCard from "@/components/sections/book/BookCard/BookCard";
 import EstablishedCover from "@/components/sections/book/detail/EstablishedCover";
 import BookNotice from "@/components/sections/book/detail/BookNotice";
@@ -264,6 +265,16 @@ export default function BookDetails() {
                     </div>
                 </div>
             </div>
+
+            {/* CARNET DE LECTURE (livre dans la bibliothèque du lecteur) */}
+            {userBook && (
+                <MyReadingBlock
+                    userBook={userBook}
+                    title={book.title}
+                    author={author}
+                    pageCount={book.pageCount}
+                />
+            )}
 
             {/* RÉSUMÉ COMPLET + NOTICE */}
             <div

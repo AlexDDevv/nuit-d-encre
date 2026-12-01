@@ -85,7 +85,11 @@ export const GET_BOOK = gql`
             myUserBook {
                 id
                 status
+                startedAt
                 finishedAt
+                readingNumber
+                currentPage
+                noteCount
             }
         }
     }
