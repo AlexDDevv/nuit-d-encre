@@ -181,7 +181,7 @@ export default function LibraryGridCard({
                                 variant="outline"
                                 size="sm"
                                 fullWidth
-                                className="h-11 gap-2 md:h-9"
+                                className="h-11 gap-1.5 px-2 text-xs sm:text-sm md:h-9"
                                 leftIcon={<LuBookmark aria-hidden="true" />}
                                 onClick={onAddSession}
                                 ariaLabel={`Noter ma page de ${book.title}`}
