@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { LuEye, LuLock, LuNotebookPen, LuSparkles } from "react-icons/lu";
@@ -96,7 +96,7 @@ export default function ReadingSessionDialog({
     const [serverError, setServerError] = useState(false);
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
-    const { register, handleSubmit, watch, setValue, formState } =
+    const { register, handleSubmit, watch, setValue, getValues, formState } =
         useForm<ReadingSessionFormValues>({
             mode: "onChange",
             defaultValues: initialValues(session, today),
@@ -119,6 +119,13 @@ export default function ReadingSessionDialog({
     const shared = values.isShared && !shareDisabled;
 
     const last = sessions.find((s) => s.readingNumber === target.readingNumber);
+    // Nouvelle séance : la page part de la dernière notée, à ajuster (+10, +25).
+    const lastPage = last?.page;
+    useEffect(() => {
+        if (isEdit || lastPage == null || getValues("page") !== "") return;
+        setValue("page", String(lastPage), { shouldValidate: true });
+    }, [isEdit, lastPage, getValues, setValue]);
+
     const page = Number(values.page);
     const reachedEnd =
         !pageMessage &&
@@ -453,7 +460,9 @@ export default function ReadingSessionDialog({
                         length={values.note.length}
                         textareaRef={textareaRef}
                     />
-                    <SpoilerButton textareaRef={textareaRef} />
+                    <div className="self-start">
+                        <SpoilerButton textareaRef={textareaRef} />
+                    </div>
                 </div>
             ) : (
                 <Button
