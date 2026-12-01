@@ -1944,6 +1944,15 @@ type ActionInput = {
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
+// Nombre d'actions récentes datées du mois en cours, par lecteur : elles
+// s'ajoutent à la série du jour d'Elise pour remplir le classement mensuel.
+const MONTH_TAIL: Record<string, number> = {
+    insomniaque: 3,
+    marc: 3,
+    filler2: 2,
+    filler7: 1,
+};
+
 async function seed() {
     await dataSource.initialize();
     console.log("🔌 Connexion à la base établie");
@@ -1987,9 +1996,12 @@ async function seed() {
         "ago" in spec
             ? addDays(today, -spec.ago)
             : addDays(jan1, Math.floor(spec.inYear * elapsedInYear));
-    const [{ todayStart }] = await dataSource.query(
-        `SELECT (date_trunc('day', now() AT TIME ZONE 'Europe/Paris') AT TIME ZONE 'Europe/Paris') AS "todayStart"`,
+    const [{ todayStart, monthStart }] = await dataSource.query(
+        `SELECT
+            (date_trunc('day', now() AT TIME ZONE 'Europe/Paris') AT TIME ZONE 'Europe/Paris') AS "todayStart",
+            (date_trunc('month', now() AT TIME ZONE 'Europe/Paris') AT TIME ZONE 'Europe/Paris') AS "monthStart"`,
     );
+    const monthStartMs = new Date(monthStart).getTime();
     // Instant d'une action datée d'un jour : le soir (vers 19 h, Paris),
     // jamais après maintenant.
     const at = (day: string) =>
@@ -2584,8 +2596,21 @@ async function seed() {
         ...extraXpUsers,
     ];
 
-    // Fin de la plage où se répartissent les actions sans date.
-    const spreadEnd = now - DAY_MS;
+    // Les actions sans date se répartissent avant le mois en cours ; seules
+    // les dernières de quelques lecteurs (MONTH_TAIL) tombent dans le mois,
+    // pour un podium mensuel rempli dès le 1er (admin exclu du classement).
+    const spreadEnd = monthStartMs - 60 * 60 * 1000;
+    for (const [userKey, count] of Object.entries(MONTH_TAIL)) {
+        const tail = actionsByUser
+            .get(userKey)!
+            .filter((a) => !a.at)
+            .slice(-count);
+        tail.forEach((a, i) => {
+            a.at = new Date(
+                monthStartMs + ((i + 1) / (count + 1)) * (now - monthStartMs),
+            );
+        });
+    }
 
     for (const xu of xpUsers) {
         const actions = actionsByUser.get(xu.key)!;
