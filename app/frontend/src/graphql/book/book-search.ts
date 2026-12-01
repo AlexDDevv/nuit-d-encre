@@ -1,18 +1,38 @@
 import { gql } from "@apollo/client";
 
 export const SEARCH_BOOKS = gql`
-    query SearchBooks($query: String!) {
-        searchBooks(query: $query) {
-            id
+    query SearchBooks($query: String!, $page: Int) {
+        searchBooks(query: $query, page: $page) {
+            totalCount
+            hasMore
+            results {
+                id
+                title
+                author
+                authorId
+                category
+                format
+                averageRating
+                reviewCount
+                isInLibrary
+                isImported
+                isbn13
+                year
+                publisher
+                language
+                coverUrl
+                isInDatabase
+                source
+            }
+        }
+    }
+`;
+
+export const SEARCH_EXTERNAL_BOOKS = gql`
+    query SearchExternalBooks($query: String!) {
+        searchExternalBooks(query: $query) {
             title
             author
-            authorId
-            category
-            format
-            averageRating
-            reviewCount
-            isInLibrary
-            isImported
             isbn13
             year
             publisher

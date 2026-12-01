@@ -1,9 +1,22 @@
-import { Arg, Authorized, Ctx, Mutation, Query, Resolver } from "type-graphql";
+import {
+    Arg,
+    Authorized,
+    Ctx,
+    Int,
+    Mutation,
+    Query,
+    Resolver,
+} from "type-graphql";
+import { In } from "typeorm";
 import { Book } from "../../../database/entities/book/book";
 import { BookReview } from "../../../database/entities/book/bookReview";
 import { UserBook } from "../../../database/entities/user/user-book";
 import { Category } from "../../../database/entities/category/category";
-import { BookSearchResult } from "../../types/book-search-result";
+import {
+    BookSearchPage,
+    BookSearchResult,
+} from "../../types/book-search-result";
+import { clampPagination } from "../../../utils/pagination";
 import { getCurrentUser } from "../../../utils/current-user";
 import { OpenLibraryService } from "../../../services/books/open-library.service";
 import { GoogleBooksService } from "../../../services/books/google-books.service";
@@ -31,7 +44,11 @@ import {
 } from "../../../utils/search-terms";
 import { requireUser } from "../../../utils/current-user";
 
-const DB_LIMIT = 24;
+const DB_PAGE_SIZE = 24;
+/** Au-delà, l'offset coûte cher pour une page que personne ne lira. */
+const MAX_DB_PAGE = 20;
+/** Livres en base comparés aux résultats externes pour écarter les doublons. */
+const KNOWN_BOOKS_LIMIT = 200;
 
 const olService = new OpenLibraryService();
 const gbService = new GoogleBooksService();
@@ -45,74 +62,101 @@ const externalBookSearch = new ExternalBookSearch({
     allow: allowExternalBookSearch,
 });
 
+/** Requête validée et nettoyée, ou `null` si trop courte pour chercher. */
+function validSearchQuery(query: string): string | null {
+    const trimmed = query.trim();
+    if (trimmed.length < 3) return null;
+    if (trimmed.length > 200) {
+        throw new AppError(
+            "Recherche trop longue (200 caractères max)",
+            400,
+            "ValidationError",
+        );
+    }
+    return trimmed;
+}
+
+/**
+ * Livres de la base correspondant à la recherche : chaque mot doit
+ * apparaître dans le titre, l'auteur ou l'ISBN ; tri par pertinence (titre
+ * exact, titre qui commence par la requête, nom complet de l'auteur) puis
+ * par titre.
+ */
+function matchingBooksQuery(trimmed: string) {
+    const qb = Book.createQueryBuilder("book")
+        .select([
+            "book.id",
+            "book.title",
+            "book.isbn13",
+            "book.publishedYear",
+            "book.publisher",
+            "book.language",
+            "book.coverUrl",
+            "book.format",
+            "book.isImported",
+        ])
+        .leftJoin("book.author", "author")
+        .addSelect(["author.id", "author.firstname", "author.lastname"])
+        .leftJoin("book.category", "category")
+        .addSelect(["category.name"])
+        .addSelect(
+            `CASE
+                WHEN unaccent(book.title) ILIKE unaccent(:exact) THEN 0
+                WHEN unaccent(book.title) ILIKE unaccent(:prefix) THEN 1
+                WHEN unaccent(author.firstname || ' ' || author.lastname) ILIKE unaccent(:contains) THEN 2
+                ELSE 3
+            END`,
+            "search_rank",
+        )
+        .setParameters({
+            exact: likePattern(trimmed, "prefix").slice(0, -1),
+            prefix: likePattern(trimmed, "prefix"),
+            contains: likePattern(trimmed, "contains"),
+        });
+    andWhereTokensMatch(qb, searchTokens(trimmed), [
+        "book.title",
+        "author.firstname",
+        "author.lastname",
+        "book.isbn13",
+    ]);
+    return qb
+        .orderBy("search_rank", "ASC")
+        .addOrderBy("book.title", "ASC")
+        .addOrderBy("book.id", "ASC");
+}
+
+function authorName(book: Book): string {
+    return `${book.author.firstname} ${book.author.lastname}`.trim();
+}
+
 @Resolver()
 export class BookSearchResolver {
     private olService = olService;
     private gbService = gbService;
     private cloudinaryService = new CloudinaryService();
 
-    @Query(() => [BookSearchResult])
+    /**
+     * Recherche dans la base, paginée (« Voir plus »). Les catalogues
+     * externes passent par `searchExternalBooks`, plus lente, pour que ces
+     * résultats s'affichent sans l'attendre.
+     */
+    @Query(() => BookSearchPage)
     async searchBooks(
         @Arg("query") query: string,
+        @Arg("page", () => Int, { defaultValue: 1 }) rawPage: number,
         @Ctx() context: Context,
-    ): Promise<BookSearchResult[]> {
-        const trimmed = query.trim();
-        if (trimmed.length < 3) return [];
-        if (trimmed.length > 200) {
-            throw new AppError(
-                "Recherche trop longue (200 caractères max)",
-                400,
-                "ValidationError",
-            );
-        }
+    ): Promise<BookSearchPage> {
+        const trimmed = validSearchQuery(query);
+        if (!trimmed) return { results: [], totalCount: 0, hasMore: false };
 
-        const tokens = searchTokens(trimmed);
-
-        // 1. Base : chaque mot doit apparaître dans le titre, l'auteur ou
-        // l'ISBN ; tri par pertinence (titre exact, titre qui commence par la
-        // requête, nom complet de l'auteur) puis par titre.
-        const dbQuery = Book.createQueryBuilder("book")
-            .select([
-                "book.id",
-                "book.title",
-                "book.isbn13",
-                "book.publishedYear",
-                "book.publisher",
-                "book.language",
-                "book.coverUrl",
-                "book.format",
-                "book.isImported",
-            ])
-            .leftJoin("book.author", "author")
-            .addSelect(["author.id", "author.firstname", "author.lastname"])
-            .leftJoin("book.category", "category")
-            .addSelect(["category.name"])
-            .addSelect(
-                `CASE
-                    WHEN unaccent(book.title) ILIKE unaccent(:exact) THEN 0
-                    WHEN unaccent(book.title) ILIKE unaccent(:prefix) THEN 1
-                    WHEN unaccent(author.firstname || ' ' || author.lastname) ILIKE unaccent(:contains) THEN 2
-                    ELSE 3
-                END`,
-                "search_rank",
-            )
-            .setParameters({
-                exact: likePattern(trimmed, "prefix").slice(0, -1),
-                prefix: likePattern(trimmed, "prefix"),
-                contains: likePattern(trimmed, "contains"),
-            });
-        andWhereTokensMatch(dbQuery, tokens, [
-            "book.title",
-            "author.firstname",
-            "author.lastname",
-            "book.isbn13",
-        ]);
-        const dbBooks = await dbQuery
-            .orderBy("search_rank", "ASC")
-            .addOrderBy("book.title", "ASC")
-            .addOrderBy("book.id", "ASC")
-            .limit(DB_LIMIT)
-            .getMany();
+        const page = Math.min(
+            MAX_DB_PAGE,
+            clampPagination(rawPage, DB_PAGE_SIZE).page,
+        );
+        const [dbBooks, totalCount] = await matchingBooksQuery(trimmed)
+            .offset((page - 1) * DB_PAGE_SIZE)
+            .limit(DB_PAGE_SIZE)
+            .getManyAndCount();
 
         // Agrégats note + appartenance bibliothèque pour enrichir les cartes
         // internes (harmonisées avec l'accueil), en requêtes groupées (pas de N+1).
@@ -148,12 +192,12 @@ export class BookSearchResolver {
             }
         }
 
-        const dbResults: BookSearchResult[] = dbBooks.map((b) => {
+        const results: BookSearchResult[] = dbBooks.map((b) => {
             const rating = ratingsById.get(b.id);
             return {
                 id: b.id,
                 title: b.title,
-                author: `${b.author.firstname} ${b.author.lastname}`.trim(),
+                author: authorName(b),
                 authorId: b.author.id,
                 category: b.category?.name,
                 format: b.format,
@@ -170,11 +214,52 @@ export class BookSearchResolver {
             };
         });
 
-        // 2. Catalogues externes, toujours proposés : le cache et les
-        // budgets d'appels (par IP et global) protègent les quotas. Budget
-        // épuisé → résultats de la base seuls.
+        return {
+            results,
+            totalCount,
+            hasMore: page < MAX_DB_PAGE && page * DB_PAGE_SIZE < totalCount,
+        };
+    }
+
+    /**
+     * Catalogues externes (Google Books + Open Library), toujours proposés :
+     * le cache et les budgets d'appels (par IP et global) protègent les
+     * quotas. Budget épuisé → liste vide. Les livres déjà en base (même ISBN
+     * ou même œuvre) sont écartés.
+     */
+    @Query(() => [BookSearchResult])
+    async searchExternalBooks(
+        @Arg("query") query: string,
+        @Ctx() context: Context,
+    ): Promise<BookSearchResult[]> {
+        const trimmed = validSearchQuery(query);
+        if (!trimmed) return [];
+
         const external = await externalBookSearch.search(trimmed, context.ip);
-        return [...dbResults, ...excludeKnownBooks(external, dbResults)];
+        if (!external.length) return [];
+
+        const isbns = external.map((b) => b.isbn13).filter(Boolean);
+        const [byIsbn, byQuery] = await Promise.all([
+            Book.find({
+                select: { id: true, title: true, isbn13: true },
+                where: { isbn13: In(isbns) },
+            }),
+            matchingBooksQuery(trimmed).limit(KNOWN_BOOKS_LIMIT).getMany(),
+        ]);
+        const known: BookSearchResult[] = [
+            ...byIsbn.map((b) => ({
+                title: b.title,
+                isbn13: b.isbn13,
+                isInDatabase: true,
+            })),
+            ...byQuery.map((b) => ({
+                title: b.title,
+                author: authorName(b),
+                isbn13: b.isbn13,
+                isInDatabase: true,
+            })),
+        ];
+        return excludeKnownBooks(external, known);
     }
 
     @Query(() => BookSearchResult, { nullable: true })

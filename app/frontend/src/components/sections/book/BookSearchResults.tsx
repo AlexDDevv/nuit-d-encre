@@ -7,6 +7,7 @@ import {
 import BookCard from "@/components/sections/book/BookCard/BookCard";
 import ImportCard from "@/components/sections/book/search/ImportCard";
 import SearchSectionHeading from "@/components/sections/book/search/SearchSectionHeading";
+import { Button } from "@/components/UI/Button";
 
 const GRID =
     "stagger-in grid grid-cols-2 gap-5 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 xl:grid-cols-5";
@@ -35,24 +36,35 @@ function toBookCardData(result: BookSearchResult): BookCardData {
     };
 }
 
+function SkeletonGrid({ count }: { count: number }) {
+    return (
+        <div className={GRID}>
+            {Array.from({ length: count }).map((_, i) => (
+                <div
+                    key={i}
+                    className="bg-card border-border aspect-2/3 animate-pulse rounded-xl border-2"
+                />
+            ))}
+        </div>
+    );
+}
+
 export default function BookSearchResults({
     dbResults,
+    dbTotal,
+    hasMore,
+    onLoadMore,
+    isLoadingMore,
     externalResults,
-    isSearching,
+    isSearchingDb,
+    isSearchingExternal,
     hasError,
     query,
 }: BookSearchResultsProps) {
-    if (isSearching) {
+    if (isSearchingDb) {
         return (
             <div className="w-full">
-                <div className={GRID}>
-                    {Array.from({ length: 10 }).map((_, i) => (
-                        <div
-                            key={i}
-                            className="bg-card border-border aspect-2/3 animate-pulse rounded-xl border-2"
-                        />
-                    ))}
-                </div>
+                <SkeletonGrid count={10} />
             </div>
         );
     }
@@ -69,7 +81,7 @@ export default function BookSearchResults({
 
     const hasResults = dbResults.length > 0 || externalResults.length > 0;
 
-    if (!hasResults) {
+    if (!hasResults && !isSearchingExternal) {
         return (
             <div className="mx-auto max-w-md py-20 text-center">
                 <span className="bg-muted/50 ring-primary/20 mx-auto mb-5 grid h-14 w-14 place-items-center rounded-full ring-1">
@@ -98,9 +110,7 @@ export default function BookSearchResults({
                     <SearchSectionHeading
                         kicker="Déjà dans vos rayons"
                         title="Dans Nuit d'Encre"
-                        count={`${dbResults.length} ouvrage${
-                            dbResults.length > 1 ? "s" : ""
-                        }`}
+                        count={`${dbTotal} ouvrage${dbTotal > 1 ? "s" : ""}`}
                     />
                     <div className={GRID}>
                         {dbResults.map((result, i) => (
@@ -111,26 +121,49 @@ export default function BookSearchResults({
                             />
                         ))}
                     </div>
+                    {hasMore && (
+                        <div className="mt-8 flex justify-center">
+                            <Button
+                                variant="outline"
+                                onClick={onLoadMore}
+                                loading={isLoadingMore}
+                                disabled={isLoadingMore}
+                            >
+                                Voir plus
+                            </Button>
+                        </div>
+                    )}
                 </section>
             )}
 
-            {externalResults.length > 0 && (
-                <section>
+            {isSearchingExternal ? (
+                <section aria-busy="true">
                     <SearchSectionHeading
                         kicker="Trouvés au-dehors"
                         title="Résultats externes"
-                        count={`${externalResults.length} à importer`}
-                        note="Ces ouvrages ne figurent pas encore dans Nuit d'Encre. Importez-les depuis nos sources partenaires pour les ajouter à votre catalogue."
+                        note="Recherche en cours dans nos sources partenaires…"
                     />
-                    <div className={GRID}>
-                        {externalResults.map((result, i) => (
-                            <ImportCard
-                                key={result.isbn13 ?? i}
-                                result={result}
-                            />
-                        ))}
-                    </div>
+                    <SkeletonGrid count={5} />
                 </section>
+            ) : (
+                externalResults.length > 0 && (
+                    <section>
+                        <SearchSectionHeading
+                            kicker="Trouvés au-dehors"
+                            title="Résultats externes"
+                            count={`${externalResults.length} à importer`}
+                            note="Ces ouvrages ne figurent pas encore dans Nuit d'Encre. Importez-les depuis nos sources partenaires pour les ajouter à votre catalogue."
+                        />
+                        <div className={GRID}>
+                            {externalResults.map((result, i) => (
+                                <ImportCard
+                                    key={result.isbn13 ?? i}
+                                    result={result}
+                                />
+                            ))}
+                        </div>
+                    </section>
+                )
             )}
         </div>
     );

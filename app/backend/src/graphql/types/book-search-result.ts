@@ -66,3 +66,16 @@ export class BookSearchResult {
     @Field({ nullable: true })
     source?: string;
 }
+
+/** Page de la recherche en base : 24 livres, « Voir plus » tant que `hasMore`. */
+@ObjectType()
+export class BookSearchPage {
+    @Field(() => [BookSearchResult])
+    results!: BookSearchResult[];
+
+    @Field(() => Int)
+    totalCount!: number;
+
+    @Field()
+    hasMore!: boolean;
+}

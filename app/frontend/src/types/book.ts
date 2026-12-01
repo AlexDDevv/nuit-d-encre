@@ -192,10 +192,22 @@ export type BookShelfProps = {
     favoriteRank?: number | null;
 };
 
+/** Page de résultats de la recherche en base (« Voir plus »). */
+export type SearchPage<T> = {
+    results: T[];
+    totalCount: number;
+    hasMore: boolean;
+};
+
 export interface BookSearchResultsProps {
     dbResults: BookSearchResult[];
+    dbTotal: number;
+    hasMore: boolean;
+    onLoadMore: () => void;
+    isLoadingMore: boolean;
     externalResults: BookSearchResult[];
-    isSearching: boolean;
+    isSearchingDb: boolean;
+    isSearchingExternal: boolean;
     hasError?: boolean;
     query?: string;
 }

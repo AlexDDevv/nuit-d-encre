@@ -1,9 +1,42 @@
 import { VITE_GRAPHQL_ENDPOINT } from "@/config/config";
-import { ApolloClient, InMemoryCache } from "@apollo/client";
+import { ApolloClient, InMemoryCache, Reference } from "@apollo/client";
+import { mergeSearchPages } from "@/lib/bookSearch";
+import { SearchPage } from "@/types/types";
 
 export const client = new ApolloClient({
     uri: VITE_GRAPHQL_ENDPOINT,
-    cache: new InMemoryCache(),
+    cache: new InMemoryCache({
+        typePolicies: {
+            Query: {
+                fields: {
+                    // « Voir plus » : une entrée par recherche, les pages
+                    // suivantes s'ajoutent à la première.
+                    searchBooks: {
+                        keyArgs: ["query"],
+                        merge(
+                            existing: SearchPage<Reference> | undefined,
+                            incoming: SearchPage<Reference>,
+                            { args },
+                        ) {
+                            return mergeSearchPages(
+                                existing,
+                                incoming,
+                                args?.page ?? 1,
+                                (ref) => ref.__ref,
+                            );
+                        },
+                    },
+                },
+            },
+            // Résultat externe sans id : identifié par son ISBN.
+            BookSearchResult: {
+                keyFields: (object) =>
+                    object.id
+                        ? `BookSearchResult:${object.id}`
+                        : `BookSearchResult:isbn:${object.isbn13}`,
+            },
+        },
+    }),
     credentials: "include",
     defaultOptions: {
         // Hybride : le cache sert d'abord (navigation instantanée), puis

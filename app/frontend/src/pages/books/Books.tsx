@@ -26,8 +26,7 @@ export default function Books() {
         PER_PAGE,
     } = useBooksData({ mode: "home", skip: isSearchMode });
 
-    const { dbResults, externalResults, isSearching, searchError } =
-        useBookSearch(query);
+    const search = useBookSearch(query);
 
     if (!isSearchMode && !books && booksError) {
         if (isNotFoundError(booksError)) {
@@ -91,10 +90,15 @@ export default function Books() {
 
                     {isSearchMode ? (
                         <BookSearchResults
-                            dbResults={dbResults}
-                            externalResults={externalResults}
-                            isSearching={isSearching}
-                            hasError={Boolean(searchError)}
+                            dbResults={search.dbResults}
+                            dbTotal={search.dbTotal}
+                            hasMore={search.hasMore}
+                            onLoadMore={search.loadMore}
+                            isLoadingMore={search.isLoadingMore}
+                            externalResults={search.externalResults}
+                            isSearchingDb={search.isSearchingDb}
+                            isSearchingExternal={search.isSearchingExternal}
+                            hasError={Boolean(search.searchError)}
                             query={query}
                         />
                     ) : (
