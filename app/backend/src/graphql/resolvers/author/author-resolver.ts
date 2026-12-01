@@ -18,11 +18,11 @@ import {
     Resolver,
     Root,
 } from "type-graphql";
+import { andWhereTokensMatch, searchTokens } from "../../../utils/search-terms";
 import { AppError } from "../../../middlewares/error-handler";
 import { Context, Roles, UserActionType } from "../../../types/types";
 import { grantXpService } from "../../../services/grind/grant-xp-service";
 import { xpKeys } from "../../../utils/xp-keys";
-import { Brackets } from "typeorm";
 import { Author } from "../../../database/entities/author/author";
 import { CreateAuthorInput } from "../../inputs/create/author/create-author-input";
 import { UpdateAuthorInput } from "../../inputs/update/author/update-author-input";
@@ -164,28 +164,24 @@ export class AuthorsResolver {
             baseQuery.clone(),
         ]);
 
-        // Filter firstname and lastname (search)
-        if (search?.trim()) {
-            const trimmedSearch = `%${search.trim()}%`;
-
-            filteredQuery.andWhere(
-                new Brackets((qb) => {
-                    qb.where(
-                        "unaccent(author.firstname) ILIKE unaccent(:search)",
-                        { search: trimmedSearch },
-                    ).orWhere(
-                        "unaccent(author.lastname) ILIKE unaccent(:search)",
-                        { search: trimmedSearch },
-                    );
-                }),
-            );
-        }
+        // Chaque mot doit apparaître dans le prénom ou le nom
+        // (« Victor Hugo » trouve l'auteur).
+        andWhereTokensMatch(filteredQuery, search ? searchTokens(search) : [], [
+            "author.firstname",
+            "author.lastname",
+        ]);
 
         // Get the total number of authors matching the filters (for pagination)
         const totalCount = await filteredQuery.getCount();
 
-        // Apply pagination
-        filteredQuery.skip((page - 1) * limit).take(limit);
+        // Ordre total, sinon PostgreSQL peut répéter ou sauter un auteur
+        // d'une page à l'autre.
+        filteredQuery
+            .orderBy("author.lastname", "ASC")
+            .addOrderBy("author.firstname", "ASC")
+            .addOrderBy("author.id", "ASC")
+            .skip((page - 1) * limit)
+            .take(limit);
 
         const allAuthors = await filteredQuery.getMany();
 

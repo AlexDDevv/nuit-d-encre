@@ -19,6 +19,7 @@ import {
     Resolver,
     Root,
 } from "type-graphql";
+import { andWhereTokensMatch, searchTokens } from "../../../utils/search-terms";
 import { AppError } from "../../../middlewares/error-handler";
 import { Context, Roles, UserActionType } from "../../../types/types";
 import { Book } from "../../../database/entities/book/book";
@@ -27,7 +28,7 @@ import { Category } from "../../../database/entities/category/category";
 import { UpdateBookInput } from "../../inputs/update/book/update-book-input";
 import { BooksResult } from "../../../database/filteredResults/books/books-result";
 import { BooksQueryInput } from "../../queries/books/books-query-input";
-import { Brackets, In } from "typeorm";
+import { In } from "typeorm";
 import { ReadingSession } from "../../../database/entities/user/reading-session";
 import { UserActions } from "../../../database/entities/user/user-actions";
 import { dataSource } from "../../../database/config/datasource";
@@ -104,33 +105,16 @@ export class BooksResolver {
             baseQuery.clone(),
         ]);
 
-        // Filter by title, isnb13, authors and publisher (search)
-        if (search?.trim()) {
-            const trimmedSearch = `%${search.trim()}%`;
-
-            filteredQuery.andWhere(
-                new Brackets((qb) => {
-                    qb.where("unaccent(book.title) ILIKE unaccent(:search)", {
-                        search: trimmedSearch,
-                    })
-                        .orWhere("book.isbn13 ILIKE :search", {
-                            search: trimmedSearch,
-                        })
-                        .orWhere(
-                            "unaccent(author.firstname) ILIKE unaccent(:search)",
-                            { search: trimmedSearch },
-                        )
-                        .orWhere(
-                            "unaccent(author.lastname) ILIKE unaccent(:search)",
-                            { search: trimmedSearch },
-                        )
-                        .orWhere(
-                            "unaccent(book.publisher) ILIKE unaccent(:search)",
-                            { search: trimmedSearch },
-                        );
-                }),
-            );
-        }
+        // Chaque mot doit apparaître dans le titre, l'ISBN, l'auteur ou
+        // l'éditeur (« Victor Hugo », « hugo misérables »).
+        const tokens = search ? searchTokens(search) : [];
+        andWhereTokensMatch(filteredQuery, tokens, [
+            "book.title",
+            "book.isbn13",
+            "author.firstname",
+            "author.lastname",
+            "book.publisher",
+        ]);
 
         // Filter by category
         if (categoryIds && categoryIds.length > 0) {
@@ -159,8 +143,15 @@ export class BooksResolver {
         // Get the total number of books matching the filters (for pagination)
         const totalCount = await filteredQuery.getCount();
 
-        // Apply pagination
-        filteredQuery.skip((page - 1) * limit).take(limit);
+        // Ordre total, sinon PostgreSQL peut répéter ou sauter un livre d'une
+        // page à l'autre : par titre pendant une recherche, sinon par ordre
+        // d'ajout.
+        if (tokens.length) filteredQuery.orderBy("book.title", "ASC");
+        else filteredQuery.orderBy("book.createdAt", "ASC");
+        filteredQuery
+            .addOrderBy("book.id", "ASC")
+            .skip((page - 1) * limit)
+            .take(limit);
 
         const allBooks = await filteredQuery.getMany();
 
