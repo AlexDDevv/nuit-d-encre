@@ -59,6 +59,7 @@ import { UserFollow } from "../database/entities/user/user-follow";
 import { UserActions } from "../database/entities/user/user-actions";
 import { ReadingGoal } from "../database/entities/gamification/reading-goal";
 import { parisYear } from "../utils/paris-date";
+import { xpKeys } from "../utils/xp-keys";
 import { SiteBanner } from "../database/entities/banner/site-banner";
 import { register } from "../services/auth-service";
 import { eraseUserAccount } from "../services/rgpd/erasure-service";
@@ -1462,19 +1463,16 @@ const completionActions: {
     user: string;
     type: UserActionType;
     target: string;
-    label: string;
 }[] = [
     {
         user: "marc",
         type: UserActionType.BOOK_COMPLETED,
         target: "import_full_incomplete",
-        label: "El Misterio Importado",
     },
     {
         user: "elise",
         type: UserActionType.AUTHOR_COMPLETED,
         target: "murakami",
-        label: "Haruki Murakami",
     },
 ];
 
@@ -1688,10 +1686,25 @@ const DETAILED_THRESHOLD = 200;
 
 type PendingAction = {
     type: UserActionType;
-    createdAt: Date;
+    // Date imposée (lecture, séance) ; sinon répartie à la persistance.
+    at?: Date;
     targetId?: string;
     metadata?: string;
+    // Clé de déduplication, construite comme le resolver (`utils/xp-keys.ts`).
+    xpKey?: string;
+    // Montant variable (défi atteint) ; sinon `ActionXPMap`.
+    xp?: number;
 };
+
+type ActionInput = {
+    targetId?: string;
+    metadata?: Record<string, unknown>;
+    xpKey?: string;
+    at?: Date;
+    xp?: number;
+};
+
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 async function seed() {
     await dataSource.initialize();
@@ -1748,25 +1761,62 @@ async function seed() {
     }
     console.log(`👤 ${usersData.length} utilisateurs créés`);
 
-    // Base de temps : on étale les actions sur ~90 derniers jours.
+    // Base de temps : les actions sans date imposée sont réparties, dans
+    // l'ordre où elles sont consignées, sur les 90 derniers jours (jamais
+    // dans le futur, quel que soit leur nombre).
     const now = Date.now();
-    const seqByUser = new Map<string, number>();
     const pushAction = (
         userKey: string,
         type: UserActionType,
-        targetId?: string,
-        metadata?: Record<string, unknown>,
+        input: ActionInput = {},
     ) => {
-        const seq = seqByUser.get(userKey) ?? 0;
-        seqByUser.set(userKey, seq + 1);
-        const createdAt = new Date(now - (90 - seq) * 24 * 60 * 60 * 1000);
         actionsByUser.get(userKey)!.push({
             type,
-            createdAt,
-            targetId,
-            metadata: metadata ? JSON.stringify(metadata) : undefined,
+            at: input.at,
+            targetId: input.targetId,
+            metadata: input.metadata
+                ? JSON.stringify(input.metadata)
+                : undefined,
+            xpKey: input.xpKey,
+            xp: input.xp,
         });
     };
+
+    // Critique + bonus détaillé, métadonnées et clés comme `createReview`.
+    const pushReviewActions = (
+        userKey: string,
+        review: BookReview,
+        book: Book,
+        at?: Date,
+    ) => {
+        pushAction(userKey, UserActionType.REVIEW_CREATED, {
+            targetId: review.id,
+            metadata: { bookTitle: book.title, rating: review.rating },
+            xpKey: xpKeys.book(book.id),
+            at,
+        });
+        const text = review.reviewText;
+        if (text && text.length > DETAILED_THRESHOLD) {
+            pushAction(userKey, UserActionType.DETAILED_REVIEW_BONUS, {
+                targetId: review.id,
+                metadata: { bookTitle: book.title, textLength: text.length },
+                xpKey: xpKeys.book(book.id),
+                at,
+            });
+        }
+    };
+
+    // L'XP « critique jugée utile » revient à l'auteur de la critique.
+    const pushHelpfulVote = (
+        ownerKey: string,
+        review: BookReview,
+        voter: User,
+    ) =>
+        pushAction(ownerKey, UserActionType.REVIEW_VOTED_HELPFUL, {
+            targetId: review.id,
+            metadata: { voterId: voter.id, voterName: voter.userName },
+            xpKey: xpKeys.helpfulVote(review.id, voter.id),
+        });
 
     // --- Catégories ----------------------------------------------------------
     const admin = usersByKey.get("admin")!;
@@ -1793,8 +1843,10 @@ async function seed() {
         });
         await author.save();
         authorsByKey.set(a.key, author);
-        pushAction(a.creator, UserActionType.AUTHOR_ADDED, author.id, {
-            author: `${a.firstname} ${a.lastname}`,
+        pushAction(a.creator, UserActionType.AUTHOR_ADDED, {
+            targetId: author.id,
+            metadata: { firstname: a.firstname, lastname: a.lastname },
+            xpKey: xpKeys.author(author.id),
         });
     }
     console.log(`✍️  ${authorsData.length} auteurs créés`);
@@ -1825,8 +1877,11 @@ async function seed() {
             b.isImported
                 ? UserActionType.BOOK_IMPORTED
                 : UserActionType.BOOK_ADDED,
-            book.id,
-            { title: b.title },
+            {
+                targetId: book.id,
+                metadata: { title: b.title },
+                xpKey: xpKeys.isbn13(b.isbn13),
+            },
         );
     }
     console.log(`📚 ${booksData.length} livres créés`);
@@ -1843,12 +1898,17 @@ async function seed() {
             favoriteRank: l.favoriteRank ?? null,
         });
         await entry.save();
-        pushAction(l.user, UserActionType.BOOK_ADDED_TO_LIBRARY, entry.id, {
-            title: booksData.find((b) => b.key === l.book)?.title,
+        const book = booksByKey.get(l.book)!;
+        pushAction(l.user, UserActionType.BOOK_ADDED_TO_LIBRARY, {
+            targetId: entry.id,
+            metadata: { title: book.title },
+            xpKey: xpKeys.book(book.id),
         });
         if (l.status === ReadingStatus.READ) {
-            pushAction(l.user, UserActionType.BOOK_FINISHED, entry.id, {
-                title: booksData.find((b) => b.key === l.book)?.title,
+            pushAction(l.user, UserActionType.BOOK_FINISHED, {
+                targetId: entry.id,
+                metadata: { to: ReadingStatus.READ, title: book.title },
+                xpKey: xpKeys.book(book.id),
             });
         }
     }
@@ -1882,19 +1942,7 @@ async function seed() {
         });
         await review.save();
         reviewsByKey.set(`${r.user}|${r.book}`, review);
-        pushAction(r.user, UserActionType.REVIEW_CREATED, review.id, {
-            book: booksData.find((b) => b.key === r.book)?.title,
-        });
-        if (r.text && r.text.length > DETAILED_THRESHOLD) {
-            pushAction(
-                r.user,
-                UserActionType.DETAILED_REVIEW_BONUS,
-                review.id,
-                {
-                    book: booksData.find((b) => b.key === r.book)?.title,
-                },
-            );
-        }
+        pushReviewActions(r.user, review, booksByKey.get(r.book)!);
     }
     console.log(`⭐ ${reviewsData.length} critiques créées`);
 
@@ -1911,13 +1959,8 @@ async function seed() {
         });
         await vote.save();
         voteCount++;
-        // L'XP « critique jugée utile » revient à l'auteur de la critique.
         if (v.helpful) {
-            pushAction(
-                v.reviewUser,
-                UserActionType.REVIEW_VOTED_HELPFUL,
-                review.id,
-            );
+            pushHelpfulVote(v.reviewUser, review, usersByKey.get(v.user)!);
         }
     }
     console.log(`👍 ${voteCount} votes créés`);
@@ -1929,14 +1972,13 @@ async function seed() {
             book: booksByKey.get(rec.book)!,
         });
         await recommendation.save();
-        pushAction(
-            rec.user,
-            UserActionType.BOOK_RECOMMENDED,
-            recommendation.id,
-            {
-                book: booksData.find((b) => b.key === rec.book)?.title,
-            },
-        );
+        // Comme `recommendBook` : la cible est le livre (lien du fil).
+        const book = booksByKey.get(rec.book)!;
+        pushAction(rec.user, UserActionType.BOOK_RECOMMENDED, {
+            targetId: book.id,
+            metadata: { title: book.title },
+            xpKey: xpKeys.book(book.id),
+        });
     }
     console.log(`🤝 ${recommendationsData.length} recommandations créées`);
 
@@ -1998,11 +2040,15 @@ async function seed() {
             favoriteRank: null,
         });
         await entry.save();
-        pushAction(key, UserActionType.BOOK_ADDED_TO_LIBRARY, entry.id, {
-            title: popularTitle,
+        pushAction(key, UserActionType.BOOK_ADDED_TO_LIBRARY, {
+            targetId: entry.id,
+            metadata: { title: popularTitle },
+            xpKey: xpKeys.book(popularBook.id),
         });
-        pushAction(key, UserActionType.BOOK_FINISHED, entry.id, {
-            title: popularTitle,
+        pushAction(key, UserActionType.BOOK_FINISHED, {
+            targetId: entry.id,
+            metadata: { to: ReadingStatus.READ, title: popularTitle },
+            xpKey: xpKeys.book(popularBook.id),
         });
 
         // Critique variée : certaines détaillées, certaines courtes,
@@ -2026,15 +2072,7 @@ async function seed() {
         const reviewKey = `${key}|${POPULAR_BOOK_KEY}`;
         reviewsByKey.set(reviewKey, review);
         fillerReviewRefs.push({ reviewKey, ownerKey: key });
-
-        pushAction(key, UserActionType.REVIEW_CREATED, review.id, {
-            book: popularTitle,
-        });
-        if (text && text.length > DETAILED_THRESHOLD) {
-            pushAction(key, UserActionType.DETAILED_REVIEW_BONUS, review.id, {
-                book: popularTitle,
-            });
-        }
+        pushReviewActions(key, review, popularBook);
     }
     console.log(
         `🧑‍🤝‍🧑 ${FILLER_REVIEWERS} lecteurs figurants + critiques sur « ${popularTitle} »`,
@@ -2073,11 +2111,15 @@ async function seed() {
             favoriteRank: null,
         });
         await entry.save();
-        pushAction("power", UserActionType.BOOK_ADDED_TO_LIBRARY, entry.id, {
-            title: b.title,
+        pushAction("power", UserActionType.BOOK_ADDED_TO_LIBRARY, {
+            targetId: entry.id,
+            metadata: { title: b.title },
+            xpKey: xpKeys.book(book.id),
         });
-        pushAction("power", UserActionType.BOOK_FINISHED, entry.id, {
-            title: b.title,
+        pushAction("power", UserActionType.BOOK_FINISHED, {
+            targetId: entry.id,
+            metadata: { to: ReadingStatus.READ, title: b.title },
+            xpKey: xpKeys.book(book.id),
         });
 
         const review = BookReview.create({
@@ -2088,17 +2130,14 @@ async function seed() {
         });
         await review.save();
         reviewsByKey.set(`power|${b.key}`, review);
-        pushAction("power", UserActionType.REVIEW_CREATED, review.id, {
-            book: b.title,
-        });
-        pushAction("power", UserActionType.DETAILED_REVIEW_BONUS, review.id, {
-            book: b.title,
-        });
+        pushReviewActions("power", review, book);
 
         const reco = BookRecommendation.create({ user: doyen, book });
         await reco.save();
-        pushAction("power", UserActionType.BOOK_RECOMMENDED, reco.id, {
-            book: b.title,
+        pushAction("power", UserActionType.BOOK_RECOMMENDED, {
+            targetId: book.id,
+            metadata: { title: b.title },
+            xpKey: xpKeys.book(book.id),
         });
     }
 
@@ -2114,19 +2153,33 @@ async function seed() {
             review,
         });
         await vote.save();
-        pushAction(ownerKey, UserActionType.REVIEW_VOTED_HELPFUL, review.id);
+        pushHelpfulVote(ownerKey, review, doyen);
     }
     console.log(
         `🎖️  Doyen créé (catalogue complet lu/critiqué/recommandé, ${votesToCast} votes émis)`,
     );
 
     // --- Actions de complétion ----------------------------------------------
+    // Métadonnées comme `updateBook` / `updateAuthor` (titre, ou prénom et nom).
     for (const c of completionActions) {
-        const targetId =
-            c.type === UserActionType.BOOK_COMPLETED
-                ? booksByKey.get(c.target)?.id
-                : authorsByKey.get(c.target)?.id;
-        pushAction(c.user, c.type, targetId, { label: c.label });
+        if (c.type === UserActionType.BOOK_COMPLETED) {
+            const book = booksByKey.get(c.target)!;
+            pushAction(c.user, c.type, {
+                targetId: book.id,
+                metadata: { title: book.title },
+                xpKey: xpKeys.book(book.id),
+            });
+        } else {
+            const author = authorsByKey.get(c.target)!;
+            pushAction(c.user, c.type, {
+                targetId: author.id,
+                metadata: {
+                    firstname: author.firstname,
+                    lastname: author.lastname,
+                },
+                xpKey: xpKeys.author(author.id),
+            });
+        }
     }
 
     // --- Persistance des UserActions + recalcul niveau/XP --------------------
@@ -2136,6 +2189,9 @@ async function seed() {
         ...extraXpUsers,
     ];
 
+    // Fin de la plage où se répartissent les actions sans date.
+    const spreadEnd = now - DAY_MS;
+
     for (const xu of xpUsers) {
         const actions = actionsByUser.get(xu.key)!;
         const user = usersByKey.get(xu.key)!;
@@ -2143,40 +2199,48 @@ async function seed() {
         let xp = 0;
         let level = 1;
 
-        const persist = async (
-            type: UserActionType,
-            createdAt: Date,
-            targetId?: string,
-            metadata?: string,
-        ) => {
-            const gained = ActionXPMap[type];
-            const action = UserActions.create({
+        const persist = async (a: PendingAction, createdAt: Date) => {
+            const gained = a.xp ?? ActionXPMap[a.type];
+            await UserActions.create({
                 user,
-                type,
+                type: a.type,
                 xp: gained,
                 createdAt,
-                targetId,
-                metadata,
-            });
-            await action.save();
+                targetId: a.targetId,
+                metadata: a.metadata,
+                xpKey: a.xpKey ?? null,
+            }).save();
             const result = addUserXP(xp, level, gained);
             xp = result.newXP;
             level = result.newLevel;
         };
 
-        for (const a of actions) {
-            await persist(a.type, a.createdAt, a.targetId, a.metadata);
+        // Les actions sans date se répartissent, dans leur ordre, entre
+        // J-90 et la fin de la plage ; toutes sont ensuite persistées dans
+        // l'ordre chronologique.
+        const undated = actions.filter((a) => !a.at);
+        const spreadStart = now - 90 * DAY_MS;
+        const step = (spreadEnd - spreadStart) / Math.max(undated.length, 1);
+        const dated = actions.map((a) => ({
+            action: a,
+            createdAt:
+                a.at ?? new Date(spreadStart + undated.indexOf(a) * step),
+        }));
+        dated.sort((x, y) => x.createdAt.getTime() - y.createdAt.getTime());
+        for (const { action, createdAt } of dated) {
+            await persist(action, createdAt);
         }
 
-        // Complément jusqu'au niveau cible : on consigne des jalons de lecture
-        // supplémentaires (BOOK_FINISHED) jusqu'à franchir le palier demandé.
+        // Complément jusqu'au niveau cible : des jalons de lecture
+        // (BOOK_FINISHED sans cible ni clé), datés avant la plage répartie.
         let padding = 0;
         while (xu.targetLevel && level < xu.targetLevel) {
             await persist(
-                UserActionType.BOOK_FINISHED,
-                new Date(now - padding * 12 * 60 * 60 * 1000),
-                undefined,
-                JSON.stringify({ note: "Jalon de lecture" }),
+                {
+                    type: UserActionType.BOOK_FINISHED,
+                    metadata: JSON.stringify({ note: "Jalon de lecture" }),
+                },
+                new Date(spreadStart - (padding + 1) * 6 * 60 * 60 * 1000),
             );
             padding++;
         }
