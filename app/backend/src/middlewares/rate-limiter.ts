@@ -21,10 +21,15 @@ export const RATE_LIMIT_RULES = {
     googleAuth: { limit: 10, windowMs: 5 * 60 * 1000 },
     // Throttle book import spam (hits external APIs + Cloudinary).
     importBook: { limit: 20, windowMs: 5 * 60 * 1000 },
-    // Appels Google Books / Open Library déclenchés par la recherche et
-    // l'aperçu publics : protège le quota des API externes. Large, car la
-    // recherche est déclenchée à la frappe (avec debounce).
+    // Appels Google Books / Open Library déclenchés par l'aperçu public d'un
+    // livre : protège le quota des API externes.
     externalBookLookup: { limit: 60, windowMs: 5 * 60 * 1000 },
+    // Recherche externe (Google Books + Open Library), lancée à la validation
+    // du champ. Les requêtes déjà en cache ne consomment rien.
+    externalBookSearch: { limit: 30, windowMs: 5 * 60 * 1000 },
+    // Plafond tous clients confondus : protège le quota quotidien de Google
+    // Books (appelé sans clé) même si plusieurs IP s'y mettent.
+    externalBookSearchGlobal: { limit: 600, windowMs: 60 * 60 * 1000 },
     // Demandes de lien par email (vérification, mot de passe oublié) :
     // chaque appel peut envoyer un mail.
     emailRequest: { limit: 5, windowMs: 15 * 60 * 1000 },

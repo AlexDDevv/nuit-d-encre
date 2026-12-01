@@ -1,5 +1,4 @@
 import { Arg, Authorized, Ctx, Mutation, Query, Resolver } from "type-graphql";
-import { Brackets } from "typeorm";
 import { Book } from "../../../database/entities/book/book";
 import { BookReview } from "../../../database/entities/book/bookReview";
 import { UserBook } from "../../../database/entities/user/user-book";
@@ -19,22 +18,37 @@ import {
     parseFullName,
 } from "../../../utils/author-factory";
 import { Author } from "../../../database/entities/author/author";
+import { enforceRateLimit } from "../../../middlewares/rate-limiter";
 import {
-    enforceRateLimit,
-    tryRateLimit,
-} from "../../../middlewares/rate-limiter";
+    allowExternalBookSearch,
+    excludeKnownBooks,
+    ExternalBookSearch,
+} from "../../../services/books/external-book-search";
+import {
+    andWhereTokensMatch,
+    likePattern,
+    searchTokens,
+} from "../../../utils/search-terms";
 import { requireUser } from "../../../utils/current-user";
 
-const DB_THRESHOLD = 5;
-const EXTERNAL_LIMIT = 5;
-// Open Library répond régulièrement en 4-8s : un timeout trop court
-// avorte la quasi-totalité des recherches externes.
-const EXTERNAL_TIMEOUT_MS = 8000;
+const DB_LIMIT = 24;
+
+const olService = new OpenLibraryService();
+const gbService = new GoogleBooksService();
+
+/** Partagé entre les requêtes : le cache sert à tous les visiteurs. */
+const externalBookSearch = new ExternalBookSearch({
+    sources: [
+        (q, limit, signal) => olService.search(q, limit, signal),
+        (q, limit, signal) => gbService.search(q, limit, signal),
+    ],
+    allow: allowExternalBookSearch,
+});
 
 @Resolver()
 export class BookSearchResolver {
-    private olService = new OpenLibraryService();
-    private gbService = new GoogleBooksService();
+    private olService = olService;
+    private gbService = gbService;
     private cloudinaryService = new CloudinaryService();
 
     @Query(() => [BookSearchResult])
@@ -52,12 +66,12 @@ export class BookSearchResolver {
             );
         }
 
-        // Les ISBN sont stockés sans séparateurs : normaliser la saisie
-        // "978-2-07-036822-8" → "9782070368228" pour le matching.
-        const isbnQuery = trimmed.replace(/[-\s]/g, "");
+        const tokens = searchTokens(trimmed);
 
-        // 1. DB search
-        const dbBooks = await Book.createQueryBuilder("book")
+        // 1. Base : chaque mot doit apparaître dans le titre, l'auteur ou
+        // l'ISBN ; tri par pertinence (titre exact, titre qui commence par la
+        // requête, nom complet de l'auteur) puis par titre.
+        const dbQuery = Book.createQueryBuilder("book")
             .select([
                 "book.id",
                 "book.title",
@@ -73,25 +87,31 @@ export class BookSearchResolver {
             .addSelect(["author.id", "author.firstname", "author.lastname"])
             .leftJoin("book.category", "category")
             .addSelect(["category.name"])
-            .where(
-                new Brackets((qb) => {
-                    qb.where("unaccent(book.title) ILIKE unaccent(:q)", {
-                        q: `%${trimmed}%`,
-                    })
-                        .orWhere(
-                            "unaccent(author.firstname) ILIKE unaccent(:q)",
-                            { q: `%${trimmed}%` },
-                        )
-                        .orWhere(
-                            "unaccent(author.lastname) ILIKE unaccent(:q)",
-                            { q: `%${trimmed}%` },
-                        )
-                        .orWhere("book.isbn13 ILIKE :isbnQ", {
-                            isbnQ: `%${isbnQuery}%`,
-                        });
-                }),
+            .addSelect(
+                `CASE
+                    WHEN unaccent(book.title) ILIKE unaccent(:exact) THEN 0
+                    WHEN unaccent(book.title) ILIKE unaccent(:prefix) THEN 1
+                    WHEN unaccent(author.firstname || ' ' || author.lastname) ILIKE unaccent(:contains) THEN 2
+                    ELSE 3
+                END`,
+                "search_rank",
             )
-            .limit(10)
+            .setParameters({
+                exact: likePattern(trimmed, "prefix").slice(0, -1),
+                prefix: likePattern(trimmed, "prefix"),
+                contains: likePattern(trimmed, "contains"),
+            });
+        andWhereTokensMatch(dbQuery, tokens, [
+            "book.title",
+            "author.firstname",
+            "author.lastname",
+            "book.isbn13",
+        ]);
+        const dbBooks = await dbQuery
+            .orderBy("search_rank", "ASC")
+            .addOrderBy("book.title", "ASC")
+            .addOrderBy("book.id", "ASC")
+            .limit(DB_LIMIT)
             .getMany();
 
         // Agrégats note + appartenance bibliothèque pour enrichir les cartes
@@ -150,54 +170,11 @@ export class BookSearchResolver {
             };
         });
 
-        // 2. Si DB suffisante, retour immédiat - zéro appel externe
-        if (dbResults.length >= DB_THRESHOLD) return dbResults;
-
-        // Quota d'appels externes dépassé : on dégrade en résultats BDD seuls
-        // plutôt que de faire échouer la recherche.
-        if (!tryRateLimit("externalBookLookup", context.ip)) return dbResults;
-
-        // 3. OL + Google Books en parallèle avec timeout
-        const controller = new AbortController();
-        const timeoutId = setTimeout(
-            () => controller.abort(),
-            EXTERNAL_TIMEOUT_MS,
-        );
-
-        try {
-            const [olSettled, gbSettled] = await Promise.allSettled([
-                this.olService.search(
-                    trimmed,
-                    EXTERNAL_LIMIT,
-                    controller.signal,
-                ),
-                this.gbService.search(
-                    trimmed,
-                    EXTERNAL_LIMIT,
-                    controller.signal,
-                ),
-            ]);
-
-            const seenIsbn13s = new Set<string>(
-                dbBooks.map((b) => b.isbn13).filter(Boolean) as string[],
-            );
-            const externalResults: BookSearchResult[] = [];
-
-            for (const settled of [olSettled, gbSettled]) {
-                if (settled.status === "fulfilled") {
-                    for (const result of settled.value) {
-                        if (result.isbn13 && !seenIsbn13s.has(result.isbn13)) {
-                            seenIsbn13s.add(result.isbn13);
-                            externalResults.push(result);
-                        }
-                    }
-                }
-            }
-
-            return [...dbResults, ...externalResults];
-        } finally {
-            clearTimeout(timeoutId);
-        }
+        // 2. Catalogues externes, toujours proposés : le cache et les
+        // budgets d'appels (par IP et global) protègent les quotas. Budget
+        // épuisé → résultats de la base seuls.
+        const external = await externalBookSearch.search(trimmed, context.ip);
+        return [...dbResults, ...excludeKnownBooks(external, dbResults)];
     }
 
     @Query(() => BookSearchResult, { nullable: true })

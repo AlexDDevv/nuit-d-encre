@@ -1,0 +1,131 @@
+import { BookSearchResult } from "../../graphql/types/book-search-result";
+import {
+    ExternalBookSearch,
+    ExternalSource,
+    excludeKnownBooks,
+    mergeExternalResults,
+} from "./external-book-search";
+
+function book(
+    isbn13: string,
+    title = `Titre ${isbn13}`,
+    author = "Auteur",
+): BookSearchResult {
+    return { isbn13, title, author, isInDatabase: false };
+}
+
+// Risque : la même œuvre apparaît plusieurs fois (deux sources, plusieurs
+// éditions) ou un livre déjà en base est proposé à l'import.
+describe("mergeExternalResults", () => {
+    it("alterne les sources pour que chacune soit représentée en tête", () => {
+        const merged = mergeExternalResults([
+            [book("1"), book("2")],
+            [book("3"), book("4")],
+        ]);
+        expect(merged.map((b) => b.isbn13)).toEqual(["1", "3", "2", "4"]);
+    });
+
+    it("écarte une autre édition de la même œuvre (même titre et auteur, accents et casse compris)", () => {
+        const merged = mergeExternalResults([
+            [book("1", "Les Misérables", "Victor Hugo")],
+            [
+                book("2", "les miserables", "victor hugo"),
+                book("1", "Autre titre"),
+            ],
+        ]);
+        expect(merged.map((b) => b.isbn13)).toEqual(["1"]);
+    });
+});
+
+describe("excludeKnownBooks", () => {
+    it("retire un livre déjà en base, par ISBN ou par titre et auteur", () => {
+        const results = [
+            book("1"),
+            book("2", "Les Misérables", "Victor Hugo"),
+            book("3"),
+        ];
+        const kept = excludeKnownBooks(results, [
+            book("1"),
+            book("9", "LES MISÉRABLES", "Victor  Hugo"),
+        ]);
+        expect(kept.map((b) => b.isbn13)).toEqual(["3"]);
+    });
+
+    it("ignore la ponctuation du titre (« Notre-Dame » vaut « Notre Dame »)", () => {
+        const kept = excludeKnownBooks(
+            [book("1", "Notre Dame de Paris", "Victor Hugo")],
+            [book("9", "Notre-Dame de Paris", "Victor Hugo")],
+        );
+        expect(kept).toEqual([]);
+    });
+});
+
+// Risque : un utilisateur épuise le quota des API externes en relançant des
+// recherches, ou une panne passagère reste en cache et masque les résultats.
+describe("ExternalBookSearch", () => {
+    function setup(options: { allow?: boolean; results?: BookSearchResult[] }) {
+        let now = 0;
+        const calls: string[] = [];
+        const source: ExternalSource = async (query) => {
+            calls.push(query);
+            return options.results ?? [book("1")];
+        };
+        const allowed: string[] = [];
+        const search = new ExternalBookSearch({
+            sources: [source],
+            allow: (ip) => {
+                allowed.push(ip);
+                return options.allow ?? true;
+            },
+            now: () => now,
+            ttlMs: 1000,
+            maxEntries: 2,
+        });
+        return {
+            search,
+            calls,
+            allowed,
+            advance: (ms: number) => (now += ms),
+        };
+    }
+
+    it("sert une requête déjà faite depuis le cache, sans appel externe ni budget consommé", async () => {
+        const { search, calls, allowed } = setup({});
+        await search.search("Victor Hugo", "ip-a");
+        const second = await search.search("  victor   HUGO ", "ip-b");
+
+        expect(second.map((b) => b.isbn13)).toEqual(["1"]);
+        expect(calls).toHaveLength(1);
+        expect(allowed).toEqual(["ip-a"]);
+    });
+
+    it("n'appelle aucune source une fois le budget épuisé", async () => {
+        const { search, calls } = setup({ allow: false });
+        expect(await search.search("Hugo", "ip")).toEqual([]);
+        expect(calls).toHaveLength(0);
+    });
+
+    it("rappelle les sources une fois l'entrée expirée", async () => {
+        const { search, calls, advance } = setup({});
+        await search.search("Hugo", "ip");
+        advance(1001);
+        await search.search("Hugo", "ip");
+        expect(calls).toHaveLength(2);
+    });
+
+    it("ne met pas en cache une réponse vide (panne ou délai dépassé)", async () => {
+        const { search, calls } = setup({ results: [] });
+        await search.search("Hugo", "ip");
+        await search.search("Hugo", "ip");
+        expect(calls).toHaveLength(2);
+    });
+
+    it("évince la plus ancienne entrée au-delà de la capacité", async () => {
+        const { search, calls } = setup({});
+        await search.search("un", "ip");
+        await search.search("deux", "ip");
+        await search.search("trois", "ip");
+        await search.search("un", "ip");
+        expect(calls).toEqual(["un", "deux", "trois", "un"]);
+    });
+});
