@@ -62,8 +62,8 @@ Repères tirés de Babelio, Goodreads, StoryGraph, Hardcover, Gleeph et Booknode
 | Fonctionnalité | Chez qui | État chez nous |
 |---|---|---|
 | **Citations** d'un livre, avec likes | Babelio (fonctionnalité phare) | absent |
-| **Progression de lecture** (page / %) et notes de lecture | StoryGraph, Hardcover, Goodreads | `UserBook` n'a que `startedAt` / `finishedAt` |
-| **Statut « abandonné » (DNF)** et **relectures** | StoryGraph, Hardcover | DNF fait ; une lecture par livre |
+| **Progression de lecture** (page / %) et notes de lecture | StoryGraph, Hardcover, Goodreads | fait (carnet de lecture) |
+| **Statut « abandonné » (DNF)** et **relectures** | StoryGraph, Hardcover | fait |
 | **Défi de lecture annuel** | Goodreads, StoryGraph | fait |
 | **Bilan annuel / statistiques** (pages, genres, rythme) | StoryGraph, Hardcover | stats de profil, pas de bilan |
 | **Listes / étagères perso** publiques | Babelio, Hardcover | absent |
@@ -147,12 +147,11 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 
 ### Palier 2 — Le cœur lecteur
 
-- [ ] **Progression et journal de lecture** : entité `ReadingSession` (page atteinte, date,
+- [x] **Progression et journal de lecture** : entité `ReadingSession` (page atteinte, date,
       note optionnelle). Ouvre les relectures (plusieurs lectures d'un même livre),
       alimente le fil d'activité et permet de l'XP de régularité. Visibilité : action de
       bibliothèque, soumise à `isLibraryPublic` (`canViewLibrary`, `onlyVisibleActions`).
-      *Back et données front livrés (2026-11-30, branche `feat/reading-progress`), interface en
-      conception (Claude Design).* Cocher une fois l'UI livrée.
+      *Back livré le 2026-11-30, interface le 2026-12-01 ; en prod (✅ 2026-12-01).*
 - [ ] **Citations** : entité `Quote` (livre, texte, page, auteur de la saisie), likes,
       onglet sur la fiche livre et sur le profil.
 - [ ] **Listes perso** publiques ou privées (« Mes polars nordiques »), partageables.
@@ -178,8 +177,9 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 
 0. ~~Terminer l'audit de sécurité~~ : fait le 2026-11-25.
    ~~Palier 0 bis (sécurité de l'inscription)~~ : fait et en prod le 2026-11-27.
-1. **Progression de lecture** puis **citations** : ce sont les raisons de revenir sur
-   l'application au quotidien, et le fil, les notifications et le bilan s'appuient dessus.
+1. ~~**Progression de lecture**~~ (en prod le 2026-12-01) puis **citations** : ce sont les
+   raisons de revenir sur l'application au quotidien, et le fil, les notifications et le
+   bilan s'appuient dessus.
 2. Le **défi annuel** si l'objectif est un effet visible rapide (meilleur rapport
    visibilité / effort).
 3. Les notifications une fois qu'il y a assez d'événements à notifier.
@@ -209,6 +209,8 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 - **2026-12-01** : interface de la progression livrée : saisie rapide « Noter ma page »
   (feuille mobile, modale desktop) depuis la bibliothèque et la fiche, jauge de pages sur les
   livres en cours, bloc « Ma lecture » avec journal par lecture, carnet d'un autre lecteur en
-  lecture seule, notes partagées et séries dans le fil, toasts d'XP.
+  lecture seule, notes partagées et séries dans le fil, toasts d'XP. Retouches mobiles de la
+  bibliothèque (barre de filtres, statut, date « Lu le », méta des cartes). Poussé et déployé
+  le même jour ; prochaine étape : les citations.
 
 Specs et plans détaillés : `docs/superpowers/specs/` et `docs/superpowers/plans/`.
