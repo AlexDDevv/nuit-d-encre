@@ -100,7 +100,7 @@ d'un coup) :
 | `DB_MIGRATIONS_RUN` | `true` |
 | `JWT_SECRET` | `openssl rand -hex 32`, **neuf** |
 | `COOKIE_SECRET` | `openssl rand -hex 32`, **neuf** |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_USERNAME` / `ADMIN_ROLE` | un admin propre à la préprod |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_USERNAME` | un admin propre à la préprod |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | les mêmes qu'en prod |
 | `CLOUDINARY_ROOT_FOLDER` | `staging` |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | les mêmes qu'en prod |
@@ -154,8 +154,11 @@ prochain déploiement, pas après un simple restart.
 
 Toujours sur `staging-nuit-encre-front`, onglet **HTTP Settings** :
 
-1. **Connect New Domain** → `staging.nuitdencre.fr` ;
-2. **Enable HTTPS** sur ce domaine (une fois l'étape 1 vérifiée) ;
+1. **Enable HTTPS** sur le domaine par défaut
+   (`staging-nuit-encre-front.captain.nuitdencre.fr`), utilisable tout de suite
+   grâce au joker `*.captain` ;
+2. **Connect New Domain** → `staging.nuitdencre.fr`, puis **Enable HTTPS** sur
+   ce domaine (une fois l'étape 1 vérifiée, sinon le certificat échoue) ;
 3. coche **Force HTTPS by redirecting all HTTP traffic to HTTPS** ;
 4. **Edit HTTP Basic Auth** → un identifiant et un mot de passe à toi ;
 5. **Save & Update**.
@@ -199,8 +202,24 @@ pnpm deploy:staging          # back puis front, depuis origin/test
 Au premier boot, le back joue toutes les migrations sur la base vide, crée
 l'admin et les titres.
 
-Puis le seed, **en SSH sur le VPS** (le conteneur de prod n'a ni ts-node ni
-sources, on lance la version compilée) :
+Puis le seed. Le conteneur n'a ni ts-node ni sources : on lance la version
+compilée, `node dist/scripts/seed-database.js`, de l'une de ces deux façons.
+
+**Sans SSH (dashboard)** : `staging-nuit-encre-back` → **App Configs** →
+**Service Update Override**, qui remplace la commande de démarrage :
+
+```yaml
+TaskTemplate:
+  ContainerSpec:
+    Command: ["sh", "-c", "node dist/scripts/seed-database.js && exec node dist/server.js"]
+```
+
+**Save & Update**, attendre « ✅ Seed terminé. » puis `🚀 Server ready at:` dans
+les logs, puis **vider aussitôt le champ** et refaire **Save & Update** : sinon
+chaque redémarrage reseede la préprod. Vérifier qu'aucun « Seed terminé »
+n'apparaît au redémarrage suivant.
+
+**En SSH sur le VPS** :
 
 ```bash
 docker exec -it $(docker ps -qf name=srv-captain--staging-nuit-encre-back) \
@@ -209,9 +228,9 @@ docker exec -it $(docker ps -qf name=srv-captain--staging-nuit-encre-back) \
 
 La sortie liste les comptes de démo (mot de passe : `SEED_PASSWORD`).
 
-✅ *Vérification* : la commande se termine par « ✅ Seed terminé. ». Lancée par
-erreur dans le conteneur de prod, elle s'arrête avant toute écriture sur
-« Seed refusé : ALLOW_DESTRUCTIVE_SEED=true est requis ».
+✅ *Vérification* : « ✅ Seed terminé. ». Lancé par erreur sur la prod, le seed
+s'arrête avant toute écriture sur « Seed refusé : ALLOW_DESTRUCTIVE_SEED=true
+est requis ».
 
 Les données de prod ne sont jamais copiées en préprod : ce sont des données
 personnelles (RGPD), la préprod vit du seed.
@@ -288,3 +307,6 @@ tables métier et recrée les comptes de démo.
 | Seed refusé en préprod | `ALLOW_DESTRUCTIVE_SEED` ou `SEED_PASSWORD` absente sur `staging-nuit-encre-back` |
 | Bouton Google sans effet | Origine non ajoutée (étape 6) ou pas encore propagée |
 | Build tué (`Killed`) | RAM insuffisante pendant le build : swap (étape 0) |
+| `password authentication failed for user "…"` | Identifiants du back différents de ceux de l'app base. Postgres ne lit `POSTGRES_USER` / `POSTGRES_PASSWORD` qu'à la première initialisation de son volume : changés ensuite, ils sont ignorés. Recopier ceux de la base dans le back, ou supprimer l'app base **avec son volume** et la recréer (préprod uniquement) |
+| `getaddrinfo ENOTFOUND srv-captain--…-db` | L'app base n'existe pas ou porte un autre nom que `DB_HOST` |
+| Avertissement « connexion non sécurisée », connexion impossible | HTTPS non activé (étape 5) : le cookie `secure` est rejeté en HTTP |
