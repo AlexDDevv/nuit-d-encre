@@ -283,7 +283,7 @@ export class UserBooksResolver {
             where: { id },
             relations: {
                 user: true,
-                book: true,
+                book: { author: true, category: true },
             },
         });
 
