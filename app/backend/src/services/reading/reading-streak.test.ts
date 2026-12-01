@@ -1,5 +1,9 @@
 import { addDays } from "../../utils/paris-date";
-import { isRewardableDay, streakMilestoneDays } from "./reading-streak";
+import {
+    isRewardableDay,
+    streakLengthUntil,
+    streakMilestoneDays,
+} from "./reading-streak";
 
 function range(from: string, count: number): string[] {
     return Array.from({ length: count }, (_, i) => addDays(from, i));
@@ -62,5 +66,17 @@ describe("isRewardableDay", () => {
 
     it("refuse avant-hier", () => {
         expect(isRewardableDay("2026-11-28", now)).toBe(false);
+    });
+});
+
+// Risque : série annoncée au lecteur fausse (trou ignoré, jours futurs comptés).
+describe("streakLengthUntil", () => {
+    it("compte les jours consécutifs jusqu'au jour saisi, trou compris", () => {
+        const days = [...range("2026-11-01", 2), ...range("2026-11-04", 3)];
+        expect(streakLengthUntil(days, "2026-11-06")).toBe(3);
+    });
+
+    it("ne compte pas les jours postérieurs au jour saisi", () => {
+        expect(streakLengthUntil(range("2026-11-01", 5), "2026-11-03")).toBe(3);
     });
 });

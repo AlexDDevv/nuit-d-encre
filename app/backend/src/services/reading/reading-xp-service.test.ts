@@ -29,7 +29,7 @@ describe("grantReadingProgressXp", () => {
     it("n'accorde rien sans progression", async () => {
         const result = await grantReadingProgressXp(user, today, false);
         expect(grant).not.toHaveBeenCalled();
-        expect(result).toEqual({ day: false, streak: false });
+        expect(result).toEqual({ xp: 0, streakDays: 0 });
     });
 
     it("n'accorde rien pour une date d'avant-hier", async () => {
@@ -40,7 +40,7 @@ describe("grantReadingProgressXp", () => {
     it("ne calcule pas la série quand le jour était déjà récompensé", async () => {
         grant.mockResolvedValueOnce(false);
         const result = await grantReadingProgressXp(user, today, true);
-        expect(result).toEqual({ day: false, streak: false });
+        expect(result).toEqual({ xp: 0, streakDays: 0 });
         expect(find).not.toHaveBeenCalled();
         expect(grant).toHaveBeenCalledTimes(1);
     });
@@ -52,7 +52,7 @@ describe("grantReadingProgressXp", () => {
         );
         grant.mockResolvedValue(true);
         const result = await grantReadingProgressXp(user, today, true);
-        expect(result).toEqual({ day: true, streak: true });
+        expect(result).toEqual({ xp: 55, streakDays: 7 });
         expect(grant).toHaveBeenCalledWith(
             user,
             UserActionType.READING_STREAK,

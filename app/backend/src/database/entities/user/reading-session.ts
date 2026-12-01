@@ -10,6 +10,7 @@ import {
     UpdateDateColumn,
 } from "typeorm";
 import { UserBook } from "./user-book";
+import { ReadingReward } from "./reading-reward";
 
 /**
  * Séance de lecture : page atteinte un jour donné pour une lecture d'un livre
@@ -62,4 +63,8 @@ export class ReadingSession extends BaseEntity {
     @Field()
     @UpdateDateColumn({ type: "timestamp with time zone" })
     updatedAt!: Date;
+
+    /** XP gagnée par la saisie : renseignée par les mutations, null en lecture. */
+    @Field(() => ReadingReward, { nullable: true })
+    reward?: ReadingReward | null;
 }

@@ -59,6 +59,7 @@ describe("ReadingSessionsResolver", () => {
         jest.restoreAllMocks();
         jest.clearAllMocks();
         jest.useFakeTimers().setSystemTime(new Date("2026-11-25T12:00:00Z"));
+        grantProgress.mockResolvedValue({ xp: 0, streakDays: 0 });
         stubPersistence(UserBook);
         stubPersistence(ReadingSession);
         actionSave = jest

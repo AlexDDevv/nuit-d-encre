@@ -30,3 +30,15 @@ export function streakMilestoneDays(
 export function isRewardableDay(readOn: string, now: Date = new Date()) {
     return readOn === parisToday(now) || readOn === parisYesterday(now);
 }
+
+/** Nombre de jours consécutifs de la série qui se termine à `day` (inclus). */
+export function streakLengthUntil(
+    rewardedDays: readonly string[],
+    day: string,
+): number {
+    const days = new Set(rewardedDays);
+    days.add(day);
+    let length = 0;
+    for (let d = day; days.has(d); d = addDays(d, -1)) length++;
+    return length;
+}
