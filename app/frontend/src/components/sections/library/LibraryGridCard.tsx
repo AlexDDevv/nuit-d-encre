@@ -114,6 +114,24 @@ export default function LibraryGridCard({
                     </button>
                 )}
 
+                {/* retrait (haut-droite, mobile) : en grille à deux colonnes,
+                    le sélecteur de statut garde toute la largeur de la carte */}
+                {!readOnly && (
+                    <button
+                        type="button"
+                        onClick={() => setConfirming(true)}
+                        aria-label="Retirer de vos rayons"
+                        className="focus-visible:ring-ring group/remove absolute right-0.5 top-0.5 z-10 grid size-11 cursor-pointer place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 sm:hidden"
+                    >
+                        <span className="text-error border-destructive/40 bg-ink/72 group-active/remove:bg-destructive/20 grid size-7 place-items-center rounded-full border backdrop-blur-sm">
+                            <FaTrashCan
+                                className="h-3 w-3"
+                                aria-hidden="true"
+                            />
+                        </span>
+                    </button>
+                )}
+
                 {/* statut (bas-gauche) */}
                 <div className="absolute bottom-2 left-2 z-10">
                     <StatusPill status={status} />
@@ -208,7 +226,7 @@ export default function LibraryGridCard({
                                 size="icon"
                                 onClick={() => setConfirming(true)}
                                 ariaLabel="Retirer de vos rayons"
-                                className="size-11 md:size-8"
+                                className="size-8 max-sm:hidden"
                             >
                                 <FaTrashCan
                                     className="h-3 w-3"
