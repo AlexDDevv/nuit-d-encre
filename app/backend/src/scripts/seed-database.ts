@@ -32,6 +32,11 @@
  * Défaut faible toléré en dev uniquement ; en production (`NODE_ENV=production`)
  * le script refuse de s'exécuter sans elle.
  *
+ * La préprod tourne aussi en `NODE_ENV=production` (cookie `secure`). Pour
+ * qu'une commande lancée dans le mauvais conteneur ne vide pas la vraie base,
+ * le seed exige en plus `ALLOW_DESTRUCTIVE_SEED=true`, posée sur l'app de
+ * préprod seulement : l'oublier sur la prod est sans danger.
+ *
  * Lancement :
  *  - dev : `pnpm seed:db` (ou `docker compose exec back pnpm seed:db`)
  *  - prod (conteneur compilé, sans ts-node) : `node dist/scripts/seed-database.js`
@@ -82,6 +87,15 @@ const PASSWORD = process.env.SEED_PASSWORD ?? "Password123!";
 if (process.env.NODE_ENV === "production" && !process.env.SEED_PASSWORD) {
     throw new Error(
         "SEED_PASSWORD est obligatoire en production (mot de passe par défaut public).",
+    );
+}
+
+if (
+    process.env.NODE_ENV === "production" &&
+    process.env.ALLOW_DESTRUCTIVE_SEED !== "true"
+) {
+    throw new Error(
+        "Seed refusé : ALLOW_DESTRUCTIVE_SEED=true est requis en production (préprod uniquement).",
     );
 }
 

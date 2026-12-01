@@ -10,6 +10,14 @@ cloudinary.config({
 // Real covers are several kilobytes minimum.
 const MIN_COVER_SIZE_BYTES = 2000;
 
+// Dossier racine facultatif (`CLOUDINARY_ROOT_FOLDER`, ex. « staging ») : la
+// préprod partage le compte Cloudinary de la prod sans mêler ses images. Absent
+// en prod, les chemins restent ceux d'avant.
+function withRoot(path: string): string {
+    const root = process.env.CLOUDINARY_ROOT_FOLDER?.replace(/^\/+|\/+$/g, "");
+    return root ? `${root}/${path}` : path;
+}
+
 export class CloudinaryService {
     async uploadFromUrl(
         sourceUrl: string,
@@ -24,7 +32,7 @@ export class CloudinaryService {
             }
 
             const result = await cloudinary.uploader.upload(sourceUrl, {
-                folder,
+                folder: withRoot(folder),
             });
             return result.secure_url;
         } catch {
@@ -43,11 +51,11 @@ export class CloudinaryService {
         publicId: string,
     ): Promise<string | null> {
         try {
-            const slash = publicId.lastIndexOf("/");
-            const assetFolder =
-                slash > 0 ? publicId.slice(0, slash) : undefined;
+            const fullId = withRoot(publicId);
+            const slash = fullId.lastIndexOf("/");
+            const assetFolder = slash > 0 ? fullId.slice(0, slash) : undefined;
             const result = await cloudinary.uploader.upload(source, {
-                public_id: publicId,
+                public_id: fullId,
                 asset_folder: assetFolder,
                 overwrite: true,
                 invalidate: true,
@@ -63,7 +71,9 @@ export class CloudinaryService {
     // retrait d'un avatar / d'une bannière).
     async deleteImage(publicId: string): Promise<void> {
         try {
-            await cloudinary.uploader.destroy(publicId, { invalidate: true });
+            await cloudinary.uploader.destroy(withRoot(publicId), {
+                invalidate: true,
+            });
         } catch {
             // Le retrait en base reste prioritaire : on ignore l'échec CDN.
         }
