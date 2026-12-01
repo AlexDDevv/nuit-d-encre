@@ -109,7 +109,10 @@ export function BooksTab() {
             header: "Catégorie",
             cell: (b) =>
                 b.category ? (
-                    <span className="border-border bg-muted/70 text-muted-foreground tracking-label inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold uppercase">
+                    <span
+                        title={b.category.name}
+                        className="border-border bg-muted/70 text-muted-foreground tracking-label inline-block max-w-48 truncate rounded-full border px-2.5 py-0.5 align-middle text-xs font-bold uppercase"
+                    >
                         {b.category.name}
                     </span>
                 ) : (

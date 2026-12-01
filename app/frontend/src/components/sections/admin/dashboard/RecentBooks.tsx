@@ -32,9 +32,12 @@ export default function RecentBooks({
                                 {b.author.firstname} {b.author.lastname}
                             </span>
                         </div>
-                        <div className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
+                        <div className="hidden min-w-0 max-w-[45%] flex-col items-end gap-1 sm:flex">
                             {b.category && (
-                                <span className="border-border bg-muted/70 text-muted-foreground tracking-label inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold uppercase">
+                                <span
+                                    title={b.category.name}
+                                    className="border-border bg-muted/70 text-muted-foreground tracking-label block max-w-full truncate rounded-full border px-2.5 py-0.5 text-xs font-bold uppercase"
+                                >
                                     {b.category.name}
                                 </span>
                             )}
