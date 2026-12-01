@@ -58,12 +58,13 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Coût assumé : les actions antérieures à la migration n'ont pas de clé et peuvent rapporter une dernière fois.
 - Référence : `d3aafae`, `services/grind/grant-xp-service.ts`, `utils/xp-keys.ts`, migration `1785000000000`.
 
-### Recherche hybride : base locale d'abord
+### Recherche hybride : base locale et catalogues externes
 
-- Décision : la recherche interroge la base locale. Si elle renvoie moins de 5 résultats, Google Books et Open Library sont interrogés en parallèle (`Promise.allSettled`), puis les résultats sont dédupliqués par ISBN13.
-- Intention : favoriser le catalogue interne et éviter les appels externes inutiles. Deux sources parce qu'il manque parfois à l'une des informations que l'autre fournit.
+- Décision : la recherche interroge la base locale (24 résultats au plus, triés par pertinence : titre exact, titre qui commence par la requête, nom complet de l'auteur) puis, toujours, Google Books et Open Library en parallèle (`Promise.allSettled`). Les résultats externes sont dédupliqués par ISBN13 et par œuvre (titre et auteur sans accents, casse ni ponctuation), et ceux déjà en base sont écartés. La requête est découpée en mots, chacun devant apparaître dans un champ : « Victor Hugo » ou « hugo misérables » trouvent leur cible, ce qui échouait quand la requête entière était comparée au prénom puis au nom.
+- Intention : proposer l'import même quand la base connaît déjà plusieurs livres de la requête. Avant, dès 5 résultats en base, aucun appel externe n'était fait : avec 5 livres d'un auteur dans la maison, ses autres ouvrages devenaient introuvables.
+- Contrepartie : les appels externes sont plus fréquents. Ils passent par un cache mémoire de 30 minutes par requête normalisée, partagé entre tous les visiteurs (une requête en cache ne consomme rien), un budget de 30 recherches externes par IP et par 5 minutes, et un plafond global de 600 par heure pour le quota de Google Books. Budget épuisé : seuls les résultats de la base sont renvoyés. Une réponse externe vide (souvent une panne ou un délai dépassé) n'est pas mise en cache.
 - Autre choix : un livre externe passe par une page de prévisualisation (`/books/preview/:isbn13`) avant d'être enregistré.
-- Référence : `graphql/resolvers/book/book-search-resolver.ts`.
+- Référence : `graphql/resolvers/book/book-search-resolver.ts`, `services/books/external-book-search.ts`, `utils/search-terms.ts`.
 
 ### Calculs côté serveur et DataLoaders
 

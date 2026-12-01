@@ -266,7 +266,7 @@ Nuit-d-Encre/
 - **Queries** : politique hybride par défaut — `cache-and-network` (watchQuery) / `cache-first` (query) ; vues critiques (auth, bannières, favoris) avec `fetchPolicy: "network-only"` explicite
 - **Mutations** : refetch manuel ou mise à jour du cache Apollo après mutation
 - **FieldResolvers** backend : `averageRating`, `reviewCount`, `hasUserReviewed`, `isInLibrary`, `myReview`, `myUserBook` (entrée de bibliothèque du lecteur : statut et date, pour la fiche livre) calculés côté serveur dans `BooksResolver`
-- **Recherche hybride** : `BookSearchResolver` interroge la BDD + Google Books + Open Library en parallèle
+- **Recherche hybride** : `BookSearchResolver` interroge la BDD (24 max, triés par pertinence) puis **toujours** Google Books + Open Library (`services/books/external-book-search.ts` : cache 30 min par requête normalisée, budgets `externalBookSearch` par IP et `externalBookSearchGlobal`, dédoublonnage par ISBN et par œuvre). Toute recherche texte (`searchBooks`, `books`, `authors`) passe par `utils/search-terms.ts` : `searchTokens` (un mot = une condition, « Victor Hugo » trouve prénom + nom) et `andWhereTokensMatch` (jokers `%`/`_` échappés). Une liste paginée a un `ORDER BY` total (id en dernier), sinon la pagination est instable
 
 ### Formulaires
 
