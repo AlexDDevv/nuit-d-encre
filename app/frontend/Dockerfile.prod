@@ -23,6 +23,9 @@ COPY src ./src
 # au build que si un ARG les déclare : d'où la paire ARG/ENV ci-dessous.
 ARG VITE_GOOGLE_CLIENT_ID
 ENV VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
+# « staging » sur la préprod (bandeau « Préprod ») ; absente en prod.
+ARG VITE_APP_ENV
+ENV VITE_APP_ENV=$VITE_APP_ENV
 RUN pnpm build
 
 # --- Runtime stage ---

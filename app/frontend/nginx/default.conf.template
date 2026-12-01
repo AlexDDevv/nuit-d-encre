@@ -1,3 +1,10 @@
+# La préprod (tout domaine contenant « staging ») ne doit pas être indexée.
+# Une valeur vide n'émet pas l'en-tête : la prod n'est pas concernée.
+map $host $robots_tag {
+    default "";
+    "~*staging" "noindex, nofollow";
+}
+
 server {
     listen 8080;
     server_name _;
@@ -21,6 +28,7 @@ server {
     # Interdit l'affichage du site dans une iframe (clickjacking).
     add_header X-Frame-Options "DENY" always;
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
+    add_header X-Robots-Tag $robots_tag always;
     # HTTPS imposé au navigateur pendant 180 jours (ignoré en HTTP). Sans
     # includeSubDomains : les sous-domaines CapRover restent hors du champ.
     add_header Strict-Transport-Security "max-age=15552000" always;

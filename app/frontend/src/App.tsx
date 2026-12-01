@@ -2,6 +2,7 @@ import { Outlet, ScrollRestoration } from "react-router-dom";
 import { Toaster } from "sonner";
 import Sidebar from "@/components/sections/sidebar/Sidebar";
 import SiteBannerHost from "@/components/sections/banner/SiteBannerHost";
+import EnvironmentBadge from "@/components/UI/EnvironmentBadge";
 
 function App() {
     return (
@@ -10,6 +11,7 @@ function App() {
                 restaurée. Les filtres et recherches (paramètres d'URL) passent
                 preventScrollReset pour ne pas faire défiler la page. */}
             <ScrollRestoration />
+            <EnvironmentBadge />
             <Toaster
                 richColors
                 theme="dark"
