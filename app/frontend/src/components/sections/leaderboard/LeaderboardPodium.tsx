@@ -59,7 +59,10 @@ function PodiumStep({ entry, isViewer, place }: PodiumStepProps) {
                         : "h-10 w-10 text-sm sm:h-20 sm:w-20 sm:text-3xl",
                 )}
             />
-            <span className="font-body max-w-full truncate text-sm font-bold sm:text-base">
+            <span
+                title={user.userName}
+                className="font-body max-w-full truncate text-sm font-bold sm:text-base"
+            >
                 {user.userName}
             </span>
         </>
@@ -114,7 +117,7 @@ function PodiumStep({ entry, isViewer, place }: PodiumStepProps) {
                 aria-label={`Voir le profil de ${user.userName}${isViewer ? " (vous)" : ""}, ${formatRank(rank)}, ${formatXp(xp)} XP`}
                 className={cn(
                     interactiveCardShell,
-                    "text-primary sm:pt-4.5 z-10 grid w-full px-1.5 pb-3 pt-3 text-center [grid-template-areas:'stack'] motion-reduce:hover:scale-100 sm:px-3 sm:pb-4",
+                    "text-primary sm:pt-4.5 z-10 grid w-full grid-cols-[minmax(0,1fr)] px-1.5 pb-3 pt-3 text-center [grid-template-areas:'stack'] motion-reduce:hover:scale-100 sm:px-3 sm:pb-4",
                     isViewer && "border-primary/70 bg-secondary/55",
                 )}
             >
@@ -122,13 +125,13 @@ function PodiumStep({ entry, isViewer, place }: PodiumStepProps) {
                     de la carte, qui ne change pas au survol. */}
                 <div
                     aria-hidden="true"
-                    className="invisible flex flex-col items-center gap-1.5 [grid-area:stack]"
+                    className="invisible flex min-w-0 flex-col items-center gap-1.5 [grid-area:stack]"
                 >
                     {identity}
                     {details}
                 </div>
 
-                <div className="flex flex-col items-center gap-1.5 self-center [grid-area:stack]">
+                <div className="flex min-w-0 flex-col items-center gap-1.5 self-center [grid-area:stack]">
                     {identity}
                     {/* le reste révélé au survol / focus, affiché d'office sans survol */}
                     <div className="touch:grid-rows-[1fr] touch:opacity-100 grid w-full grid-rows-[0fr] opacity-0 transition-all duration-300 group-focus-within:grid-rows-[1fr] group-focus-within:opacity-100 group-hover:grid-rows-[1fr] group-hover:opacity-100">
