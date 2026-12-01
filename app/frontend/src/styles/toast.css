@@ -81,3 +81,19 @@
     background: var(--color-error);
     color: var(--color-error-foreground);
 }
+
+/* Récompense (XP) : l'or du token reward au lieu du vert du succès. */
+:root [data-sonner-toast][data-styled="true"].toast-reward {
+    background:
+        linear-gradient(
+            var(--color-reward-surface),
+            var(--color-reward-surface)
+        ),
+        var(--color-card);
+    border-color: var(--color-reward-border);
+    color: var(--color-reward);
+}
+:root [data-sonner-toast].toast-reward [data-icon],
+:root [data-sonner-toast].toast-reward [data-close-button] {
+    color: var(--color-reward);
+}

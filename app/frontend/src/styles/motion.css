@@ -122,8 +122,25 @@
         opacity: 0;
     }
 }
+@keyframes sheetIn {
+    from {
+        transform: translateY(100%);
+    }
+    to {
+        transform: none;
+    }
+}
+@keyframes sheetOut {
+    from {
+        transform: none;
+    }
+    to {
+        transform: translateY(100%);
+    }
+}
 .overlay-out,
-.modal-out {
+.modal-out,
+.sheet-out {
     pointer-events: none;
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -138,6 +155,13 @@
     }
     .modal-out {
         animation: modalOut 0.2s cubic-bezier(0.4, 0, 1, 1) both;
+    }
+    /* Feuille du bas (mobile) : glisse depuis le bord de l'écran. */
+    .sheet-in {
+        animation: sheetIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .sheet-out {
+        animation: sheetOut 0.2s cubic-bezier(0.4, 0, 1, 1) both;
     }
 }
 

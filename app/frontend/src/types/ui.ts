@@ -186,3 +186,17 @@ export type GlassAvatarProps = {
     /** Reflet tournant en continu, ou seulement au survol (avatars de liste). */
     spin?: "always" | "hover";
 };
+
+export interface SheetDialogProps {
+    isOpen: boolean;
+    onClose: () => void;
+    /** Nom accessible du dialogue. */
+    ariaLabel: string;
+    /** En-tête (titre, sous-titre) à gauche du bouton de fermeture. */
+    header: ReactNode;
+    children: ReactNode;
+    /** Pied fixe (actions), hors de la zone qui défile. */
+    footer?: ReactNode;
+    /** Bloque la fermeture (envoi en cours). */
+    busy?: boolean;
+}

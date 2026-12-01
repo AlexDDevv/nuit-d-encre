@@ -1,12 +1,13 @@
+import { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
-type ToastType = "success" | "error" | "warning" | "info";
+type ToastType = "success" | "error" | "warning" | "info" | "reward" | "normal";
 
 type ShowToastOptions = {
     type?: ToastType;
     title: string;
-    description?: string;
+    description?: ReactNode;
     actionLabel?: string;
     redirectTo?: string;
 };
@@ -44,6 +45,16 @@ export function useToast() {
                 break;
             case "warning":
                 toast.warning(title, toastOptions);
+                break;
+            // Or des récompenses (XP) : habillage `toast-reward` de toast.css.
+            case "reward":
+                toast.success(title, {
+                    ...toastOptions,
+                    className: "toast-reward",
+                });
+                break;
+            case "normal":
+                toast(title, toastOptions);
                 break;
             case "info":
             default:
