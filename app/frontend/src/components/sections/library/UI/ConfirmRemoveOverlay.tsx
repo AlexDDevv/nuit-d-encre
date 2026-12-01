@@ -1,6 +1,8 @@
 import { FaTrashCan } from "react-icons/fa6";
+import { LuTriangleAlert } from "react-icons/lu";
 import Button from "@/components/UI/Button";
 import { cn } from "@/lib/utils";
+import { notesLossWarning } from "@/lib/readingSession";
 
 type ConfirmRemoveOverlayProps = {
     title: string;
@@ -9,6 +11,8 @@ type ConfirmRemoveOverlayProps = {
     loading?: boolean;
     /** `row` : voile compact sur une ligne de la vue Liste (hauteur réduite). */
     layout?: "card" | "row";
+    /** Notes du carnet perdues avec le livre : avertissement si > 0. */
+    noteCount?: number | null;
 };
 
 /**
@@ -21,6 +25,7 @@ export default function ConfirmRemoveOverlay({
     onCancel,
     loading,
     layout = "card",
+    noteCount,
 }: ConfirmRemoveOverlayProps) {
     const isRow = layout === "row";
 
@@ -50,6 +55,16 @@ export default function ConfirmRemoveOverlay({
                     </span>
                     <br />
                     de vos rayons ?
+                </p>
+            )}
+            {!!noteCount && (
+                <p className="text-warning font-body flex items-start gap-1.5 text-left text-xs font-bold leading-snug">
+                    <LuTriangleAlert
+                        size={13}
+                        aria-hidden="true"
+                        className="mt-px shrink-0"
+                    />
+                    {notesLossWarning(noteCount)}
                 </p>
             )}
             <div

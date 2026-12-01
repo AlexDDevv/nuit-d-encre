@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FaStar, FaTrashCan } from "react-icons/fa6";
+import { LuBookmark } from "react-icons/lu";
 import BookCover from "@/components/sections/book/BookCover";
 import BookCardMeta from "@/components/sections/book/BookCard/BookCardMeta";
 import BookCardRating from "@/components/sections/book/BookCard/BookCardRating";
@@ -9,6 +10,8 @@ import FavoriteBookModal from "@/components/sections/library/FavoriteBookModal";
 import ConfirmRemoveOverlay from "@/components/sections/library/UI/ConfirmRemoveOverlay";
 import StatusPill from "@/components/sections/library/UI/StatusPill";
 import FinishedAtField from "@/components/sections/library/UI/FinishedAtField";
+import ReadingProgressLine from "@/components/sections/reading/ReadingProgressLine";
+import ReadingNumberMark from "@/components/sections/reading/ReadingNumberMark";
 import { cn, slugify } from "@/lib/utils";
 import { formatShortLabelMap } from "@/lib/filterMaps";
 import { BookCardLibraryProps } from "@/types/types";
@@ -32,6 +35,10 @@ export default function LibraryGridCard({
     handleDeleteUserBook,
     isDeletingUserBook,
     readOnly = false,
+    readingNumber,
+    currentPage,
+    noteCount,
+    onAddSession,
 }: BookCardLibraryProps) {
     const [confirming, setConfirming] = useState(false);
     const [favOpen, setFavOpen] = useState(false);
@@ -42,6 +49,7 @@ export default function LibraryGridCard({
     const formatLabel = book.format
         ? formatShortLabelMap[book.format]
         : undefined;
+    const isReading = status === "READING";
 
     return (
         <div
@@ -128,17 +136,31 @@ export default function LibraryGridCard({
                 >
                     {author}
                 </Link>
-                <BookCardMeta
-                    category={book.category?.name}
-                    year={book.publishedYear}
-                    format={formatLabel}
-                />
-                <div className="mt-0.5">
-                    <BookCardRating
-                        averageRating={book.averageRating}
-                        reviewCount={book.reviewCount}
-                    />
-                </div>
+                {isReading ? (
+                    <>
+                        <ReadingNumberMark readingNumber={readingNumber} />
+                        <div className="mt-1">
+                            <ReadingProgressLine
+                                page={currentPage}
+                                pageCount={book.pageCount}
+                            />
+                        </div>
+                    </>
+                ) : (
+                    <>
+                        <BookCardMeta
+                            category={book.category?.name}
+                            year={book.publishedYear}
+                            format={formatLabel}
+                        />
+                        <div className="mt-0.5">
+                            <BookCardRating
+                                averageRating={book.averageRating}
+                                reviewCount={book.reviewCount}
+                            />
+                        </div>
+                    </>
+                )}
                 {status === "READ" && (
                     <FinishedAtField
                         userBookId={id}
@@ -153,32 +175,47 @@ export default function LibraryGridCard({
                 {/* actions, alignées en bas de toutes les cartes de la rangée */}
                 {!readOnly && <div aria-hidden="true" className="h-1" />}
                 {!readOnly && (
-                    <div className="border-hairline mt-auto flex items-center gap-2 border-t border-dashed pt-2.5">
-                        <SelectBookStatus
-                            value={status}
-                            onChange={(newStatus) =>
-                                onStatusChange?.({
-                                    userBookId: id,
-                                    bookId: book.id,
-                                    status: newStatus,
-                                })
-                            }
-                            disabled={isUpdatingUserBook}
-                            colored
-                            className="h-8 w-full min-w-0 flex-1 py-1 text-xs"
-                        />
-                        <Button
-                            variant="destructiveGhost"
-                            size="icon"
-                            onClick={() => setConfirming(true)}
-                            ariaLabel="Retirer de vos rayons"
-                            className="h-8 w-8"
-                        >
-                            <FaTrashCan
-                                className="h-3 w-3"
-                                aria-hidden="true"
+                    <div className="border-hairline mt-auto flex flex-col gap-2 border-t border-dashed pt-2.5">
+                        {isReading && onAddSession && (
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                fullWidth
+                                className="h-11 gap-2 md:h-9"
+                                leftIcon={<LuBookmark aria-hidden="true" />}
+                                onClick={onAddSession}
+                                ariaLabel={`Noter ma page de ${book.title}`}
+                            >
+                                Noter ma page
+                            </Button>
+                        )}
+                        <div className="flex items-center gap-2">
+                            <SelectBookStatus
+                                value={status}
+                                onChange={(newStatus) =>
+                                    onStatusChange?.({
+                                        userBookId: id,
+                                        bookId: book.id,
+                                        status: newStatus,
+                                    })
+                                }
+                                disabled={isUpdatingUserBook}
+                                colored
+                                className="h-11 w-full min-w-0 flex-1 py-1 text-xs md:h-8"
                             />
-                        </Button>
+                            <Button
+                                variant="destructiveGhost"
+                                size="icon"
+                                onClick={() => setConfirming(true)}
+                                ariaLabel="Retirer de vos rayons"
+                                className="size-11 md:size-8"
+                            >
+                                <FaTrashCan
+                                    className="h-3 w-3"
+                                    aria-hidden="true"
+                                />
+                            </Button>
+                        </div>
                     </div>
                 )}
             </div>
@@ -186,6 +223,7 @@ export default function LibraryGridCard({
             {confirming && (
                 <ConfirmRemoveOverlay
                     title={book.title}
+                    noteCount={noteCount}
                     loading={isDeletingUserBook}
                     onConfirm={() => handleDeleteUserBook?.(id)}
                     onCancel={() => setConfirming(false)}

@@ -33,7 +33,16 @@ export interface Book {
     /** Critique de l'utilisateur courant sur ce livre (null si aucune). */
     myReview?: BookReview | null;
     /** Entrée de bibliothèque de l'utilisateur courant (null si absent). */
-    myUserBook?: Pick<UserBook, "id" | "status" | "finishedAt"> | null;
+    myUserBook?: Pick<
+        UserBook,
+        | "id"
+        | "status"
+        | "startedAt"
+        | "finishedAt"
+        | "readingNumber"
+        | "currentPage"
+        | "noteCount"
+    > | null;
     isInLibrary?: boolean;
     createdAt?: string;
 }
@@ -148,6 +157,27 @@ export type BookCardLibraryProps = {
     isDeletingUserBook?: boolean;
     /** Bibliothèque d'un autre lecteur : aucune action d'édition. */
     readOnly?: boolean;
+    /** Lecture en cours (1 = première) : mention « Relecture » au-delà. */
+    readingNumber?: number;
+    /** Page de la dernière séance de la lecture en cours. */
+    currentPage?: number | null;
+    /** Notes du carnet, supprimées avec le livre (propriétaire seulement). */
+    noteCount?: number | null;
+    /** Ouvre la saisie rapide « Noter ma page » (livre en cours). */
+    onAddSession?: () => void;
+};
+
+export type ConfirmRemoveDialogProps = {
+    isOpen: boolean;
+    onCancel: () => void;
+    onConfirm: () => void;
+    loading?: boolean;
+    title: string;
+    author: string;
+    coverUrl?: string | null;
+    /** Notes du carnet perdues avec le livre : avertissement si > 0. */
+    noteCount?: number | null;
+    readingNumber?: number;
 };
 
 export type StatusPillProps = {

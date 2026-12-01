@@ -3,9 +3,13 @@ import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@apollo/client";
 import { FaXmark } from "react-icons/fa6";
+import { LuBookOpen } from "react-icons/lu";
+import Button from "@/components/UI/Button/Button";
+import EmptyStateCard from "@/components/UI/EmptyStateCard";
 import LibraryGridCard from "@/components/sections/library/LibraryGridCard";
 import LibraryListRow from "@/components/sections/library/LibraryListRow";
 import BookShelf from "@/components/sections/library/BookShelf";
+import ReadingSessionDialog from "@/components/sections/reading/ReadingSessionDialog";
 import LayoutButtons from "@/components/sections/library/UI/LayoutButtons";
 import StatusFilterSegments from "@/components/sections/library/UI/StatusFilterSegments";
 import SelectCategory from "@/components/sections/book/SelectCategory";
@@ -26,6 +30,7 @@ import { STATUS_COLORS } from "@/constants/bookStatus";
 import {
     BookCardLibraryProps,
     LayoutOptionsValue,
+    ReadingSessionTarget,
     UserBookStatus,
 } from "@/types/types";
 
@@ -88,6 +93,27 @@ export default function UserLibrary() {
     const [selectedStatus, setSelectedStatus] = useState<UserBookStatus | "">(
         "",
     );
+    // Saisie rapide : une seule feuille pour toute la page, clé remontée à
+    // chaque ouverture pour repartir d'un formulaire vierge.
+    const [sessionDialog, setSessionDialog] = useState<{
+        key: number;
+        open: boolean;
+        target: ReadingSessionTarget | null;
+    }>({ key: 0, open: false, target: null });
+    const openSessionDialog = (userBook: BookCardLibraryProps) =>
+        setSessionDialog((d) => ({
+            key: d.key + 1,
+            open: true,
+            target: {
+                userBookId: userBook.id,
+                status: userBook.status,
+                readingNumber: userBook.readingNumber ?? 1,
+                title: userBook.book.title,
+                author: `${userBook.book.author.firstname} ${userBook.book.author.lastname}`,
+                pageCount: userBook.book.pageCount,
+            },
+        }));
+
     const [deletingUserBookId, setDeletingUserBookId] = useState<string | null>(
         null,
     );
@@ -274,6 +300,37 @@ export default function UserLibrary() {
                 </div>
             </div>
 
+            {/* aucun livre en cours : invitation à en ouvrir un */}
+            {!readOnly &&
+                selectedStatus === "READING" &&
+                counts.total > 0 &&
+                countByStatus.READING === 0 && (
+                    <EmptyStateCard
+                        align="center"
+                        icon={
+                            <LuBookOpen
+                                size={20}
+                                className="text-primary"
+                                aria-hidden="true"
+                            />
+                        }
+                        title="Aucun livre ouvert à la chandelle"
+                        description={
+                            <span className="flex flex-col items-center gap-4">
+                                Passez un ouvrage de vos rayons « En cours »
+                                pour noter vos pages au fil des veillées.
+                                <Button
+                                    variant="outline"
+                                    size="lg"
+                                    onClick={clearAllFilters}
+                                >
+                                    Voir tous vos rayons
+                                </Button>
+                            </span>
+                        }
+                    />
+                )}
+
             {layout === "shelf" ? (
                 <div className="max-w-180 grid w-full auto-rows-min grid-cols-[repeat(auto-fill,7rem)] items-start justify-start gap-10">
                     {userBooks.map((userBook: BookCardLibraryProps) => (
@@ -301,12 +358,16 @@ export default function UserLibrary() {
                             onStatusChange={handleStatusBookChange}
                             isUpdatingUserBook={isUpdatingUserBook}
                             finishedAt={userBook.finishedAt}
+                            readingNumber={userBook.readingNumber}
+                            currentPage={userBook.currentPage}
+                            noteCount={userBook.noteCount}
                             onFinishedAtChange={handleFinishedAtChange}
                             handleDeleteUserBook={handleDeleteUserBook}
                             isDeletingUserBook={
                                 deletingUserBookId === userBook.id
                             }
                             readOnly={readOnly}
+                            onAddSession={() => openSessionDialog(userBook)}
                         />
                     ))}
                 </div>
@@ -324,15 +385,29 @@ export default function UserLibrary() {
                             onStatusChange={handleStatusBookChange}
                             isUpdatingUserBook={isUpdatingUserBook}
                             finishedAt={userBook.finishedAt}
+                            readingNumber={userBook.readingNumber}
+                            currentPage={userBook.currentPage}
+                            noteCount={userBook.noteCount}
                             onFinishedAtChange={handleFinishedAtChange}
                             handleDeleteUserBook={handleDeleteUserBook}
                             isDeletingUserBook={
                                 deletingUserBookId === userBook.id
                             }
                             readOnly={readOnly}
+                            onAddSession={() => openSessionDialog(userBook)}
                         />
                     ))}
                 </div>
+            )}
+            {sessionDialog.target && (
+                <ReadingSessionDialog
+                    key={sessionDialog.key}
+                    isOpen={sessionDialog.open}
+                    onClose={() =>
+                        setSessionDialog((d) => ({ ...d, open: false }))
+                    }
+                    target={sessionDialog.target}
+                />
             )}
             <Pagination
                 className="mx-auto my-0 w-max"
