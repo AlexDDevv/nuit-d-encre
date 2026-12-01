@@ -4,26 +4,44 @@
  * Génère un jeu de données « léger » mais qui exerce TOUTES les fonctionnalités
  * de Nuit d'Encre :
  *  - comptes avec rôles variés (admin, modérateur, lecteur, nouveau venu),
- *    profils complets/partiels/vides, niveaux & XP cohérents avec l'historique
- *    d'actions (UserActions),
+ *    profils complets/partiels/vides, adresses vérifiées, niveaux & XP
+ *    cohérents avec l'historique d'actions (UserActions), chaque action
+ *    portant la `xpKey`, la cible et les métadonnées qu'écrit son resolver,
  *  - auteurs complets et incomplets (hasIncompleteInfo),
  *  - catégories dont « Autre »,
  *  - livres complets et importés-incomplets (hasIncompleteBookInfo), tous les
  *    formats, plusieurs langues, avec/sans critiques, avec/sans recommandations,
- *  - bibliothèques perso couvrant tous les ReadingStatus, favoris ordonnés,
- *    défis de lecture de l'année (partagé chez Elise, privé chez Gaspard),
- *    entrées publiques et privées,
- *  - critiques courtes et détaillées (bonus > 200 caractères),
+ *  - bibliothèques perso couvrant tous les ReadingStatus (« abandonné » sans
+ *    action), favoris ordonnés, deux bibliothèques partagées (Elise,
+ *    Insomniaque), les autres privées,
+ *  - dates de lecture relatives au jour du seed (heure de Paris, jamais
+ *    dans le futur) : rien ne vieillit au changement d'année,
+ *  - défis de lecture de l'année : en cours chez Elise (50-60 %), atteint
+ *    chez Insomniaque (READING_GOAL_REACHED), privé chez Gaspard,
+ *  - carnet de lecture : séances sur trois semaines (pages croissantes,
+ *    notes courtes, longues ou absentes), relecture numérotée (Dune
+ *    d'Elise, notes de la première lecture conservées), série de 7 jours
+ *    jusqu'à aujourd'hui (READING_DAY, READING_STREAK), notes partagées
+ *    (READING_NOTE_SHARED) et notes privées, dont une note « partagée » sur
+ *    la bibliothèque privée de Marc qui ne doit apparaître nulle part,
+ *  - Marc : six jours de lecture jusqu'à hier et aucune séance aujourd'hui,
+ *    pour qu'une séance saisie le jour même montre +5 XP et la série,
+ *  - classement mensuel rempli (actions datées du mois en cours),
+ *  - critiques courtes et détaillées (bonus > 200 caractères), balises
+ *    spoiler ||…|| dans des critiques et un commentaire,
  *  - votes d'utilité (jamais sur sa propre critique),
  *  - recommandations,
  *  - abonnements entre utilisateurs (graphe de follows crédible, sans XP),
  *  - commentaires plats sous des critiques existantes (sans XP),
  *  - catalogue assez volumineux pour paginer (livres, auteurs, bibliothèque),
- *  - contenus extrêmes pour le responsive (titres, noms, bio, critiques et
- *    commentaires très longs, mot insécable),
+ *  - contenus extrêmes pour le responsive (titres, noms, bio, critiques,
+ *    commentaires et notes de carnet très longs, mot insécable),
  *  - bannières de site (une active, les autres en historique),
  *  - compte Google sans mot de passe (bibliothèque entièrement privée),
  *  - compte supprimé via `eraseUserAccount` (contributions anonymisées).
+ *
+ * Les dates dépendent du jour du lancement : relancer le seed le jour des
+ * captures d'écran, sinon « aujourd'hui » et « hier » ne correspondent plus.
  *
  * ⚠️ Destructif : vide toutes les tables métier (sauf `title`) avant insertion.
  * L'admin défini dans `.env` (ADMIN_*) est recréé en fin de seed.
