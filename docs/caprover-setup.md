@@ -226,7 +226,7 @@ d'environnement :
 | `DB_MIGRATIONS_RUN` | `true` |
 | `JWT_SECRET` | `openssl rand -hex 32` — **valeur neuve, jamais celle du dev** |
 | `COOKIE_SECRET` | `openssl rand -hex 32` — idem |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_USERNAME` / `ADMIN_ROLE` | compte admin de prod, mot de passe fort |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_USERNAME` | compte admin de prod, mot de passe fort |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | ton compte Cloudinary |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | client OAuth Google de prod |
 

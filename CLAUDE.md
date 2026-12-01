@@ -405,7 +405,8 @@ describe("updateReview", () => { ... });
 - **`reflect-metadata`** doit être importé avant TypeGraphQL/TypeORM dans `server.ts` — déjà en place, ne pas réorganiser les imports.
 - **Decorators TypeScript** activés dans le backend (`experimentalDecorators: true`, `emitDecoratorMetadata: true`) — requis pour TypeORM et TypeGraphQL.
 - **`schema.gql` auto-généré** : `emitSchemaFile: true` dans `buildSchema()` génère un fichier de schéma en développement — ne pas éditer manuellement.
-- **Admin auto-créé** : `createAdmin()` est appelé au démarrage du serveur et crée l'admin si absent — configurer les variables `ADMIN_*` dans `.env`.
+- **Admin auto-créé** : `createAdmin()` est appelé au démarrage du serveur et crée l'admin si absent — configurer `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_USERNAME` dans `.env` (le rôle est toujours admin, `ADMIN_ROLE` n'est lue nulle part).
+- **Seed hors dev** : le conteneur compilé n'a pas ts-node, le seed s'y lance par `node dist/scripts/seed-database.js` (en SSH, ou via le *Service Update Override* de CapRover, voir `docs/staging-setup.md`). Refusé en `NODE_ENV=production` sans `SEED_PASSWORD` et `ALLOW_DESTRUCTIVE_SEED=true` (posée sur la préprod seulement).
 - **Cloudinary côté serveur uniquement** : tous les uploads (avatar, bannière, couvertures importées) passent par le backend avec les clés API (`cloudinary.service.ts`). Le front n'envoie que des data URI ; aucun preset non signé n'est utilisé.
 - **Contrainte unique** `(user, book)` sur `BookReview` — une seule critique par utilisateur par livre, géré par contrainte BDD.
 - **Prettier 4 espaces** : tabWidth: 4 avec `prettier-plugin-tailwindcss` pour le tri automatique des classes Tailwind.
@@ -427,8 +428,7 @@ describe("updateReview", () => { ... });
 | `COOKIE_SECRET`                      | Clé de signature des cookies                                                                          |
 | `ADMIN_EMAIL`                        | Email de l'utilisateur admin initial                                                                  |
 | `ADMIN_PASSWORD`                     | Mot de passe de l'admin initial                                                                       |
-| `ADMIN_NAME`                         | Nom d'utilisateur de l'admin                                                                          |
-| `ADMIN_ROLE`                         | Rôle admin (`ADMIN`)                                                                                  |
+| `ADMIN_USERNAME`                     | Nom d'utilisateur de l'admin                                                                          |
 | `CLOUDINARY_CLOUD_NAME`              | Nom du cloud Cloudinary                                                                               |
 | `CLOUDINARY_API_KEY`                 | Clé API Cloudinary                                                                                    |
 | `CLOUDINARY_API_SECRET`              | Secret API Cloudinary                                                                                 |

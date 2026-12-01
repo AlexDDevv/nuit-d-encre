@@ -74,7 +74,7 @@ Procédure détaillée d'installation du serveur : voir
 | `DB_MIGRATIONS_RUN` | `true` (ou absent) | `true` (ou absent) |
 | `JWT_SECRET` | valeur locale | **secret neuf** généré pour la prod |
 | `COOKIE_SECRET` | valeur locale | **secret neuf** généré pour la prod |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_USERNAME` / `ADMIN_ROLE` | valeurs locales | valeurs de prod (mot de passe fort) |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_USERNAME` | valeurs locales | valeurs de prod (mot de passe fort) |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | valeurs locales | valeurs Cloudinary |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | valeurs du client OAuth de dev | valeurs du client OAuth de prod |
 | `BREVO_API_KEY` | absente : les mails s'affichent dans les logs du back | clé API Brevo (**obligatoire** : sans elle, aucun compte ne peut être confirmé) |
