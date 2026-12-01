@@ -36,7 +36,8 @@ export default function FinishedAtField({
     return (
         <div
             className={cn(
-                "font-body inline-flex items-center gap-1.5 text-xs",
+                // Carte étroite : la date passe sous « Lu le » plutôt que d'être coupée.
+                "font-body inline-flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs",
                 className,
             )}
         >
@@ -65,7 +66,7 @@ export default function FinishedAtField({
                     onChange?.(userBookId, event.target.value || null)
                 }
                 className={cn(
-                    "border-input-border bg-input text-foreground focus-visible:ring-ring h-6 min-w-0 rounded-md border px-1.5 text-xs [color-scheme:dark] focus-visible:outline-none focus-visible:ring-2",
+                    "border-input-border bg-input text-foreground focus-visible:ring-ring h-6 max-w-full rounded-md border px-1.5 text-xs [color-scheme:dark] focus-visible:outline-none focus-visible:ring-2",
                     !finishedAt && "border-primary/50",
                 )}
             />
