@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Construit l'archive de déploiement CapRover d'une app du monorepo.
 #
-# Usage : scripts/caprover-archive.sh <backend|frontend> [ref] [sortie]
-#   ref    : branche ou commit à déployer (défaut : origin/test). Une ref
+# Appelé par scripts/deploy.sh, qui choisit la ref selon l'environnement.
+#
+# Usage : scripts/caprover-archive.sh <backend|frontend> <ref> [sortie]
+#   ref    : branche ou commit à déployer (origin/test, origin/main). Une ref
 #            distante (origin/…) est d'abord récupérée : la prod reçoit
 #            exactement ce qui a été poussé et vérifié par la CI, jamais des
 #            commits locaux non poussés.
@@ -17,8 +19,8 @@
 # Seuls les fichiers commités sur `ref` sont envoyés (pas de .env local).
 set -euo pipefail
 
-app="${1:?usage: $0 <backend|frontend> [ref] [sortie]}"
-ref="${2:-origin/test}"
+app="${1:?usage: $0 <backend|frontend> <ref> [sortie]}"
+ref="${2:?usage: $0 <backend|frontend> <ref> [sortie]}"
 out="${3:-/tmp/${app}.tar}"
 
 case "$app" in

@@ -13,9 +13,12 @@
     },
     "scripts": {
         "start": "docker compose up --build",
-        "deploy:back": "scripts/caprover-archive.sh backend origin/test /tmp/back.tar && caprover deploy -a nuit-encre-back -t /tmp/back.tar",
-        "deploy:front": "scripts/caprover-archive.sh frontend origin/test /tmp/front.tar && caprover deploy -a nuit-encre-front -t /tmp/front.tar",
-        "deploy:all": "pnpm run deploy:back && pnpm run deploy:front",
+        "deploy:staging": "scripts/deploy.sh staging all",
+        "deploy:staging:back": "scripts/deploy.sh staging back",
+        "deploy:staging:front": "scripts/deploy.sh staging front",
+        "deploy:prod": "scripts/deploy.sh prod all",
+        "deploy:prod:back": "scripts/deploy.sh prod back",
+        "deploy:prod:front": "scripts/deploy.sh prod front",
         "format": "prettier --write \"app/*/src/**/*.{ts,tsx,css}\"",
         "format:check": "prettier --check \"app/*/src/**/*.{ts,tsx,css}\""
     },
