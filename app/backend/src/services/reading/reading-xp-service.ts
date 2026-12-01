@@ -28,14 +28,10 @@ export async function grantReadingProgressXp(
     const reward: ReadingReward = { xp: 0, streakDays: 0 };
     if (!progressed || !isRewardableDay(readOn)) return reward;
 
-    const dayGranted = await grantXpService(
-        user,
-        UserActionType.READING_DAY,
-        {
-            xpKey: xpKeys.readingDay(readOn),
-            metadata: { day: readOn },
-        },
-    );
+    const dayGranted = await grantXpService(user, UserActionType.READING_DAY, {
+        xpKey: xpKeys.readingDay(readOn),
+        metadata: { day: readOn },
+    });
     if (!dayGranted) return reward;
     reward.xp += ActionXPMap[UserActionType.READING_DAY];
 
