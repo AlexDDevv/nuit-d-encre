@@ -108,6 +108,7 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Intention : jusque-là la prod tournait sur `test`, si bien qu'une fonctionnalité en cours, déployée pour l'essayer en ligne, était visible de tous. Les migrations, jouées au boot, ne rencontraient une vraie base qu'en prod.
 - Garde-fous : secrets de session distincts, liens des emails vers la préprod (`APP_URL`), images rangées sous un dossier Cloudinary à part (`CLOUDINARY_ROOT_FOLDER`), seed refusé en `NODE_ENV=production` sans `ALLOW_DESTRUCTIVE_SEED`, posée sur la préprod seulement. Les données de prod ne sont jamais copiées en préprod (RGPD).
 - Coût : trois conteneurs de plus sur le VPS (RAM), et un passage obligé par la préprod avant chaque mise en prod.
+- Effet : à la mise en place, le 2026-12-01, la base de prod a été remise à zéro (base recréée, schéma rejoué par les migrations au boot). Les données accumulées jusque-là n'ont pas été conservées.
 - Référence : `docs/staging-setup.md`, `scripts/deploy.sh`.
 
 ### Une seule source pour l'utilisateur courant
