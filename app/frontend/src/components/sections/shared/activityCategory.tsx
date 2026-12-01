@@ -4,10 +4,12 @@ import {
     LuCircleCheck,
     LuClipboardCheck,
     LuFeather,
+    LuFlame,
+    LuNotebookPen,
     LuThumbsUp,
     LuUserPlus,
 } from "react-icons/lu";
-import { ActivityKind } from "@/types/types";
+import { ActivityKind, UserActionType } from "@/types/types";
 
 /**
  * Source unique de vérité catégorie → libellé + icône, partagée par le journal
@@ -40,3 +42,14 @@ export const CATEGORY_ORDER: ActivityKind[] = [
     "author",
     "complete",
 ];
+
+/**
+ * Repère propre à certaines actions du fil, plus précis que leur catégorie :
+ * la note partagée et la série de lecture (dorée, c'est une récompense).
+ */
+export const FEED_TYPE_TAG: Partial<
+    Record<UserActionType, { label: string; icon: IconType; reward?: boolean }>
+> = {
+    READING_NOTE_SHARED: { label: "Note partagée", icon: LuNotebookPen },
+    READING_STREAK: { label: "Série de lecture", icon: LuFlame, reward: true },
+};

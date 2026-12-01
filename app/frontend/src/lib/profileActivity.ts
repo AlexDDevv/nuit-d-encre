@@ -119,6 +119,14 @@ export function describeAction(action: UserAction): {
     }
 }
 
+/** Jours de la série d'une action `READING_STREAK`, null sinon. */
+export function streakDaysOf(
+    entry: Pick<FeedEntry, "type" | "metadata">,
+): number | null {
+    if (entry.type !== "READING_STREAK") return null;
+    return parseMeta(entry.metadata).days ?? null;
+}
+
 /**
  * Libellé + catégorie d'une entrée de fil (qui ne porte pas d'XP) : réutilise
  * `describeAction` pour garantir des textes identiques au journal de profil.

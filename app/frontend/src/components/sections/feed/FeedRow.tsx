@@ -1,12 +1,19 @@
 import { Link } from "react-router-dom";
 import FeedAvatar from "./FeedAvatar";
 import FeedTargetLink from "./FeedTargetLink";
+import FeedStreak from "./FeedStreak";
 import LevelBadge from "@/components/sections/shared/LevelBadge";
 import {
     CATEGORY_ICON,
     CATEGORY_LABEL,
+    FEED_TYPE_TAG,
 } from "@/components/sections/shared/activityCategory";
-import { describeFeedEntry, formatRelativeDate } from "@/lib/profileActivity";
+import {
+    describeFeedEntry,
+    formatRelativeDate,
+    streakDaysOf,
+} from "@/lib/profileActivity";
+import { cn } from "@/lib/utils";
 import { FeedRowProps } from "@/types/types";
 
 /**
@@ -15,7 +22,10 @@ import { FeedRowProps } from "@/types/types";
  */
 export default function FeedRow({ entry, discovery }: FeedRowProps) {
     const { label, kind } = describeFeedEntry(entry);
-    const Icon = CATEGORY_ICON[kind];
+    const tag = FEED_TYPE_TAG[entry.type];
+    const Icon = tag?.icon ?? CATEGORY_ICON[kind];
+    const tagLabel = tag?.label ?? CATEGORY_LABEL[kind];
+    const streakDays = streakDaysOf(entry);
     const created = new Date(entry.createdAt);
 
     return (
@@ -39,8 +49,13 @@ export default function FeedRow({ entry, discovery }: FeedRowProps) {
                 <div className="mt-1.5 flex items-start gap-2.5">
                     <span
                         aria-hidden="true"
-                        title={CATEGORY_LABEL[kind]}
-                        className="border-border bg-popover text-primary/80 grid h-7 w-7 shrink-0 place-items-center rounded-md border"
+                        title={tagLabel}
+                        className={cn(
+                            "grid h-7 w-7 shrink-0 place-items-center rounded-md border",
+                            tag?.reward
+                                ? "border-reward-border bg-reward-subtle text-reward"
+                                : "border-border bg-popover text-primary/80",
+                        )}
                     >
                         <Icon size={15} />
                     </span>
@@ -48,10 +63,18 @@ export default function FeedRow({ entry, discovery }: FeedRowProps) {
                         <p className="text-foreground/85 font-body text-pretty text-base leading-snug">
                             {label}
                         </p>
+                        {streakDays && <FeedStreak days={streakDays} />}
                         <FeedTargetLink entry={entry} />
                         <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                            <span className="text-primary/65 font-title text-xxs tracking-label font-bold uppercase">
-                                {CATEGORY_LABEL[kind]}
+                            <span
+                                className={cn(
+                                    "font-title text-xxs tracking-label font-bold uppercase",
+                                    tag?.reward
+                                        ? "text-reward"
+                                        : "text-primary/65",
+                                )}
+                            >
+                                {tagLabel}
                             </span>
                             <span
                                 aria-hidden="true"

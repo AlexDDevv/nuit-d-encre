@@ -53,6 +53,21 @@ describe("feedTarget", () => {
             });
         });
 
+        it("mène au carnet de l'acteur quand l'entrée est connue", () => {
+            expect(
+                feedTarget(
+                    entry(
+                        "READING_NOTE_SHARED",
+                        '{"bookId":"b1","userBookId":"ub-7","title":"Dune","page":120}',
+                    ),
+                ),
+            ).toEqual({
+                kind: "carnet",
+                label: "Dune",
+                href: "/profil/user-1/carnet/ub-7",
+            });
+        });
+
         it("n'a pas de lien sans bookId", () => {
             expect(
                 feedTarget(entry("READING_NOTE_SHARED", '{"title":"Dune"}')),

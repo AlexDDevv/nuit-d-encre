@@ -45,3 +45,7 @@ export interface FeedListProps {
     loadingMore?: boolean;
     onLoadMore?: () => void;
 }
+
+export interface FeedStreakProps {
+    days: number;
+}

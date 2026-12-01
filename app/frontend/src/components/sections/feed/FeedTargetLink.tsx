@@ -5,6 +5,12 @@ import { pressFeedback } from "@/components/UI/cardShell";
 import { feedTarget } from "./feedTargetHref";
 import { FeedTargetLinkProps } from "@/types/types";
 
+const TARGET_KIND_LABEL = {
+    book: "Livre",
+    author: "Auteur",
+    carnet: "Lire dans son carnet",
+} as const;
+
 /**
  * Chip discret vers la fiche cible d'une entrée : mini-couverture toilée pour un
  * livre, médaillon plume pour un auteur. Rien si la cible n'est pas exploitable.
@@ -21,7 +27,7 @@ export default function FeedTargetLink({ entry }: FeedTargetLinkProps) {
                 pressFeedback,
             )}
         >
-            {target.kind === "book" ? (
+            {target.kind !== "author" ? (
                 <span
                     aria-hidden="true"
                     className="border-primary/25 text-primary/40 bg-linear-to-br relative grid h-9 w-6 shrink-0 place-items-center overflow-hidden rounded border from-[hsl(34_34%_24%)] to-[hsl(28_30%_13%)]"
@@ -39,7 +45,7 @@ export default function FeedTargetLink({ entry }: FeedTargetLinkProps) {
             )}
             <span className="min-w-0 leading-tight">
                 <span className="text-muted-foreground/80 font-title text-xxs tracking-caps block font-bold uppercase">
-                    {target.kind === "book" ? "Livre" : "Auteur"}
+                    {TARGET_KIND_LABEL[target.kind]}
                 </span>
                 <span className="text-foreground/90 font-quote group-hover/target:text-primary block truncate text-sm italic">
                     {target.label}

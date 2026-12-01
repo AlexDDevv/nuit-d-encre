@@ -16,6 +16,7 @@ const AUTHOR_TYPES = new Set(["AUTHOR_ADDED", "AUTHOR_COMPLETED"]);
 function parseMeta(metadata: string | null): {
     title?: string;
     bookId?: string;
+    userBookId?: string;
     firstname?: string;
     lastname?: string;
 } {
@@ -29,7 +30,8 @@ function parseMeta(metadata: string | null): {
 }
 
 export interface FeedTarget {
-    kind: "book" | "author";
+    /** `carnet` : le carnet de lecture de l'acteur, ouvert sur ce livre. */
+    kind: "book" | "author" | "carnet";
     label: string;
     href: string;
 }
@@ -46,7 +48,15 @@ export function feedTarget(entry: FeedEntry): FeedTarget | null {
             href: `/books/${entry.targetId}-${slugify(m.title)}`,
         };
     }
-    // targetId est la séance : le livre se lit dans les métadonnées.
+    // targetId est la séance : le carnet (puis, pour les actions antérieures
+    // à `userBookId`, le livre) se lit dans les métadonnées.
+    if (entry.type === "READING_NOTE_SHARED" && m.userBookId && m.title) {
+        return {
+            kind: "carnet",
+            label: m.title,
+            href: `/profil/${entry.actor.id}/carnet/${m.userBookId}`,
+        };
+    }
     if (entry.type === "READING_NOTE_SHARED" && m.bookId && m.title) {
         return {
             kind: "book",
