@@ -1981,6 +1981,7 @@ async function seed() {
             PASSWORD,
             `Lecteur ${num}`,
             Roles.User,
+            true,
         );
         usersByKey.set(key, user);
         actionsByUser.set(key, []);
@@ -2051,6 +2052,7 @@ async function seed() {
         PASSWORD,
         "Doyen",
         Roles.User,
+        true,
     );
     usersByKey.set("power", doyen);
     actionsByUser.set("power", []);
