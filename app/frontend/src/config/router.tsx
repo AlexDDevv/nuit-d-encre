@@ -49,6 +49,7 @@ const TermsOfUse = lazy(() => import("@/pages/TermsOfUse"));
 const Contact = lazy(() => import("@/pages/Contact"));
 const Fil = lazy(() => import("@/pages/Fil"));
 const Classement = lazy(() => import("@/pages/Classement"));
+const ReaderCarnet = lazy(() => import("@/pages/ReaderCarnet"));
 
 /**
  * Router confirmation
@@ -329,6 +330,21 @@ const router = createBrowserRouter([
                     >
                         <ProtectedRoute>
                             <UserLibrary />
+                        </ProtectedRoute>
+                    </Suspense>
+                ),
+            },
+            {
+                // Carnet de lecture d'un autre lecteur, en lecture seule.
+                path: "profil/:id/carnet/:userBookId",
+                element: (
+                    <Suspense
+                        fallback={
+                            <NocturneLoader concept="livre" fullscreen label />
+                        }
+                    >
+                        <ProtectedRoute>
+                            <ReaderCarnet />
                         </ProtectedRoute>
                     </Suspense>
                 ),

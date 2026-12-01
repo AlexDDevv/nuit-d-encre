@@ -54,13 +54,21 @@ export const GET_USER_BOOK_STATUS_COUNTS = gql`
     }
 `;
 
+/** Entrée de bibliothèque d'un lecteur : en-tête de son carnet de lecture. */
 export const GET_USER_BOOK = gql`
     query UserBook($userBookId: ID!) {
         userBook(id: $userBookId) {
             id
+            user {
+                id
+                userName
+                avatar
+                level
+            }
             book {
                 id
                 title
+                coverUrl
                 author {
                     id
                     firstname
@@ -78,9 +86,10 @@ export const GET_USER_BOOK = gql`
                 reviewCount
             }
             status
+            startedAt
+            finishedAt
             readingNumber
             currentPage
-            noteCount
         }
     }
 `;
@@ -107,6 +116,7 @@ export const UPDATE_USER_BOOK = gql`
                 title
             }
             status
+            startedAt
             finishedAt
             readingNumber
             currentPage
