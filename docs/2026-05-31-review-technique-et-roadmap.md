@@ -206,5 +206,9 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
   partageables une à une, XP du jour 5 et série de 7 jours 50, limités à aujourd'hui et hier ;
   le défi compte la date de fin quel que soit le statut). Commentaires sur session reportés
   au palier 3 avec les notifications. Interface en conception.
+- **2026-12-01** : interface de la progression livrée : saisie rapide « Noter ma page »
+  (feuille mobile, modale desktop) depuis la bibliothèque et la fiche, jauge de pages sur les
+  livres en cours, bloc « Ma lecture » avec journal par lecture, carnet d'un autre lecteur en
+  lecture seule, notes partagées et séries dans le fil, toasts d'XP.
 
 Specs et plans détaillés : `docs/superpowers/specs/` et `docs/superpowers/plans/`.
