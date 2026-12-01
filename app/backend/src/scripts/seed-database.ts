@@ -58,7 +58,8 @@ import { BookRecommendation } from "../database/entities/book/bookRecommendation
 import { UserFollow } from "../database/entities/user/user-follow";
 import { UserActions } from "../database/entities/user/user-actions";
 import { ReadingGoal } from "../database/entities/gamification/reading-goal";
-import { parisYear } from "../utils/paris-date";
+import { addDays, parisToday, parisYear } from "../utils/paris-date";
+import { readingGoalXp } from "../services/gamification/reading-goal-service";
 import { xpKeys } from "../utils/xp-keys";
 import { SiteBanner } from "../database/entities/banner/site-banner";
 import { register } from "../services/auth-service";
@@ -1142,24 +1143,33 @@ const categoriesData = [
     "Littérature de l'imaginaire, récits d'anticipation et autres contrées oniriques",
 ];
 
+/**
+ * Jour de lecture relatif au jour du seed (heure de Paris) : `ago` jours
+ * avant aujourd'hui, ou `inYear`, fraction de l'année écoulée (0 = 1er
+ * janvier, 1 = aujourd'hui) pour les lectures qui comptent dans le défi.
+ * Aucune date n'est jamais dans le futur.
+ */
+type DaySpec = { ago: number } | { inYear: number };
+
 type LibrarySeed = {
     user: string;
     book: string;
     status: ReadingStatus;
-    startedAt?: string;
-    finishedAt?: string;
+    started?: DaySpec;
+    finished?: DaySpec;
     isFavorite?: boolean;
     favoriteRank?: number;
 };
 
 const libraryData: LibrarySeed[] = [
-    // Elise : bibliothèque riche et partagée, tous les statuts, favoris ordonnés
+    // Elise : bibliothèque riche et partagée, tous les statuts, favoris
+    // ordonnés ; cinq lectures terminées dans l'année (défi de 10).
     {
         user: "elise",
         book: "1984",
         status: ReadingStatus.READ,
-        startedAt: "2026-03-01",
-        finishedAt: "2026-03-20",
+        started: { inYear: 0.2 },
+        finished: { inYear: 0.25 },
         isFavorite: true,
         favoriteRank: 1,
     },
@@ -1167,14 +1177,14 @@ const libraryData: LibrarySeed[] = [
         user: "elise",
         book: "dune",
         status: ReadingStatus.READING,
-        startedAt: "2026-06-01",
+        started: { ago: 20 },
     },
     {
         user: "elise",
         book: "petitprince",
         status: ReadingStatus.READ,
-        startedAt: "2026-01-05",
-        finishedAt: "2026-01-08",
+        started: { inYear: 0.08 },
+        finished: { inYear: 0.1 },
         isFavorite: true,
         favoriteRank: 2,
     },
@@ -1182,7 +1192,7 @@ const libraryData: LibrarySeed[] = [
         user: "elise",
         book: "kafka",
         status: ReadingStatus.PAUSED,
-        startedAt: "2026-05-10",
+        started: { ago: 45 },
     },
     {
         user: "elise",
@@ -1193,15 +1203,36 @@ const libraryData: LibrarySeed[] = [
         user: "elise",
         book: "miserables",
         status: ReadingStatus.ABANDONED,
-        startedAt: "2026-04-02",
+        started: { ago: 120 },
+    },
+    {
+        user: "elise",
+        book: "peste",
+        status: ReadingStatus.READ,
+        started: { inYear: 0.4 },
+        finished: { inYear: 0.45 },
+    },
+    {
+        user: "elise",
+        book: "vingtmille",
+        status: ReadingStatus.READ,
+        started: { inYear: 0.55 },
+        finished: { inYear: 0.6 },
+    },
+    {
+        user: "elise",
+        book: "servante",
+        status: ReadingStatus.READ,
+        started: { inYear: 0.74 },
+        finished: { inYear: 0.8 },
     },
     // Marc : quelques lectures, un favori
     {
         user: "marc",
         book: "frankenstein",
         status: ReadingStatus.READ,
-        startedAt: "2026-02-01",
-        finishedAt: "2026-02-15",
+        started: { inYear: 0.05 },
+        finished: { inYear: 0.1 },
         isFavorite: true,
         favoriteRank: 1,
     },
@@ -1209,22 +1240,22 @@ const libraryData: LibrarySeed[] = [
         user: "marc",
         book: "orient",
         status: ReadingStatus.READ,
-        startedAt: "2026-04-01",
-        finishedAt: "2026-04-10",
+        started: { inYear: 0.25 },
+        finished: { inYear: 0.3 },
     },
     {
         user: "marc",
         book: "1984",
         status: ReadingStatus.READING,
-        startedAt: "2026-06-05",
+        started: { ago: 9 },
     },
-    // Admin : bibliothèque modeste
+    // Admin : bibliothèque modeste, une lecture de l'an dernier
     {
         user: "admin",
         book: "petitprince",
         status: ReadingStatus.READ,
-        startedAt: "2025-12-01",
-        finishedAt: "2025-12-03",
+        started: { ago: 400 },
+        finished: { ago: 398 },
         isFavorite: true,
         favoriteRank: 1,
     },
@@ -1232,8 +1263,8 @@ const libraryData: LibrarySeed[] = [
         user: "admin",
         book: "lotr",
         status: ReadingStatus.READ,
-        startedAt: "2026-01-10",
-        finishedAt: "2026-02-20",
+        started: { inYear: 0.02 },
+        finished: { inYear: 0.15 },
     },
     {
         user: "admin",
@@ -1241,13 +1272,13 @@ const libraryData: LibrarySeed[] = [
         status: ReadingStatus.TO_READ,
     },
     // Nora : aucune entrée (état vide volontaire)
-    // Insomniaque : contenus longs, trois favoris ordonnés
+    // Insomniaque : contenus longs, trois favoris ordonnés, défi atteint
     {
         user: "insomniaque",
         book: "longtitle",
         status: ReadingStatus.READ,
-        startedAt: "2026-04-01",
-        finishedAt: "2026-07-30",
+        started: { inYear: 0.3 },
+        finished: { inYear: 0.55 },
         isFavorite: true,
         favoriteRank: 1,
     },
@@ -1255,8 +1286,8 @@ const libraryData: LibrarySeed[] = [
         user: "insomniaque",
         book: "montecristo",
         status: ReadingStatus.READ,
-        startedAt: "2026-02-01",
-        finishedAt: "2026-03-28",
+        started: { inYear: 0.05 },
+        finished: { inYear: 0.2 },
         isFavorite: true,
         favoriteRank: 2,
     },
@@ -1264,8 +1295,8 @@ const libraryData: LibrarySeed[] = [
         user: "insomniaque",
         book: "mortimer",
         status: ReadingStatus.READ,
-        startedAt: "2026-08-01",
-        finishedAt: "2026-08-09",
+        started: { inYear: 0.6 },
+        finished: { inYear: 0.62 },
         isFavorite: true,
         favoriteRank: 3,
     },
@@ -1273,42 +1304,47 @@ const libraryData: LibrarySeed[] = [
         user: "insomniaque",
         book: "deuxiemesexe",
         status: ReadingStatus.READING,
-        startedAt: "2026-09-01",
+        started: { ago: 21 },
     },
     {
         user: "insomniaque",
         book: "sisyphe",
         status: ReadingStatus.PAUSED,
-        startedAt: "2026-06-15",
+        started: { ago: 40 },
     },
     {
         user: "insomniaque",
         book: "import_cat_autre",
         status: ReadingStatus.READ,
-        startedAt: "2026-05-02",
-        finishedAt: "2026-05-04",
+        started: { inYear: 0.33 },
+        finished: { inYear: 0.35 },
     },
     // Gaspard (Google) : bibliothèque entièrement privée
     {
         user: "gaspard",
         book: "fondation",
         status: ReadingStatus.READING,
-        startedAt: "2026-08-20",
+        started: { ago: 100 },
     },
     {
         user: "gaspard",
         book: "hobbit",
         status: ReadingStatus.READ,
-        startedAt: "2026-07-01",
-        finishedAt: "2026-07-12",
+        started: { inYear: 0.45 },
+        finished: { inYear: 0.5 },
         isFavorite: true,
         favoriteRank: 1,
     },
 ];
 
-/** Date AAAA-MM-JJ d'un timestamp, pour les colonnes `date` de user_book. */
-const isoDate = (timestamp: number) =>
-    new Date(timestamp).toISOString().slice(0, 10);
+// Défis de l'année en cours : Elise en cours (5 ou 6 lectures sur 10,
+// bibliothèque partagée), Insomniaque atteint (action READING_GOAL_REACHED),
+// Gaspard sur une bibliothèque privée, masqué aux visiteurs.
+const goalsData = [
+    { user: "elise", target: 10 },
+    { user: "insomniaque", target: 4 },
+    { user: "gaspard", target: 6 },
+];
 
 const DETAILED = (txt: string) => txt; // simple marqueur de lisibilité
 
@@ -1733,6 +1769,35 @@ async function seed() {
     );
     console.log("🧹 Tables métier vidées");
 
+    // --- Base de temps -------------------------------------------------------
+    // Toutes les dates sont relatives au jour du seed, à l'heure de Paris
+    // (celle du défi, du carnet et du classement).
+    const now = Date.now();
+    const today = parisToday();
+    const year = parisYear();
+    const jan1 = `${year}-01-01`;
+    const daysBetween = (from: string, to: string) =>
+        Math.round((Date.parse(to) - Date.parse(from)) / DAY_MS);
+    const elapsedInYear = daysBetween(jan1, today);
+    const toDay = (spec: DaySpec) =>
+        "ago" in spec
+            ? addDays(today, -spec.ago)
+            : addDays(jan1, Math.floor(spec.inYear * elapsedInYear));
+    const [{ todayStart }] = await dataSource.query(
+        `SELECT (date_trunc('day', now() AT TIME ZONE 'Europe/Paris') AT TIME ZONE 'Europe/Paris') AS "todayStart"`,
+    );
+    // Instant d'une action datée d'un jour : le soir (vers 19 h, Paris),
+    // jamais après maintenant.
+    const at = (day: string) =>
+        new Date(
+            Math.min(
+                new Date(todayStart).getTime() +
+                    daysBetween(today, day) * DAY_MS +
+                    19 * 60 * 60 * 1000,
+                now - 60 * 1000,
+            ),
+        );
+
     // --- Utilisateurs --------------------------------------------------------
     const usersByKey = new Map<string, User>();
     // Historique d'actions par utilisateur (clé = userKey)
@@ -1761,10 +1826,9 @@ async function seed() {
     }
     console.log(`👤 ${usersData.length} utilisateurs créés`);
 
-    // Base de temps : les actions sans date imposée sont réparties, dans
-    // l'ordre où elles sont consignées, sur les 90 derniers jours (jamais
-    // dans le futur, quel que soit leur nombre).
-    const now = Date.now();
+    // Les actions sans date imposée sont réparties, dans l'ordre où elles
+    // sont consignées, sur les 90 derniers jours (jamais dans le futur,
+    // quel que soit leur nombre).
     const pushAction = (
         userKey: string,
         type: UserActionType,
@@ -1887,46 +1951,62 @@ async function seed() {
     console.log(`📚 ${booksData.length} livres créés`);
 
     // --- Bibliothèques -------------------------------------------------------
+    // Jours de fin de lecture par lecteur, pour le défi annuel.
+    const finishedDaysByUser = new Map<string, string[]>();
     for (const l of libraryData) {
+        const startedAt = l.started ? toDay(l.started) : null;
+        const finishedAt = l.finished ? toDay(l.finished) : null;
+        const book = booksByKey.get(l.book)!;
         const entry = UserBook.create({
             user: usersByKey.get(l.user)!,
-            book: booksByKey.get(l.book)!,
+            book,
             status: l.status,
-            startedAt: l.startedAt ?? null,
-            finishedAt: l.finishedAt ?? null,
+            startedAt,
+            finishedAt,
             isFavorite: l.isFavorite ?? false,
             favoriteRank: l.favoriteRank ?? null,
         });
         await entry.save();
-        const book = booksByKey.get(l.book)!;
         pushAction(l.user, UserActionType.BOOK_ADDED_TO_LIBRARY, {
             targetId: entry.id,
             metadata: { title: book.title },
             xpKey: xpKeys.book(book.id),
+            at: startedAt ? at(startedAt) : undefined,
         });
-        if (l.status === ReadingStatus.READ) {
+        if (finishedAt) {
             pushAction(l.user, UserActionType.BOOK_FINISHED, {
                 targetId: entry.id,
                 metadata: { to: ReadingStatus.READ, title: book.title },
                 xpKey: xpKeys.book(book.id),
+                at: at(finishedAt),
             });
+            const days = finishedDaysByUser.get(l.user) ?? [];
+            finishedDaysByUser.set(l.user, [...days, finishedAt]);
         }
     }
     console.log(`📖 ${libraryData.length} entrées de bibliothèque créées`);
 
     // --- Défis de lecture (année en cours) ----------------------------------
-    // Elise : défi en cours (bibliothèque partagée, visible des autres) ;
-    // Gaspard : défi sur une bibliothèque privée, masqué aux visiteurs.
-    const goalsData = [
-        { user: "elise", target: 12 },
-        { user: "gaspard", target: 6 },
-    ];
+    // Comme `checkReadingGoal` : la lecture qui atteint l'objectif rapporte
+    // l'XP du défi, une fois par année.
     for (const g of goalsData) {
-        await ReadingGoal.create({
+        const goal = await ReadingGoal.create({
             user: usersByKey.get(g.user)!,
-            year: parisYear(),
+            year,
             target: g.target,
         }).save();
+        const readThisYear = (finishedDaysByUser.get(g.user) ?? [])
+            .filter((day) => day.startsWith(`${year}-`))
+            .sort();
+        if (readThisYear.length >= g.target) {
+            pushAction(g.user, UserActionType.READING_GOAL_REACHED, {
+                targetId: goal.id,
+                metadata: { year, target: g.target },
+                xpKey: xpKeys.readingGoal(year),
+                xp: readingGoalXp(g.target),
+                at: at(readThisYear[g.target - 1]),
+            });
+        }
     }
     console.log(`🎯 ${goalsData.length} défis de lecture créés`);
 
@@ -2030,12 +2110,14 @@ async function seed() {
         extraXpUsers.push({ key });
 
         // Entrée de bibliothèque (lu) sur le livre populaire.
+        const startedAt = addDays(today, -(i + 30));
+        const finishedAt = addDays(today, -i);
         const entry = UserBook.create({
             user,
             book: popularBook,
             status: ReadingStatus.READ,
-            startedAt: isoDate(now - (i + 30) * 24 * 60 * 60 * 1000),
-            finishedAt: isoDate(now - i * 24 * 60 * 60 * 1000),
+            startedAt,
+            finishedAt,
             isFavorite: false,
             favoriteRank: null,
         });
@@ -2044,11 +2126,13 @@ async function seed() {
             targetId: entry.id,
             metadata: { title: popularTitle },
             xpKey: xpKeys.book(popularBook.id),
+            at: at(startedAt),
         });
         pushAction(key, UserActionType.BOOK_FINISHED, {
             targetId: entry.id,
             metadata: { to: ReadingStatus.READ, title: popularTitle },
             xpKey: xpKeys.book(popularBook.id),
+            at: at(finishedAt),
         });
 
         // Critique variée : certaines détaillées, certaines courtes,
@@ -2098,6 +2182,8 @@ async function seed() {
 
     // Le doyen a lu, critiqué (en détail) et recommandé l'ensemble du catalogue,
     // hormis les livres `untouched` qui doivent rester sans critique.
+    const doyenStartedAt = addDays(today, -200);
+    const doyenFinishedAt = addDays(today, -120);
     for (const b of booksData.filter((b) => !b.untouched)) {
         const book = booksByKey.get(b.key)!;
 
@@ -2105,8 +2191,8 @@ async function seed() {
             user: doyen,
             book,
             status: ReadingStatus.READ,
-            startedAt: isoDate(now - 200 * 24 * 60 * 60 * 1000),
-            finishedAt: isoDate(now - 120 * 24 * 60 * 60 * 1000),
+            startedAt: doyenStartedAt,
+            finishedAt: doyenFinishedAt,
             isFavorite: false,
             favoriteRank: null,
         });
@@ -2115,11 +2201,13 @@ async function seed() {
             targetId: entry.id,
             metadata: { title: b.title },
             xpKey: xpKeys.book(book.id),
+            at: at(doyenStartedAt),
         });
         pushAction("power", UserActionType.BOOK_FINISHED, {
             targetId: entry.id,
             metadata: { to: ReadingStatus.READ, title: b.title },
             xpKey: xpKeys.book(book.id),
+            at: at(doyenFinishedAt),
         });
 
         const review = BookReview.create({
@@ -2340,6 +2428,8 @@ async function seed() {
         user: departed,
         book: voyageur,
         status: ReadingStatus.READ,
+        startedAt: addDays(today, -40),
+        finishedAt: addDays(today, -30),
     }).save();
     const departedReview = await BookReview.create({
         rating: 4,
