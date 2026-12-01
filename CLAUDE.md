@@ -344,6 +344,22 @@ Un test existe pour attraper un bug plausible, pas pour augmenter la couverture.
 
 **Test décisif** : si l'on casse le code de façon réaliste (inverser une condition, retirer un filtre, décaler une borne), le test doit échouer. Sinon il ne sert à rien et ne doit pas être écrit.
 
+**Méthode : TDD.** Tout code qui remplit le critère d'entrée s'écrit test d'abord.
+
+1. **Rouge** : écrire le test à partir de la règle métier attendue (pas du code existant), le lancer et le voir échouer **pour la bonne raison** : une assertion fausse, pas une erreur d'import, de syntaxe ou de type.
+2. **Vert** : écrire le code minimal qui le fait passer.
+3. **Refactor** : nettoyer en gardant tous les tests verts.
+
+Un bug se corrige de la même façon : d'abord le test qui le reproduit (rouge), ensuite le correctif.
+
+**Le test est la spécification, c'est le code qui s'adapte.** Quand un test échoue, on corrige le code. Il est interdit, pour faire passer un test :
+
+- de changer une assertion ou une valeur attendue ;
+- de supprimer un test, de le désactiver (`.skip`, `xit`, `.todo`) ou d'en isoler d'autres (`.only`) ;
+- de l'affaiblir (assertion plus lâche comme `toBeTruthy()` au lieu de la valeur, `try/catch` qui avale l'échec, mock qui court-circuite le code testé).
+
+Un test existant ne se modifie que dans deux cas : la règle métier a changé à la demande de l'utilisateur, ou le test est lui-même faux (mauvaise prémisse, mauvaise donnée). Dans les deux cas, s'arrêter, expliquer à l'utilisateur pourquoi le test doit changer et attendre son accord. Jamais en silence, jamais pour débloquer une implémentation.
+
 **Interdits** :
 
 - Tester un libellé, un texte d'UI, une classe CSS, un snapshot de rendu.
@@ -367,7 +383,7 @@ describe("updateReview", () => { ... });
 - Mutation sensible : le trio visiteur / non-propriétaire / propriétaire ou admin, rien de plus si aucune autre branche ne change.
 - Horloge figée, ni réseau ni BDD réelle (voir Gotcha « Tests »).
 
-**Compte rendu** : en fin de tâche, lister chaque test ajouté avec le risque qu'il couvre.
+**Compte rendu** : en fin de tâche, lister chaque test ajouté avec le risque qu'il couvre et confirmer qu'il a été vu échouer avant l'implémentation. Signaler tout test existant modifié, avec la raison et l'accord obtenu.
 
 ## Gotchas
 
