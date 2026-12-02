@@ -2,8 +2,10 @@ import { makeUser } from "../test/factories";
 import { Roles } from "../types/types";
 import {
     canViewLibrary,
+    canViewQuote,
     canViewSessionNote,
     onlyVisibleActions,
+    quoteVisibility,
     SILENT_ACTION_TYPES,
 } from "./visibility";
 import { UserActionType } from "../types/types";
@@ -102,5 +104,44 @@ describe("onlyVisibleActions", () => {
         const calls = run(makeUser("admin", Roles.Admin));
         expect(excludesSilent(calls)).toBe(true);
         expect(calls).toHaveLength(1);
+    });
+});
+
+// Risque : une citation « pour moi seul » est lue par un tiers.
+describe("visibilité des citations", () => {
+    const author = makeUser("author");
+    const other = makeUser("other");
+    const admin = makeUser("admin", Roles.Admin);
+    const quote = (isPrivate: boolean, user = author) => ({ isPrivate, user });
+
+    it("cache une citation privée au visiteur et aux autres lecteurs", () => {
+        expect(canViewQuote(null, quote(true))).toBe(false);
+        expect(canViewQuote(other, quote(true))).toBe(false);
+    });
+
+    it("montre une citation privée à son auteur et à l'admin", () => {
+        expect(canViewQuote(author, quote(true))).toBe(true);
+        expect(canViewQuote(admin, quote(true))).toBe(true);
+    });
+
+    it("montre une citation publique à tous, même d'un compte effacé", () => {
+        expect(canViewQuote(null, quote(false))).toBe(true);
+        expect(canViewQuote(null, { isPrivate: false, user: null })).toBe(true);
+    });
+
+    it("ne filtre rien pour l'admin", () => {
+        expect(quoteVisibility(admin, "quote")).toBeNull();
+    });
+
+    it("limite le visiteur aux citations publiques", () => {
+        const condition = quoteVisibility(null, "quote");
+        expect(condition?.sql).toBe("quote.isPrivate = false");
+        expect(condition?.params).toEqual({});
+    });
+
+    it("ajoute ses propres citations privées au lecteur connecté", () => {
+        const condition = quoteVisibility(other, "quote");
+        expect(condition?.sql).toContain("quote.isPrivate = false OR");
+        expect(condition?.params).toEqual({ quoteViewerId: "other" });
     });
 });

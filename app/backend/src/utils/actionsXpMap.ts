@@ -17,4 +17,7 @@ export const ActionXPMap: Record<UserActionType, number> = {
     [UserActionType.READING_DAY]: 5,
     [UserActionType.READING_STREAK]: 50,
     [UserActionType.READING_NOTE_SHARED]: 0,
+    [UserActionType.QUOTE_ADDED]: 20,
+    [UserActionType.QUOTE_LIKE_RECEIVED]: 5,
+    [UserActionType.QUOTE_SHARED]: 0,
 };

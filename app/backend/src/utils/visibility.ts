@@ -23,6 +23,8 @@ export const LIBRARY_ACTION_TYPES: readonly UserActionType[] = [
  */
 export const SILENT_ACTION_TYPES: readonly UserActionType[] = [
     UserActionType.READING_DAY,
+    UserActionType.QUOTE_ADDED,
+    UserActionType.QUOTE_LIKE_RECEIVED,
 ];
 
 /** Le visiteur peut-il voir la bibliothèque (et son activité) du propriétaire ? */
@@ -82,4 +84,34 @@ export function canViewSessionNote(
         return true;
     }
     return canViewLibrary(viewer, owner) && session.isShared;
+}
+
+/**
+ * Le visiteur peut-il lire la citation ? Publique pour tous (indépendamment
+ * de `isLibraryPublic`, comme une critique) ; « pour moi seul » réservée à
+ * son auteur et à l'admin.
+ */
+export function canViewQuote(
+    viewer: User | null | undefined,
+    quote: { isPrivate: boolean; user: Pick<User, "id"> | null },
+): boolean {
+    if (!quote.isPrivate) return true;
+    if (!viewer) return false;
+    return viewer.role === Roles.Admin || viewer.id === quote.user?.id;
+}
+
+/**
+ * Condition SQL équivalente à `canViewQuote` pour une liste de citations
+ * (`alias` = alias de l'entité Quote). `null` : aucun filtre (admin).
+ */
+export function quoteVisibility(
+    viewer: User | null | undefined,
+    alias: string,
+): { sql: string; params: Record<string, unknown> } | null {
+    if (viewer?.role === Roles.Admin) return null;
+    if (!viewer) return { sql: `${alias}.isPrivate = false`, params: {} };
+    return {
+        sql: `(${alias}.isPrivate = false OR ${alias}.userId = :quoteViewerId)`,
+        params: { quoteViewerId: viewer.id },
+    };
 }
