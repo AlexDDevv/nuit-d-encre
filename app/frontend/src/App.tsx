@@ -17,10 +17,14 @@ function App() {
                 theme="dark"
                 position="bottom-right"
                 closeButton
+                // Au-dessus de la barre d'onglets mobile.
+                mobileOffset={{
+                    bottom: "calc(var(--spacing-tab-bar) + 1rem)",
+                }}
             />
-            <div className="flex min-h-dvh">
+            <div className="max-md:pb-tab-bar flex min-h-dvh max-md:flex-col">
                 <Sidebar />
-                <main className="pt-18 flex min-w-0 flex-1 flex-col gap-20 px-4 pb-10 md:p-10">
+                <main className="flex min-w-0 flex-1 flex-col gap-20 px-4 pb-10 pt-8 md:p-10">
                     <SiteBannerHost />
                     <Outlet />
                 </main>

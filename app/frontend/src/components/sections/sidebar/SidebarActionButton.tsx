@@ -2,6 +2,7 @@ import { useLocation } from "react-router-dom";
 import { FiPlus } from "react-icons/fi";
 import Button from "@/components/UI/Button";
 import { cn } from "@/lib/utils";
+import { scribeTarget } from "@/lib/navigation";
 
 export default function SidebarActionButton({
     collapsed,
@@ -10,12 +11,8 @@ export default function SidebarActionButton({
 }) {
     const { pathname } = useLocation();
 
-    const isOnAuthorsPage = pathname.startsWith("/authors");
-
-    const href = isOnAuthorsPage ? "/authors/scribe" : "/books/scribe";
-    const label = isOnAuthorsPage
-        ? "Enregistrer un auteur"
-        : "Enregistrer un livre";
+    const { href, noun } = scribeTarget(pathname);
+    const label = `Enregistrer ${noun}`;
 
     return (
         <div className="border-border border-b p-4">

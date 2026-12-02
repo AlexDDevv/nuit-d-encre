@@ -63,7 +63,8 @@ Nuit-d-Encre/
 │   │       │   │   ├── reading/          # Carnet : saisie rapide (ReadingSessionDialog), progression, « Ma lecture », journal
 │   │       │   │   ├── quote/            # Citations : formulaire (QuoteFormDialog), carte, like, section de la fiche (onglets « Les plus aimées », « Récentes », « Mes citations »), « Mes citations » dans « Ma lecture »
 │   │       │   │   ├── shared/           # Primitives partagées entre pages détail (Diamond via UI, CollectionSeam, SectionHairline, FicheManagementBar, Notice)
-│   │       │   │   ├── sidebar/          # Navigation latérale (collapsible, localStorage)
+│   │       │   │   ├── sidebar/          # Navigation latérale (collapsible, localStorage), tablette et desktop
+│   │       │   │   ├── mobileNav/        # Sous md : en-tête, barre de 5 onglets en bas, panneau « Plus » (rendu par Sidebar ; pages tirées de data/navigation.ts)
 │   │       │   │   ├── auth/             # Formulaires connexion/inscription
 │   │       │   │   └── form/             # Champs de formulaire partagés
 │   │       │   ├── UI/                   # Composants UI réutilisables
@@ -91,6 +92,7 @@ Nuit-d-Encre/
 │   │       │   ├── category/             # useCategoryData
 │   │       │   ├── auth/                 # useAuthContext
 │   │       │   ├── responsive/           # useMediaQuery (+ useIsBelow/useIsAbove)
+│   │       │   ├── modal/                # useModalTransition, useModalLock (défilement bloqué + Échap)
 │   │       │   ├── storage/              # useLocalStorage
 │   │       │   ├── toast/                # useToast
 │   │       │   └── search/               # useDebounce
@@ -122,6 +124,7 @@ Nuit-d-Encre/
 │   │       │   ├── image.ts              # fileToDataUrl(), MAX_IMAGE_BYTES
 │   │       │   ├── spoiler.ts            # parseSpoilers(), wrapSpoiler() : balises ||…|| (rendu : sections/shared/spoiler/)
 │   │       │   ├── quote.ts              # QUOTE_MAX_LENGTH, quotePageRule()
+│   │       │   ├── navigation.ts         # isOnPath(), scribeTarget(), loginHref() / registerHref()
 │   │       │   └── downloadJson.ts       # Téléchargement de l'export RGPD
 │   │       ├── styles/
 │   │       │   ├── index.css             # Point d'entrée : imports seuls, dans l'ordre de la cascade
@@ -133,7 +136,7 @@ Nuit-d-Encre/
 │   │       │   ├── toast.css             # Sonner habillé par les tokens d'état
 │   │       │   ├── fonts.css             # Polices auto-hébergées
 │   │       │   └── loader-nocturne.css   # Loaders (importé par NocturneLoader)
-│   │       └── data/                     # Données statiques
+│   │       └── data/                     # Données statiques (navigation.ts : pages de la sidebar et de la nav mobile ; socials.ts)
 │   │
 │   └── backend/                          # Apollo Server 5 + TypeGraphQL + TypeORM
 │       └── src/
@@ -227,6 +230,7 @@ Nuit-d-Encre/
 - **Écrans tactiles** : variante `touch:` (`@media (hover: none)`, `utilities.css`), basée sur la capacité et non sur la largeur. Ce qu'un survol révèle (`group-hover:grid-rows-[1fr]`) est affiché d'office avec `touch:` ; une carte cliquable reçoit `pressFeedback` (`UI/cardShell.ts`, déjà inclus dans `interactiveCardShell`) : enfoncement et bordure dorée à l'appui. Un `:hover` écrit en CSS brut va sous `@media (hover: hover)`, sinon il reste collé après un tap.
 - **Mouvement** : `stagger-in` sur le conteneur d'une liste de cartes (entrée en cascade, `motion.css`) ; transition couverture → fiche par View Transitions (`lib/coverTransition.ts` : nom posé au clic par `BookCard`, couverture transmise en état de navigation pour que `BookDetailsSkeleton` serve de cible). Tout est neutralisé sous `prefers-reduced-motion`.
 - **Toasts** : `useToast` (Sonner, `richColors`) ; leur habillage vit dans `styles/toast.css`, pas dans des classes `!important` au site d'appel. Types `reward` (or des récompenses d'XP) et `normal` (sans couleur d'état) en plus des états.
+- **Navigation mobile** : sous `md`, `Sidebar` rend `MobileNav`. Les pages (libellé, icône, aria-label, sous-titre) viennent de `data/navigation.ts`, partagé avec la sidebar : une page s'ajoute là. Ce qui flotte au-dessus de la barre d'onglets se décale avec les tokens `--spacing-tab-bar` / `--spacing-safe-bottom` (`bottom-tab-bar`, `pb-tab-bar`, `pb-safe-bottom`), jamais un `calc` arbitraire. Voile : `UI/Scrim` ; panneau ou modale maison : `useModalLock(open, onEscape)`.
 - **Saisie rapide** : `UI/SheetDialog` = feuille du bas sous `md` (pouce à portée), modale centrée au-delà ; en-tête et pied fixes, corps qui défile.
 - **`cn()`** depuis `@/lib/utils` (clsx + tailwind-merge) — utilisé dans chaque composant
 - **CVA (class-variance-authority)** pour les variantes de composants UI (Button, inputs)

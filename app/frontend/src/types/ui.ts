@@ -1,4 +1,4 @@
-import { CSSProperties, ReactNode } from "react";
+import { CSSProperties, ReactNode, Ref } from "react";
 import { IconType } from "react-icons";
 
 import { BookReviewComment } from "./book-review";
@@ -16,18 +16,28 @@ export type PaginationProps = {
     className?: string;
 };
 
-/* ──────────────────────────── Navigation (sidebar) ──────────────────────────── */
+/* ──────────────────────────── Navigation ──────────────────────────── */
 
-export interface SidebarLink {
+/** Page de la navigation, commune à la sidebar et à la navigation mobile. */
+export interface NavItem {
     href: string;
     label: string;
     icon: IconType;
     ariaLabel: string;
+    /** Libellé court d'un onglet mobile (sinon `label`). */
+    shortLabel?: string;
+    /** Sous-titre d'une ligne du panneau « Plus » mobile. */
+    hint?: string;
 }
 
 export interface SidebarHeaderProps {
     collapsed: boolean;
     onToggle: () => void;
+}
+
+export interface MobileMorePanelProps {
+    id: string;
+    ref: Ref<HTMLDivElement>;
 }
 
 export interface SidebarNavProps {
@@ -39,13 +49,15 @@ export interface SidebarFooterProps {
     isAuthenticated: boolean;
 }
 
-export interface SidebarOverlayProps {
+export interface ScrimProps {
     visible: boolean;
     onClose: () => void;
 }
 
 export interface LogoProps {
     to: string;
+    /** Marque réduite (en-tête mobile). */
+    compact?: boolean;
 }
 
 export interface SocialLink {

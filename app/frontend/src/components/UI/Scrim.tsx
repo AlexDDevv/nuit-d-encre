@@ -1,16 +1,14 @@
 import { AnimatePresence, motion } from "motion/react";
-import { SidebarOverlayProps } from "@/types/types";
+import { ScrimProps } from "@/types/types";
 
-export default function SidebarOverlay({
-    visible,
-    onClose,
-}: SidebarOverlayProps) {
+/** Voile en fondu derrière un tiroir ou un panneau ; un toucher le referme. */
+export default function Scrim({ visible, onClose }: ScrimProps) {
     return (
         <AnimatePresence>
             {visible && (
                 <motion.div
-                    key="sidebar-overlay"
-                    className="fixed inset-0 z-40 bg-black/55 backdrop-blur-[2px]"
+                    key="scrim"
+                    className="bg-scrim/78 backdrop-blur-xs fixed inset-0 z-40"
                     onClick={onClose}
                     aria-hidden="true"
                     initial={{ opacity: 0 }}

@@ -30,6 +30,10 @@
     /* ── Mise en page ────────────────────────────────────────────────── */
     /* Sous sm : xs: / max-xs: (miroir dans hooks/responsive/useMediaQuery.ts) */
     --breakpoint-xs: 30rem;
+    /* Navigation mobile : barre d'onglets (rangée + zone sûre de l'appareil),
+       pour décaler ce qui flotte au-dessus (`bottom-tab-bar`, `pb-tab-bar`). */
+    --spacing-safe-bottom: env(safe-area-inset-bottom);
+    --spacing-tab-bar: calc(4rem + env(safe-area-inset-bottom));
 
     /* ── Ombres ──────────────────────────────────────────────────────── */
     --shadow-focus-halo: 0 0 0 3px hsl(43 59% 81% / 0.16);

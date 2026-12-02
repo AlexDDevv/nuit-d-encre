@@ -1,130 +1,33 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import Button from "@/components/UI/Button";
-import {
-    LuBookOpenText,
-    LuLibraryBig,
-    LuMessageCircleQuestion,
-    LuUserPlus,
-    LuLogIn,
-    LuUser,
-    LuLogOut,
-    LuShield,
-    LuNewspaper,
-    LuTrophy,
-} from "react-icons/lu";
-import { FaFeatherPointed } from "react-icons/fa6";
-import { LiaBalanceScaleSolid } from "react-icons/lia";
+import { LuUserPlus, LuLogIn, LuLogOut } from "react-icons/lu";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
-import { useToast } from "@/hooks/toast/useToast";
-import { SidebarLink, SidebarNavProps } from "@/types/types";
+import { useSignOut } from "@/hooks/auth/useSignOut";
+import { INFO_LINKS, NAV, memberLinks } from "@/data/navigation";
+import { isOnPath, loginHref, registerHref } from "@/lib/navigation";
+import { NavItem, SidebarNavProps } from "@/types/types";
 
 // Ordre de la barre : découverte, espace membre (si connecté), informations,
 // puis connexion / déconnexion.
-const DISCOVER_LINKS: SidebarLink[] = [
-    {
-        href: "/books",
-        label: "Livres",
-        icon: LuBookOpenText,
-        ariaLabel: "Rechercher un livre",
-    },
-    {
-        href: "/authors",
-        label: "Auteurs",
-        icon: FaFeatherPointed,
-        ariaLabel: "Rechercher un auteur",
-    },
-    {
-        href: "/library",
-        label: "Bibliothèque",
-        icon: LuLibraryBig,
-        ariaLabel: "Accéder à sa bibliothèque",
-    },
-];
-
-const INFO_LINKS: SidebarLink[] = [
-    {
-        href: "/about",
-        label: "À propos",
-        icon: LuMessageCircleQuestion,
-        ariaLabel: "À propos de Nuit d'Encre",
-    },
-    {
-        href: "/terms-of-use",
-        label: "Mentions légales",
-        icon: LiaBalanceScaleSolid,
-        ariaLabel: "Mentions légales de Nuit d'Encre",
-    },
-];
+const DISCOVER_LINKS: NavItem[] = [NAV.books, NAV.authors, NAV.library];
 
 export default function SidebarNav({ collapsed }: SidebarNavProps) {
-    const { user, logout } = useAuthContext();
+    const { user } = useAuthContext();
     const { pathname } = useLocation();
-    const navigate = useNavigate();
-    const { showToast } = useToast();
+    const onSignOut = useSignOut();
 
-    const isActive = (href: string) =>
-        pathname === href || pathname.startsWith(href + "/");
-
-    const onSignOut = () => {
-        logout();
-        navigate("/books");
-        showToast({
-            type: "success",
-            title: "Déconnexion réussie !",
-            description: "À bientôt sur Nuit d'Encre !",
-        });
-    };
-
-    const feedLink: SidebarLink = {
-        href: "/fil",
-        label: "Fil d'activité",
-        icon: LuNewspaper,
-        ariaLabel: "Voir le fil d'activité",
-    };
-
-    const leaderboardLink: SidebarLink = {
-        href: "/classement",
-        label: "Classement",
-        icon: LuTrophy,
-        ariaLabel: "Voir le classement des lecteurs",
-    };
-
-    const memberLinks: SidebarLink[] = user
-        ? [
-              feedLink,
-              leaderboardLink,
-              ...(user.role === "admin"
-                  ? [
-                        {
-                            href: "/admin",
-                            label: "Admin",
-                            icon: LuShield,
-                            ariaLabel: "Accéder au panel admin",
-                        },
-                    ]
-                  : [
-                        {
-                            href: "/profil",
-                            label: "Profil",
-                            icon: LuUser,
-                            ariaLabel: "Accéder à son profil",
-                        },
-                    ]),
-          ]
-        : [];
-
-    const guestLinks: SidebarLink[] = user
+    const guestLinks: NavItem[] = user
         ? []
         : [
               {
-                  href: `/register?redirect=${encodeURIComponent(pathname)}`,
+                  href: registerHref(pathname),
                   label: "S'inscrire",
                   icon: LuUserPlus,
                   ariaLabel: "S'inscrire à Nuit d'Encre",
               },
               {
-                  href: `/connexion?redirect=${encodeURIComponent(pathname)}`,
+                  href: loginHref(pathname),
                   label: "Se connecter",
                   icon: LuLogIn,
                   ariaLabel: "Se connecter à Nuit d'Encre",
@@ -138,9 +41,9 @@ export default function SidebarNav({ collapsed }: SidebarNavProps) {
             : "opacity-100 duration-200 delay-150",
     );
 
-    const renderLink = (link: SidebarLink) => {
+    const renderLink = (link: NavItem) => {
         const Icon = link.icon;
-        const active = isActive(link.href);
+        const active = isOnPath(pathname, link.href);
 
         return (
             <li key={link.href}>
@@ -171,7 +74,7 @@ export default function SidebarNav({ collapsed }: SidebarNavProps) {
         >
             <ul className="flex flex-col gap-1">
                 {DISCOVER_LINKS.map(renderLink)}
-                {memberLinks.map(renderLink)}
+                {memberLinks(user).map(renderLink)}
                 {INFO_LINKS.map(renderLink)}
             </ul>
             <ul className="flex flex-col gap-1">

@@ -1,7 +1,9 @@
 import { SidebarFooterProps } from "@/types/types";
 import { cn } from "@/lib/utils";
-import { SOCIAL_LINKS } from "@/data/socials";
-import Button from "@/components/UI/Button";
+import {
+    Copyright,
+    SocialLinks,
+} from "@/components/sections/shared/SiteCredits";
 
 export default function SidebarFooter({
     collapsed,
@@ -23,32 +25,11 @@ export default function SidebarFooter({
                             : "max-h-10 opacity-100 transition-all delay-150 duration-200",
                     )}
                 >
-                    <small className="text-muted-foreground text-xs">
-                        &copy; 2026 - Alexis Delporte
-                    </small>
+                    <Copyright />
                 </div>
             )}
             {!isAuthenticated && (
-                <ul
-                    className={cn(
-                        "flex items-center gap-2",
-                        collapsed && "flex-col",
-                    )}
-                    aria-label="Réseaux sociaux"
-                >
-                    {SOCIAL_LINKS.map(({ icon: Icon, url, label }) => (
-                        <li key={label}>
-                            <Button
-                                variant="social"
-                                size="icon"
-                                to={url}
-                                ariaLabel={`Profil ${label}`}
-                                title={label}
-                                children={<Icon />}
-                            />
-                        </li>
-                    ))}
-                </ul>
+                <SocialLinks className={cn(collapsed && "flex-col")} />
             )}
         </footer>
     );
