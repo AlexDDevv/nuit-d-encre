@@ -1,3 +1,4 @@
+import { BookList } from "../../../database/entities/book/book-list";
 import { Book } from "../../../database/entities/book/book";
 import { User } from "../../../database/entities/user/user";
 import { ReadingSession } from "../../../database/entities/user/reading-session";
@@ -366,5 +367,31 @@ describe("UserBooksResolver", () => {
                 resolver.userBook("ub-9", makeContext(makeUser("owner"))),
             ).resolves.toMatchObject({ id: "ub-9" });
         });
+    });
+});
+
+// Risque : le filtre par liste révèle le contenu d'une liste privée.
+describe("UserBooksResolver, filtre par liste", () => {
+    const resolver = new UserBooksResolver();
+
+    beforeEach(() => {
+        jest.restoreAllMocks();
+    });
+
+    it("renvoie NOT_FOUND pour la liste privée d'un autre", async () => {
+        const viewer = makeUser("viewer");
+        jest.spyOn(BookList, "findOne").mockResolvedValue(
+            Object.assign(new BookList(), {
+                id: "list-1",
+                isPrivate: true,
+                user: makeUser("other"),
+            }),
+        );
+        const qb = jest.spyOn(UserBook, "createQueryBuilder");
+
+        await expect(
+            resolver.userBooks({ listId: "list-1" }, makeContext(viewer)),
+        ).rejects.toMatchObject({ statusCode: 404 });
+        expect(qb).not.toHaveBeenCalled();
     });
 });

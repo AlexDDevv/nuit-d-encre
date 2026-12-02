@@ -6,7 +6,7 @@
  * extending the generic book query filters with UserBook-specific filters.
  */
 
-import { Field, InputType } from "type-graphql";
+import { Field, ID, InputType } from "type-graphql";
 import { IsOptional, IsEnum } from "class-validator";
 import { BooksQueryInput } from "../books/books-query-input";
 import { ReadingStatus } from "../../../types/types";
@@ -16,6 +16,7 @@ import { ReadingStatus } from "../../../types/types";
  * @description
  * Extends base book filters with user-specific flags:
  * - `status`: filter by reading status (UserBook).
+ * - `listId`: only books of this book list.
  */
 @InputType()
 export class UserBooksQueryInput extends BooksQueryInput {
@@ -23,4 +24,9 @@ export class UserBooksQueryInput extends BooksQueryInput {
     @IsOptional()
     @IsEnum(ReadingStatus, { each: true })
     status?: ReadingStatus[];
+
+    /** Ne garder que les livres de cette liste (visible du lecteur). */
+    @Field(() => ID, { nullable: true })
+    @IsOptional()
+    listId?: string;
 }

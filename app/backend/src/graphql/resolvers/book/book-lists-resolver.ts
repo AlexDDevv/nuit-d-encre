@@ -33,6 +33,8 @@ import { Context } from "../../../types/types";
 import { isOwnerOrAdmin } from "../../../utils/authorizations";
 import { getCurrentUser, requireUser } from "../../../utils/current-user";
 import { bookListVisibility, canViewBookList } from "../../../utils/visibility";
+import { compactBookListPositions } from "../../../services/bookLists/book-list-positions";
+import { findVisibleList } from "../../../services/bookLists/find-visible-list";
 import { reorderedPositions } from "../../../utils/list-positions";
 import { UpdateBookListItemInput } from "../../inputs/update/book/update-book-list-item-input";
 import { CreateBookListInput } from "../../inputs/create/book/create-book-list-input";
@@ -70,38 +72,9 @@ export class SetBookInListsResult {
     xpGained!: number;
 }
 
-/** Renumérote les livres restants d'une liste de 0 à n-1, dans leur ordre. */
-async function compactPositions(
-    manager: EntityManager,
-    listId: string,
-): Promise<void> {
-    const rest = await manager.find(BookListItem, {
-        where: { list: { id: listId } },
-        order: { position: "ASC", id: "ASC" },
-    });
-    const moved = rest.filter((item, index) => item.position !== index);
-    moved.forEach((item) => {
-        item.position = rest.indexOf(item);
-    });
-    if (moved.length > 0) await manager.save(moved);
-}
-
 /** Fait remonter la liste en tête de « modifiées récemment ». */
 async function touchList(manager: EntityManager, listId: string) {
     await manager.update(BookList, { id: listId }, { updatedAt: new Date() });
-}
-
-/** Liste lisible par le visiteur ; privée d'un autre ou absente → 404. */
-async function findVisibleList(
-    id: string,
-    viewer: User | null,
-): Promise<BookList> {
-    const list = await BookList.findOne({
-        where: { id },
-        relations: { user: true },
-    });
-    if (!list || !canViewBookList(viewer, list)) throw notFound();
-    return list;
 }
 
 async function ownerOf(list: BookList): Promise<User> {
@@ -393,7 +366,7 @@ export class BookListsResolver {
             for (const item of present) {
                 if (wanted.has(item.list.id)) continue;
                 await manager.remove(item);
-                await compactPositions(manager, item.list.id);
+                await compactBookListPositions(item.list.id, manager);
                 touched.push(item.list.id);
             }
 
@@ -438,7 +411,7 @@ export class BookListsResolver {
 
         await dataSource.transaction(async (manager) => {
             await manager.remove(item);
-            await compactPositions(manager, listId);
+            await compactBookListPositions(listId, manager);
             await touchList(manager, listId);
         });
         await syncBookListPublication(listId);

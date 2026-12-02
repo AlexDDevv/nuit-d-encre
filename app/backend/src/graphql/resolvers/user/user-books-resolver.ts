@@ -15,6 +15,7 @@
  * it only manages `UserBook` entries referencing existing books.
  */
 
+import { findVisibleList } from "../../../services/bookLists/find-visible-list";
 import {
     Arg,
     Authorized,
@@ -113,6 +114,11 @@ export class UserBooksResolver {
         @Arg("userId", () => ID, { nullable: true }) userId?: string,
     ): Promise<UserBooksResult> {
         const ownerId = await resolveLibraryOwnerId(context, userId);
+        if (filters?.listId) {
+            // Une liste invisible pour le lecteur n'existe pas : 404 avant
+            // toute lecture, pour ne rien révéler de son contenu.
+            await findVisibleList(filters.listId, await requireUser(context));
+        }
 
         const {
             status,
@@ -137,6 +143,13 @@ export class UserBooksResolver {
             baseQuery.getCount(),
             baseQuery.clone(),
         ]);
+
+        if (filters?.listId) {
+            filteredQuery.andWhere(
+                `EXISTS (SELECT 1 FROM "book_list_item" "bli" WHERE "bli"."listId" = :listId AND "bli"."bookId" = "book"."id")`,
+                { listId: filters.listId },
+            );
+        }
 
         // Filter by status
         if (status && status.length > 0) {

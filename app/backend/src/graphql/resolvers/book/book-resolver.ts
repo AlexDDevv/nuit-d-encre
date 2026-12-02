@@ -6,6 +6,9 @@
  * It handles book creation, retrieval, update, and deletion.
  */
 
+import { BookListItem } from "../../../database/entities/book/book-list-item";
+import { compactBookListPositions } from "../../../services/bookLists/book-list-positions";
+import { syncBookListPublication } from "../../../services/bookLists/book-list-publication";
 import { removeBookQuoteActions } from "../../../services/quotes/quote-feed-action";
 import {
     Arg,
@@ -408,8 +411,19 @@ export class BooksResolver {
 
         await removeBookQuoteActions(id);
 
+        // Relevées avant la suppression : la cascade retire les éléments.
+        const listItems = await BookListItem.find({
+            where: { book: { id } },
+            relations: { list: true },
+        });
+
         await book.remove();
         book.id = id;
+
+        for (const listId of new Set(listItems.map((item) => item.list.id))) {
+            await compactBookListPositions(listId);
+            await syncBookListPublication(listId);
+        }
 
         return book;
     }

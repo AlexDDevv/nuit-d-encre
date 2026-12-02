@@ -12,12 +12,17 @@ import {
 import { Roles, UserActionType } from "../../../types/types";
 import { removeBookQuoteActions } from "../../../services/quotes/quote-feed-action";
 import { BooksResolver } from "./book-resolver";
+import { BookListItem } from "../../../database/entities/book/book-list-item";
+import { syncBookListPublication } from "../../../services/bookLists/book-list-publication";
+import { compactBookListPositions } from "../../../services/bookLists/book-list-positions";
 
 jest.mock("../../../database/config/datasource", () => ({
     dataSource: { transaction: jest.fn() },
 }));
 jest.mock("../../../services/grind/grant-xp-service");
 jest.mock("../../../services/quotes/quote-feed-action");
+jest.mock("../../../services/bookLists/book-list-publication");
+jest.mock("../../../services/bookLists/book-list-positions");
 
 const grantXp = grantXpService as jest.Mock;
 
@@ -48,6 +53,7 @@ describe("BooksResolver", () => {
     beforeEach(() => {
         jest.restoreAllMocks();
         stubPersistence(Book);
+        jest.spyOn(BookListItem, "find").mockResolvedValue([]);
     });
 
     describe("updateBook", () => {
@@ -158,6 +164,21 @@ describe("BooksResolver", () => {
             await resolver.deleteBook("book-1", makeContext(owner));
 
             expect(removeBookQuoteActions).toHaveBeenCalledWith("book-1");
+        });
+
+        // Risque : un livre supprimé laisse un trou dans l'ordre ou une liste
+        // presque vide dans le fil.
+        it("resserre et resynchronise les listes qui contenaient le livre", async () => {
+            jest.spyOn(Book, "findOne").mockResolvedValue(makeBook());
+            jest.spyOn(ReadingSession, "find").mockResolvedValue([]);
+            jest.spyOn(BookListItem, "find").mockResolvedValue([
+                { list: { id: "list-7" } } as BookListItem,
+            ]);
+
+            await resolver.deleteBook("book-1", makeContext(owner));
+
+            expect(compactBookListPositions).toHaveBeenCalledWith("list-7");
+            expect(syncBookListPublication).toHaveBeenCalledWith("list-7");
         });
     });
 });
