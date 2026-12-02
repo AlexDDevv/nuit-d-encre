@@ -61,7 +61,7 @@ Repères tirés de Babelio, Goodreads, StoryGraph, Hardcover, Gleeph et Booknode
 
 | Fonctionnalité | Chez qui | État chez nous |
 |---|---|---|
-| **Citations** d'un livre, avec likes | Babelio (fonctionnalité phare) | absent |
+| **Citations** d'un livre, avec likes | Babelio (fonctionnalité phare) | fait (likes, « pour moi seul », saisie depuis le carnet) |
 | **Progression de lecture** (page / %) et notes de lecture | StoryGraph, Hardcover, Goodreads | fait (carnet de lecture) |
 | **Statut « abandonné » (DNF)** et **relectures** | StoryGraph, Hardcover | fait |
 | **Défi de lecture annuel** | Goodreads, StoryGraph | fait |
@@ -226,6 +226,8 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
   carnet comme porte d'entrée. Publiques par défaut indépendamment de la bibliothèque,
   « pour moi seul » possible ; likes anonymes ; 20 XP par livre et 5 XP par like reçu ;
   citations publiques anonymisées à l'effacement du compte. Section dans la pile de la
-  fiche plutôt que des onglets. Prochaine étape du palier 2 : les listes perso.
+  fiche plutôt que des onglets (tri « Les plus aimées », « Récentes », « Mes citations ») ;
+  « Mes citations » aussi dans « Ma lecture », bloc désormais placé après le résumé et la
+  notice. Prochaine étape du palier 2 : les listes perso.
 
 Specs et plans détaillés : `docs/superpowers/specs/` et `docs/superpowers/plans/`.
