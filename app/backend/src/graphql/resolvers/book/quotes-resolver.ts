@@ -26,7 +26,7 @@ import {
 import { Context, UserActionType } from "../../../types/types";
 import { isOwnerOrAdmin } from "../../../utils/authorizations";
 import { getCurrentUser, requireUser } from "../../../utils/current-user";
-import { canViewQuote, quoteVisibility } from "../../../utils/visibility";
+import { quoteVisibility } from "../../../utils/visibility";
 import { clampPagination, MAX_PAGE_SIZE } from "../../../utils/pagination";
 import { QuotesResult } from "../../../database/filteredResults/books/quotes-result";
 import { SelectQueryBuilder } from "typeorm";
@@ -183,7 +183,9 @@ export class QuotesResolver {
             where: { id: quoteId },
             relations: { user: true },
         });
-        if (!quote || !canViewQuote(user, quote)) {
+        // Une citation privée ne se like pas, même par l'admin : ses likes
+        // réapparaîtraient si elle redevenait publique.
+        if (!quote || quote.isPrivate) {
             throw new AppError("Quote not found", 404, "NotFoundError");
         }
         if (quote.user?.id === user.id) {

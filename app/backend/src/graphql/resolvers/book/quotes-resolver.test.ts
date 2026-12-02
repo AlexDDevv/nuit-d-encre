@@ -261,6 +261,16 @@ describe("QuotesResolver", () => {
             ).rejects.toMatchObject({ statusCode: 404 });
         });
 
+        it("refuse même à l'admin de liker une citation privée", async () => {
+            jest.spyOn(Quote, "findOne").mockResolvedValue(
+                makeQuote({ isPrivate: true }),
+            );
+            await expect(
+                resolver.toggleQuoteLike("quote-1", makeContext(admin)),
+            ).rejects.toMatchObject({ statusCode: 404 });
+            expect(grantXp).not.toHaveBeenCalled();
+        });
+
         it("récompense l'auteur d'un premier like avec une clé propre au lecteur", async () => {
             jest.spyOn(Quote, "findOne").mockResolvedValue(makeQuote());
             jest.spyOn(QuoteLike, "findOne").mockResolvedValue(null);
