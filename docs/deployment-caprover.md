@@ -77,6 +77,8 @@ Procédure détaillée d'installation du serveur : voir
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_USERNAME` | valeurs locales | valeurs de prod (mot de passe fort) |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | valeurs locales | valeurs Cloudinary |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | valeurs du client OAuth de dev | valeurs du client OAuth de prod |
+| `GOOGLE_BOOKS_API_KEY` | absente (quota anonyme : Google Books souvent muet, Open Library seul) | clé restreinte à l'IP du VPS (`docs/google-books-setup.md`) |
+| `GOOGLE_BOOKS_DAILY_LIMIT` | absente (800) | `700` (la préprod en prend `100` sur la même clé) |
 | `BREVO_API_KEY` | absente : les mails s'affichent dans les logs du back | clé API Brevo (**obligatoire** : sans elle, aucun compte ne peut être confirmé) |
 | `MAIL_FROM_EMAIL` / `MAIL_FROM_NAME` | inutiles sans clé | expéditeur validé dans Brevo (domaine authentifié SPF/DKIM chez OVH) ; nom par défaut « Nuit d'Encre » |
 | `APP_URL` | absente (`http://localhost:5173`) | origine publique du front, sans slash final (liens des emails) |

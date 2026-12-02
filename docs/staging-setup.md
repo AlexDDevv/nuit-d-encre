@@ -104,6 +104,8 @@ d'un coup) :
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | les mêmes qu'en prod |
 | `CLOUDINARY_ROOT_FOLDER` | `staging` |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | les mêmes qu'en prod |
+| `GOOGLE_BOOKS_API_KEY` | la même qu'en prod (même VPS, même IP) |
+| `GOOGLE_BOOKS_DAILY_LIMIT` | `100` (partage le quota de la prod) |
 | `BREVO_API_KEY` | la même qu'en prod |
 | `MAIL_FROM_EMAIL` | `no-reply@nuitdencre.fr` |
 | `MAIL_FROM_NAME` | `Nuit d'Encre (préprod)` |

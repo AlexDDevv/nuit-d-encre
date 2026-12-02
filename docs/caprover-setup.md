@@ -229,6 +229,8 @@ d'environnement :
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_USERNAME` | compte admin de prod, mot de passe fort |
 | `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | ton compte Cloudinary |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | client OAuth Google de prod |
+| `GOOGLE_BOOKS_API_KEY` | clé API Google Books (voir `docs/google-books-setup.md`) |
+| `GOOGLE_BOOKS_DAILY_LIMIT` | `700` |
 
 Puis **Save & Update**.
 

@@ -434,6 +434,8 @@ describe("updateReview", () => { ... });
 | `CLOUDINARY_API_SECRET`              | Secret API Cloudinary                                                                                 |
 | `GOOGLE_CLIENT_ID`                   | Client ID OAuth Google (échange + audience)                                                           |
 | `GOOGLE_CLIENT_SECRET`               | Client secret OAuth Google                                                                            |
+| `GOOGLE_BOOKS_API_KEY`               | Clé API Google Books (restreinte à l'IP du VPS et à l'API Books, projet sans facturation). Absente : quota anonyme partagé, souvent épuisé (429) ; Open Library reste interrogé |
+| `GOOGLE_BOOKS_DAILY_LIMIT`           | Budget quotidien d'appels Google Books de ce back, tous usages confondus (défaut 800). Prod et préprod partagent la clé : la somme reste sous le quota du projet |
 | `BREVO_API_KEY`                      | Clé API Brevo (envoi des emails). Absente en dev : mails affichés dans les logs ; obligatoire en prod |
 | `MAIL_FROM_EMAIL` / `MAIL_FROM_NAME` | Expéditeur des emails (validé dans Brevo)                                                             |
 | `APP_URL`                            | Origine publique du front pour les liens des emails (dev : `http://localhost:5173`)                   |
