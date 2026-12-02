@@ -393,6 +393,68 @@ const ERROR_MAP: Record<
                 "Impossible de supprimer le commentaire. Veuillez réessayer.",
         },
     },
+    saveQuote: {
+        rules: [
+            {
+                code: notFound,
+                title: "Citation introuvable",
+                description:
+                    "Ce livre ou cette citation n'existe plus. Rechargez la page.",
+            },
+            {
+                code: badUserInput,
+                title: "Citation invalide",
+                description:
+                    "Vérifiez le texte (1 000 caractères au plus) et la page.",
+            },
+            signInRequired("relever une citation"),
+        ],
+        fallback: {
+            title: "Échec de l'enregistrement",
+            description:
+                "Impossible d'enregistrer la citation. Veuillez réessayer.",
+        },
+    },
+    deleteQuote: {
+        rules: [
+            {
+                code: notFound,
+                title: "Citation introuvable",
+                description:
+                    "Cette citation n'existe pas ou a déjà été supprimée.",
+            },
+            {
+                code: forbidden,
+                title: "Action non autorisée",
+                description: "Vous ne pouvez pas supprimer cette citation.",
+            },
+            signInRequired("supprimer une citation"),
+        ],
+        fallback: {
+            title: "Échec de la suppression",
+            description:
+                "Impossible de supprimer la citation. Veuillez réessayer.",
+        },
+    },
+    likeQuote: {
+        rules: [
+            {
+                code: notFound,
+                title: "Citation introuvable",
+                description: "Cette citation n'est plus disponible.",
+            },
+            {
+                code: forbidden,
+                title: "Action non autorisée",
+                description: "Vous ne pouvez pas aimer votre propre citation.",
+            },
+            signInRequired("aimer une citation"),
+        ],
+        fallback: {
+            title: "Échec",
+            description: "Impossible d'enregistrer votre like. Réessayez.",
+        },
+    },
 };
 
 /**

@@ -5,6 +5,7 @@ import Banner from "@/components/UI/Banner/Banner";
 import XpPill from "@/components/UI/Banner/XpPill";
 import SelectBookStatus from "@/components/sections/book/SelectBookStatus";
 import FinishedAtField from "@/components/sections/library/UI/FinishedAtField";
+import BookQuotes from "@/components/sections/quote/BookQuotes";
 import BookReviews from "@/components/sections/book/BookReviews";
 import MyReadingBlock from "@/components/sections/reading/MyReadingBlock";
 import BookCard from "@/components/sections/book/BookCard/BookCard";
@@ -293,6 +294,9 @@ export default function BookDetails() {
 
             {/* CRITIQUES (+ recommandation) */}
             <BookReviews book={book} />
+
+            {/* CITATIONS (vitrine des passages relevés) */}
+            <BookQuotes book={book} />
 
             {/* DÉCOUVERTE - du même auteur (carrousel de cartes overlay) */}
             {sameAuthorBooks.length > 0 && (

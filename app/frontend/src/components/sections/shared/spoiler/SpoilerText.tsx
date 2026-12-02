@@ -2,7 +2,8 @@ import { useMemo, useState } from "react";
 import { parseSpoilers } from "@/lib/spoiler";
 import { SpoilerPassageProps, SpoilerTextProps } from "@/types/types";
 
-function HiddenPassage({ value }: SpoilerPassageProps) {
+/** Passage flouté qui se révèle au clic (aussi utilisé pour une citation entière). */
+export function HiddenPassage({ value }: SpoilerPassageProps) {
     const [revealed, setRevealed] = useState(false);
 
     if (revealed) {

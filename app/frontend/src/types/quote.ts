@@ -46,3 +46,37 @@ export interface QuoteLikeResult {
     likeCount: number;
     likedByMe: boolean;
 }
+
+export interface QuoteFormDialogProps {
+    isOpen: boolean;
+    onClose: () => void;
+    book: { id: string; title: string; pageCount: number };
+    /** Page proposée à la création (séance du carnet). */
+    initialPage?: number | null;
+    /** Citation à modifier ; création si absente. */
+    quote?: Quote;
+}
+
+export interface QuoteCardProps {
+    quote: Quote;
+    onEdit?: (quote: Quote) => void;
+    /** Affiche le titre du livre (liste du profil). */
+    showBook?: boolean;
+}
+
+export interface QuoteLikeButtonProps {
+    quote: Quote;
+}
+
+export interface BookQuotesProps {
+    book: { id: string; title: string; pageCount: number };
+}
+
+export interface MyQuotesProps {
+    book: { id: string; title: string; pageCount: number };
+}
+
+export interface ProfileQuotesProps {
+    userId: string;
+    isOwnProfile: boolean;
+}

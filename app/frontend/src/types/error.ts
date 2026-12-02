@@ -88,7 +88,10 @@ export type ErrorContext =
     | "clearReadingGoal"
     | "addReadingSession"
     | "updateReadingSession"
-    | "deleteReadingSession";
+    | "deleteReadingSession"
+    | "saveQuote"
+    | "deleteQuote"
+    | "likeQuote";
 
 /**
  * Règle de traduction d'une erreur : reconnue à son code, et si besoin à un
