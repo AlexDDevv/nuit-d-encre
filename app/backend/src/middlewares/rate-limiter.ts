@@ -35,6 +35,10 @@ export const RATE_LIMIT_RULES = {
     emailRequest: { limit: 5, windowMs: 15 * 60 * 1000 },
     // Consommation d'un lien reçu par email : freine l'essai de jetons.
     emailToken: { limit: 20, windowMs: 15 * 60 * 1000 },
+    // Saisie de citations : freine le spam de la vitrine d'un livre.
+    addQuote: { limit: 30, windowMs: 15 * 60 * 1000 },
+    // Likes de citations (aller-retour compris).
+    quoteLike: { limit: 120, windowMs: 5 * 60 * 1000 },
 } as const satisfies Record<string, RateLimitRule>;
 
 export type RateLimitAction = keyof typeof RATE_LIMIT_RULES;

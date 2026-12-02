@@ -1,0 +1,224 @@
+import { Book } from "../../../database/entities/book/book";
+import { Quote } from "../../../database/entities/book/quote";
+import { QuoteLike } from "../../../database/entities/book/quote-like";
+import { grantXpService } from "../../../services/grind/grant-xp-service";
+import {
+    removeQuoteSharedAction,
+    syncQuoteSharedAction,
+} from "../../../services/quotes/quote-feed-action";
+import { rateLimiter } from "../../../middlewares/rate-limiter";
+import {
+    makeContext,
+    makeUser,
+    stubPersistence,
+} from "../../../test/factories";
+import { Roles, UserActionType } from "../../../types/types";
+import { QuotesResolver } from "./quotes-resolver";
+
+jest.mock("../../../services/grind/grant-xp-service");
+jest.mock("../../../services/quotes/quote-feed-action");
+
+const grantXp = grantXpService as jest.Mock;
+const syncShared = syncQuoteSharedAction as jest.Mock;
+const removeShared = removeQuoteSharedAction as jest.Mock;
+
+const author = makeUser("author");
+const stranger = makeUser("stranger");
+const admin = makeUser("admin", Roles.Admin);
+
+function makeBook(pageCount = 300): Book {
+    return Object.assign(new Book(), {
+        id: "book-1",
+        title: "Les Misérables",
+        pageCount,
+    });
+}
+
+function makeQuote(over: Partial<Quote> = {}): Quote {
+    return Object.assign(new Quote(), {
+        id: "quote-1",
+        text: "Il dort.",
+        page: 42,
+        isPrivate: false,
+        hasSpoiler: false,
+        user: author,
+        book: makeBook(),
+        ...over,
+    });
+}
+
+const input = (over: Record<string, unknown> = {}) => ({
+    bookId: "book-1",
+    text: "Il dort.",
+    ...over,
+});
+
+describe("QuotesResolver", () => {
+    const resolver = new QuotesResolver();
+
+    beforeEach(() => {
+        jest.restoreAllMocks();
+        jest.clearAllMocks();
+        rateLimiter.reset();
+        stubPersistence(Quote);
+        jest.spyOn(Book, "findOne").mockResolvedValue(makeBook());
+        jest.spyOn(QuoteLike, "delete").mockResolvedValue({
+            raw: [],
+            affected: 0,
+        });
+    });
+
+    // Risque : une citation vide, hors du livre, ou de l'XP d'ajout rejouée.
+    describe("addQuote", () => {
+        it("refuse un visiteur", async () => {
+            await expect(
+                resolver.addQuote(input(), makeContext(null)),
+            ).rejects.toMatchObject({ statusCode: 401 });
+        });
+
+        it("renvoie NOT_FOUND pour un livre inconnu", async () => {
+            jest.spyOn(Book, "findOne").mockResolvedValue(null);
+            await expect(
+                resolver.addQuote(input(), makeContext(author)),
+            ).rejects.toMatchObject({ statusCode: 404 });
+        });
+
+        it("refuse un texte fait d'espaces", async () => {
+            await expect(
+                resolver.addQuote(
+                    input({ text: "   \n " }),
+                    makeContext(author),
+                ),
+            ).rejects.toMatchObject({ statusCode: 400 });
+        });
+
+        it("refuse une page au-delà du livre", async () => {
+            await expect(
+                resolver.addQuote(input({ page: 301 }), makeContext(author)),
+            ).rejects.toMatchObject({ statusCode: 400 });
+        });
+
+        it("accepte toute page quand le nombre de pages est inconnu", async () => {
+            jest.spyOn(Book, "findOne").mockResolvedValue(makeBook(0));
+            const quote = await resolver.addQuote(
+                input({ page: 999 }),
+                makeContext(author),
+            );
+            expect(quote.page).toBe(999);
+        });
+
+        it("accorde l'XP d'ajout une fois par livre", async () => {
+            const quote = await resolver.addQuote(
+                input({ text: "  Il dort.  " }),
+                makeContext(author),
+            );
+            expect(quote.text).toBe("Il dort.");
+            expect(grantXp).toHaveBeenCalledWith(
+                author,
+                UserActionType.QUOTE_ADDED,
+                expect.objectContaining({ xpKey: "book:book-1" }),
+            );
+        });
+
+        it("ne publie pas une citation privée dans le fil", async () => {
+            await resolver.addQuote(
+                input({ isPrivate: true }),
+                makeContext(author),
+            );
+            expect(syncShared).toHaveBeenCalledWith(
+                expect.objectContaining({ isPrivate: true }),
+                author,
+                expect.objectContaining({ id: "book-1" }),
+            );
+        });
+    });
+
+    // Risque : un lecteur modifie la citation d'un autre, ou une citation
+    // passée en privé garde ses likes (compteur révélateur).
+    describe("updateQuote", () => {
+        it("renvoie NOT_FOUND à un non-propriétaire en filtrant sur lui", async () => {
+            const findOne = jest
+                .spyOn(Quote, "findOne")
+                .mockResolvedValue(null);
+            await expect(
+                resolver.updateQuote(
+                    "quote-1",
+                    { text: "Piraté" },
+                    makeContext(stranger),
+                ),
+            ).rejects.toMatchObject({ statusCode: 404 });
+            expect(findOne.mock.calls[0][0]).toMatchObject({
+                where: { id: "quote-1", user: { id: "stranger" } },
+            });
+        });
+
+        it("retire les likes d'une citation passée en privé", async () => {
+            jest.spyOn(Quote, "findOne").mockResolvedValue(makeQuote());
+            await resolver.updateQuote(
+                "quote-1",
+                { isPrivate: true },
+                makeContext(author),
+            );
+            expect(QuoteLike.delete).toHaveBeenCalledWith({
+                quote: { id: "quote-1" },
+            });
+        });
+
+        it("republie une citation redevenue publique sans recréer de likes", async () => {
+            jest.spyOn(Quote, "findOne").mockResolvedValue(
+                makeQuote({ isPrivate: true }),
+            );
+            const quote = await resolver.updateQuote(
+                "quote-1",
+                { isPrivate: false },
+                makeContext(author),
+            );
+            expect(quote.isPrivate).toBe(false);
+            expect(syncShared).toHaveBeenCalledWith(
+                expect.objectContaining({ isPrivate: false }),
+                author,
+                expect.objectContaining({ id: "book-1" }),
+            );
+            expect(QuoteLike.delete).not.toHaveBeenCalled();
+        });
+
+        it("refuse une page au-delà du livre", async () => {
+            jest.spyOn(Quote, "findOne").mockResolvedValue(makeQuote());
+            await expect(
+                resolver.updateQuote(
+                    "quote-1",
+                    { page: 301 },
+                    makeContext(author),
+                ),
+            ).rejects.toMatchObject({ statusCode: 400 });
+        });
+    });
+
+    // Risque : un lecteur supprime la citation d'un autre, ou le fil garde une
+    // citation supprimée.
+    describe("deleteQuote", () => {
+        beforeEach(() => {
+            jest.spyOn(Quote, "findOne").mockResolvedValue(makeQuote());
+        });
+
+        it("refuse un non-propriétaire", async () => {
+            await expect(
+                resolver.deleteQuote("quote-1", makeContext(stranger)),
+            ).rejects.toMatchObject({ statusCode: 403 });
+            expect(removeShared).not.toHaveBeenCalled();
+        });
+
+        it("laisse l'admin supprimer et retire l'action du fil", async () => {
+            await expect(
+                resolver.deleteQuote("quote-1", makeContext(admin)),
+            ).resolves.toBe(true);
+            expect(removeShared).toHaveBeenCalledWith("quote-1");
+        });
+
+        it("laisse l'auteur supprimer", async () => {
+            await expect(
+                resolver.deleteQuote("quote-1", makeContext(author)),
+            ).resolves.toBe(true);
+        });
+    });
+});
