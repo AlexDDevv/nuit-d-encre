@@ -391,6 +391,27 @@ describe("updateReview", () => { ... });
 
 **Compte rendu** : en fin de tâche, lister chaque test ajouté avec le risque qu'il couvre et confirmer qu'il a été vu échouer avant l'implémentation. Signaler tout test existant modifié, avec la raison et l'accord obtenu.
 
+## Prompts de maquette
+
+Quand on me demande un prompt pour maquetter un écran ou une fonctionnalité, il est destiné à Claude Design, qui applique le design system « Nuit d'Encre » (tiré de ce dépôt : tokens, ton, composants avec aperçus, logo, illustrations des titres). Les maquettes se font dans Claude Design avec ce design system, plus dans un artifact React. Le prompt ne porte donc que ce que le design system ne sait pas : la fonctionnalité, les données et les écrans.
+
+Ne jamais mettre dans le prompt :
+
+- un rôle (« Tu es un designer produit… ») ;
+- la DA : couleurs, valeurs hsl, polices, rayons, ombres, langage des composants, interdits généraux (mode clair, violets, SaaS…) ; tout cela est dans le design system, et une valeur recopiée finit par diverger ;
+- une consigne d'artifact React, de Tailwind ou de « fichier unique ».
+
+Structure :
+
+1. **En-tête** : « Utilise mon design system « Nuit d'Encre » (dans mes design systems) pour concevoir dans Claude Design… », le lien du dépôt et la branche, et la section de `CONTEXT.md` qui porte les décisions de la fonctionnalité.
+2. **La fonctionnalité** : but, usage réel (appareil, moment, nombre de gestes), règles produit (XP, visibilité, limites), tirées de `CONTEXT.md` et du code, pas de mémoire.
+3. **Données disponibles** : les vrais noms de champs et de types, les bornes (longueurs, valeurs nulles, cas limites comme `pageCount` à 0).
+4. **Écrans** : un par sous-section, en partant des composants existants nommés (`LibraryGridCard`, `Banner`, `Modal`, `fieldVariants`…) plutôt qu'en les redécrivant, avec les états qui comptent.
+5. **Livrable** : mobile d'abord (375 px) puis desktop ; états vide, chargement et erreur ; données fictives francophones ; tout en français, vouvoiement ; cibles tactiles ≥ 44 px.
+6. **À éviter** : seulement ce qui est propre à cette fonctionnalité.
+
+Avant de rendre le prompt, le confronter à `CONTEXT.md` et au code : un écran ne doit pas contredire une décision produit (exemple : le texte d'une note du carnet n'apparaît jamais dans le fil). Si la fonctionnalité demande une couleur, une police ou une variante absente du design system, le signaler au lieu de l'inventer.
+
 ## Gotchas
 
 - **Proxy Vite → Docker** : le frontend appelle `/api` qui est proxifié vers `http://back:3310`. En dehors de Docker, ce proxy ne fonctionne pas — lancer via `docker compose up` obligatoirement.
