@@ -32,14 +32,19 @@ function BookCard({ book, className, isInAuthorPage = false }: BookCardProps) {
 
     // La couverture ne reçoit son nom de transition qu'au clic : nommer toutes
     // les cartes créerait des doublons, que le navigateur refuse.
+    // `from` : la fiche sait revenir à la page de liste d'où elle a été ouverte.
     const openBook = () => {
-        if (isCurrent || !coverRef.current) return navigate(bookPath);
+        const from = window.location.pathname + window.location.search;
+        if (isCurrent || !coverRef.current) {
+            return navigate(bookPath, { state: { from } });
+        }
         coverRef.current.style.viewTransitionName = bookCoverTransitionName(
             book.id,
         );
         navigate(bookPath, {
             viewTransition: true,
             state: {
+                from,
                 cover: {
                     id: book.id,
                     title: book.title,

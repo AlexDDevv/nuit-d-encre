@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useSearchParams } from "react-router-dom";
+import { withListParam } from "@/lib/listNavigation";
 import { Label } from "@/components/UI/form/Label";
 import SearchField from "@/components/sections/shared/fields/SearchField";
 import { dismissKeyboard } from "@/lib/utils";
@@ -21,23 +22,18 @@ export default function SearchAuthor() {
     const searchValue = watch("search");
 
     useEffect(() => {
-        if (searchValue === "") {
-            const newParams = new URLSearchParams(searchParams);
-            newParams.delete("search");
-            setSearchParams(newParams, { preventScrollReset: true });
+        if (searchValue === "" && searchParams.has("search")) {
+            setSearchParams(withListParam(searchParams, "search", null), {
+                preventScrollReset: true,
+            });
         }
     }, [searchValue, searchParams, setSearchParams]);
 
     const onSubmit = (data: FormValues) => {
-        const newParams = new URLSearchParams(searchParams);
-
-        if (data.search.trim()) {
-            newParams.set("search", data.search.trim());
-        } else {
-            newParams.delete("search");
-        }
-
-        setSearchParams(newParams, { preventScrollReset: true });
+        setSearchParams(
+            withListParam(searchParams, "search", data.search.trim() || null),
+            { preventScrollReset: true },
+        );
         dismissKeyboard();
     };
 

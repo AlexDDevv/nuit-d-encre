@@ -3,6 +3,7 @@ import { GET_BOOKS } from "@/graphql/book/book";
 import { useState } from "react";
 import { UseBooksMode } from "@/types/types";
 import { useSearchParams } from "react-router-dom";
+import { usePageParam } from "@/hooks/pagination/usePageParam";
 import {
     formatLabelMap,
     languageLabelMap,
@@ -69,7 +70,7 @@ export function useBooksData({
     skip = false,
 }: UseBooksMode & { skip?: boolean }) {
     const [searchParams] = useSearchParams();
-    const [currentPage, setCurrentPage] = useState<number>(1);
+    const [currentPage, setCurrentPage] = usePageParam();
     const [filters, setFilters] = useState<string[]>([]);
 
     const limit = mode === "library" ? PER_PAGE.library : PER_PAGE.home;

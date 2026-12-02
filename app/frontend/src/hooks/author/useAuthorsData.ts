@@ -1,7 +1,7 @@
 import { useQuery } from "@apollo/client";
 import { GET_AUTHORS } from "@/graphql/author/author";
-import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { usePageParam } from "@/hooks/pagination/usePageParam";
 import { UseAuthorsMode } from "@/types/types";
 
 /**
@@ -58,7 +58,7 @@ import { UseAuthorsMode } from "@/types/types";
 
 export function useAuthorsData({ mode }: UseAuthorsMode) {
     const [searchParams] = useSearchParams();
-    const [currentPage, setCurrentPage] = useState<number>(1);
+    const [currentPage, setCurrentPage] = usePageParam();
     const PER_PAGE = {
         library: 24,
         home: 12,

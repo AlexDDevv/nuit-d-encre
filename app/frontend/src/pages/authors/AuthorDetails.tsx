@@ -34,9 +34,11 @@ import {
     isNotFoundError,
 } from "@/lib/graphqlErrors";
 import { scrollToAnchor } from "@/lib/scroll";
+import { useListReturn } from "@/hooks/pagination/useListReturn";
 
 export default function AuthorDetails() {
     const navigate = useNavigate();
+    const authorsReturn = useListReturn("/authors");
     const { deleteAuthor, isDeletingAuthor } = useAuthorMutations();
     const { showToast } = useToast();
     const { slug } = useParams<{ slug: string }>();
@@ -168,7 +170,8 @@ export default function AuthorDetails() {
             <Button
                 variant="underlineText"
                 size="sm"
-                to="/authors"
+                to={authorsReturn.to}
+                onClick={authorsReturn.onClick}
                 ariaLabel="Retourner aux auteurs"
                 leftIcon={<FaArrowLeftLong />}
                 className="w-fit"

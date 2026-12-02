@@ -2,6 +2,7 @@ import { useQuery } from "@apollo/client";
 import { useState } from "react";
 import { UseUserBooksOptions, UserBookStatus } from "@/types/types";
 import { useSearchParams } from "react-router-dom";
+import { usePageParam } from "@/hooks/pagination/usePageParam";
 import { GET_USER_BOOKS } from "@/graphql/user/userBook";
 import {
     formatLabelMap,
@@ -99,7 +100,7 @@ const PER_PAGE = { library: 24, home: 12 } as const;
 
 export function useUserBooksData({ mode, userId }: UseUserBooksOptions) {
     const [searchParams] = useSearchParams();
-    const [currentPage, setCurrentPage] = useState<number>(1);
+    const [currentPage, setCurrentPage] = usePageParam();
     const [filters, setFilters] = useState<string[]>([]);
 
     const limit = mode === "library" ? PER_PAGE.library : PER_PAGE.home;

@@ -29,6 +29,7 @@ import { parseGraphQLError } from "@/utils/graphql-error";
 import { UserBookStatus } from "@/types/types";
 import { isNotFoundError } from "@/lib/graphqlErrors";
 import { scrollToAnchor } from "@/lib/scroll";
+import { useListReturn } from "@/hooks/pagination/useListReturn";
 
 export default function BookDetails() {
     const {
@@ -38,6 +39,7 @@ export default function BookDetails() {
         isUpdatingUserBook,
     } = useUserBookMutations();
     const navigate = useNavigate();
+    const catalogueReturn = useListReturn("/books");
     const { deleteBook, isDeletingBook } = useBookMutations();
     const { showToast } = useToast();
     const { slug } = useParams<{ slug: string }>();
@@ -164,7 +166,8 @@ export default function BookDetails() {
             <Button
                 variant="underlineText"
                 size="sm"
-                to="/books"
+                to={catalogueReturn.to}
+                onClick={catalogueReturn.onClick}
                 ariaLabel="Retourner au catalogue"
                 leftIcon={<FaArrowLeftLong />}
                 className="w-fit"

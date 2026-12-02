@@ -45,7 +45,10 @@ export default function Pagination({
                 <PaginationItem>
                     <PaginationPrevious
                         href="#"
-                        onClick={() => goToPage(currentPage - 1)}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            goToPage(currentPage - 1);
+                        }}
                         aria-disabled={currentPage === 1}
                     />
                 </PaginationItem>
@@ -66,7 +69,10 @@ export default function Pagination({
                 <PaginationItem>
                     <PaginationNext
                         href="#"
-                        onClick={() => goToPage(currentPage + 1)}
+                        onClick={(e) => {
+                            e.preventDefault();
+                            goToPage(currentPage + 1);
+                        }}
                         aria-disabled={currentPage === totalPages}
                     />
                 </PaginationItem>

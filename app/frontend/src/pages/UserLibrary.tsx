@@ -1,6 +1,7 @@
 import { parseGraphQLError } from "@/utils/graphql-error";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
+import { PAGE_PARAM } from "@/lib/listNavigation";
 import { useQuery } from "@apollo/client";
 import { FaXmark } from "react-icons/fa6";
 import { LuBookOpen } from "react-icons/lu";
@@ -148,10 +149,10 @@ export default function UserLibrary() {
     const clearAllFilters = () => {
         setSelectedStatus("");
         setFilters([]);
-        setCurrentPage(1);
         const newParams = new URLSearchParams(searchParams);
         newParams.delete("category");
         newParams.delete("categoryId");
+        newParams.delete(PAGE_PARAM);
         setSearchParams(newParams, { preventScrollReset: true });
     };
 

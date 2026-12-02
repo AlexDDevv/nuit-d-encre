@@ -41,7 +41,10 @@ function AuthorCard({
     const booksLabel =
         count === 0 ? "Aucun livre" : `${count} livre${count > 1 ? "s" : ""}`;
 
-    const openAuthor = () => navigate(path);
+    const openAuthor = () =>
+        navigate(path, {
+            state: { from: window.location.pathname + window.location.search },
+        });
 
     return (
         <div

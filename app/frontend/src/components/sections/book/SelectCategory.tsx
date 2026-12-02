@@ -10,6 +10,7 @@ import { selectTriggerClass } from "@/components/UI/form/field.styles";
 import { Skeleton } from "@/components/UI/skeleton/Skeleton";
 import { CategoryBook } from "@/types/types";
 import { useLocation, useSearchParams } from "react-router-dom";
+import { withListParam } from "@/lib/listNavigation";
 import Button from "@/components/UI/Button/Button";
 import { useCategoriesData } from "@/hooks/category/useCategoriesData";
 import { isNotFoundError } from "@/lib/graphqlErrors";
@@ -49,23 +50,22 @@ export default function SelectCategory() {
         if (!category) return;
 
         const slug = slugify(category.name);
-        const newParams = new URLSearchParams(searchParams);
+        const isSelected = searchParams.get("category") === slug;
+        const newParams = withListParam(
+            searchParams,
+            "categoryId",
+            isSelected ? null : category.id,
+        );
 
-        if (newParams.get("category") === slug) {
-            newParams.delete("category");
-            newParams.delete("categoryId");
-        } else {
-            newParams.set("category", slug);
-            newParams.set("categoryId", category.id);
-        }
+        if (isSelected) newParams.delete("category");
+        else newParams.set("category", slug);
 
         setSearchParams(newParams, { preventScrollReset: true });
     };
 
     const handleResetFilter = () => {
-        const newParams = new URLSearchParams(searchParams);
+        const newParams = withListParam(searchParams, "categoryId", null);
         newParams.delete("category");
-        newParams.delete("categoryId");
 
         setSearchParams(newParams, { preventScrollReset: true });
     };
