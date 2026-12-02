@@ -8,6 +8,8 @@ import {
     Int,
     Mutation,
     ObjectType,
+    Query,
+    registerEnumType,
     Resolver,
     Root,
 } from "type-graphql";
@@ -24,11 +26,26 @@ import {
 import { Context, UserActionType } from "../../../types/types";
 import { isOwnerOrAdmin } from "../../../utils/authorizations";
 import { getCurrentUser, requireUser } from "../../../utils/current-user";
-import { canViewQuote } from "../../../utils/visibility";
+import { canViewQuote, quoteVisibility } from "../../../utils/visibility";
+import { clampPagination, MAX_PAGE_SIZE } from "../../../utils/pagination";
+import { QuotesResult } from "../../../database/filteredResults/books/quotes-result";
+import { SelectQueryBuilder } from "typeorm";
 import { User } from "../../../database/entities/user/user";
 import { xpKeys } from "../../../utils/xp-keys";
 import { CreateQuoteInput } from "../../inputs/create/book/create-quote-input";
 import { UpdateQuoteInput } from "../../inputs/update/book/update-quote-input";
+
+export enum QuoteSort {
+    LIKES = "LIKES",
+    RECENT = "RECENT",
+}
+
+registerEnumType(QuoteSort, {
+    name: "QuoteSort",
+    description: "Tri des citations : plus aimées ou plus récentes",
+});
+
+const LIKE_COUNT_SQL = `(SELECT COUNT(*) FROM "quote_like" "ql" WHERE "ql"."quoteId" = "quote"."id")`;
 
 @ObjectType()
 export class QuoteLikeResult {
@@ -252,5 +269,87 @@ export class QuotesResolver {
         });
         quote.user = loaded?.user ?? null;
         return quote.user;
+    }
+
+    @Query(() => QuotesResult)
+    async bookQuotes(
+        @Arg("bookId", () => ID) bookId: string,
+        @Arg("sort", () => QuoteSort, { defaultValue: QuoteSort.LIKES })
+        sort: QuoteSort,
+        @Arg("page", () => Int, { defaultValue: 1 }) page: number,
+        @Arg("limit", () => Int, { defaultValue: 10 }) limit: number,
+        @Ctx() context: Context,
+    ): Promise<QuotesResult> {
+        const viewer = await getCurrentUser(context);
+        const qb = this.visibleQuotes(viewer).andWhere(
+            "quote.bookId = :bookId",
+            {
+                bookId,
+            },
+        );
+        if (sort === QuoteSort.LIKES) {
+            qb.orderBy(LIKE_COUNT_SQL, "DESC").addOrderBy(
+                "quote.createdAt",
+                "DESC",
+            );
+        } else {
+            qb.orderBy("quote.createdAt", "DESC");
+        }
+        qb.addOrderBy("quote.id", "ASC");
+        return this.paginate(qb, page, limit);
+    }
+
+    @Query(() => QuotesResult)
+    async userQuotes(
+        @Arg("userId", () => ID) userId: string,
+        @Arg("page", () => Int, { defaultValue: 1 }) page: number,
+        @Arg("limit", () => Int, { defaultValue: 10 }) limit: number,
+        @Ctx() context: Context,
+    ): Promise<QuotesResult> {
+        const viewer = await getCurrentUser(context);
+        const qb = this.visibleQuotes(viewer)
+            .andWhere("quote.userId = :userId", { userId })
+            .orderBy("quote.createdAt", "DESC")
+            .addOrderBy("quote.id", "ASC");
+        return this.paginate(qb, page, limit);
+    }
+
+    /** Citations du lecteur pour un livre, privées comprises (« Ma lecture »). */
+    @Authorized()
+    @Query(() => [Quote])
+    async myBookQuotes(
+        @Arg("bookId", () => ID) bookId: string,
+        @Ctx() context: Context,
+    ): Promise<Quote[]> {
+        const user = await requireUser(context);
+        return Quote.find({
+            where: { book: { id: bookId }, user: { id: user.id } },
+            relations: { book: true, user: true },
+            order: { createdAt: "DESC", id: "ASC" },
+            take: MAX_PAGE_SIZE,
+        });
+    }
+
+    private visibleQuotes(viewer: User | null): SelectQueryBuilder<Quote> {
+        const qb = Quote.createQueryBuilder("quote")
+            .leftJoinAndSelect("quote.user", "user")
+            .leftJoinAndSelect("quote.book", "book");
+        const visibility = quoteVisibility(viewer, "quote");
+        if (visibility) qb.andWhere(visibility.sql, visibility.params);
+        return qb;
+    }
+
+    /** offset/limit (et non skip/take) : jointures ManyToOne seulement. */
+    private async paginate(
+        qb: SelectQueryBuilder<Quote>,
+        page: number,
+        limit: number,
+    ): Promise<QuotesResult> {
+        ({ page, limit } = clampPagination(page, limit));
+        const [items, total] = await qb
+            .offset((page - 1) * limit)
+            .limit(limit)
+            .getManyAndCount();
+        return { items, total };
     }
 }

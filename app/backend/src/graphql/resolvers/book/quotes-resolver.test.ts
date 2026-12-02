@@ -13,7 +13,7 @@ import {
     stubPersistence,
 } from "../../../test/factories";
 import { Roles, UserActionType } from "../../../types/types";
-import { QuotesResolver } from "./quotes-resolver";
+import { QuoteSort, QuotesResolver } from "./quotes-resolver";
 
 jest.mock("../../../services/grind/grant-xp-service");
 jest.mock("../../../services/quotes/quote-feed-action");
@@ -296,6 +296,95 @@ describe("QuotesResolver", () => {
 
             expect(result.likedByMe).toBe(true);
             expect(grantXp).not.toHaveBeenCalled();
+        });
+    });
+
+    // Risque : une liste publique renvoie la citation privée d'un autre.
+    describe("bookQuotes", () => {
+        function fakeQueryBuilder() {
+            const conditions: { sql: string; params?: unknown }[] = [];
+            const qb: Record<string, unknown> = {};
+            const chain = () => qb;
+            for (const method of [
+                "leftJoinAndSelect",
+                "orderBy",
+                "addOrderBy",
+                "addSelect",
+                "offset",
+                "limit",
+            ]) {
+                qb[method] = jest.fn(chain);
+            }
+            // Comme TypeORM : `where` remplace les conditions déjà posées.
+            qb.where = jest.fn((sql: string, params?: unknown) => {
+                conditions.length = 0;
+                conditions.push({ sql, params });
+                return qb;
+            });
+            qb.andWhere = jest.fn((sql: string, params?: unknown) => {
+                conditions.push({ sql, params });
+                return qb;
+            });
+            qb.getManyAndCount = jest.fn(async () => [[], 0]);
+            return { qb, conditions };
+        }
+
+        it("ne montre au visiteur que les citations publiques", async () => {
+            const { qb, conditions } = fakeQueryBuilder();
+            jest.spyOn(Quote, "createQueryBuilder").mockReturnValue(
+                qb as never,
+            );
+
+            await resolver.bookQuotes(
+                "book-1",
+                QuoteSort.LIKES,
+                1,
+                10,
+                makeContext(null),
+            );
+
+            expect(conditions.map((c) => c.sql)).toContain(
+                "quote.isPrivate = false",
+            );
+        });
+
+        it("montre au lecteur ses propres citations privées", async () => {
+            const { qb, conditions } = fakeQueryBuilder();
+            jest.spyOn(Quote, "createQueryBuilder").mockReturnValue(
+                qb as never,
+            );
+
+            await resolver.bookQuotes(
+                "book-1",
+                QuoteSort.RECENT,
+                1,
+                10,
+                makeContext(stranger),
+            );
+
+            expect(conditions).toContainEqual({
+                sql: "(quote.isPrivate = false OR quote.userId = :quoteViewerId)",
+                params: { quoteViewerId: "stranger" },
+            });
+        });
+
+        it("ne filtre pas pour l'admin", async () => {
+            const { qb, conditions } = fakeQueryBuilder();
+            jest.spyOn(Quote, "createQueryBuilder").mockReturnValue(
+                qb as never,
+            );
+
+            await resolver.bookQuotes(
+                "book-1",
+                QuoteSort.LIKES,
+                1,
+                10,
+                makeContext(admin),
+            );
+
+            expect(conditions.some((c) => c.sql.includes("isPrivate"))).toBe(
+                false,
+            );
         });
     });
 });
