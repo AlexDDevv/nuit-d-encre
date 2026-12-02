@@ -17,3 +17,4 @@ export * from "./spoiler";
 export * from "./leaderboard";
 export * from "./readingGoal";
 export * from "./readingSession";
+export * from "./quote";
