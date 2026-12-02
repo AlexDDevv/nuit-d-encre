@@ -5,6 +5,8 @@ import { BookRecommendation } from "../../database/entities/book/bookRecommendat
 import { BookReview } from "../../database/entities/book/bookReview";
 import { BookReviewComment } from "../../database/entities/book/bookReviewComment";
 import { BookReviewVote } from "../../database/entities/book/bookReviewVote";
+import { Quote } from "../../database/entities/book/quote";
+import { QuoteLike } from "../../database/entities/book/quote-like";
 import { Category } from "../../database/entities/category/category";
 import { User } from "../../database/entities/user/user";
 import { UserActions } from "../../database/entities/user/user-actions";
@@ -89,5 +91,54 @@ describe("eraseUserAccount", () => {
                 expect.stringContaining('"userId"'),
             );
         }
+    });
+});
+
+// Risque : un compte effacé laisse ses citations privées ou ses likes, ou fait
+// disparaître ses citations publiques de la vitrine au lieu de les anonymiser.
+describe("eraseUserAccount — citations", () => {
+    it("supprime likes et citations privées, puis anonymise les publiques", async () => {
+        const steps: { op: string; target: unknown; where: unknown }[] = [];
+        const manager = {
+            delete: jest.fn(async (target: unknown, where: unknown) => {
+                steps.push({ op: "delete", target, where });
+            }),
+            createQueryBuilder: jest.fn(() => {
+                const qb: Record<string, unknown> = {};
+                let target: unknown;
+                qb.update = (t: unknown) => {
+                    target = t;
+                    return qb;
+                };
+                qb.set = () => qb;
+                qb.where = () => qb;
+                qb.execute = async () => {
+                    steps.push({ op: "detach", target, where: null });
+                };
+                return qb;
+            }),
+        };
+        transactionMock.mockImplementation(async (cb) => cb(manager));
+
+        await eraseUserAccount("user-123");
+
+        const index = (op: string, target: unknown, where?: unknown) =>
+            steps.findIndex(
+                (s) =>
+                    s.op === op &&
+                    s.target === target &&
+                    (where === undefined ||
+                        JSON.stringify(s.where) === JSON.stringify(where)),
+            );
+        expect(
+            index("delete", QuoteLike, { user: { id: "user-123" } }),
+        ).not.toBe(-1);
+        const privateDeleted = index("delete", Quote, {
+            user: { id: "user-123" },
+            isPrivate: true,
+        });
+        const publicDetached = index("detach", Quote);
+        expect(privateDeleted).not.toBe(-1);
+        expect(publicDetached).toBeGreaterThan(privateDeleted);
     });
 });

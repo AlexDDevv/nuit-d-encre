@@ -1,9 +1,18 @@
 import { User } from "../../database/entities/user/user";
 import { ReadingSession } from "../../database/entities/user/reading-session";
+import { Quote } from "../../database/entities/book/quote";
+import { QuoteLike } from "../../database/entities/book/quote-like";
 import { exportUserData } from "./export-service";
 
 jest.mock("../../database/entities/user/user");
 jest.mock("../../database/entities/user/reading-session");
+jest.mock("../../database/entities/book/quote");
+jest.mock("../../database/entities/book/quote-like");
+
+beforeEach(() => {
+    (Quote.find as jest.Mock) = jest.fn().mockResolvedValue([]);
+    (QuoteLike.count as jest.Mock) = jest.fn().mockResolvedValue(0);
+});
 
 // Risque : l'export RGPD omet des données ou contient le hash du mot de passe.
 describe("exportUserData", () => {
@@ -74,6 +83,46 @@ describe("exportUserData", () => {
                 partagee: true,
             },
         ]);
+    });
+
+    it("inclut les citations, privées comprises, et le nombre de likes donnés", async () => {
+        (User.findOne as jest.Mock) = jest.fn().mockResolvedValue({
+            id: "u1",
+            email: "reader@example.com",
+            userName: "Reader",
+        });
+        (ReadingSession.find as jest.Mock) = jest.fn().mockResolvedValue([]);
+        const createdAt = new Date("2026-12-01T10:00:00.000Z");
+        (Quote.find as jest.Mock) = jest.fn().mockResolvedValue([
+            {
+                text: "Il dort.",
+                page: 42,
+                isPrivate: true,
+                hasSpoiler: false,
+                book: { title: "Les Misérables" },
+                createdAt,
+                updatedAt: createdAt,
+            },
+        ]);
+        (QuoteLike.count as jest.Mock) = jest.fn().mockResolvedValue(7);
+
+        const parsed = JSON.parse(await exportUserData("u1"));
+
+        expect(Quote.find).toHaveBeenCalledWith(
+            expect.objectContaining({ where: { user: { id: "u1" } } }),
+        );
+        expect(parsed.citations).toEqual([
+            {
+                texte: "Il dort.",
+                page: 42,
+                livre: "Les Misérables",
+                privee: true,
+                spoiler: false,
+                creeLe: createdAt.toISOString(),
+                modifieLe: createdAt.toISOString(),
+            },
+        ]);
+        expect(parsed.citationsAimees).toBe(7);
     });
 
     it("échoue si l'utilisateur est introuvable", async () => {

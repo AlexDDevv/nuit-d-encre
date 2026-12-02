@@ -5,6 +5,8 @@ import { BookRecommendation } from "../../database/entities/book/bookRecommendat
 import { BookReview } from "../../database/entities/book/bookReview";
 import { BookReviewComment } from "../../database/entities/book/bookReviewComment";
 import { BookReviewVote } from "../../database/entities/book/bookReviewVote";
+import { Quote } from "../../database/entities/book/quote";
+import { QuoteLike } from "../../database/entities/book/quote-like";
 import { Category } from "../../database/entities/category/category";
 import { User } from "../../database/entities/user/user";
 import { UserActions } from "../../database/entities/user/user-actions";
@@ -28,9 +30,10 @@ const detachUser = (
 /**
  * Efface un compte utilisateur de façon conforme au RGPD (art. 17), en une
  * seule transaction :
- * - supprime les données strictement personnelles (votes, journal d'activité) ;
+ * - supprime les données strictement personnelles (votes, likes de citations,
+ *   citations privées, journal d'activité) ;
  * - anonymise les contributions publiques (critiques, recommandations,
- *   commentaires) en détachant l'identité (userId -> NULL) ;
+ *   commentaires, citations publiques) en détachant l'identité (userId -> NULL) ;
  * - détache les contributions au catalogue (livres, auteurs, catégories créées) ;
  * - supprime le compte, ce qui déclenche la cascade sur user_book, user_follow
  *   et reading_goal.
@@ -40,11 +43,15 @@ export const eraseUserAccount = async (userId: string): Promise<void> => {
         // 1. Données strictement personnelles : suppression.
         await manager.delete(BookReviewVote, { user: { id: userId } });
         await manager.delete(UserActions, { user: { id: userId } });
+        await manager.delete(QuoteLike, { user: { id: userId } });
+        // Citation « pour moi seul » : personnelle, elle part avec le compte.
+        await manager.delete(Quote, { user: { id: userId }, isPrivate: true });
 
         // 2. Contributions publiques : anonymisation (SET NULL).
         await detachUser(manager, BookReview, "user", userId);
         await detachUser(manager, BookRecommendation, "user", userId);
         await detachUser(manager, BookReviewComment, "user", userId);
+        await detachUser(manager, Quote, "user", userId);
 
         // 3. Catalogue partagé : détachement (conservé).
         await detachUser(manager, Book, "user", userId);

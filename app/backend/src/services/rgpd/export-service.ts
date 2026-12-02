@@ -1,5 +1,7 @@
 import { User } from "../../database/entities/user/user";
 import { ReadingSession } from "../../database/entities/user/reading-session";
+import { Quote } from "../../database/entities/book/quote";
+import { QuoteLike } from "../../database/entities/book/quote-like";
 import { AppError } from "../../middlewares/error-handler";
 
 /**
@@ -38,6 +40,15 @@ export const exportUserData = async (userId: string): Promise<string> => {
         },
     });
 
+    const quotes = await Quote.find({
+        where: { user: { id: userId } },
+        relations: { book: true },
+        order: { createdAt: "ASC" },
+    });
+    const likedQuotes = await QuoteLike.count({
+        where: { user: { id: userId } },
+    });
+
     const payload = {
         exportDate: new Date().toISOString(),
         profil: {
@@ -64,6 +75,16 @@ export const exportUserData = async (userId: string): Promise<string> => {
             partagee: session.isShared,
         })),
         critiques: user.bookReviews ?? [],
+        citations: quotes.map((quote) => ({
+            texte: quote.text,
+            page: quote.page,
+            livre: quote.book.title,
+            privee: quote.isPrivate,
+            spoiler: quote.hasSpoiler,
+            creeLe: quote.createdAt,
+            modifieLe: quote.updatedAt,
+        })),
+        citationsAimees: likedQuotes,
         recommandations: user.bookRecommendations ?? [],
         votes: user.bookReviewVotes ?? [],
         journalActivite: user.actions ?? [],
