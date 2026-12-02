@@ -31,6 +31,7 @@ import { clampPagination, MAX_PAGE_SIZE } from "../../../utils/pagination";
 import { QuotesResult } from "../../../database/filteredResults/books/quotes-result";
 import { SelectQueryBuilder } from "typeorm";
 import { User } from "../../../database/entities/user/user";
+import { ActionXPMap } from "../../../utils/actionsXpMap";
 import { xpKeys } from "../../../utils/xp-keys";
 import { CreateQuoteInput } from "../../inputs/create/book/create-quote-input";
 import { UpdateQuoteInput } from "../../inputs/update/book/update-quote-input";
@@ -101,11 +102,12 @@ export class QuotesResolver {
         quote.hasSpoiler = input.hasSpoiler ?? false;
         await quote.save();
 
-        await grantXpService(user, UserActionType.QUOTE_ADDED, {
+        const granted = await grantXpService(user, UserActionType.QUOTE_ADDED, {
             xpKey: xpKeys.book(book.id),
             targetId: book.id,
             metadata: { bookId: book.id, title: book.title },
         });
+        quote.xpGained = granted ? ActionXPMap[UserActionType.QUOTE_ADDED] : 0;
         await syncQuoteSharedAction(quote, user, book);
         return quote;
     }

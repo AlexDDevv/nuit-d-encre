@@ -120,6 +120,18 @@ describe("QuotesResolver", () => {
             );
         });
 
+        it("annonce l'XP gagnée seulement quand elle est accordée", async () => {
+            grantXp.mockResolvedValueOnce(true);
+            const first = await resolver.addQuote(input(), makeContext(author));
+            grantXp.mockResolvedValueOnce(false);
+            const second = await resolver.addQuote(
+                input(),
+                makeContext(author),
+            );
+            expect(first.xpGained).toBe(20);
+            expect(second.xpGained).toBe(0);
+        });
+
         it("ne publie pas une citation privée dans le fil", async () => {
             await resolver.addQuote(
                 input({ isPrivate: true }),

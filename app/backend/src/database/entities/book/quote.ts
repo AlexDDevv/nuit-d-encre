@@ -59,6 +59,10 @@ export class Quote extends BaseEntity {
     @CreateDateColumn({ type: "timestamp with time zone" })
     createdAt!: Date;
 
+    /** XP accordée par l'ajout : renseignée par `addQuote`, null en lecture. */
+    @Field(() => Int, { nullable: true })
+    xpGained?: number | null;
+
     @Field()
     @UpdateDateColumn({ type: "timestamp with time zone" })
     updatedAt!: Date;
