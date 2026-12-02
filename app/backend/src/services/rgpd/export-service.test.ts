@@ -2,16 +2,19 @@ import { User } from "../../database/entities/user/user";
 import { ReadingSession } from "../../database/entities/user/reading-session";
 import { Quote } from "../../database/entities/book/quote";
 import { QuoteLike } from "../../database/entities/book/quote-like";
+import { BookList } from "../../database/entities/book/book-list";
 import { exportUserData } from "./export-service";
 
 jest.mock("../../database/entities/user/user");
 jest.mock("../../database/entities/user/reading-session");
 jest.mock("../../database/entities/book/quote");
 jest.mock("../../database/entities/book/quote-like");
+jest.mock("../../database/entities/book/book-list");
 
 beforeEach(() => {
     (Quote.find as jest.Mock) = jest.fn().mockResolvedValue([]);
     (QuoteLike.count as jest.Mock) = jest.fn().mockResolvedValue(0);
+    (BookList.find as jest.Mock) = jest.fn().mockResolvedValue([]);
 });
 
 // Risque : l'export RGPD omet des données ou contient le hash du mot de passe.
@@ -123,6 +126,47 @@ describe("exportUserData", () => {
             },
         ]);
         expect(parsed.citationsAimees).toBe(7);
+    });
+
+    it("inclut les listes, privées comprises, avec leurs livres dans l'ordre", async () => {
+        (User.findOne as jest.Mock) = jest.fn().mockResolvedValue({
+            id: "u1",
+            userName: "Reader",
+        });
+        (ReadingSession.find as jest.Mock) = jest.fn().mockResolvedValue([]);
+        const createdAt = new Date("2026-12-01T10:00:00.000Z");
+        (BookList.find as jest.Mock) = jest.fn().mockResolvedValue([
+            {
+                name: "Polars nordiques",
+                description: null,
+                isPrivate: true,
+                createdAt,
+                updatedAt: createdAt,
+                items: [
+                    { position: 1, note: null, book: { title: "Neige" } },
+                    { position: 0, note: "À offrir", book: { title: "Glace" } },
+                ],
+            },
+        ]);
+
+        const parsed = JSON.parse(await exportUserData("u1"));
+
+        expect(BookList.find).toHaveBeenCalledWith(
+            expect.objectContaining({ where: { user: { id: "u1" } } }),
+        );
+        expect(parsed.listes).toEqual([
+            {
+                nom: "Polars nordiques",
+                description: null,
+                privee: true,
+                creeLe: createdAt.toISOString(),
+                modifieLe: createdAt.toISOString(),
+                livres: [
+                    { titre: "Glace", position: 0, mot: "À offrir" },
+                    { titre: "Neige", position: 1, mot: null },
+                ],
+            },
+        ]);
     });
 
     it("échoue si l'utilisateur est introuvable", async () => {

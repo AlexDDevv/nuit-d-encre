@@ -5,6 +5,7 @@ import { BookRecommendation } from "../../database/entities/book/bookRecommendat
 import { BookReview } from "../../database/entities/book/bookReview";
 import { BookReviewComment } from "../../database/entities/book/bookReviewComment";
 import { BookReviewVote } from "../../database/entities/book/bookReviewVote";
+import { BookList } from "../../database/entities/book/book-list";
 import { Quote } from "../../database/entities/book/quote";
 import { QuoteLike } from "../../database/entities/book/quote-like";
 import { Category } from "../../database/entities/category/category";
@@ -44,6 +45,8 @@ export const eraseUserAccount = async (userId: string): Promise<void> => {
         await manager.delete(BookReviewVote, { user: { id: userId } });
         await manager.delete(UserActions, { user: { id: userId } });
         await manager.delete(QuoteLike, { user: { id: userId } });
+        // Listes de lecture : personnelles, leurs livres partent en cascade.
+        await manager.delete(BookList, { user: { id: userId } });
         // Citation « pour moi seul » : personnelle, elle part avec le compte.
         await manager.delete(Quote, { user: { id: userId }, isPrivate: true });
 

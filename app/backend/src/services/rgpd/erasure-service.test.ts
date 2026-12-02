@@ -7,6 +7,7 @@ import { BookReviewComment } from "../../database/entities/book/bookReviewCommen
 import { BookReviewVote } from "../../database/entities/book/bookReviewVote";
 import { Quote } from "../../database/entities/book/quote";
 import { QuoteLike } from "../../database/entities/book/quote-like";
+import { BookList } from "../../database/entities/book/book-list";
 import { Category } from "../../database/entities/category/category";
 import { User } from "../../database/entities/user/user";
 import { UserActions } from "../../database/entities/user/user-actions";
@@ -57,6 +58,8 @@ describe("eraseUserAccount", () => {
         // Données strictement personnelles supprimées
         expect(deletes).toContain(BookReviewVote);
         expect(deletes).toContain(UserActions);
+        // Listes de lecture (leurs livres partent en cascade)
+        expect(deletes).toContain(BookList);
         // Compte supprimé en dernier (déclenche la cascade user_book/user_follow)
         expect(deletes[deletes.length - 1]).toBe(User);
         // Contributions anonymisées / détachées (SET NULL)

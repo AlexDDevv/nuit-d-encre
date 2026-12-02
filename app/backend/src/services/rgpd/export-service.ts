@@ -1,5 +1,6 @@
 import { User } from "../../database/entities/user/user";
 import { ReadingSession } from "../../database/entities/user/reading-session";
+import { BookList } from "../../database/entities/book/book-list";
 import { Quote } from "../../database/entities/book/quote";
 import { QuoteLike } from "../../database/entities/book/quote-like";
 import { AppError } from "../../middlewares/error-handler";
@@ -45,6 +46,11 @@ export const exportUserData = async (userId: string): Promise<string> => {
         relations: { book: true },
         order: { createdAt: "ASC" },
     });
+    const lists = await BookList.find({
+        where: { user: { id: userId } },
+        relations: { items: { book: true } },
+        order: { createdAt: "ASC" },
+    });
     const likedQuotes = await QuoteLike.count({
         where: { user: { id: userId } },
     });
@@ -85,6 +91,20 @@ export const exportUserData = async (userId: string): Promise<string> => {
             modifieLe: quote.updatedAt,
         })),
         citationsAimees: likedQuotes,
+        listes: lists.map((list) => ({
+            nom: list.name,
+            description: list.description,
+            privee: list.isPrivate,
+            creeLe: list.createdAt,
+            modifieLe: list.updatedAt,
+            livres: [...(list.items ?? [])]
+                .sort((a, b) => a.position - b.position)
+                .map((item) => ({
+                    titre: item.book.title,
+                    position: item.position,
+                    mot: item.note,
+                })),
+        })),
         recommandations: user.bookRecommendations ?? [],
         votes: user.bookReviewVotes ?? [],
         journalActivite: user.actions ?? [],
