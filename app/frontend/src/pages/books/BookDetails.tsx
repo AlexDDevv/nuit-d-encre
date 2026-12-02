@@ -272,17 +272,6 @@ export default function BookDetails() {
                 </div>
             </div>
 
-            {/* CARNET DE LECTURE (livre dans la bibliothèque du lecteur) */}
-            {userBook && (
-                <MyReadingBlock
-                    userBook={userBook}
-                    bookId={book.id}
-                    title={book.title}
-                    author={author}
-                    pageCount={book.pageCount}
-                />
-            )}
-
             {/* RÉSUMÉ COMPLET + NOTICE */}
             <div
                 id="summary"
@@ -297,6 +286,17 @@ export default function BookDetails() {
 
                 <BookNotice book={book} />
             </div>
+
+            {/* CARNET DE LECTURE (livre dans la bibliothèque du lecteur) */}
+            {userBook && (
+                <MyReadingBlock
+                    userBook={userBook}
+                    bookId={book.id}
+                    title={book.title}
+                    author={author}
+                    pageCount={book.pageCount}
+                />
+            )}
 
             {/* CRITIQUES (+ recommandation) */}
             <BookReviews book={book} />

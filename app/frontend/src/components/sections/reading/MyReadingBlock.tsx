@@ -15,6 +15,7 @@ import ReadingHead from "./ReadingHead";
 import ReadingJournal from "./ReadingJournal";
 import ReadingJournalSkeleton from "@/components/UI/skeleton/ReadingJournalSkeleton";
 import ReadingSessionDialog from "./ReadingSessionDialog";
+import MyQuotes from "@/components/sections/quote/MyQuotes";
 import { MyReadingBlockProps, ReadingSession } from "@/types/types";
 
 /**
@@ -145,6 +146,8 @@ export default function MyReadingBlock({
                     )}
                 </div>
             </div>
+
+            <MyQuotes book={{ id: bookId, title, pageCount }} />
 
             <ReadingSessionDialog
                 key={dialog.key}

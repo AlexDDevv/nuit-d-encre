@@ -75,6 +75,10 @@ export interface BookQuotesProps {
     book: { id: string; title: string; pageCount: number };
 }
 
+export interface MyQuotesProps {
+    book: { id: string; title: string; pageCount: number };
+}
+
 export interface ProfileQuotesProps {
     userId: string;
     isOwnProfile: boolean;
