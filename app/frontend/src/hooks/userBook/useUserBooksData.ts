@@ -1,13 +1,15 @@
 import { useQuery } from "@apollo/client";
 import { useState } from "react";
-import { UseUserBooksOptions, UserBookStatus } from "@/types/types";
+import { UseUserBooksOptions } from "@/types/types";
 import { useSearchParams } from "react-router-dom";
 import { usePageParam } from "@/hooks/pagination/usePageParam";
+import { STATUS_PARAM } from "@/lib/listNavigation";
 import { GET_USER_BOOKS } from "@/graphql/user/userBook";
 import {
     formatLabelMap,
     languageLabelMap,
     languageLabelToCode,
+    parseStatusParam,
     statusLabelMap,
 } from "@/lib/filterMaps";
 
@@ -20,11 +22,11 @@ import {
  * - Pagination
  * - Text search (via `search` query param in the URL)
  * - Category filtering (via `categoryId` query param in the URL)
+ * - Status filtering (via `status` query param in the URL)
  * - Rating range filtering (via `ratingRange` state)
  * - Label-based UI filters that are translated to API filters:
  *    • Format → GraphQL `format` (derived from `formatLabelMap`)
  *    • Language → GraphQL `language` (derived from `languageLabelMap`)
- *    • Status → GraphQL `status` (derived from `statusLabelMap`)
  *
  * The hook expects you to manage a single `string[]` of labels in your UI and pass it to `setFilters`.
  * Internally, those labels are mapped to the API variables.
@@ -114,18 +116,8 @@ export function useUserBooksData({ mode, userId }: UseUserBooksOptions) {
         Object.values(languageLabelMap).includes(f),
     );
 
-    const selectedStatus = filters.filter((f) =>
-        Object.values(statusLabelMap).includes(f),
-    );
-
-    const statusValues = selectedStatus
-        .map(
-            (label) =>
-                Object.entries(statusLabelMap).find(
-                    ([, v]) => v === label,
-                )?.[0],
-        )
-        .filter(Boolean) as UserBookStatus[];
+    // Le statut vit dans l'URL, comme la page : il survit au retour d'une fiche.
+    const status = parseStatusParam(searchParams.get(STATUS_PARAM));
 
     const {
         data: userBooksData,
@@ -147,7 +139,7 @@ export function useUserBooksData({ mode, userId }: UseUserBooksOptions) {
                 language: selectedLanguage
                     ? languageLabelToCode[selectedLanguage]
                     : undefined,
-                status: statusValues.length ? statusValues : undefined,
+                status: status ? [status] : undefined,
             },
             userId,
         },

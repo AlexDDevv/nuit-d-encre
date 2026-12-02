@@ -4,6 +4,7 @@
  */
 
 export const PAGE_PARAM = "page";
+export const STATUS_PARAM = "status";
 
 /** Numéro de page lu dans l'URL : toute valeur hors entier ≥ 1 vaut 1. */
 export function parsePageParam(value: string | null): number {

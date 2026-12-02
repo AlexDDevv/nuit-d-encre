@@ -47,6 +47,13 @@ export const statusLabelMap: Record<UserBookStatus, string> = {
     ABANDONED: "Abandonné",
 };
 
+/** Statut lu dans l'URL (`?status=`) : une valeur inconnue vaut « tous ». */
+export function parseStatusParam(value: string | null): UserBookStatus | "" {
+    return value && Object.prototype.hasOwnProperty.call(statusLabelMap, value)
+        ? (value as UserBookStatus)
+        : "";
+}
+
 /**
  * Décode un code de nationalité (ISO 2 lettres, ex. « fr ») en libellé pays
  * affichable sur les cartes auteur. Repli : le code en majuscules.

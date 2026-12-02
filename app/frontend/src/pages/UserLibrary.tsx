@@ -1,7 +1,8 @@
 import { parseGraphQLError } from "@/utils/graphql-error";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { PAGE_PARAM } from "@/lib/listNavigation";
+import { PAGE_PARAM, STATUS_PARAM, withListParam } from "@/lib/listNavigation";
+import { parseStatusParam } from "@/lib/filterMaps";
 import { useQuery } from "@apollo/client";
 import { FaXmark } from "react-icons/fa6";
 import { LuBookOpen } from "react-icons/lu";
@@ -91,9 +92,6 @@ export default function UserLibrary() {
     const ownerName: string | undefined = ownerData?.getUserProfile?.userName;
 
     const [layout, setLayout] = useState<LayoutOptionsValue>("grid");
-    const [selectedStatus, setSelectedStatus] = useState<UserBookStatus | "">(
-        "",
-    );
     // Saisie rapide : une seule feuille pour toute la page, clé remontée à
     // chaque ouverture pour repartir d'un formulaire vierge.
     const [sessionDialog, setSessionDialog] = useState<{
@@ -128,30 +126,26 @@ export default function UserLibrary() {
         currentPage,
         setCurrentPage,
         PER_PAGE,
-        statusLabelMap,
-        filters,
-        setFilters,
         userBooksError,
     } = useUserBooksData({ mode: "library", userId: libraryUserId });
 
     const { counts, countByStatus } = useUserBookStatusCounts(libraryUserId);
 
+    const selectedStatus = parseStatusParam(searchParams.get(STATUS_PARAM));
     const hasCategory = !!searchParams.get("categoryId");
-    const hasAnyFilter = !!selectedStatus || filters.length > 0 || hasCategory;
+    const hasAnyFilter = !!selectedStatus || hasCategory;
 
-    const handleStatusChange = (statusEnum: UserBookStatus | "") => {
-        setSelectedStatus(statusEnum);
-        const label = statusEnum ? statusLabelMap[statusEnum] : "";
-        setFilters(label ? [label] : []);
-        setCurrentPage(1);
-    };
+    const handleStatusChange = (statusEnum: UserBookStatus | "") =>
+        setSearchParams(
+            withListParam(searchParams, STATUS_PARAM, statusEnum || null),
+            { preventScrollReset: true },
+        );
 
     const clearAllFilters = () => {
-        setSelectedStatus("");
-        setFilters([]);
         const newParams = new URLSearchParams(searchParams);
         newParams.delete("category");
         newParams.delete("categoryId");
+        newParams.delete(STATUS_PARAM);
         newParams.delete(PAGE_PARAM);
         setSearchParams(newParams, { preventScrollReset: true });
     };

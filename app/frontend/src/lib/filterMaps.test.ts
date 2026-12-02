@@ -4,6 +4,7 @@ import { UserBookStatus } from "@/types/types";
 import {
     languageLabelMap,
     languageLabelToCode,
+    parseStatusParam,
     statusLabelMap,
 } from "./filterMaps";
 
@@ -48,5 +49,19 @@ describe("langues", () => {
     it("n'associe pas deux langues au même libellé", () => {
         const labels = Object.values(languageLabelMap);
         expect(new Set(labels).size).toBe(labels.length);
+    });
+});
+
+// Risque : un statut forgé dans l'URL (?status=XYZ) part au back, qui refuse
+// la requête : la bibliothèque tombe en erreur au lieu de s'afficher sans filtre.
+describe("parseStatusParam", () => {
+    it("lit un statut de lecture connu", () => {
+        expect(parseStatusParam("PAUSED")).toBe("PAUSED");
+    });
+
+    it("ignore un statut absent ou inconnu", () => {
+        for (const value of [null, "", "XYZ", "read", "toString"]) {
+            expect(parseStatusParam(value)).toBe("");
+        }
     });
 });
