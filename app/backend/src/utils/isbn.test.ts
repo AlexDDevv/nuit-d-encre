@@ -1,4 +1,4 @@
-import { normalizeIsbn13 } from "./isbn";
+import { normalizeIsbn13, pickPreferredIsbn13 } from "./isbn";
 
 // Risque : un ISBN non normalisé est injecté dans l'URL d'une API externe ou
 // enregistré en double.
@@ -15,6 +15,35 @@ describe("normalizeIsbn13", () => {
     ])("refuse un ISBN %s", (_label, raw) => {
         expect(() => normalizeIsbn13(raw)).toThrow(
             expect.objectContaining({ statusCode: 400 }),
+        );
+    });
+});
+
+// Risque : un résultat externe pointe vers une édition étrangère prise au
+// hasard alors qu'une édition francophone existe.
+describe("pickPreferredIsbn13", () => {
+    it("préfère une édition francophone (978-2 ou 979-10)", () => {
+        expect(
+            pickPreferredIsbn13([
+                "0306406152",
+                "9780306406157",
+                "9791090000254",
+            ]),
+        ).toBe("9791090000254");
+        expect(pickPreferredIsbn13(["9780306406157", "9782070368228"])).toBe(
+            "9782070368228",
+        );
+    });
+
+    it("se rabat sur le premier ISBN-13 sans édition francophone", () => {
+        expect(pickPreferredIsbn13(["0306406152", "9780306406157"])).toBe(
+            "9780306406157",
+        );
+    });
+
+    it("ne prend pas un ISBN 979-1x hors domaine français pour du français", () => {
+        expect(pickPreferredIsbn13(["9791160000000", "9780306406157"])).toBe(
+            "9791160000000",
         );
     });
 });

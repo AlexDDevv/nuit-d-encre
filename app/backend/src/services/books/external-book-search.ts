@@ -35,29 +35,38 @@ function workKey(book: BookSearchResult): string {
 }
 
 /**
- * Fusionne les sources en les alternant (chacune représentée en tête) et
- * garde une seule édition par ISBN et par œuvre.
+ * Fusionne les sources en les alternant (chacune représentée en tête),
+ * éditions françaises d'abord, et garde une seule édition par ISBN et par
+ * œuvre (la française quand il y en a une).
  */
 export function mergeExternalResults(
     sources: BookSearchResult[][],
 ): BookSearchResult[] {
+    const french = sources.map((s) => s.filter((b) => b.language === "fr"));
+    const others = sources.map((s) => s.filter((b) => b.language !== "fr"));
+    return dedupeInterleaved([...interleave(french), ...interleave(others)]);
+}
+
+function interleave(sources: BookSearchResult[][]): BookSearchResult[] {
+    const out: BookSearchResult[] = [];
+    const longest = Math.max(0, ...sources.map((s) => s.length));
+    for (let i = 0; i < longest; i++) {
+        for (const source of sources) if (source[i]) out.push(source[i]);
+    }
+    return out;
+}
+
+function dedupeInterleaved(results: BookSearchResult[]): BookSearchResult[] {
     const isbns = new Set<string>();
     const works = new Set<string>();
-    const merged: BookSearchResult[] = [];
-    const longest = Math.max(0, ...sources.map((s) => s.length));
-
-    for (let i = 0; i < longest; i++) {
-        for (const source of sources) {
-            const book = source[i];
-            if (!book?.isbn13) continue;
-            const key = workKey(book);
-            if (isbns.has(book.isbn13) || works.has(key)) continue;
-            isbns.add(book.isbn13);
-            works.add(key);
-            merged.push(book);
-        }
-    }
-    return merged;
+    return results.filter((book) => {
+        const key = workKey(book);
+        if (!book.isbn13 || isbns.has(book.isbn13) || works.has(key))
+            return false;
+        isbns.add(book.isbn13);
+        works.add(key);
+        return true;
+    });
 }
 
 /** Retire les résultats externes déjà présents en base (ISBN ou œuvre). */

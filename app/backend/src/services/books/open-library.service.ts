@@ -1,5 +1,6 @@
 import { BookSearchResult } from "../../graphql/types/book-search-result";
 import { OpenLibrarySearchResponse, OpenLibraryWork } from "../../types/types";
+import { isFrenchIsbn13, pickPreferredIsbn13 } from "../../utils/isbn";
 
 const BASE_URL = "https://openlibrary.org";
 const FIELDS =
@@ -20,12 +21,23 @@ const LANG_MAP: Record<string, string> = {
     ara: "ar",
 };
 
-function normalize(work: OpenLibraryWork): BookSearchResult | null {
-    const isbn13 = work.isbn?.find((i) => i.length === 13);
+/**
+ * Une œuvre Open Library regroupe toutes ses éditions : `language` liste les
+ * langues de toutes, et `isbn` leurs ISBN. On retient une édition
+ * francophone si elle existe ; la langue n'est annoncée que si elle est sûre
+ * (édition francophone, ou œuvre en une seule langue).
+ */
+export function normalizeOpenLibraryWork(
+    work: OpenLibraryWork,
+): BookSearchResult | null {
+    const isbn13 = pickPreferredIsbn13(work.isbn ?? []);
     if (!isbn13) return null;
 
-    const rawLang = work.language?.[0];
-    const language = rawLang ? (LANG_MAP[rawLang] ?? rawLang) : undefined;
+    const languages = work.language ?? [];
+    let language: string | undefined;
+    if (isFrenchIsbn13(isbn13)) language = "fr";
+    else if (languages.length === 1)
+        language = LANG_MAP[languages[0]] ?? languages[0];
 
     return {
         title: work.title,
@@ -59,7 +71,7 @@ export class OpenLibraryService {
             }
             const data: OpenLibrarySearchResponse = await res.json();
             return data.docs
-                .map(normalize)
+                .map(normalizeOpenLibraryWork)
                 .filter((r): r is BookSearchResult => r !== null);
         } catch (error) {
             if (signal.aborted) {
@@ -84,7 +96,7 @@ export class OpenLibraryService {
             const data: OpenLibrarySearchResponse = await res.json();
             const work = data.docs[0];
             if (!work) return null;
-            return normalize(work);
+            return normalizeOpenLibraryWork(work);
         } catch (error) {
             console.error(`[OpenLibrary] findByIsbn ${isbn13} échouée:`, error);
             return null;

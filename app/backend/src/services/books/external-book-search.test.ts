@@ -35,6 +35,15 @@ describe("mergeExternalResults", () => {
         ]);
         expect(merged.map((b) => b.isbn13)).toEqual(["1"]);
     });
+
+    it("place les éditions françaises en tête et les garde face à une autre édition de la même œuvre", () => {
+        const fr = (b: BookSearchResult) => ({ ...b, language: "fr" });
+        const merged = mergeExternalResults([
+            [book("1", "Les Misérables", "Victor Hugo"), book("2")],
+            [fr(book("3")), fr(book("4", "Les Misérables", "Victor Hugo"))],
+        ]);
+        expect(merged.map((b) => b.isbn13)).toEqual(["3", "4", "2"]);
+    });
 });
 
 describe("excludeKnownBooks", () => {
