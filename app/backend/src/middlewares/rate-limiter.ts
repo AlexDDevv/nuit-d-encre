@@ -39,6 +39,8 @@ export const RATE_LIMIT_RULES = {
     addQuote: { limit: 30, windowMs: 15 * 60 * 1000 },
     // Likes de citations (aller-retour compris).
     quoteLike: { limit: 120, windowMs: 5 * 60 * 1000 },
+    createBookList: { limit: 20, windowMs: 15 * 60 * 1000 },
+    setBookInLists: { limit: 120, windowMs: 5 * 60 * 1000 },
 } as const satisfies Record<string, RateLimitRule>;
 
 export type RateLimitAction = keyof typeof RATE_LIMIT_RULES;
