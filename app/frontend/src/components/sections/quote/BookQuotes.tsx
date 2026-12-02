@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { FaQuoteLeft } from "react-icons/fa6";
 import { LuPlus } from "react-icons/lu";
@@ -29,6 +29,17 @@ export default function BookQuotes({ book }: BookQuotesProps) {
         sort,
     );
 
+    // Lien « #citations » (fil, profil) : la section n'existe qu'après le
+    // chargement de la fiche, le navigateur ne peut pas y défiler seul.
+    const sectionRef = useRef<HTMLElement>(null);
+    const scrolledFor = useRef<string | null>(null);
+    useEffect(() => {
+        if (location.hash !== "#citations" || loading) return;
+        if (scrolledFor.current === location.key) return;
+        scrolledFor.current = location.key;
+        sectionRef.current?.scrollIntoView({ block: "start" });
+    }, [location.hash, location.key, loading]);
+
     const openCreate = () => {
         setEditing(undefined);
         setFormOpen(true);
@@ -39,7 +50,7 @@ export default function BookQuotes({ book }: BookQuotesProps) {
     };
 
     return (
-        <section id="citations" className="scroll-mt-20">
+        <section id="citations" ref={sectionRef} className="scroll-mt-20">
             <SectionLead
                 kicker="Les passages relevés"
                 title={total > 0 ? `Citations (${total})` : "Citations"}
