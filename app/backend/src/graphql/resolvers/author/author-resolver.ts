@@ -18,7 +18,7 @@ import {
     Resolver,
     Root,
 } from "type-graphql";
-import { andWhereTokensMatch, searchTokens } from "../../../utils/search-terms";
+import { andWhereSearchMatches } from "../../../utils/search-terms";
 import { AppError } from "../../../middlewares/error-handler";
 import { Context, Roles, UserActionType } from "../../../types/types";
 import { grantXpService } from "../../../services/grind/grant-xp-service";
@@ -166,10 +166,11 @@ export class AuthorsResolver {
 
         // Chaque mot doit apparaître dans le prénom ou le nom
         // (« Victor Hugo » trouve l'auteur).
-        andWhereTokensMatch(filteredQuery, search ? searchTokens(search) : [], [
-            "author.firstname",
-            "author.lastname",
-        ]);
+        if (search?.trim()) {
+            andWhereSearchMatches(filteredQuery, search, {
+                text: ["author.firstname", "author.lastname"],
+            });
+        }
 
         // Get the total number of authors matching the filters (for pagination)
         const totalCount = await filteredQuery.getCount();

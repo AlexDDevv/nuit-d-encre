@@ -19,7 +19,7 @@ import {
     Resolver,
     Root,
 } from "type-graphql";
-import { andWhereTokensMatch, searchTokens } from "../../../utils/search-terms";
+import { andWhereSearchMatches } from "../../../utils/search-terms";
 import { AppError } from "../../../middlewares/error-handler";
 import { Context, Roles, UserActionType } from "../../../types/types";
 import { Book } from "../../../database/entities/book/book";
@@ -105,16 +105,20 @@ export class BooksResolver {
             baseQuery.clone(),
         ]);
 
-        // Chaque mot doit apparaître dans le titre, l'ISBN, l'auteur ou
-        // l'éditeur (« Victor Hugo », « hugo misérables »).
-        const tokens = search ? searchTokens(search) : [];
-        andWhereTokensMatch(filteredQuery, tokens, [
-            "book.title",
-            "book.isbn13",
-            "author.firstname",
-            "author.lastname",
-            "book.publisher",
-        ]);
+        // Chaque mot doit apparaître dans le titre, l'auteur ou l'éditeur
+        // (« Victor Hugo », « hugo misérables »), ou ISBN complet.
+        const isSearching = Boolean(search?.trim());
+        if (isSearching) {
+            andWhereSearchMatches(filteredQuery, search!, {
+                text: [
+                    "book.title",
+                    "author.firstname",
+                    "author.lastname",
+                    "book.publisher",
+                ],
+                isbn: "book.isbn13",
+            });
+        }
 
         // Filter by category
         if (categoryIds && categoryIds.length > 0) {
@@ -146,7 +150,7 @@ export class BooksResolver {
         // Ordre total, sinon PostgreSQL peut répéter ou sauter un livre d'une
         // page à l'autre : par titre pendant une recherche, sinon par ordre
         // d'ajout.
-        if (tokens.length) filteredQuery.orderBy("book.title", "ASC");
+        if (isSearching) filteredQuery.orderBy("book.title", "ASC");
         else filteredQuery.orderBy("book.createdAt", "ASC");
         filteredQuery
             .addOrderBy("book.id", "ASC")

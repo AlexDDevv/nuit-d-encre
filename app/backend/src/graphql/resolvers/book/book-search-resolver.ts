@@ -38,9 +38,8 @@ import {
     ExternalBookSearch,
 } from "../../../services/books/external-book-search";
 import {
-    andWhereTokensMatch,
+    andWhereSearchMatches,
     likePattern,
-    searchTokens,
 } from "../../../utils/search-terms";
 import { requireUser } from "../../../utils/current-user";
 
@@ -113,14 +112,20 @@ function matchingBooksQuery(trimmed: string) {
             prefix: likePattern(trimmed, "prefix"),
             contains: likePattern(trimmed, "contains"),
         });
-    andWhereTokensMatch(qb, searchTokens(trimmed), [
-        "book.title",
-        "author.firstname",
-        "author.lastname",
-        "book.isbn13",
-    ]);
+    andWhereSearchMatches(qb, trimmed, {
+        text: ["book.title", "author.firstname", "author.lastname"],
+        isbn: "book.isbn13",
+    });
+    // À rang égal, les correspondances les plus proches de la requête
+    // entière d'abord (utile pour les résultats trouvés à une faute près).
     return qb
+        .addSelect(
+            `word_similarity(immutable_unaccent(lower(:whole)), immutable_unaccent(lower(book.title || ' ' || author.firstname || ' ' || author.lastname)))`,
+            "search_similarity",
+        )
+        .setParameter("whole", trimmed)
         .orderBy("search_rank", "ASC")
+        .addOrderBy("search_similarity", "DESC")
         .addOrderBy("book.title", "ASC")
         .addOrderBy("book.id", "ASC");
 }
