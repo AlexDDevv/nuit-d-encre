@@ -14,4 +14,6 @@ export const xpKeys = {
     readingDay: (day: string) => `reading-day:${day}`,
     readingStreak: (day: string) => `reading-streak:${day}`,
     readingGoal: (year: number) => `reading-goal:${year}`,
+    /** Une seule récompense par lecteur, quelle que soit la liste. */
+    firstPublicList: () => "first-public-list",
 };

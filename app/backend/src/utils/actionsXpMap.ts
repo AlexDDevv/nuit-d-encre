@@ -20,4 +20,6 @@ export const ActionXPMap: Record<UserActionType, number> = {
     [UserActionType.QUOTE_ADDED]: 20,
     [UserActionType.QUOTE_LIKE_RECEIVED]: 5,
     [UserActionType.QUOTE_SHARED]: 0,
+    [UserActionType.BOOK_LIST_PUBLISHED]: 20,
+    [UserActionType.BOOK_LIST_SHARED]: 0,
 };

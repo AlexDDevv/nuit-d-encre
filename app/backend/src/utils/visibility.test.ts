@@ -1,6 +1,8 @@
 import { makeUser } from "../test/factories";
 import { Roles } from "../types/types";
 import {
+    bookListVisibility,
+    canViewBookList,
     canViewLibrary,
     canViewQuote,
     canViewSessionNote,
@@ -143,5 +145,45 @@ describe("visibilité des citations", () => {
         const condition = quoteVisibility(other, "quote");
         expect(condition?.sql).toContain("quote.isPrivate = false OR");
         expect(condition?.params).toEqual({ quoteViewerId: "other" });
+    });
+});
+
+// Risque : une liste « pour moi seul » est lue par un tiers.
+describe("visibilité des listes", () => {
+    const owner = makeUser("owner");
+    const other = makeUser("other");
+    const admin = makeUser("admin", Roles.Admin);
+    const list = (isPrivate: boolean) => ({ isPrivate, user: owner });
+
+    it("cache une liste privée au visiteur et aux autres lecteurs", () => {
+        expect(canViewBookList(null, list(true))).toBe(false);
+        expect(canViewBookList(other, list(true))).toBe(false);
+    });
+
+    it("montre une liste privée à son propriétaire et à l'admin", () => {
+        expect(canViewBookList(owner, list(true))).toBe(true);
+        expect(canViewBookList(admin, list(true))).toBe(true);
+    });
+
+    it("montre une liste publique au visiteur", () => {
+        expect(canViewBookList(null, list(false))).toBe(true);
+    });
+
+    it("ne filtre rien pour l'admin", () => {
+        expect(bookListVisibility(admin, "list")).toBeNull();
+    });
+
+    it("limite le visiteur aux listes publiques", () => {
+        const condition = bookListVisibility(null, "list");
+        expect(condition?.sql).toBe("list.isPrivate = false");
+        expect(condition?.params).toEqual({});
+    });
+
+    it("ajoute ses propres listes privées au lecteur connecté", () => {
+        const condition = bookListVisibility(other, "list");
+        expect(condition?.sql).toBe(
+            "(list.isPrivate = false OR list.userId = :bookListViewerId)",
+        );
+        expect(condition?.params).toEqual({ bookListViewerId: "other" });
     });
 });

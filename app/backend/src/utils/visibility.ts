@@ -25,6 +25,7 @@ export const SILENT_ACTION_TYPES: readonly UserActionType[] = [
     UserActionType.READING_DAY,
     UserActionType.QUOTE_ADDED,
     UserActionType.QUOTE_LIKE_RECEIVED,
+    UserActionType.BOOK_LIST_PUBLISHED,
 ];
 
 /** Le visiteur peut-il voir la bibliothèque (et son activité) du propriétaire ? */
@@ -113,5 +114,35 @@ export function quoteVisibility(
     return {
         sql: `(${alias}.isPrivate = false OR ${alias}.userId = :quoteViewerId)`,
         params: { quoteViewerId: viewer.id },
+    };
+}
+
+/**
+ * Une liste « pour moi seul » n'est lisible que par son propriétaire et
+ * l'admin ; une liste publique l'est par tous, visiteurs compris.
+ */
+export function canViewBookList(
+    viewer: User | null | undefined,
+    list: { isPrivate: boolean; user: Pick<User, "id"> },
+): boolean {
+    if (!list.isPrivate) return true;
+    if (!viewer) return false;
+    return viewer.role === Roles.Admin || viewer.id === list.user.id;
+}
+
+/**
+ * Condition SQL équivalente à `canViewBookList` pour une liste de listes
+ * (`alias` = alias de l'entité BookList), à poser en `andWhere`. `null` :
+ * aucun filtre (admin).
+ */
+export function bookListVisibility(
+    viewer: User | null | undefined,
+    alias: string,
+): { sql: string; params: Record<string, unknown> } | null {
+    if (viewer?.role === Roles.Admin) return null;
+    if (!viewer) return { sql: `${alias}.isPrivate = false`, params: {} };
+    return {
+        sql: `(${alias}.isPrivate = false OR ${alias}.userId = :bookListViewerId)`,
+        params: { bookListViewerId: viewer.id },
     };
 }
