@@ -33,6 +33,7 @@ import {
     hasGraphQLErrorCode,
     isNotFoundError,
 } from "@/lib/graphqlErrors";
+import { scrollToAnchor } from "@/lib/scroll";
 
 export default function AuthorDetails() {
     const navigate = useNavigate();
@@ -259,6 +260,7 @@ export default function AuthorDetails() {
                                 {isExcerpt && (
                                     <a
                                         href="#biography"
+                                        onClick={scrollToAnchor}
                                         className="text-primary hover:text-foreground focus-visible:ring-ring font-body rounded-sm text-sm font-bold not-italic underline decoration-dotted underline-offset-2 transition-colors focus-visible:outline-none focus-visible:ring-2"
                                     >
                                         Lire la suite

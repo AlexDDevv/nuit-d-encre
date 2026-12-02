@@ -28,6 +28,7 @@ import { formatLabelMap } from "@/lib/filterMaps";
 import { parseGraphQLError } from "@/utils/graphql-error";
 import { UserBookStatus } from "@/types/types";
 import { isNotFoundError } from "@/lib/graphqlErrors";
+import { scrollToAnchor } from "@/lib/scroll";
 
 export default function BookDetails() {
     const {
@@ -217,6 +218,7 @@ export default function BookDetails() {
                             {isExcerpt && (
                                 <a
                                     href="#summary"
+                                    onClick={scrollToAnchor}
                                     className="text-primary hover:text-foreground focus-visible:ring-ring font-body rounded-sm text-sm font-bold not-italic underline decoration-dotted underline-offset-2 transition-colors focus-visible:outline-none focus-visible:ring-2"
                                 >
                                     Lire la suite
