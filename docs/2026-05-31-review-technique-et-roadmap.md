@@ -49,7 +49,7 @@ Le MVP est complet et déployable. Le projet avait été considéré comme termi
 | Bibliothèque perso | 6/10 | 5 statuts (dont « abandonné »), une seule lecture par livre, pas de progression, pas de listes |
 | Gamification | 9/10 | XP/niveaux/titres + barre XP + classement mensuel + défi annuel ; pas de succès |
 | Social | 6/10 | Follow, fil, commentaires ; pas de notifications ni de modération |
-| Découverte | 4/10 | Pas de recommandations personnalisées, pas de citations ni de listes |
+| Découverte | 5/10 | Citations avec likes ; pas de recommandations personnalisées ni de listes |
 | Admin | 8/10 | Complet |
 | Notifications | 0/10 | Absent |
 
@@ -152,8 +152,10 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
       alimente le fil d'activité et permet de l'XP de régularité. Visibilité : action de
       bibliothèque, soumise à `isLibraryPublic` (`canViewLibrary`, `onlyVisibleActions`).
       *Back livré le 2026-11-30, interface le 2026-12-01 ; en prod (✅ 2026-12-01).*
-- [ ] **Citations** : entité `Quote` (livre, texte, page, auteur de la saisie), likes,
-      onglet sur la fiche livre et sur le profil.
+- [x] **Citations** : entité `Quote` (livre, texte, page, auteur de la saisie), likes,
+      section sur la fiche livre et sur le profil, saisie depuis le carnet. Publiques par
+      défaut, « pour moi seul » possible, spoiler sur la citation entière.
+      *Livré sur `test` le 2026-12-02 (✅).*
 - [ ] **Listes perso** publiques ou privées (« Mes polars nordiques »), partageables.
 
 ### Palier 3 — Rétention et social
@@ -177,7 +179,7 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 
 0. ~~Terminer l'audit de sécurité~~ : fait le 2026-11-25.
    ~~Palier 0 bis (sécurité de l'inscription)~~ : fait et en prod le 2026-11-27.
-1. ~~**Progression de lecture**~~ (en prod le 2026-12-01) puis **citations** : ce sont les
+1. ~~**Progression de lecture**~~ (en prod le 2026-12-01) puis ~~**citations**~~ (2026-12-02) : ce sont les
    raisons de revenir sur l'application au quotidien, et le fil, les notifications et le
    bilan s'appuient dessus.
 2. Le **défi annuel** si l'objectif est un effet visible rapide (meilleur rapport
@@ -216,5 +218,14 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
   sur `main`, et `test` part sur une préprod (`staging.nuitdencre.fr`, mot de passe HTTP,
   `noindex`, seed de démo). Scripts `deploy:staging` / `deploy:prod`, procédure dans
   `docs/staging-setup.md`.
+
+- **2026-12-02** : chantier recherche (hors roadmap) : ISBN complet seulement, tolérance
+  aux fautes de frappe (pg_trgm), édition francophone et priorité au français pour Open
+  Library, clé Google Books sans facturation avec budget quotidien. En prod.
+- **2026-12-02** : citations. Deux usages (recueil personnel et vitrine du livre), le
+  carnet comme porte d'entrée. Publiques par défaut indépendamment de la bibliothèque,
+  « pour moi seul » possible ; likes anonymes ; 20 XP par livre et 5 XP par like reçu ;
+  citations publiques anonymisées à l'effacement du compte. Section dans la pile de la
+  fiche plutôt que des onglets. Prochaine étape du palier 2 : les listes perso.
 
 Specs et plans détaillés : `docs/superpowers/specs/` et `docs/superpowers/plans/`.
