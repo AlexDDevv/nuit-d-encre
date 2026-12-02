@@ -11,9 +11,11 @@ import {
 import {
     describeFeedEntry,
     formatRelativeDate,
+    quoteOf,
     streakDaysOf,
 } from "@/lib/profileActivity";
 import { cn } from "@/lib/utils";
+import { HiddenPassage } from "@/components/sections/shared/spoiler/SpoilerText";
 import { FeedRowProps } from "@/types/types";
 
 /**
@@ -26,6 +28,7 @@ export default function FeedRow({ entry, discovery }: FeedRowProps) {
     const Icon = tag?.icon ?? CATEGORY_ICON[kind];
     const tagLabel = tag?.label ?? CATEGORY_LABEL[kind];
     const streakDays = streakDaysOf(entry);
+    const quote = quoteOf(entry);
     const created = new Date(entry.createdAt);
 
     return (
@@ -64,6 +67,15 @@ export default function FeedRow({ entry, discovery }: FeedRowProps) {
                             {label}
                         </p>
                         {streakDays && <FeedStreak days={streakDays} />}
+                        {quote && (
+                            <blockquote className="text-foreground/85 font-quote border-primary/40 mt-2 line-clamp-4 whitespace-pre-wrap border-l-2 pl-3 text-base italic">
+                                {quote.hasSpoiler ? (
+                                    <HiddenPassage value={quote.text} />
+                                ) : (
+                                    quote.text
+                                )}
+                            </blockquote>
+                        )}
                         <FeedTargetLink entry={entry} />
                         <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                             <span

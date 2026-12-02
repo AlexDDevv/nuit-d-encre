@@ -57,6 +57,16 @@ export function feedTarget(entry: FeedEntry): FeedTarget | null {
             href: `/profil/${entry.actor.id}/carnet/${m.userBookId}`,
         };
     }
+    // targetId est la citation : le livre se lit dans les métadonnées.
+    if (entry.type === "QUOTE_SHARED") {
+        return m.bookId && m.title
+            ? {
+                  kind: "book",
+                  label: m.title,
+                  href: `/books/${m.bookId}-${slugify(m.title)}#citations`,
+              }
+            : null;
+    }
     if (entry.type === "READING_NOTE_SHARED" && m.bookId && m.title) {
         return {
             kind: "book",

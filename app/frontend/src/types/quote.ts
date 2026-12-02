@@ -15,7 +15,7 @@ export interface Quote {
     updatedAt: string;
     /** Null quand le compte de l'auteur a été effacé. */
     author: Pick<User, "id" | "userName" | "avatar"> | null;
-    book: { id: string; title: string };
+    book: { id: string; title: string; pageCount: number };
     /** XP accordée par l'ajout (réponse de `addQuote` seulement). */
     xpGained?: number | null;
 }

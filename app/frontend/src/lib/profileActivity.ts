@@ -21,6 +21,8 @@ type ActionMeta = {
     lastname?: string;
     days?: number;
     page?: number;
+    text?: string;
+    hasSpoiler?: boolean;
 };
 
 const parseMeta = (metadata: string | null): ActionMeta => {
@@ -114,9 +116,25 @@ export function describeAction(action: UserAction): {
                 kind: "review",
             };
         }
+        case "QUOTE_SHARED": {
+            const page = m.page ? ` (page ${m.page})` : "";
+            return {
+                label: `A relevé une citation de ${bookTitle(m)}${page}`,
+                kind: "review",
+            };
+        }
         default:
             return { label: "A gagné de l'expérience", kind: "added" };
     }
+}
+
+/** Texte d'une action `QUOTE_SHARED` (public), null sinon. */
+export function quoteOf(
+    entry: Pick<FeedEntry, "type" | "metadata">,
+): { text: string; hasSpoiler: boolean } | null {
+    if (entry.type !== "QUOTE_SHARED") return null;
+    const m = parseMeta(entry.metadata);
+    return m.text ? { text: m.text, hasSpoiler: !!m.hasSpoiler } : null;
 }
 
 /** Jours de la série d'une action `READING_STREAK`, null sinon. */

@@ -6,6 +6,7 @@ import {
     LuFeather,
     LuFlame,
     LuNotebookPen,
+    LuQuote,
     LuThumbsUp,
     LuUserPlus,
 } from "react-icons/lu";
@@ -51,5 +52,6 @@ export const FEED_TYPE_TAG: Partial<
     Record<UserActionType, { label: string; icon: IconType; reward?: boolean }>
 > = {
     READING_NOTE_SHARED: { label: "Note partagée", icon: LuNotebookPen },
+    QUOTE_SHARED: { label: "Citation", icon: LuQuote },
     READING_STREAK: { label: "Série de lecture", icon: LuFlame, reward: true },
 };

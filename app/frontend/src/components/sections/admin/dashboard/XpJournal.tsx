@@ -5,6 +5,7 @@ import {
     LuCircleCheck,
     LuFlame,
     LuNotebookPen,
+    LuQuote,
     LuFeather,
     LuSquarePen,
     LuStar,
@@ -34,6 +35,9 @@ const XP_ICON: Record<UserActionType, IconType> = {
     READING_DAY: LuBookOpen,
     READING_STREAK: LuFlame,
     READING_NOTE_SHARED: LuNotebookPen,
+    QUOTE_ADDED: LuQuote,
+    QUOTE_LIKE_RECEIVED: LuQuote,
+    QUOTE_SHARED: LuQuote,
 };
 
 const XP_VERB: Record<UserActionType, string> = {
@@ -52,6 +56,9 @@ const XP_VERB: Record<UserActionType, string> = {
     READING_DAY: "a avancé dans sa lecture",
     READING_STREAK: "a tenu une série de lecture",
     READING_NOTE_SHARED: "a partagé une note sur",
+    QUOTE_ADDED: "a relevé une citation de",
+    QUOTE_LIKE_RECEIVED: "a reçu un j'aime pour une citation",
+    QUOTE_SHARED: "a partagé une citation de",
 };
 
 export default function XpJournal({

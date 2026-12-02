@@ -10,6 +10,7 @@ import ProfileProgression from "@/components/sections/profile/ProfileProgression
 import ProfileStats from "@/components/sections/profile/ProfileStats";
 import ReadingGoalCard from "@/components/sections/profile/readingGoal/ReadingGoalCard";
 import FavoriteBooks from "@/components/sections/profile/FavoriteBooks";
+import ProfileQuotes from "@/components/sections/profile/ProfileQuotes";
 import ProfileActivity from "@/components/sections/profile/ProfileActivity";
 import EditProfileModal from "@/components/sections/profile/EditProfileModal";
 import { Ornament } from "@/components/sections/profile/ProfileUI";
@@ -103,6 +104,8 @@ export default function UserProfile() {
                     />
                     <ProfileActivity actions={actions} />
                 </div>
+
+                <ProfileQuotes userId={profileUser.id} isOwnProfile={isOwner} />
             </div>
 
             <footer className="mt-12 flex flex-col items-center gap-3 pb-6 text-center">

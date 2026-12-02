@@ -19,6 +19,7 @@ const QUOTE_FIELDS = `
     book {
         id
         title
+        pageCount
     }
 `;
 

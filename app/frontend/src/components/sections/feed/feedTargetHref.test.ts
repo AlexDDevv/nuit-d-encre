@@ -158,4 +158,31 @@ describe("feedTarget", () => {
             ).toBeNull();
         });
     });
+
+    // Risque : lien du fil vers une fiche inexistante.
+    describe("citations", () => {
+        it("mène à la section citations de la fiche du livre", () => {
+            expect(
+                feedTarget(
+                    entry(
+                        "QUOTE_SHARED",
+                        `{"bookId":"${ID}","title":"Le Petit Prince","text":"…"}`,
+                        "quote-1",
+                    ),
+                ),
+            ).toEqual({
+                kind: "book",
+                label: "Le Petit Prince",
+                href: `/books/${ID}-le-petit-prince#citations`,
+            });
+        });
+
+        it("ne produit pas de lien sans l'id du livre", () => {
+            expect(
+                feedTarget(
+                    entry("QUOTE_SHARED", '{"title":"Le Petit Prince"}'),
+                ),
+            ).toBeNull();
+        });
+    });
 });

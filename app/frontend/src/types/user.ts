@@ -47,7 +47,10 @@ export type UserActionType =
     | "READING_GOAL_REACHED"
     | "READING_DAY"
     | "READING_STREAK"
-    | "READING_NOTE_SHARED";
+    | "READING_NOTE_SHARED"
+    | "QUOTE_ADDED"
+    | "QUOTE_LIKE_RECEIVED"
+    | "QUOTE_SHARED";
 
 export interface UserAction {
     type: UserActionType;
