@@ -28,6 +28,11 @@ import {
 } from "./reading-session-loaders";
 import { batchQuoteLikeCount, makeQuoteLikedByMeBatch } from "./quote-loaders";
 import {
+    batchBookListContains,
+    batchBookListItemCount,
+    batchBookListPreviewCovers,
+} from "./book-list-loaders";
+import {
     batchFollowerCount,
     batchFollowingCount,
     makeIsFollowedByMeBatch,
@@ -52,6 +57,9 @@ export type Loaders = {
     noteCount: DataLoader<string, number | null>;
     quoteLikeCount: DataLoader<string, number>;
     quoteLikedByMe: DataLoader<string, boolean>;
+    bookListItemCount: DataLoader<string, number>;
+    bookListPreviewCovers: DataLoader<string, string[]>;
+    bookListContains: DataLoader<string, boolean>;
 };
 
 /**
@@ -87,5 +95,10 @@ export function createLoaders(getUser: () => Promise<User | null>): Loaders {
         noteCount: new DataLoader(makeNoteCountBatch(getUser)),
         quoteLikeCount: new DataLoader((ids) => batchQuoteLikeCount(ids)),
         quoteLikedByMe: new DataLoader(makeQuoteLikedByMeBatch(getUser)),
+        bookListItemCount: new DataLoader((ids) => batchBookListItemCount(ids)),
+        bookListPreviewCovers: new DataLoader((ids) =>
+            batchBookListPreviewCovers(ids),
+        ),
+        bookListContains: new DataLoader((keys) => batchBookListContains(keys)),
     };
 }

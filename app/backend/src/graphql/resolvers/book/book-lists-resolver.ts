@@ -3,12 +3,21 @@ import {
     Authorized,
     Ctx,
     Field,
+    FieldResolver,
     ID,
     Int,
     Mutation,
     ObjectType,
+    Query,
     Resolver,
+    Root,
 } from "type-graphql";
+import { User } from "../../../database/entities/user/user";
+import {
+    BookListItemsResult,
+    BookListsResult,
+} from "../../../database/filteredResults/books/book-lists-result";
+import { clampPagination } from "../../../utils/pagination";
 import { EntityManager } from "typeorm";
 import { dataSource } from "../../../database/config/datasource";
 import { Book } from "../../../database/entities/book/book";
@@ -22,8 +31,8 @@ import {
 } from "../../../services/bookLists/book-list-publication";
 import { Context } from "../../../types/types";
 import { isOwnerOrAdmin } from "../../../utils/authorizations";
-import { requireUser } from "../../../utils/current-user";
-import { canViewBookList } from "../../../utils/visibility";
+import { getCurrentUser, requireUser } from "../../../utils/current-user";
+import { bookListVisibility, canViewBookList } from "../../../utils/visibility";
 import { reorderedPositions } from "../../../utils/list-positions";
 import { UpdateBookListItemInput } from "../../inputs/update/book/update-book-list-item-input";
 import { CreateBookListInput } from "../../inputs/create/book/create-book-list-input";
@@ -31,6 +40,9 @@ import { UpdateBookListInput } from "../../inputs/update/book/update-book-list-i
 
 export const MAX_LISTS_PER_USER = 50;
 export const MAX_ITEMS_PER_LIST = 200;
+/** Listes montrées sur la fiche d'un livre, et taille minimale de chacune. */
+const BOOK_PAGE_LISTS = 6;
+const BOOK_PAGE_MIN_ITEMS = 2;
 
 /** Nom sans espaces de bord ; vide → 400 (class-validator ne voit pas les espaces). */
 function cleanName(value: string): string {
@@ -79,6 +91,30 @@ async function touchList(manager: EntityManager, listId: string) {
     await manager.update(BookList, { id: listId }, { updatedAt: new Date() });
 }
 
+/** Liste lisible par le visiteur ; privée d'un autre ou absente → 404. */
+async function findVisibleList(
+    id: string,
+    viewer: User | null,
+): Promise<BookList> {
+    const list = await BookList.findOne({
+        where: { id },
+        relations: { user: true },
+    });
+    if (!list || !canViewBookList(viewer, list)) throw notFound();
+    return list;
+}
+
+async function ownerOf(list: BookList): Promise<User> {
+    if (list.user) return list.user;
+    const loaded = await BookList.findOne({
+        where: { id: list.id },
+        relations: { user: true },
+    });
+    if (!loaded) throw notFound();
+    list.user = loaded.user;
+    return list.user;
+}
+
 /** Mes listes, dernières modifiées d'abord (au plus 50, plafond par lecteur). */
 function findMyLists(userId: string): Promise<BookList[]> {
     return BookList.find({
@@ -91,6 +127,137 @@ function findMyLists(userId: string): Promise<BookList[]> {
 
 @Resolver(() => BookList)
 export class BookListsResolver {
+    @Query(() => BookList)
+    async bookList(
+        @Arg("id", () => ID) id: string,
+        @Ctx() context: Context,
+    ): Promise<BookList> {
+        return findVisibleList(id, await getCurrentUser(context));
+    }
+
+    @Query(() => BookListItemsResult)
+    async bookListItems(
+        @Arg("listId", () => ID) listId: string,
+        @Arg("page", () => Int, { defaultValue: 1 }) page: number,
+        @Arg("limit", () => Int, { defaultValue: 24 }) limit: number,
+        @Ctx() context: Context,
+    ): Promise<BookListItemsResult> {
+        await findVisibleList(listId, await getCurrentUser(context));
+        ({ page, limit } = clampPagination(page, limit));
+        const [items, total] = await BookListItem.createQueryBuilder("item")
+            .leftJoinAndSelect("item.book", "book")
+            .leftJoinAndSelect("book.author", "author")
+            .leftJoinAndSelect("book.category", "category")
+            .where("item.listId = :listId", { listId })
+            .orderBy("item.position", "ASC")
+            .addOrderBy("item.id", "ASC")
+            .offset((page - 1) * limit)
+            .limit(limit)
+            .getManyAndCount();
+        return { items, total };
+    }
+
+    /** Mes listes (au plus 50), pour la bibliothèque et le dialogue d'ajout. */
+    @Authorized()
+    @Query(() => [BookList])
+    async myBookLists(@Ctx() context: Context): Promise<BookList[]> {
+        const user = await requireUser(context);
+        return findMyLists(user.id);
+    }
+
+    @Query(() => BookListsResult)
+    async userBookLists(
+        @Arg("userId", () => ID) userId: string,
+        @Arg("page", () => Int, { defaultValue: 1 }) page: number,
+        @Arg("limit", () => Int, { defaultValue: 12 }) limit: number,
+        @Ctx() context: Context,
+    ): Promise<BookListsResult> {
+        const viewer = await getCurrentUser(context);
+        ({ page, limit } = clampPagination(page, limit));
+        const qb = BookList.createQueryBuilder("list").leftJoinAndSelect(
+            "list.user",
+            "user",
+        );
+        const visibility = bookListVisibility(viewer, "list");
+        if (visibility) qb.andWhere(visibility.sql, visibility.params);
+        const [items, total] = await qb
+            .andWhere("list.userId = :userId", { userId })
+            .orderBy("list.updatedAt", "DESC")
+            .addOrderBy("list.id", "ASC")
+            .offset((page - 1) * limit)
+            .limit(limit)
+            .getManyAndCount();
+        return { items, total };
+    }
+
+    /**
+     * Vitrine de la fiche livre : listes publiques (même pour l'admin) qui
+     * contiennent le livre et comptent au moins deux livres.
+     */
+    @Query(() => [BookList])
+    async bookListsForBook(
+        @Arg("bookId", () => ID) bookId: string,
+        @Arg("limit", () => Int, { defaultValue: BOOK_PAGE_LISTS })
+        limit: number,
+    ): Promise<BookList[]> {
+        return BookList.createQueryBuilder("list")
+            .leftJoinAndSelect("list.user", "user")
+            .andWhere("list.isPrivate = false")
+            .andWhere(
+                `EXISTS (SELECT 1 FROM "book_list_item" "bi" WHERE "bi"."listId" = "list"."id" AND "bi"."bookId" = :bookId)`,
+                { bookId },
+            )
+            .andWhere(
+                `(SELECT COUNT(*) FROM "book_list_item" "bc" WHERE "bc"."listId" = "list"."id") >= :minItems`,
+                { minItems: BOOK_PAGE_MIN_ITEMS },
+            )
+            .orderBy("list.updatedAt", "DESC")
+            .addOrderBy("list.id", "ASC")
+            .limit(Math.min(Math.max(limit, 1), BOOK_PAGE_LISTS))
+            .getMany();
+    }
+
+    @FieldResolver(() => Int)
+    itemCount(
+        @Root() list: BookList,
+        @Ctx() context: Context,
+    ): Promise<number> {
+        return context.loaders.bookListItemCount.load(list.id);
+    }
+
+    @FieldResolver(() => [String])
+    previewCovers(
+        @Root() list: BookList,
+        @Ctx() context: Context,
+    ): Promise<string[]> {
+        return context.loaders.bookListPreviewCovers.load(list.id);
+    }
+
+    /** Profil public du propriétaire (mêmes champs protégés que partout). */
+    @FieldResolver(() => User)
+    owner(@Root() list: BookList): Promise<User> {
+        return ownerOf(list);
+    }
+
+    @FieldResolver(() => Boolean)
+    async isMine(
+        @Root() list: BookList,
+        @Ctx() context: Context,
+    ): Promise<boolean> {
+        const viewer = await getCurrentUser(context);
+        return !!viewer && viewer.id === (await ownerOf(list)).id;
+    }
+
+    /** Pour le dialogue d'ajout : la liste contient-elle ce livre ? */
+    @FieldResolver(() => Boolean)
+    containsBook(
+        @Root() list: BookList,
+        @Arg("bookId", () => ID) bookId: string,
+        @Ctx() context: Context,
+    ): Promise<boolean> {
+        return context.loaders.bookListContains.load(`${list.id}|${bookId}`);
+    }
+
     @Authorized()
     @Mutation(() => BookList)
     async createBookList(
@@ -330,4 +497,24 @@ async function findMyItem(
         throw new AppError("Book list item not found", 404, "NotFoundError");
     }
     return item;
+}
+
+@Resolver(() => BookListItem)
+export class BookListItemResolver {
+    @FieldResolver(() => Book)
+    async book(@Root() item: BookListItem): Promise<Book> {
+        if (item.book) return item.book;
+        const loaded = await BookListItem.findOne({
+            where: { id: item.id },
+            relations: { book: true },
+        });
+        if (!loaded) {
+            throw new AppError(
+                "Book list item not found",
+                404,
+                "NotFoundError",
+            );
+        }
+        return loaded.book;
+    }
 }

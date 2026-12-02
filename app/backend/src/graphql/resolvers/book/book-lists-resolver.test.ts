@@ -388,3 +388,77 @@ describe("BookListsResolver, livres d'une liste", () => {
         });
     });
 });
+
+/** Faux query builder : `where` remplace les conditions, comme TypeORM. */
+function fakeQueryBuilder() {
+    const conditions: { sql: string; params?: unknown }[] = [];
+    const qb: Record<string, unknown> = {};
+    const chain = () => qb;
+    for (const method of [
+        "leftJoinAndSelect",
+        "orderBy",
+        "addOrderBy",
+        "offset",
+        "limit",
+        "take",
+    ]) {
+        qb[method] = jest.fn(chain);
+    }
+    qb.where = jest.fn((sql: string, params?: unknown) => {
+        conditions.length = 0;
+        conditions.push({ sql, params });
+        return qb;
+    });
+    qb.andWhere = jest.fn((sql: string, params?: unknown) => {
+        conditions.push({ sql, params });
+        return qb;
+    });
+    qb.getManyAndCount = jest.fn(async () => [[], 0]);
+    qb.getMany = jest.fn(async () => []);
+    return { qb, conditions };
+}
+
+// Risque : une liste privée, ou ses livres, sont lus par un tiers.
+describe("BookListsResolver, lectures", () => {
+    const resolver = new BookListsResolver();
+
+    beforeEach(() => {
+        jest.restoreAllMocks();
+    });
+
+    it("renvoie NOT_FOUND pour la liste privée d'un autre", async () => {
+        jest.spyOn(BookList, "findOne").mockResolvedValue(makeList());
+        await expect(
+            resolver.bookList("list-1", makeContext(stranger)),
+        ).rejects.toMatchObject({ statusCode: 404 });
+    });
+
+    it("renvoie NOT_FOUND pour les livres d'une liste privée vue par un visiteur", async () => {
+        jest.spyOn(BookList, "findOne").mockResolvedValue(makeList());
+        await expect(
+            resolver.bookListItems("list-1", 1, 24, makeContext(null)),
+        ).rejects.toMatchObject({ statusCode: 404 });
+    });
+
+    it("limite le visiteur aux listes publiques d'un lecteur", async () => {
+        const { qb, conditions } = fakeQueryBuilder();
+        jest.spyOn(BookList, "createQueryBuilder").mockReturnValue(qb as never);
+
+        await resolver.userBookLists("owner", 1, 12, makeContext(null));
+
+        expect(conditions.map((c) => c.sql)).toContain(
+            "list.isPrivate = false",
+        );
+    });
+
+    it("ne montre sur la fiche que des listes publiques, sans dépendre du visiteur", async () => {
+        const { qb, conditions } = fakeQueryBuilder();
+        jest.spyOn(BookList, "createQueryBuilder").mockReturnValue(qb as never);
+
+        await resolver.bookListsForBook("book-1", 6);
+
+        expect(conditions.map((c) => c.sql)).toContain(
+            "list.isPrivate = false",
+        );
+    });
+});
