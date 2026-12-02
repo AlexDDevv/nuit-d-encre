@@ -1,3 +1,4 @@
+import { In } from "typeorm";
 import { Book } from "../../database/entities/book/book";
 import { Quote } from "../../database/entities/book/quote";
 import { User } from "../../database/entities/user/user";
@@ -43,4 +44,20 @@ export async function syncQuoteSharedAction(
 /** Retire du fil l'action d'une citation supprimée. */
 export async function removeQuoteSharedAction(quoteId: string): Promise<void> {
     await UserActions.delete(sharedActionWhere(quoteId));
+}
+
+/**
+ * Retire du fil les actions des citations d'un livre, avant sa suppression
+ * (les citations partent en cascade, leurs actions resteraient orphelines).
+ */
+export async function removeBookQuoteActions(bookId: string): Promise<void> {
+    const quotes = await Quote.find({
+        where: { book: { id: bookId } },
+        select: { id: true },
+    });
+    if (quotes.length === 0) return;
+    await UserActions.delete({
+        type: UserActionType.QUOTE_SHARED,
+        targetId: In(quotes.map((quote) => quote.id)),
+    });
 }

@@ -10,12 +10,14 @@ import {
     stubPersistence,
 } from "../../../test/factories";
 import { Roles, UserActionType } from "../../../types/types";
+import { removeBookQuoteActions } from "../../../services/quotes/quote-feed-action";
 import { BooksResolver } from "./book-resolver";
 
 jest.mock("../../../database/config/datasource", () => ({
     dataSource: { transaction: jest.fn() },
 }));
 jest.mock("../../../services/grind/grant-xp-service");
+jest.mock("../../../services/quotes/quote-feed-action");
 
 const grantXp = grantXpService as jest.Mock;
 
@@ -147,6 +149,15 @@ describe("BooksResolver", () => {
                 type: UserActionType.READING_NOTE_SHARED,
                 targetId: In(["s-1"]),
             });
+        });
+
+        it("retire du fil les citations partagées du livre", async () => {
+            jest.spyOn(Book, "findOne").mockResolvedValue(makeBook());
+            jest.spyOn(ReadingSession, "find").mockResolvedValue([]);
+
+            await resolver.deleteBook("book-1", makeContext(owner));
+
+            expect(removeBookQuoteActions).toHaveBeenCalledWith("book-1");
         });
     });
 });

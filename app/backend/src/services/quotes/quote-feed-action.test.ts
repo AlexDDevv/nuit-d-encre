@@ -1,7 +1,10 @@
+import { In } from "typeorm";
+import { Quote } from "../../database/entities/book/quote";
 import { UserActions } from "../../database/entities/user/user-actions";
 import { makeUser } from "../../test/factories";
 import { UserActionType } from "../../types/types";
 import {
+    removeBookQuoteActions,
     removeQuoteSharedAction,
     syncQuoteSharedAction,
 } from "./quote-feed-action";
@@ -77,5 +80,29 @@ describe("syncQuoteSharedAction", () => {
     it("retire l'action d'une citation supprimée", async () => {
         await removeQuoteSharedAction("quote-1");
         expect(deleteSpy).toHaveBeenCalledWith(where);
+    });
+});
+
+// Risque : le fil garde les citations d'un livre supprimé (lien mort, texte
+// orphelin).
+describe("removeBookQuoteActions", () => {
+    it("retire du fil les actions des citations du livre", async () => {
+        jest.spyOn(Quote, "find").mockResolvedValue([
+            { id: "q-1" } as Quote,
+            { id: "q-2" } as Quote,
+        ]);
+        const del = jest
+            .spyOn(UserActions, "delete")
+            .mockResolvedValue({ raw: [], affected: 2 });
+
+        await removeBookQuoteActions("book-1");
+
+        expect(Quote.find).toHaveBeenCalledWith(
+            expect.objectContaining({ where: { book: { id: "book-1" } } }),
+        );
+        expect(del).toHaveBeenCalledWith({
+            type: UserActionType.QUOTE_SHARED,
+            targetId: In(["q-1", "q-2"]),
+        });
     });
 });

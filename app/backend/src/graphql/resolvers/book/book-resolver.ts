@@ -6,6 +6,7 @@
  * It handles book creation, retrieval, update, and deletion.
  */
 
+import { removeBookQuoteActions } from "../../../services/quotes/quote-feed-action";
 import {
     Arg,
     Authorized,
@@ -404,6 +405,8 @@ export class BooksResolver {
                 targetId: In(sessions.map((s) => s.id)),
             });
         }
+
+        await removeBookQuoteActions(id);
 
         await book.remove();
         book.id = id;
