@@ -157,18 +157,21 @@ export default function QuoteFormDialog({
                 errors={formState.errors}
                 required
                 rules={{
-                    validate: (value) =>
-                        String(value).trim() !== "" ||
-                        "Recopiez le passage à citer",
-                    maxLength: {
-                        value: QUOTE_MAX_LENGTH,
-                        message: `La citation ne peut pas dépasser ${QUOTE_MAX_LENGTH} caractères`,
+                    // Mesuré sans les espaces de début et de fin, retirés à
+                    // l'envoi (borne identique côté back).
+                    validate: (value) => {
+                        const length = String(value).trim().length;
+                        if (length === 0) return "Recopiez le passage à citer";
+                        return (
+                            length <= QUOTE_MAX_LENGTH ||
+                            `La citation ne peut pas dépasser ${QUOTE_MAX_LENGTH} caractères`
+                        );
                     },
                 }}
                 placeholder="Recopiez le passage tel qu'il est écrit…"
                 rows={5}
                 max={QUOTE_MAX_LENGTH}
-                length={values.text.length}
+                length={values.text.trim().length}
             />
 
             <div className="flex flex-col gap-1.5">

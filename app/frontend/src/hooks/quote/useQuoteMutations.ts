@@ -12,11 +12,14 @@ import {
     UpdateQuoteInput,
 } from "@/types/types";
 
-// Listes de citations (fiche, « Ma lecture », profil), fil et XP du profil.
+// Listes de citations (fiche, « Ma lecture », profil), fil (texte de la
+// citation, retiré au passage en privé) et XP du profil.
 const REFRESH_AFTER_CHANGE = [
     "BookQuotes",
     "MyBookQuotes",
     "UserQuotes",
+    "ActivityFeed",
+    "GlobalActivityFeed",
     "GetUserProfile",
     "Whoami",
 ];
