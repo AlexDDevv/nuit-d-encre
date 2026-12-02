@@ -1,7 +1,8 @@
-import { ReactNode, useEffect } from "react";
+import { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import ModalCloseButton from "@/components/UI/ModalCloseButton";
 import { useModalTransition } from "@/hooks/modal/useModalTransition";
+import { useModalLock } from "@/hooks/modal/useModalLock";
 
 interface ModalProps {
     isOpen: boolean;
@@ -32,19 +33,7 @@ export default function Modal({
         onClose,
     });
 
-    useEffect(() => {
-        document.body.style.overflow = isOpen ? "hidden" : "unset";
-
-        const handleEscape = (e: KeyboardEvent) => {
-            if (e.key === "Escape" && isOpen) requestClose();
-        };
-        document.addEventListener("keydown", handleEscape);
-
-        return () => {
-            document.body.style.overflow = "unset";
-            document.removeEventListener("keydown", handleEscape);
-        };
-    }, [isOpen, requestClose]);
+    useModalLock(isOpen, requestClose);
 
     if (!mounted) return null;
 

@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useQuery, useMutation } from "@apollo/client";
 import { FaStar } from "react-icons/fa6";
 import BookCover from "@/components/sections/book/BookCover";
 import SearchField from "@/components/sections/shared/fields/SearchField";
 import ModalCloseButton from "@/components/UI/ModalCloseButton";
 import { useModalTransition } from "@/hooks/modal/useModalTransition";
+import { useModalLock } from "@/hooks/modal/useModalLock";
 import { PLACE_LABEL } from "@/components/sections/library/favoriteBook/podium";
 import {
     SET_FAVORITE_BOOK,
@@ -69,17 +70,7 @@ export default function FavoriteBookPicker({
         onCompleted: requestClose,
     });
 
-    useEffect(() => {
-        document.body.style.overflow = "hidden";
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === "Escape") requestClose();
-        };
-        document.addEventListener("keydown", onKey);
-        return () => {
-            document.body.style.overflow = "unset";
-            document.removeEventListener("keydown", onKey);
-        };
-    }, [requestClose]);
+    useModalLock(true, requestClose);
 
     const shown = data ?? previousData;
     const userBooks: UserBook[] = shown?.userBooks?.userBooks ?? [];

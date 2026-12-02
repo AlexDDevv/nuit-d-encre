@@ -1,7 +1,7 @@
-import { useEffect } from "react";
 import { cn } from "@/lib/utils";
 import ModalCloseButton from "@/components/UI/ModalCloseButton";
 import { useModalTransition } from "@/hooks/modal/useModalTransition";
+import { useModalLock } from "@/hooks/modal/useModalLock";
 import { useIsBelow } from "@/hooks/responsive/useMediaQuery";
 import { SheetDialogProps } from "@/types/types";
 
@@ -26,18 +26,7 @@ export default function SheetDialog({
     });
     const close = busy ? () => {} : requestClose;
 
-    useEffect(() => {
-        if (!isOpen) return;
-        document.body.style.overflow = "hidden";
-        const handleEscape = (e: KeyboardEvent) => {
-            if (e.key === "Escape" && !busy) requestClose();
-        };
-        document.addEventListener("keydown", handleEscape);
-        return () => {
-            document.body.style.overflow = "unset";
-            document.removeEventListener("keydown", handleEscape);
-        };
-    }, [isOpen, busy, requestClose]);
+    useModalLock(isOpen, close);
 
     if (!mounted) return null;
 

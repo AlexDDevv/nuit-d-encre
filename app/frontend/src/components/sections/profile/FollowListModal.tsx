@@ -1,10 +1,10 @@
-import { useEffect } from "react";
 import { useQuery } from "@apollo/client";
 import { FaUserGroup } from "react-icons/fa6";
 import { GET_FOLLOWERS, GET_FOLLOWING } from "@/graphql/user/follow";
 import UserLink from "@/components/sections/profile/UserLink";
 import ModalCloseButton from "@/components/UI/ModalCloseButton";
 import { useModalTransition } from "@/hooks/modal/useModalTransition";
+import { useModalLock } from "@/hooks/modal/useModalLock";
 import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/UI/skeleton/Skeleton";
 import { FollowListModalProps, User } from "@/types/types";
@@ -33,17 +33,7 @@ export default function FollowListModal({
           ? "Les lecteurs dont vous suivez les lectures."
           : `Les lecteurs que suit ${userName}.`;
 
-    useEffect(() => {
-        document.body.style.overflow = "hidden";
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === "Escape") requestClose();
-        };
-        document.addEventListener("keydown", onKey);
-        return () => {
-            document.body.style.overflow = "unset";
-            document.removeEventListener("keydown", onKey);
-        };
-    }, [requestClose]);
+    useModalLock(true, requestClose);
 
     return (
         <div
