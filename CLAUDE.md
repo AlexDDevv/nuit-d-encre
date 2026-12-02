@@ -61,7 +61,7 @@ Nuit-d-Encre/
 │   │       │   │   ├── profile/          # Page profil : hero, stats, progression, favoris, édition (editProfile/, hero/)
 │   │       │   │   ├── admin/            # Panel admin : onglets (tabs/), banners/, categories/, reviews/, dashboard/, ui/
 │   │       │   │   ├── reading/          # Carnet : saisie rapide (ReadingSessionDialog), progression, « Ma lecture », journal
-│   │       │   │   ├── quote/            # Citations : formulaire (QuoteFormDialog), carte, like, section de la fiche, « Mes citations »
+│   │       │   │   ├── quote/            # Citations : formulaire (QuoteFormDialog), carte, like, section de la fiche (onglets « Les plus aimées », « Récentes », « Mes citations »)
 │   │       │   │   ├── shared/           # Primitives partagées entre pages détail (Diamond via UI, CollectionSeam, SectionHairline, FicheManagementBar, Notice)
 │   │       │   │   ├── sidebar/          # Navigation latérale (collapsible, localStorage)
 │   │       │   │   ├── auth/             # Formulaires connexion/inscription

@@ -34,7 +34,7 @@ export default function QuoteCard({ quote, onEdit, showBook }: QuoteCardProps) {
     return (
         <article
             className={cn(
-                "flex flex-col gap-3 rounded-xl border-2 p-5",
+                "flex flex-col gap-3.5 rounded-xl border-2 p-5",
                 quote.isMine
                     ? "border-primary/45 bg-secondary/18"
                     : "border-border bg-card/60",

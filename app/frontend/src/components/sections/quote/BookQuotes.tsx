@@ -9,25 +9,40 @@ import SectionLead from "@/components/sections/book/detail/SectionLead";
 import QuoteCard from "@/components/sections/quote/QuoteCard";
 import QuoteFormDialog from "@/components/sections/quote/QuoteFormDialog";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
-import { useBookQuotes } from "@/hooks/quote/useQuotes";
-import { BookQuotesProps, Quote, QuoteSort } from "@/types/types";
+import { useBookQuotes, useMyBookQuotes } from "@/hooks/quote/useQuotes";
+import { BookQuotesProps, Quote, QuoteTab } from "@/types/types";
 
-const SORT_OPTIONS: { value: QuoteSort; label: string }[] = [
+const SORT_OPTIONS: { value: QuoteTab; label: string }[] = [
     { value: "LIKES", label: "Les plus aimées" },
     { value: "RECENT", label: "Récentes" },
 ];
+const MINE_OPTION: { value: QuoteTab; label: string } = {
+    value: "MINE",
+    label: "Mes citations",
+};
 
 /** Section « Les citations » de la fiche livre : vitrine des lecteurs. */
 export default function BookQuotes({ book }: BookQuotesProps) {
     const { user } = useAuthContext();
     const location = useLocation();
-    const [sort, setSort] = useState<QuoteSort>("LIKES");
+    const [tab, setTab] = useState<QuoteTab>("LIKES");
     const [formOpen, setFormOpen] = useState(false);
     const [editing, setEditing] = useState<Quote | undefined>();
-    const { quotes, total, loading, loadMore, hasMore } = useBookQuotes(
-        book.id,
-        sort,
-    );
+    // « Mes citations » : mon recueil pour ce livre, « pour moi seul »
+    // compris ; l'onglet n'apparaît qu'à partir d'une citation.
+    const { quotes: myQuotes } = useMyBookQuotes(user ? book.id : "");
+    const hasMine = myQuotes.length > 0;
+    const activeTab = tab === "MINE" && !hasMine ? "LIKES" : tab;
+    const showingMine = activeTab === "MINE";
+    const {
+        quotes: bookQuotes,
+        total,
+        loading,
+        loadMore,
+        hasMore,
+    } = useBookQuotes(book.id, activeTab === "RECENT" ? "RECENT" : "LIKES");
+    const quotes = showingMine ? myQuotes : bookQuotes;
+    const tabOptions = hasMine ? [...SORT_OPTIONS, MINE_OPTION] : SORT_OPTIONS;
 
     // Lien « #citations » (fil, profil) : la section n'existe qu'après le
     // chargement de la fiche, le navigateur ne peut pas y défiler seul.
@@ -76,13 +91,13 @@ export default function BookQuotes({ book }: BookQuotesProps) {
                 }
             />
 
-            {total > 1 && (
+            {(total > 1 || hasMine) && (
                 <SegmentedTabs
-                    ariaLabel="Trier les citations"
-                    options={SORT_OPTIONS}
-                    value={sort}
-                    onChange={setSort}
-                    className="mb-5"
+                    ariaLabel="Afficher les citations"
+                    options={tabOptions}
+                    value={activeTab}
+                    onChange={setTab}
+                    className="no-scrollbar mb-6 w-fit max-w-full overflow-x-auto"
                 />
             )}
 
@@ -104,7 +119,7 @@ export default function BookQuotes({ book }: BookQuotesProps) {
                     align="center"
                 />
             ) : (
-                <div className="flex flex-col gap-4">
+                <div className="flex flex-col gap-6">
                     {quotes.map((quote) => (
                         <QuoteCard
                             key={quote.id}
@@ -115,8 +130,8 @@ export default function BookQuotes({ book }: BookQuotesProps) {
                 </div>
             )}
 
-            {hasMore && (
-                <div className="mt-5 flex justify-center">
+            {hasMore && !showingMine && (
+                <div className="mt-6 flex justify-center">
                     <Button
                         variant="secondary"
                         onClick={loadMore}

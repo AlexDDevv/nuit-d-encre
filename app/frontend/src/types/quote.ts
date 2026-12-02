@@ -2,6 +2,9 @@ import { User } from "./user";
 
 export type QuoteSort = "LIKES" | "RECENT";
 
+/** Onglets de la section citations : les deux tris, puis mon recueil. */
+export type QuoteTab = QuoteSort | "MINE";
+
 export interface Quote {
     id: string;
     text: string;
@@ -69,10 +72,6 @@ export interface QuoteLikeButtonProps {
 }
 
 export interface BookQuotesProps {
-    book: { id: string; title: string; pageCount: number };
-}
-
-export interface MyQuotesProps {
     book: { id: string; title: string; pageCount: number };
 }
 

@@ -61,7 +61,7 @@ export function useUserQuotes(userId: string | undefined) {
     };
 }
 
-/** Mes citations d'un livre, pour « Ma lecture ». */
+/** Mes citations d'un livre (onglet « Mes citations » de la fiche). */
 export function useMyBookQuotes(bookId: string) {
     const { data, loading } = useQuery<{ myBookQuotes: Quote[] }>(
         GET_MY_BOOK_QUOTES,
