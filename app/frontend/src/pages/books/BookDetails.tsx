@@ -271,6 +271,7 @@ export default function BookDetails() {
             {userBook && (
                 <MyReadingBlock
                     userBook={userBook}
+                    bookId={book.id}
                     title={book.title}
                     author={author}
                     pageCount={book.pageCount}

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
+import { FaQuoteLeft } from "react-icons/fa6";
 import { LuEye, LuLock, LuNotebookPen, LuSparkles } from "react-icons/lu";
+import QuoteFormDialog from "@/components/sections/quote/QuoteFormDialog";
 import Button from "@/components/UI/Button/Button";
 import Banner from "@/components/UI/Banner/Banner";
 import SegmentedTabs from "@/components/UI/SegmentedTabs";
@@ -93,6 +95,8 @@ export default function ReadingSessionDialog({
     const today = parisDay();
     const isEdit = !!session;
     const [noteOpen, setNoteOpen] = useState(!!session?.note);
+    // La citation s'ouvre par-dessus la séance : ses saisies sont conservées.
+    const [quoteOpen, setQuoteOpen] = useState(false);
     const [serverError, setServerError] = useState(false);
     const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -213,344 +217,373 @@ export default function ReadingSessionDialog({
     const submitLabel = serverError ? "Réessayer" : "Enregistrer";
 
     return (
-        <SheetDialog
-            isOpen={isOpen}
-            onClose={onClose}
-            busy={busy}
-            ariaLabel={isEdit ? "Modifier la séance" : "Noter ma page"}
-            header={
-                <>
-                    <p className="text-xxs tracking-caps text-gold-muted mb-1 font-mono uppercase">
-                        {isEdit ? "Modifier la séance" : "Noter ma page"}
-                    </p>
-                    <h2 className="font-quote text-foreground truncate text-xl italic">
-                        {target.title}
-                    </h2>
-                    <p className="text-muted-foreground font-body mt-0.5 text-xs">
-                        {target.author}
-                    </p>
-                </>
-            }
-            footer={
-                isSheet ? (
-                    <Button
-                        variant="primary"
-                        size="lg"
-                        className="h-12 flex-1"
-                        disabled={blocked}
-                        loading={busy}
-                        onClick={handleSubmit((form) => save(form, false))}
-                    >
-                        {busy ? "Enregistrement…" : submitLabel}
-                    </Button>
-                ) : (
+        <>
+            <SheetDialog
+                isOpen={isOpen && !quoteOpen}
+                onClose={onClose}
+                busy={busy}
+                ariaLabel={isEdit ? "Modifier la séance" : "Noter ma page"}
+                header={
                     <>
-                        <Button
-                            variant="text"
-                            size="md"
-                            onClick={onClose}
-                            disabled={busy}
-                        >
-                            Annuler
-                        </Button>
+                        <p className="text-xxs tracking-caps text-gold-muted mb-1 font-mono uppercase">
+                            {isEdit ? "Modifier la séance" : "Noter ma page"}
+                        </p>
+                        <h2 className="font-quote text-foreground truncate text-xl italic">
+                            {target.title}
+                        </h2>
+                        <p className="text-muted-foreground font-body mt-0.5 text-xs">
+                            {target.author}
+                        </p>
+                    </>
+                }
+                footer={
+                    isSheet ? (
                         <Button
                             variant="primary"
                             size="lg"
-                            className="min-w-45 h-11"
+                            className="h-12 flex-1"
                             disabled={blocked}
                             loading={busy}
                             onClick={handleSubmit((form) => save(form, false))}
                         >
                             {busy ? "Enregistrement…" : submitLabel}
                         </Button>
-                    </>
-                )
-            }
-        >
-            {serverError && (
-                <Banner
-                    variant="error"
-                    title="La chandelle de l'atelier s'est éteinte"
-                    className="max-w-none"
-                >
-                    Votre page n'a pas été enregistrée. Vos saisies sont
-                    conservées : réessayez dans un instant.
-                </Banner>
-            )}
-
-            {/* page atteinte */}
-            <div className="flex flex-col items-center gap-2.5">
-                <label
-                    htmlFor="session-page"
-                    className="text-foreground font-body text-sm font-bold"
-                >
-                    Page atteinte
-                </label>
-                <div className="flex items-center justify-center gap-3">
-                    <input
-                        id="session-page"
-                        inputMode="numeric"
-                        autoComplete="off"
-                        placeholder="0"
-                        disabled={busy}
-                        aria-invalid={pageMessage ? "true" : "false"}
-                        aria-describedby={
-                            pageMessage ? "session-page-error" : undefined
-                        }
-                        {...register("page", {
-                            onChange: (e) =>
-                                setValue(
-                                    "page",
-                                    e.target.value
-                                        .replace(/[^0-9]/g, "")
-                                        .slice(0, 5),
-                                ),
-                        })}
-                        className={cn(
-                            fieldVariants({
-                                state: pageMessage ? "error" : "default",
-                            }),
-                            "w-37 h-18 justify-center px-3 text-center font-mono text-4xl font-medium",
-                        )}
-                    />
-                    {target.pageCount > 0 && (
-                        <span className="text-muted-foreground whitespace-nowrap font-mono text-2xl">
-                            / {target.pageCount}
-                        </span>
-                    )}
-                </div>
-                {pageMessage && (
-                    <div id="session-page-error" className="text-center">
-                        <ErrorInput message={pageMessage} />
-                    </div>
-                )}
-                <div className="flex justify-center gap-2">
-                    {[10, 25].map((step) => (
-                        <Button
-                            key={step}
-                            variant="secondary"
-                            size="sm"
-                            className="h-11 min-w-16 font-mono font-medium"
-                            disabled={busy}
-                            onClick={() => bump(step)}
-                        >
-                            +{step}
-                        </Button>
-                    ))}
-                </div>
-                {!isEdit && (
-                    <p className="text-muted-foreground font-body text-center text-xs">
-                        {last ? (
-                            <>
-                                Dernière séance :{" "}
-                                <b className="text-primary/90 font-mono font-medium">
-                                    p. {last.page}
-                                </b>
-                                , {relativeSessionDay(last.readOn)}
-                            </>
-                        ) : (
-                            "Première séance : notez la page atteinte."
-                        )}
-                    </p>
-                )}
-            </div>
-
-            {reachedEnd && (
-                <Banner
-                    variant="completion"
-                    title="Vous avez terminé ?"
-                    className="max-w-none"
-                    action={{
-                        label: "Marquer comme lu",
-                        ariaLabel: `Enregistrer la page ${page} et marquer ${target.title} comme lu`,
-                        onClick: () =>
-                            void handleSubmit((form) => save(form, true))(),
-                    }}
-                >
-                    Page {page} sur {target.pageCount} : vous êtes au bout du
-                    livre.
-                </Banner>
-            )}
-
-            {/* jour de lecture */}
-            <div className="flex flex-col gap-2">
-                <span
-                    id="session-day-label"
-                    className="text-foreground font-body text-sm font-bold"
-                >
-                    Jour de lecture
-                </span>
-                <div className="flex flex-wrap items-center gap-3">
-                    <SegmentedTabs
-                        ariaLabel="Jour de lecture"
-                        options={DAY_OPTIONS.map((option) => ({
-                            ...option,
-                            disabled: busy,
-                        }))}
-                        value={values.day}
-                        onChange={(day) => setValue("day", day)}
-                    />
-                    <button
-                        type="button"
-                        onClick={() => setValue("day", "other")}
-                        aria-pressed={values.day === "other"}
-                        disabled={busy}
-                        className={cn(
-                            "font-body focus-visible:ring-ring inline-flex min-h-11 cursor-pointer items-center rounded-sm text-sm font-medium underline-offset-4 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2",
-                            values.day === "other"
-                                ? "text-primary underline"
-                                : "text-primary/85",
-                        )}
+                    ) : (
+                        <>
+                            <Button
+                                variant="text"
+                                size="md"
+                                onClick={onClose}
+                                disabled={busy}
+                            >
+                                Annuler
+                            </Button>
+                            <Button
+                                variant="primary"
+                                size="lg"
+                                className="min-w-45 h-11"
+                                disabled={blocked}
+                                loading={busy}
+                                onClick={handleSubmit((form) =>
+                                    save(form, false),
+                                )}
+                            >
+                                {busy ? "Enregistrement…" : submitLabel}
+                            </Button>
+                        </>
+                    )
+                }
+            >
+                {serverError && (
+                    <Banner
+                        variant="error"
+                        title="La chandelle de l'atelier s'est éteinte"
+                        className="max-w-none"
                     >
-                        Autre date…
-                    </button>
-                </div>
-                {values.day === "other" && (
-                    <div className="flex flex-col gap-1.5">
-                        <label htmlFor="session-day" className="sr-only">
-                            Date de lecture
-                        </label>
+                        Votre page n'a pas été enregistrée. Vos saisies sont
+                        conservées : réessayez dans un instant.
+                    </Banner>
+                )}
+
+                {/* page atteinte */}
+                <div className="flex flex-col items-center gap-2.5">
+                    <label
+                        htmlFor="session-page"
+                        className="text-foreground font-body text-sm font-bold"
+                    >
+                        Page atteinte
+                    </label>
+                    <div className="flex items-center justify-center gap-3">
                         <input
-                            id="session-day"
-                            type="date"
-                            max={today}
+                            id="session-page"
+                            inputMode="numeric"
+                            autoComplete="off"
+                            placeholder="0"
                             disabled={busy}
-                            aria-invalid={dayInFuture ? "true" : "false"}
-                            {...register("otherDay")}
+                            aria-invalid={pageMessage ? "true" : "false"}
+                            aria-describedby={
+                                pageMessage ? "session-page-error" : undefined
+                            }
+                            {...register("page", {
+                                onChange: (e) =>
+                                    setValue(
+                                        "page",
+                                        e.target.value
+                                            .replace(/[^0-9]/g, "")
+                                            .slice(0, 5),
+                                    ),
+                            })}
                             className={cn(
                                 fieldVariants({
-                                    state: dayInFuture ? "error" : "default",
+                                    state: pageMessage ? "error" : "default",
                                 }),
-                                "h-11 font-mono [color-scheme:dark]",
+                                "w-37 h-18 justify-center px-3 text-center font-mono text-4xl font-medium",
                             )}
                         />
-                        {dayInFuture && (
-                            <ErrorInput message="La date ne peut pas être dans le futur." />
+                        {target.pageCount > 0 && (
+                            <span className="text-muted-foreground whitespace-nowrap font-mono text-2xl">
+                                / {target.pageCount}
+                            </span>
                         )}
                     </div>
-                )}
-                <p className="text-muted-foreground font-body flex items-start gap-1.5 text-xs">
-                    <LuSparkles
-                        size={13}
-                        aria-hidden="true"
-                        className="text-gold-muted mt-px shrink-0"
-                    />
-                    Seules les lectures d'aujourd'hui ou d'hier rapportent de
-                    l'XP.
-                </p>
-            </div>
-
-            {/* note */}
-            {noteOpen ? (
-                <div className="flex flex-col gap-1">
-                    <TextareaField
-                        name="note"
-                        label="Note (facultative)"
-                        register={register}
-                        errors={formState.errors}
-                        rules={{
-                            maxLength: {
-                                value: READING_NOTE_MAX_LENGTH,
-                                message: `La note ne peut pas dépasser ${READING_NOTE_MAX_LENGTH} caractères`,
-                            },
-                        }}
-                        placeholder="Ce que vous venez de lire, ce qui vous reste…"
-                        rows={4}
-                        max={READING_NOTE_MAX_LENGTH}
-                        length={values.note.length}
-                        textareaRef={textareaRef}
-                    />
-                    <div className="self-start">
-                        <SpoilerButton textareaRef={textareaRef} />
+                    {pageMessage && (
+                        <div id="session-page-error" className="text-center">
+                            <ErrorInput message={pageMessage} />
+                        </div>
+                    )}
+                    <div className="flex justify-center gap-2">
+                        {[10, 25].map((step) => (
+                            <Button
+                                key={step}
+                                variant="secondary"
+                                size="sm"
+                                className="h-11 min-w-16 font-mono font-medium"
+                                disabled={busy}
+                                onClick={() => bump(step)}
+                            >
+                                +{step}
+                            </Button>
+                        ))}
                     </div>
+                    {!isEdit && (
+                        <p className="text-muted-foreground font-body text-center text-xs">
+                            {last ? (
+                                <>
+                                    Dernière séance :{" "}
+                                    <b className="text-primary/90 font-mono font-medium">
+                                        p. {last.page}
+                                    </b>
+                                    , {relativeSessionDay(last.readOn)}
+                                </>
+                            ) : (
+                                "Première séance : notez la page atteinte."
+                            )}
+                        </p>
+                    )}
                 </div>
-            ) : (
+
+                {reachedEnd && (
+                    <Banner
+                        variant="completion"
+                        title="Vous avez terminé ?"
+                        className="max-w-none"
+                        action={{
+                            label: "Marquer comme lu",
+                            ariaLabel: `Enregistrer la page ${page} et marquer ${target.title} comme lu`,
+                            onClick: () =>
+                                void handleSubmit((form) => save(form, true))(),
+                        }}
+                    >
+                        Page {page} sur {target.pageCount} : vous êtes au bout
+                        du livre.
+                    </Banner>
+                )}
+
+                {/* jour de lecture */}
+                <div className="flex flex-col gap-2">
+                    <span
+                        id="session-day-label"
+                        className="text-foreground font-body text-sm font-bold"
+                    >
+                        Jour de lecture
+                    </span>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <SegmentedTabs
+                            ariaLabel="Jour de lecture"
+                            options={DAY_OPTIONS.map((option) => ({
+                                ...option,
+                                disabled: busy,
+                            }))}
+                            value={values.day}
+                            onChange={(day) => setValue("day", day)}
+                        />
+                        <button
+                            type="button"
+                            onClick={() => setValue("day", "other")}
+                            aria-pressed={values.day === "other"}
+                            disabled={busy}
+                            className={cn(
+                                "font-body focus-visible:ring-ring inline-flex min-h-11 cursor-pointer items-center rounded-sm text-sm font-medium underline-offset-4 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2",
+                                values.day === "other"
+                                    ? "text-primary underline"
+                                    : "text-primary/85",
+                            )}
+                        >
+                            Autre date…
+                        </button>
+                    </div>
+                    {values.day === "other" && (
+                        <div className="flex flex-col gap-1.5">
+                            <label htmlFor="session-day" className="sr-only">
+                                Date de lecture
+                            </label>
+                            <input
+                                id="session-day"
+                                type="date"
+                                max={today}
+                                disabled={busy}
+                                aria-invalid={dayInFuture ? "true" : "false"}
+                                {...register("otherDay")}
+                                className={cn(
+                                    fieldVariants({
+                                        state: dayInFuture
+                                            ? "error"
+                                            : "default",
+                                    }),
+                                    "h-11 font-mono [color-scheme:dark]",
+                                )}
+                            />
+                            {dayInFuture && (
+                                <ErrorInput message="La date ne peut pas être dans le futur." />
+                            )}
+                        </div>
+                    )}
+                    <p className="text-muted-foreground font-body flex items-start gap-1.5 text-xs">
+                        <LuSparkles
+                            size={13}
+                            aria-hidden="true"
+                            className="text-gold-muted mt-px shrink-0"
+                        />
+                        Seules les lectures d'aujourd'hui ou d'hier rapportent
+                        de l'XP.
+                    </p>
+                </div>
+
+                {/* note */}
+                {noteOpen ? (
+                    <div className="flex flex-col gap-1">
+                        <TextareaField
+                            name="note"
+                            label="Note (facultative)"
+                            register={register}
+                            errors={formState.errors}
+                            rules={{
+                                maxLength: {
+                                    value: READING_NOTE_MAX_LENGTH,
+                                    message: `La note ne peut pas dépasser ${READING_NOTE_MAX_LENGTH} caractères`,
+                                },
+                            }}
+                            placeholder="Ce que vous venez de lire, ce qui vous reste…"
+                            rows={4}
+                            max={READING_NOTE_MAX_LENGTH}
+                            length={values.note.length}
+                            textareaRef={textareaRef}
+                        />
+                        <div className="self-start">
+                            <SpoilerButton textareaRef={textareaRef} />
+                        </div>
+                    </div>
+                ) : (
+                    <Button
+                        variant="text"
+                        size="sm"
+                        className="-ml-2.5 h-11 self-start px-2.5"
+                        leftIcon={<LuNotebookPen aria-hidden="true" />}
+                        disabled={busy}
+                        onClick={() => {
+                            setNoteOpen(true);
+                            setTimeout(() => textareaRef.current?.focus(), 0);
+                        }}
+                    >
+                        Ajouter une note
+                    </Button>
+                )}
+
+                {/* citation relevée pendant la séance */}
                 <Button
                     variant="text"
                     size="sm"
-                    className="-ml-2.5 h-11 self-start px-2.5"
-                    leftIcon={<LuNotebookPen aria-hidden="true" />}
+                    className="-ml-2.5 -mt-2 h-11 self-start px-2.5"
+                    leftIcon={<FaQuoteLeft aria-hidden="true" />}
                     disabled={busy}
-                    onClick={() => {
-                        setNoteOpen(true);
-                        setTimeout(() => textareaRef.current?.focus(), 0);
-                    }}
+                    onClick={() => setQuoteOpen(true)}
                 >
-                    Ajouter une note
+                    Ajouter une citation
                 </Button>
-            )}
-
-            {/* partage */}
-            <div className="border-border bg-sunken/60 flex flex-col gap-2 rounded-lg border px-3.5 py-3">
-                <div className="flex min-h-11 items-center justify-between gap-3">
-                    <span
-                        id="session-share-label"
-                        className={cn(
-                            "font-body text-sm font-bold",
-                            shareDisabled
-                                ? "text-primary/60"
-                                : "text-foreground",
-                        )}
-                    >
-                        Partager cette note
-                    </span>
-                    <Switch
-                        checked={shared}
-                        disabled={shareDisabled || busy}
-                        aria-labelledby="session-share-label"
-                        onCheckedChange={(checked) =>
-                            setValue("isShared", checked)
-                        }
-                    />
+                {/* partage */}
+                <div className="border-border bg-sunken/60 flex flex-col gap-2 rounded-lg border px-3.5 py-3">
+                    <div className="flex min-h-11 items-center justify-between gap-3">
+                        <span
+                            id="session-share-label"
+                            className={cn(
+                                "font-body text-sm font-bold",
+                                shareDisabled
+                                    ? "text-primary/60"
+                                    : "text-foreground",
+                            )}
+                        >
+                            Partager cette note
+                        </span>
+                        <Switch
+                            checked={shared}
+                            disabled={shareDisabled || busy}
+                            aria-labelledby="session-share-label"
+                            onCheckedChange={(checked) =>
+                                setValue("isShared", checked)
+                            }
+                        />
+                    </div>
+                    {(!libraryPublic || hasNote || noteOpen) && (
+                        <p className="text-muted-foreground font-body flex gap-2 text-xs leading-normal">
+                            {!libraryPublic ? (
+                                <>
+                                    <LuLock
+                                        size={13}
+                                        aria-hidden="true"
+                                        className="text-gold-muted mt-0.5 shrink-0"
+                                    />
+                                    <span>
+                                        Votre bibliothèque est privée : vos
+                                        notes restent visibles de vous seul.{" "}
+                                        <Link
+                                            to="/profil"
+                                            className="text-primary font-medium underline-offset-4 hover:underline"
+                                        >
+                                            Réglages de confidentialité
+                                        </Link>
+                                    </span>
+                                </>
+                            ) : hasNote ? (
+                                <>
+                                    <LuEye
+                                        size={13}
+                                        aria-hidden="true"
+                                        className="text-gold-muted mt-0.5 shrink-0"
+                                    />
+                                    <span>
+                                        Visible dans votre carnet par les
+                                        lecteurs qui consultent votre
+                                        bibliothèque. Le fil n'annonce que le
+                                        partage, jamais le texte.
+                                    </span>
+                                </>
+                            ) : (
+                                <>
+                                    <LuNotebookPen
+                                        size={13}
+                                        aria-hidden="true"
+                                        className="text-gold-muted mt-0.5 shrink-0"
+                                    />
+                                    <span>
+                                        Écrivez une note pour pouvoir la
+                                        partager.
+                                    </span>
+                                </>
+                            )}
+                        </p>
+                    )}
                 </div>
-                {(!libraryPublic || hasNote || noteOpen) && (
-                    <p className="text-muted-foreground font-body flex gap-2 text-xs leading-normal">
-                        {!libraryPublic ? (
-                            <>
-                                <LuLock
-                                    size={13}
-                                    aria-hidden="true"
-                                    className="text-gold-muted mt-0.5 shrink-0"
-                                />
-                                <span>
-                                    Votre bibliothèque est privée : vos notes
-                                    restent visibles de vous seul.{" "}
-                                    <Link
-                                        to="/profil"
-                                        className="text-primary font-medium underline-offset-4 hover:underline"
-                                    >
-                                        Réglages de confidentialité
-                                    </Link>
-                                </span>
-                            </>
-                        ) : hasNote ? (
-                            <>
-                                <LuEye
-                                    size={13}
-                                    aria-hidden="true"
-                                    className="text-gold-muted mt-0.5 shrink-0"
-                                />
-                                <span>
-                                    Visible dans votre carnet par les lecteurs
-                                    qui consultent votre bibliothèque. Le fil
-                                    n'annonce que le partage, jamais le texte.
-                                </span>
-                            </>
-                        ) : (
-                            <>
-                                <LuNotebookPen
-                                    size={13}
-                                    aria-hidden="true"
-                                    className="text-gold-muted mt-0.5 shrink-0"
-                                />
-                                <span>
-                                    Écrivez une note pour pouvoir la partager.
-                                </span>
-                            </>
-                        )}
-                    </p>
-                )}
-            </div>
-        </SheetDialog>
+            </SheetDialog>
+            <QuoteFormDialog
+                isOpen={isOpen && quoteOpen}
+                onClose={() => setQuoteOpen(false)}
+                book={{
+                    id: target.bookId,
+                    title: target.title,
+                    pageCount: target.pageCount,
+                }}
+                initialPage={Number(values.page) || null}
+            />
+        </>
     );
 }

@@ -106,6 +106,7 @@ export default function UserLibrary() {
             open: true,
             target: {
                 userBookId: userBook.id,
+                bookId: userBook.book.id,
                 status: userBook.status,
                 readingNumber: userBook.readingNumber ?? 1,
                 title: userBook.book.title,

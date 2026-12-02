@@ -77,6 +77,8 @@ export interface ReadingSessionGroup {
 /** Lecture visée par la saisie rapide (carte de bibliothèque, fiche livre). */
 export interface ReadingSessionTarget {
     userBookId: string;
+    /** Livre de l'entrée : cible d'une citation relevée depuis la séance. */
+    bookId: string;
     status: UserBookStatus;
     /** Numéro de la lecture en cours : rappel de sa dernière séance. */
     readingNumber: number;
@@ -157,6 +159,7 @@ export interface MyReadingBlockProps {
         readingNumber?: number;
         currentPage?: number | null;
     };
+    bookId: string;
     title: string;
     author: string;
     pageCount: number;
