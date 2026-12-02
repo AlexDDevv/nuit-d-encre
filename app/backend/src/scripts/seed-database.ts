@@ -31,6 +31,9 @@
  *    spoiler ||…|| dans des critiques et un commentaire,
  *  - votes d'utilité (jamais sur sa propre critique),
  *  - recommandations,
+ *  - citations publiques, privée, avec spoiler, au plafond de longueur,
+ *    likes croisés (jamais sur sa propre citation), dont une citation d'un
+ *    compte effacé (anonymisée) ; la citation privée de ce compte disparaît,
  *  - abonnements entre utilisateurs (graphe de follows crédible, sans XP),
  *  - commentaires plats sous des critiques existantes (sans XP),
  *  - catalogue assez volumineux pour paginer (livres, auteurs, bibliothèque),
@@ -86,6 +89,8 @@ import {
 import { xpKeys } from "../utils/xp-keys";
 import { SiteBanner } from "../database/entities/banner/site-banner";
 import { register } from "../services/auth-service";
+import { Quote } from "../database/entities/book/quote";
+import { QuoteLike } from "../database/entities/book/quote-like";
 import { eraseUserAccount } from "../services/rgpd/erasure-service";
 import { seedTitles } from "./seed-titles";
 import { createAdmin } from "./create-admin";
@@ -1701,6 +1706,95 @@ const votesData: VoteSeed[] = [
     },
 ];
 
+type QuoteSeed = {
+    key: string;
+    user: string;
+    book: string;
+    text: string;
+    page?: number;
+    isPrivate?: boolean;
+    hasSpoiler?: boolean;
+    /** Lecteurs qui aiment la citation (jamais l'auteur, jamais si privée). */
+    likedBy?: string[];
+};
+
+// Citations : œuvres du domaine public, en traduction maison pour les textes
+// étrangers.
+const quotesData: QuoteSeed[] = [
+    {
+        key: "elise|miserables|1",
+        user: "elise",
+        book: "miserables",
+        text: "Il dort. Quoique le sort fût pour lui bien étrange, il vivait. Il mourut quand il n'eut plus son ange.",
+        page: 1658,
+        hasSpoiler: true,
+        likedBy: ["marc", "insomniaque"],
+    },
+    {
+        key: "elise|miserables|2",
+        user: "elise",
+        book: "miserables",
+        text: "Rien n'est plus imminent que l'impossible.",
+        page: 412,
+        likedBy: ["marc", "nora", "insomniaque", "gaspard"],
+    },
+    {
+        key: "insomniaque|miserables",
+        user: "insomniaque",
+        book: "miserables",
+        text: "Mourir n'est rien ; c'est affreux de ne pas vivre.",
+        page: 1540,
+        likedBy: ["elise"],
+    },
+    {
+        key: "marc|1984",
+        user: "marc",
+        book: "1984",
+        text: "La guerre, c'est la paix. La liberté, c'est l'esclavage. L'ignorance, c'est la force.",
+        page: 6,
+        likedBy: ["elise", "nora"],
+    },
+    {
+        key: "marc|ferme",
+        user: "marc",
+        book: "ferme",
+        text: "Tous les animaux sont égaux, mais certains animaux sont plus égaux que d'autres.",
+        page: 102,
+        likedBy: ["insomniaque"],
+    },
+    {
+        key: "nora|frankenstein",
+        user: "nora",
+        book: "frankenstein",
+        text: "Prends garde : je suis sans peur, et donc puissant.",
+        page: 141,
+        likedBy: [],
+    },
+    {
+        key: "elise|frankenstein|prive",
+        user: "elise",
+        book: "frankenstein",
+        text: "À relire : la lettre de Walton, tout le livre y est déjà.",
+        page: 3,
+        isPrivate: true,
+    },
+    {
+        // Cas limite responsive : citation au plafond de longueur.
+        key: "insomniaque|1984|longue",
+        user: "insomniaque",
+        book: "1984",
+        text: (
+            "Le passé était effacé, l'effacement oublié, le mensonge devenait vérité. " +
+            "Si le Parti pouvait plonger la main dans le passé et dire de tel ou tel événement qu'il n'avait jamais eu lieu, cela n'était-il pas plus terrifiant que la torture et la mort ? "
+        )
+            .repeat(4)
+            .trim()
+            .slice(0, 1000),
+        page: 37,
+        likedBy: ["gaspard"],
+    },
+];
+
 type RecommendationSeed = { user: string; book: string };
 
 const recommendationsData: RecommendationSeed[] = [
@@ -1982,6 +2076,8 @@ async function seed() {
     await dataSource.query(
         `TRUNCATE TABLE
             "user_actions",
+            "quote_like",
+            "quote",
             "reading_session",
             "email_token",
             "user_follow",
@@ -2381,6 +2477,62 @@ async function seed() {
         }
     }
     console.log(`👍 ${voteCount} votes créés`);
+
+    // --- Citations -----------------------------------------------------------
+    // Comme `addQuote` / `toggleQuoteLike` : XP d'ajout une fois par livre,
+    // XP de like une fois par lecteur, action de fil pour les publiques.
+    let quoteLikeCount = 0;
+    const quoteXpGranted = new Set<string>();
+    for (const q of quotesData) {
+        const book = booksByKey.get(q.book)!;
+        if (q.text.length > 1000)
+            throw new Error(`Citation trop longue (${q.key})`);
+        if (q.page && book.pageCount > 0 && q.page > book.pageCount) {
+            throw new Error(`Citation au-delà du livre (${q.key})`);
+        }
+        const quote = await Quote.create({
+            user: usersByKey.get(q.user)!,
+            book,
+            text: q.text,
+            page: q.page ?? null,
+            isPrivate: q.isPrivate ?? false,
+            hasSpoiler: q.hasSpoiler ?? false,
+        }).save();
+        if (!quoteXpGranted.has(`${q.user}|${q.book}`)) {
+            quoteXpGranted.add(`${q.user}|${q.book}`);
+            pushAction(q.user, UserActionType.QUOTE_ADDED, {
+                targetId: book.id,
+                metadata: { bookId: book.id, title: book.title },
+                xpKey: xpKeys.book(book.id),
+            });
+        }
+        if (quote.isPrivate) continue;
+        pushAction(q.user, UserActionType.QUOTE_SHARED, {
+            targetId: quote.id,
+            metadata: {
+                bookId: book.id,
+                title: book.title,
+                page: quote.page,
+                text: quote.text,
+                hasSpoiler: quote.hasSpoiler,
+            },
+        });
+        for (const liker of q.likedBy ?? []) {
+            if (liker === q.user) continue; // garde-fou : pas de like sur sa propre citation
+            await QuoteLike.create({
+                user: usersByKey.get(liker)!,
+                quote,
+            }).save();
+            quoteLikeCount++;
+            pushAction(q.user, UserActionType.QUOTE_LIKE_RECEIVED, {
+                targetId: quote.id,
+                xpKey: xpKeys.quoteLike(quote.id, usersByKey.get(liker)!.id),
+            });
+        }
+    }
+    console.log(
+        `❝ ${quotesData.length} citations créées, ${quoteLikeCount} likes`,
+    );
 
     // --- Recommandations -----------------------------------------------------
     for (const rec of recommendationsData) {
@@ -2822,6 +2974,19 @@ async function seed() {
     await UserFollow.create({
         follower: departed,
         following: usersByKey.get("elise")!,
+    }).save();
+    // Citation publique (anonymisée) et privée (supprimée) à l'effacement.
+    await Quote.create({
+        user: departed,
+        book: booksByKey.get("petitprince")!,
+        text: "On ne voit bien qu'avec le cœur. L'essentiel est invisible pour les yeux.",
+        page: 72,
+    }).save();
+    await Quote.create({
+        user: departed,
+        book: booksByKey.get("petitprince")!,
+        text: "Citation privée d'un compte effacé : ne doit apparaître nulle part.",
+        isPrivate: true,
     }).save();
     await eraseUserAccount(departed.id);
     console.log(
