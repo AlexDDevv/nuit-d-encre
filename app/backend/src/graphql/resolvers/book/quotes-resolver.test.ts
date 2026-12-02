@@ -194,6 +194,20 @@ describe("QuotesResolver", () => {
             expect(QuoteLike.delete).not.toHaveBeenCalled();
         });
 
+        it("retire les likes restants d'une citation déjà privée (reprise après échec)", async () => {
+            jest.spyOn(Quote, "findOne").mockResolvedValue(
+                makeQuote({ isPrivate: true }),
+            );
+            await resolver.updateQuote(
+                "quote-1",
+                { text: "Texte corrigé" },
+                makeContext(author),
+            );
+            expect(QuoteLike.delete).toHaveBeenCalledWith({
+                quote: { id: "quote-1" },
+            });
+        });
+
         it("refuse une page au-delà du livre", async () => {
             jest.spyOn(Quote, "findOne").mockResolvedValue(makeQuote());
             await expect(
@@ -218,6 +232,15 @@ describe("QuotesResolver", () => {
                 resolver.deleteQuote("quote-1", makeContext(stranger)),
             ).rejects.toMatchObject({ statusCode: 403 });
             expect(removeShared).not.toHaveBeenCalled();
+        });
+
+        it("renvoie NOT_FOUND pour la citation privée d'un autre", async () => {
+            jest.spyOn(Quote, "findOne").mockResolvedValue(
+                makeQuote({ isPrivate: true }),
+            );
+            await expect(
+                resolver.deleteQuote("quote-1", makeContext(stranger)),
+            ).rejects.toMatchObject({ statusCode: 404 });
         });
 
         it("laisse l'admin supprimer et retire l'action du fil", async () => {
@@ -288,6 +311,21 @@ describe("QuotesResolver", () => {
                     xpKey: "quote:quote-1:liker:liker",
                 }),
             );
+        });
+
+        it("traite un double clic (like déjà enregistré en parallèle) comme aimé", async () => {
+            jest.spyOn(Quote, "findOne").mockResolvedValue(makeQuote());
+            jest.spyOn(QuoteLike, "findOne").mockResolvedValue(null);
+            jest.spyOn(QuoteLike.prototype, "save").mockRejectedValue(
+                Object.assign(new Error("duplicate key"), { code: "23505" }),
+            );
+
+            const result = await resolver.toggleQuoteLike(
+                "quote-1",
+                makeContext(liker),
+            );
+
+            expect(result).toEqual({ likeCount: 3, likedByMe: true });
         });
 
         it("retire un like existant sans XP", async () => {

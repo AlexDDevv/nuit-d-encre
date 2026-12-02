@@ -26,7 +26,7 @@ import {
 import { Context, UserActionType } from "../../../types/types";
 import { isOwnerOrAdmin } from "../../../utils/authorizations";
 import { getCurrentUser, requireUser } from "../../../utils/current-user";
-import { quoteVisibility } from "../../../utils/visibility";
+import { canViewQuote, quoteVisibility } from "../../../utils/visibility";
 import { clampPagination, MAX_PAGE_SIZE } from "../../../utils/pagination";
 import { QuotesResult } from "../../../database/filteredResults/books/quotes-result";
 import { SelectQueryBuilder } from "typeorm";
@@ -45,6 +45,9 @@ registerEnumType(QuoteSort, {
     name: "QuoteSort",
     description: "Tri des citations : plus aimées ou plus récentes",
 });
+
+/** Code PostgreSQL d'une violation de contrainte unique. */
+const UNIQUE_VIOLATION = "23505";
 
 const LIKE_COUNT_SQL = `(SELECT COUNT(*) FROM "quote_like" "ql" WHERE "ql"."quoteId" = "quote"."id")`;
 
@@ -135,13 +138,14 @@ export class QuotesResolver {
         }
         if (input.hasSpoiler != null) quote.hasSpoiler = input.hasSpoiler;
 
-        const becomesPrivate = input.isPrivate === true && !quote.isPrivate;
         if (input.isPrivate != null) quote.isPrivate = input.isPrivate;
         await quote.save();
 
         // Le compteur d'une citation privée ne doit rien révéler ; l'XP déjà
-        // reçue par l'auteur reste acquise.
-        if (becomesPrivate) {
+        // reçue par l'auteur reste acquise. Fait à chaque modification d'une
+        // citation privée (et pas seulement au passage en privé) : après un
+        // échec entre ces écritures, un nouvel essai répare l'état.
+        if (quote.isPrivate) {
             await QuoteLike.delete({ quote: { id: quote.id } });
         }
         await syncQuoteSharedAction(quote, user, quote.book);
@@ -159,7 +163,11 @@ export class QuotesResolver {
             where: { id },
             relations: { user: true },
         });
-        if (!quote) throw new AppError("Quote not found", 404, "NotFoundError");
+        // Une citation privée d'un autre n'existe pas pour le visiteur : 404,
+        // pas 403, pour ne pas confirmer qu'il y a quelque chose derrière l'id.
+        if (!quote || !canViewQuote(user, quote)) {
+            throw new AppError("Quote not found", 404, "NotFoundError");
+        }
         // Citation anonymisée (compte effacé) : seul l'admin peut la retirer.
         if (!isOwnerOrAdmin(quote.user?.id ?? "", user)) {
             throw new AppError("Forbidden", 403, "ForbiddenError");
@@ -207,7 +215,16 @@ export class QuotesResolver {
             const like = new QuoteLike();
             like.user = user;
             like.quote = quote;
-            await like.save();
+            try {
+                await like.save();
+            } catch (error) {
+                // Double clic : l'autre requête a déjà enregistré le like
+                // (contrainte unique). Idempotent ; l'XP est dédupliquée par
+                // sa clé, la réaccorder plus bas ne donne rien.
+                if ((error as { code?: string })?.code !== UNIQUE_VIOLATION) {
+                    throw error;
+                }
+            }
             likedByMe = true;
             // Une fois par lecteur : liker, retirer puis reliker ne redonne rien.
             if (quote.user) {
