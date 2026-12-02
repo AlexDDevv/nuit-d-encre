@@ -7,6 +7,7 @@ import {
     LuNotebookPen,
     LuQuote,
     LuFeather,
+    LuList,
     LuSquarePen,
     LuStar,
     LuTrophy,
@@ -38,6 +39,8 @@ const XP_ICON: Record<UserActionType, IconType> = {
     QUOTE_ADDED: LuQuote,
     QUOTE_LIKE_RECEIVED: LuQuote,
     QUOTE_SHARED: LuQuote,
+    BOOK_LIST_PUBLISHED: LuList,
+    BOOK_LIST_SHARED: LuList,
 };
 
 const XP_VERB: Record<UserActionType, string> = {
@@ -59,6 +62,8 @@ const XP_VERB: Record<UserActionType, string> = {
     QUOTE_ADDED: "a relevé une citation de",
     QUOTE_LIKE_RECEIVED: "a reçu un j'aime pour une citation",
     QUOTE_SHARED: "a partagé une citation de",
+    BOOK_LIST_PUBLISHED: "a publié sa première liste",
+    BOOK_LIST_SHARED: "a partagé la liste",
 };
 
 export default function XpJournal({

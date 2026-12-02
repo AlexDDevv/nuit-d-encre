@@ -455,6 +455,70 @@ const ERROR_MAP: Record<
             description: "Impossible d'enregistrer votre like. Réessayez.",
         },
     },
+    saveBookList: {
+        rules: [
+            {
+                code: notFound,
+                title: "Liste introuvable",
+                description:
+                    "Cette liste n'existe plus ou n'est pas à vous. Rechargez la page.",
+            },
+            {
+                code: badUserInput,
+                title: "Liste invalide",
+                description:
+                    "Vérifiez le nom (80 caractères au plus) et la description. Si vous avez réordonné les livres, rechargez la liste : elle a changé entre-temps.",
+            },
+            signInRequired("gérer vos listes"),
+        ],
+        fallback: {
+            title: "Échec de l'enregistrement",
+            description:
+                "Impossible d'enregistrer la liste. Veuillez réessayer.",
+        },
+    },
+    deleteBookList: {
+        rules: [
+            {
+                code: notFound,
+                title: "Liste introuvable",
+                description:
+                    "Cette liste n'existe pas ou a déjà été supprimée.",
+            },
+            {
+                code: forbidden,
+                title: "Action non autorisée",
+                description: "Vous ne pouvez pas supprimer cette liste.",
+            },
+            signInRequired("supprimer une liste"),
+        ],
+        fallback: {
+            title: "Échec de la suppression",
+            description:
+                "Impossible de supprimer la liste. Veuillez réessayer.",
+        },
+    },
+    saveBookInLists: {
+        rules: [
+            {
+                code: notFound,
+                title: "Liste introuvable",
+                description:
+                    "Une de ces listes ou ce livre n'existe plus. Rechargez la page.",
+            },
+            {
+                code: badUserInput,
+                title: "Liste complète",
+                description: "Une liste compte 200 livres au plus.",
+            },
+            signInRequired("ranger un livre dans vos listes"),
+        ],
+        fallback: {
+            title: "Échec de l'enregistrement",
+            description:
+                "Impossible de mettre à jour vos listes. Veuillez réessayer.",
+        },
+    },
 };
 
 /**

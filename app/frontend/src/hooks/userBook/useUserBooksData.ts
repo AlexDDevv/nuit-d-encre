@@ -99,6 +99,8 @@ import {
  */
 
 const PER_PAGE = { library: 24, home: 12 } as const;
+/** Paramètre d'URL du filtre par liste (`?liste=<id>`). */
+export const LIST_PARAM = "liste";
 
 export function useUserBooksData({ mode, userId }: UseUserBooksOptions) {
     const [searchParams] = useSearchParams();
@@ -118,6 +120,11 @@ export function useUserBooksData({ mode, userId }: UseUserBooksOptions) {
 
     // Le statut vit dans l'URL, comme la page : il survit au retour d'une fiche.
     const status = parseStatusParam(searchParams.get(STATUS_PARAM));
+    // Filtre « liste » de la bibliothèque, lui aussi dans l'URL.
+    const listId =
+        mode === "library"
+            ? searchParams.get(LIST_PARAM) || undefined
+            : undefined;
 
     const {
         data: userBooksData,
@@ -140,6 +147,7 @@ export function useUserBooksData({ mode, userId }: UseUserBooksOptions) {
                     ? languageLabelToCode[selectedLanguage]
                     : undefined,
                 status: status ? [status] : undefined,
+                listId,
             },
             userId,
         },

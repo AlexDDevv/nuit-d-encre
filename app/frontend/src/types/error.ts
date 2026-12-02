@@ -91,7 +91,10 @@ export type ErrorContext =
     | "deleteReadingSession"
     | "saveQuote"
     | "deleteQuote"
-    | "likeQuote";
+    | "likeQuote"
+    | "saveBookList"
+    | "deleteBookList"
+    | "saveBookInLists";
 
 /**
  * Règle de traduction d'une erreur : reconnue à son code, et si besoin à un
