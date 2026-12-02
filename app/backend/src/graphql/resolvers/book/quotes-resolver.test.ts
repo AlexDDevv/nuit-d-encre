@@ -221,4 +221,81 @@ describe("QuotesResolver", () => {
             ).resolves.toBe(true);
         });
     });
+
+    // Risque : un auteur gonfle son XP en likant sa citation, un même lecteur
+    // rapporte l'XP plusieurs fois, ou une citation privée est likée.
+    describe("toggleQuoteLike", () => {
+        const liker = makeUser("liker");
+
+        beforeEach(() => {
+            stubPersistence(QuoteLike);
+            jest.spyOn(QuoteLike, "count").mockResolvedValue(3);
+        });
+
+        it("refuse de liker sa propre citation", async () => {
+            jest.spyOn(Quote, "findOne").mockResolvedValue(makeQuote());
+            await expect(
+                resolver.toggleQuoteLike("quote-1", makeContext(author)),
+            ).rejects.toMatchObject({ statusCode: 403 });
+            expect(grantXp).not.toHaveBeenCalled();
+        });
+
+        it("renvoie NOT_FOUND pour la citation privée d'un autre", async () => {
+            jest.spyOn(Quote, "findOne").mockResolvedValue(
+                makeQuote({ isPrivate: true }),
+            );
+            await expect(
+                resolver.toggleQuoteLike("quote-1", makeContext(liker)),
+            ).rejects.toMatchObject({ statusCode: 404 });
+        });
+
+        it("récompense l'auteur d'un premier like avec une clé propre au lecteur", async () => {
+            jest.spyOn(Quote, "findOne").mockResolvedValue(makeQuote());
+            jest.spyOn(QuoteLike, "findOne").mockResolvedValue(null);
+
+            const result = await resolver.toggleQuoteLike(
+                "quote-1",
+                makeContext(liker),
+            );
+
+            expect(result).toEqual({ likeCount: 3, likedByMe: true });
+            expect(grantXp).toHaveBeenCalledWith(
+                author,
+                UserActionType.QUOTE_LIKE_RECEIVED,
+                expect.objectContaining({
+                    xpKey: "quote:quote-1:liker:liker",
+                }),
+            );
+        });
+
+        it("retire un like existant sans XP", async () => {
+            jest.spyOn(Quote, "findOne").mockResolvedValue(makeQuote());
+            const existing = new QuoteLike();
+            jest.spyOn(QuoteLike, "findOne").mockResolvedValue(existing);
+
+            const result = await resolver.toggleQuoteLike(
+                "quote-1",
+                makeContext(liker),
+            );
+
+            expect(result.likedByMe).toBe(false);
+            expect(QuoteLike.prototype.remove).toHaveBeenCalled();
+            expect(grantXp).not.toHaveBeenCalled();
+        });
+
+        it("accepte un like sur la citation d'un compte effacé, sans XP", async () => {
+            jest.spyOn(Quote, "findOne").mockResolvedValue(
+                makeQuote({ user: null }),
+            );
+            jest.spyOn(QuoteLike, "findOne").mockResolvedValue(null);
+
+            const result = await resolver.toggleQuoteLike(
+                "quote-1",
+                makeContext(liker),
+            );
+
+            expect(result.likedByMe).toBe(true);
+            expect(grantXp).not.toHaveBeenCalled();
+        });
+    });
 });

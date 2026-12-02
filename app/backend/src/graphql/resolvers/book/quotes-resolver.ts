@@ -1,4 +1,16 @@
-import { Arg, Authorized, Ctx, ID, Mutation, Resolver } from "type-graphql";
+import {
+    Arg,
+    Authorized,
+    Ctx,
+    Field,
+    FieldResolver,
+    ID,
+    Int,
+    Mutation,
+    ObjectType,
+    Resolver,
+    Root,
+} from "type-graphql";
 import { Book } from "../../../database/entities/book/book";
 import { Quote } from "../../../database/entities/book/quote";
 import { QuoteLike } from "../../../database/entities/book/quote-like";
@@ -11,10 +23,21 @@ import {
 } from "../../../services/quotes/quote-feed-action";
 import { Context, UserActionType } from "../../../types/types";
 import { isOwnerOrAdmin } from "../../../utils/authorizations";
-import { requireUser } from "../../../utils/current-user";
+import { getCurrentUser, requireUser } from "../../../utils/current-user";
+import { canViewQuote } from "../../../utils/visibility";
+import { User } from "../../../database/entities/user/user";
 import { xpKeys } from "../../../utils/xp-keys";
 import { CreateQuoteInput } from "../../inputs/create/book/create-quote-input";
 import { UpdateQuoteInput } from "../../inputs/update/book/update-quote-input";
+
+@ObjectType()
+export class QuoteLikeResult {
+    @Field(() => Int)
+    likeCount!: number;
+
+    @Field()
+    likedByMe!: boolean;
+}
 
 /** Refuse une page au-delà du livre, quand son nombre de pages est connu. */
 export function assertPageWithinBook(
@@ -126,5 +149,108 @@ export class QuotesResolver {
         await quote.remove();
         await removeQuoteSharedAction(id);
         return true;
+    }
+
+    @Authorized()
+    @Mutation(() => QuoteLikeResult)
+    async toggleQuoteLike(
+        @Arg("quoteId", () => ID) quoteId: string,
+        @Ctx() context: Context,
+    ): Promise<QuoteLikeResult> {
+        const user = await requireUser(context);
+        enforceRateLimit("quoteLike", context.ip);
+
+        const quote = await Quote.findOne({
+            where: { id: quoteId },
+            relations: { user: true },
+        });
+        if (!quote || !canViewQuote(user, quote)) {
+            throw new AppError("Quote not found", 404, "NotFoundError");
+        }
+        if (quote.user?.id === user.id) {
+            throw new AppError(
+                "You cannot like your own quote",
+                403,
+                "ForbiddenError",
+            );
+        }
+
+        const existing = await QuoteLike.findOne({
+            where: { user: { id: user.id }, quote: { id: quote.id } },
+        });
+        let likedByMe: boolean;
+        if (existing) {
+            await existing.remove();
+            likedByMe = false;
+        } else {
+            const like = new QuoteLike();
+            like.user = user;
+            like.quote = quote;
+            await like.save();
+            likedByMe = true;
+            // Une fois par lecteur : liker, retirer puis reliker ne redonne rien.
+            if (quote.user) {
+                await grantXpService(
+                    quote.user,
+                    UserActionType.QUOTE_LIKE_RECEIVED,
+                    {
+                        xpKey: xpKeys.quoteLike(quote.id, user.id),
+                        targetId: quote.id,
+                    },
+                );
+            }
+        }
+
+        const likeCount = await QuoteLike.count({
+            where: { quote: { id: quote.id } },
+        });
+        return { likeCount, likedByMe };
+    }
+
+    @FieldResolver(() => Int)
+    likeCount(@Root() quote: Quote, @Ctx() context: Context): Promise<number> {
+        return context.loaders.quoteLikeCount.load(quote.id);
+    }
+
+    @FieldResolver(() => Boolean)
+    likedByMe(@Root() quote: Quote, @Ctx() context: Context): Promise<boolean> {
+        return context.loaders.quoteLikedByMe.load(quote.id);
+    }
+
+    @FieldResolver(() => Boolean)
+    async isMine(
+        @Root() quote: Quote,
+        @Ctx() context: Context,
+    ): Promise<boolean> {
+        const viewer = await getCurrentUser(context);
+        return !!viewer && viewer.id === (await this.authorOf(quote))?.id;
+    }
+
+    /** Auteur de la saisie ; null si le compte a été effacé. */
+    @FieldResolver(() => User, { nullable: true })
+    author(@Root() quote: Quote): Promise<User | null> {
+        return this.authorOf(quote);
+    }
+
+    @FieldResolver(() => Book)
+    async book(@Root() quote: Quote): Promise<Book> {
+        if (quote.book) return quote.book;
+        const loaded = await Quote.findOne({
+            where: { id: quote.id },
+            relations: { book: true },
+        });
+        if (!loaded)
+            throw new AppError("Quote not found", 404, "NotFoundError");
+        return loaded.book;
+    }
+
+    private async authorOf(quote: Quote): Promise<User | null> {
+        if (quote.user !== undefined) return quote.user;
+        const loaded = await Quote.findOne({
+            where: { id: quote.id },
+            relations: { user: true },
+        });
+        quote.user = loaded?.user ?? null;
+        return quote.user;
     }
 }

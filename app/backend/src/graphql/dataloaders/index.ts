@@ -26,6 +26,7 @@ import {
     makeCurrentPageBatch,
     makeNoteCountBatch,
 } from "./reading-session-loaders";
+import { batchQuoteLikeCount, makeQuoteLikedByMeBatch } from "./quote-loaders";
 import {
     batchFollowerCount,
     batchFollowingCount,
@@ -49,6 +50,8 @@ export type Loaders = {
     myUserBook: DataLoader<string, UserBook | null>;
     currentPage: DataLoader<string, number | null>;
     noteCount: DataLoader<string, number | null>;
+    quoteLikeCount: DataLoader<string, number>;
+    quoteLikedByMe: DataLoader<string, boolean>;
 };
 
 /**
@@ -82,5 +85,7 @@ export function createLoaders(getUser: () => Promise<User | null>): Loaders {
         myUserBook: new DataLoader(makeMyUserBookBatch(getUser)),
         currentPage: new DataLoader(makeCurrentPageBatch(getUser)),
         noteCount: new DataLoader(makeNoteCountBatch(getUser)),
+        quoteLikeCount: new DataLoader((ids) => batchQuoteLikeCount(ids)),
+        quoteLikedByMe: new DataLoader(makeQuoteLikedByMeBatch(getUser)),
     };
 }
