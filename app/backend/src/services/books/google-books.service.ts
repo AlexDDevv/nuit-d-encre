@@ -2,6 +2,27 @@ import { BookSearchResult } from "../../graphql/types/book-search-result";
 import { GoogleBooksResponse, GoogleBooksVolume } from "../../types/types";
 
 const BASE_URL = "https://www.googleapis.com/books/v1/volumes";
+const FIELDS =
+    "items(volumeInfo/title,volumeInfo/authors,volumeInfo/publishedDate,volumeInfo/publisher,volumeInfo/pageCount,volumeInfo/description,volumeInfo/language,volumeInfo/imageLinks,volumeInfo/industryIdentifiers)";
+const DAY_MS = 24 * 60 * 60 * 1000;
+const QUOTA_PAUSE_MS = 60 * 60 * 1000;
+/**
+ * Sous le quota gratuit par défaut de Google Books (1 000 requêtes / jour par
+ * projet), avec de la marge : la préprod partage la clé (même VPS) et le
+ * compteur repart de zéro à chaque redémarrage du back.
+ */
+const DEFAULT_DAILY_LIMIT = 800;
+
+interface GoogleBooksOptions {
+    apiKey?: string;
+    dailyLimit?: number;
+    now?: () => number;
+}
+
+function parseDailyLimit(raw: string | undefined): number {
+    const value = Number(raw);
+    return Number.isInteger(value) && value >= 0 ? value : DEFAULT_DAILY_LIMIT;
+}
 
 function extractYear(date?: string): number | undefined {
     if (!date) return undefined;
@@ -32,14 +53,60 @@ function normalize(volume: GoogleBooksVolume): BookSearchResult | null {
 }
 
 export class GoogleBooksService {
+    private readonly apiKey?: string;
+    private readonly dailyLimit: number;
+    private readonly now: () => number;
+    private windowStart = -Infinity;
+    private used = 0;
+    private pausedUntil = -Infinity;
+
+    constructor(options: GoogleBooksOptions = {}) {
+        this.apiKey = options.apiKey ?? process.env.GOOGLE_BOOKS_API_KEY;
+        this.dailyLimit =
+            options.dailyLimit ??
+            parseDailyLimit(process.env.GOOGLE_BOOKS_DAILY_LIMIT);
+        this.now = options.now ?? (() => Date.now());
+    }
+
+    /**
+     * Consomme une requête du budget du jour (recherche, aperçu et import
+     * confondus). `false` : budget épuisé ou Google a répondu « quota
+     * dépassé » ; l'appelant se passe alors de Google Books.
+     */
+    private takeBudget(): boolean {
+        const now = this.now();
+        if (now < this.pausedUntil) return false;
+        if (now - this.windowStart >= DAY_MS) {
+            this.windowStart = now;
+            this.used = 0;
+        }
+        if (this.used >= this.dailyLimit) return false;
+        this.used += 1;
+        return true;
+    }
+
+    /** Après un 429, plus d'appel jusqu'à la fin de la fenêtre. */
+    private pauseAfterQuotaError(): void {
+        this.pausedUntil = this.now() + QUOTA_PAUSE_MS;
+    }
+
+    private url(query: string): string {
+        const key = this.apiKey
+            ? `&key=${encodeURIComponent(this.apiKey)}`
+            : "";
+        return `${BASE_URL}?q=${query}${key}&fields=${FIELDS}`;
+    }
+
     async search(
         query: string,
         limit: number,
         signal: AbortSignal,
     ): Promise<BookSearchResult[]> {
+        if (!this.takeBudget()) return [];
         try {
-            const url = `${BASE_URL}?q=${encodeURIComponent(query)}&maxResults=${limit}&fields=items(volumeInfo/title,volumeInfo/authors,volumeInfo/publishedDate,volumeInfo/publisher,volumeInfo/pageCount,volumeInfo/description,volumeInfo/language,volumeInfo/imageLinks,volumeInfo/industryIdentifiers)`;
+            const url = `${this.url(encodeURIComponent(query))}&maxResults=${limit}`;
             const res = await fetch(url, { signal });
+            if (res.status === 429) this.pauseAfterQuotaError();
             if (!res.ok) {
                 console.error(
                     `[GoogleBooks] search "${query}" → HTTP ${res.status}`,
@@ -66,9 +133,12 @@ export class GoogleBooksService {
     }
 
     async findByIsbn(isbn13: string): Promise<BookSearchResult | null> {
+        if (!this.takeBudget()) return null;
         try {
-            const url = `${BASE_URL}?q=isbn:${encodeURIComponent(isbn13)}&fields=items(volumeInfo/title,volumeInfo/authors,volumeInfo/publishedDate,volumeInfo/publisher,volumeInfo/pageCount,volumeInfo/description,volumeInfo/language,volumeInfo/imageLinks,volumeInfo/industryIdentifiers)`;
-            const res = await fetch(url);
+            const res = await fetch(
+                this.url(`isbn:${encodeURIComponent(isbn13)}`),
+            );
+            if (res.status === 429) this.pauseAfterQuotaError();
             if (!res.ok) return null;
             const data: GoogleBooksResponse = await res.json();
             const volume = data.items?.[0];
