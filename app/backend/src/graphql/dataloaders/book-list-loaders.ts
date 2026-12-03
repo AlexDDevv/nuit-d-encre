@@ -1,4 +1,4 @@
-import { In, LessThan } from "typeorm";
+import { In } from "typeorm";
 import { Book } from "../../database/entities/book/book";
 import { batchCountBy } from "./book-aggregate-loaders";
 import { BookListItem } from "../../database/entities/book/book-list-item";
@@ -14,20 +14,28 @@ export function batchBookListItemCount(
 export const PREVIEW_BOOKS = 3;
 
 /**
- * Trois premiers livres de chaque liste (positions 0 à 2, contiguës par
- * construction), avec leur auteur pour la couverture de repli.
+ * Trois premiers livres de chaque liste, dans l'ordre, avec leur auteur pour
+ * la couverture de repli. Le rang se compte (sous-requête) plutôt que de
+ * supposer des positions 0…n-1 : un trou ne fait pas disparaître de vignette.
  */
 export async function batchBookListPreviewBooks(
     listIds: readonly string[],
 ): Promise<Book[][]> {
-    const items = await BookListItem.find({
-        where: {
-            list: { id: In([...listIds]) },
-            position: LessThan(PREVIEW_BOOKS),
-        },
-        relations: { list: true, book: { author: true } },
-        order: { position: "ASC" },
-    });
+    const items = await BookListItem.createQueryBuilder("item")
+        .innerJoinAndSelect("item.list", "list")
+        .innerJoinAndSelect("item.book", "book")
+        .leftJoinAndSelect("book.author", "author")
+        .where("list.id IN (:...listIds)", { listIds })
+        .andWhere(
+            `(SELECT COUNT(*) FROM "book_list_item" "prev"
+              WHERE "prev"."listId" = "item"."listId"
+                AND ("prev"."position" < "item"."position"
+                     OR ("prev"."position" = "item"."position" AND "prev"."id" < "item"."id"))) < :preview`,
+            { preview: PREVIEW_BOOKS },
+        )
+        .orderBy("item.position", "ASC")
+        .addOrderBy("item.id", "ASC")
+        .getMany();
     const byList = new Map<string, Book[]>();
     for (const item of items) {
         const books = byList.get(item.list.id) ?? [];

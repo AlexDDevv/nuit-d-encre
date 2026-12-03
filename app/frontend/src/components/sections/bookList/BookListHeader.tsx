@@ -12,6 +12,7 @@ export default function BookListHeader({
     list,
     onEdit,
     onDelete,
+    canDelete,
 }: BookListHeaderProps) {
     const { showToast } = useToast();
 
@@ -78,27 +79,27 @@ export default function BookListHeader({
                     </Button>
                 )}
                 {list.isMine && (
-                    <>
-                        <Button
-                            variant="secondary"
-                            size="md"
-                            className="h-11"
-                            leftIcon={<LuPencil aria-hidden="true" />}
-                            onClick={onEdit}
-                        >
-                            Modifier
-                        </Button>
-                        <Button
-                            variant="destructiveGhost"
-                            size="md"
-                            className="h-11"
-                            leftIcon={<LuTrash2 aria-hidden="true" />}
-                            onClick={onDelete}
-                            ariaLabel="Supprimer la liste"
-                        >
-                            Supprimer
-                        </Button>
-                    </>
+                    <Button
+                        variant="secondary"
+                        size="md"
+                        className="h-11"
+                        leftIcon={<LuPencil aria-hidden="true" />}
+                        onClick={onEdit}
+                    >
+                        Modifier
+                    </Button>
+                )}
+                {canDelete && (
+                    <Button
+                        variant="destructiveGhost"
+                        size="md"
+                        className="h-11"
+                        leftIcon={<LuTrash2 aria-hidden="true" />}
+                        onClick={onDelete}
+                        ariaLabel="Supprimer la liste"
+                    >
+                        Supprimer
+                    </Button>
                 )}
             </div>
         </header>

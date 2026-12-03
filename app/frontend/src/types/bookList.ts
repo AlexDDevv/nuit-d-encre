@@ -117,6 +117,8 @@ export interface BookListsForBookProps {
 
 export interface BookListItemRowProps {
     item: BookListItem;
+    /** Rang affiché (1, 2, 3…), d'après l'ordre plutôt que `position`. */
+    rank: number;
     /** Propriétaire : flèches, mot et retrait. */
     editable: boolean;
     /** Statut du lecteur qui regarde (absent pour un visiteur). */
@@ -143,6 +145,8 @@ export interface BookListHeaderProps {
     list: BookList;
     onEdit: () => void;
     onDelete: () => void;
+    /** Propriétaire ou admin (le serveur l'autorise aussi à l'admin). */
+    canDelete: boolean;
 }
 
 export interface LibraryBookListsProps {

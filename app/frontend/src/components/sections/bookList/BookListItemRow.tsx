@@ -13,6 +13,7 @@ import { BookListItemRowProps } from "@/types/types";
  */
 export default function BookListItemRow({
     item,
+    rank,
     editable,
     showStatus,
     isFirst,
@@ -30,10 +31,10 @@ export default function BookListItemRow({
         <li className="border-border bg-card flex flex-col gap-3 rounded-xl border-2 p-3 md:flex-row md:items-start md:gap-5 md:p-4">
             <div className="flex min-w-0 flex-1 items-start gap-3 md:gap-4">
                 <span
-                    aria-label={`Position ${item.position + 1}`}
+                    aria-label={`Position ${rank}`}
                     className="text-primary/70 font-quote w-6 shrink-0 pt-1 text-center text-xl"
                 >
-                    {item.position + 1}
+                    {rank}
                 </span>
                 <Link
                     to={bookPath(book)}

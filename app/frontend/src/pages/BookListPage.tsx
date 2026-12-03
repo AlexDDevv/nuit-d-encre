@@ -39,6 +39,8 @@ export default function BookListPage() {
     const { showToast } = useToast();
     const { list, loading, error, refetch } = useBookList(id);
     const owner = !!list?.isMine;
+    // L'admin peut retirer la liste publique d'un autre (modération).
+    const canDelete = owner || user?.role === "admin";
     const items = useBookListItems(list ? id : undefined, owner);
     const { reorder, removeItem, deleteList, isReordering, isDeleting } =
         useBookListMutations();
@@ -83,7 +85,7 @@ export default function BookListPage() {
         try {
             await deleteList(id);
             showToast({ type: "success", title: "Liste supprimée" });
-            navigate(LIBRARY_LISTS_PATH);
+            navigate(owner ? LIBRARY_LISTS_PATH : `/profil/${list?.owner.id}`);
         } catch (cause) {
             const { title, description } = parseGraphQLError(
                 cause,
@@ -130,6 +132,7 @@ export default function BookListPage() {
                         list={list}
                         onEdit={() => setEditing(true)}
                         onDelete={() => setDeleting(true)}
+                        canDelete={canDelete}
                     />
                     <Ornament className="self-center" width="w-24" />
 
@@ -170,6 +173,7 @@ export default function BookListPage() {
                                 <BookListItemRow
                                     key={item.id}
                                     item={item}
+                                    rank={index + 1}
                                     editable={owner}
                                     showStatus={!!user}
                                     isFirst={index === 0}
@@ -222,6 +226,18 @@ export default function BookListPage() {
                         </Banner>
                     )}
 
+                    {canDelete && (
+                        <ConfirmDialog
+                            open={deleting}
+                            onCancel={() => setDeleting(false)}
+                            onConfirm={confirmDelete}
+                            loading={isDeleting}
+                            title="Supprimer la liste ?"
+                        >
+                            « {list.name} » disparaît ; ses livres restent au
+                            catalogue et dans les bibliothèques.
+                        </ConfirmDialog>
+                    )}
                     {owner && (
                         <>
                             <BookListFormDialog
@@ -229,16 +245,7 @@ export default function BookListPage() {
                                 onClose={() => setEditing(false)}
                                 list={list}
                             />
-                            <ConfirmDialog
-                                open={deleting}
-                                onCancel={() => setDeleting(false)}
-                                onConfirm={confirmDelete}
-                                loading={isDeleting}
-                                title="Supprimer la liste ?"
-                            >
-                                « {list.name} » disparaît ; ses livres restent
-                                au catalogue et dans vos rayons.
-                            </ConfirmDialog>
+
                             {noteItem && (
                                 <BookListNoteDialog
                                     key={noteItem.id}
