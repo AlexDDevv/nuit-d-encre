@@ -40,6 +40,7 @@ export const GET_BOOK = gql`
                 id
                 firstname
                 lastname
+                bookCount
                 books {
                     id
                     title

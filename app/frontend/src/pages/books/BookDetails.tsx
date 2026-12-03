@@ -82,6 +82,10 @@ export default function BookDetails() {
     const sameAuthorBooks = (book.author.books ?? []).filter(
         (b) => b.id !== book.id,
     );
+    // Le bandeau n'affiche que les derniers livres de l'auteur (borne serveur) :
+    // au-delà, un lien mène à sa page, qui les liste tous.
+    const authorBookCount = book.author.bookCount ?? 0;
+    const hasMoreAuthorBooks = authorBookCount > sameAuthorBooks.length + 1;
 
     // Entrée de bibliothèque du lecteur : on la met à jour si elle existe,
     // sinon le premier statut choisi ajoute le livre.
@@ -301,6 +305,18 @@ export default function BookDetails() {
                     <SectionLead
                         kicker="De la même plume"
                         title={`Du même auteur - ${author}`}
+                        right={
+                            hasMoreAuthorBooks && (
+                                <Button
+                                    variant="underlineText"
+                                    size="sm"
+                                    to={authorPath}
+                                    ariaLabel={`Voir les ${authorBookCount} livres de ${author}`}
+                                >
+                                    Voir ses {authorBookCount} livres
+                                </Button>
+                            )
+                        }
                     />
                     {/* Défile en largeur dans son bandeau, pas la page ; le
                         rembourrage laisse la place au survol (agrandissement,
