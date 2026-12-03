@@ -72,6 +72,18 @@ export class SetBookInListsResult {
     xpGained!: number;
 }
 
+/**
+ * Verrouille la ligne du lecteur jusqu'à la fin de la transaction : ses
+ * modifications de listes (création, ajout, retrait, ordre) passent l'une
+ * après l'autre, sans doublon, position répétée ni plafond dépassé.
+ */
+async function lockReader(manager: EntityManager, userId: string) {
+    await manager.findOne(User, {
+        where: { id: userId },
+        lock: { mode: "pessimistic_write" },
+    });
+}
+
 /** Fait remonter la liste en tête de « modifiées récemment ». */
 async function touchList(manager: EntityManager, listId: string) {
     await manager.update(BookList, { id: listId }, { updatedAt: new Date() });
@@ -248,22 +260,24 @@ export class BookListsResolver {
         enforceRateLimit("createBookList", context.ip);
 
         const name = cleanName(input.name);
-        const count = await BookList.count({
-            where: { user: { id: user.id } },
+        const list = await dataSource.transaction(async (manager) => {
+            await lockReader(manager, user.id);
+            const count = await manager.count(BookList, {
+                where: { user: { id: user.id } },
+            });
+            if (count >= MAX_LISTS_PER_USER) {
+                throw new AppError(
+                    `A reader can have at most ${MAX_LISTS_PER_USER} lists`,
+                    400,
+                );
+            }
+            const created = new BookList();
+            created.user = user;
+            created.name = name;
+            created.description = cleanDescription(input.description);
+            created.isPrivate = input.isPrivate ?? true;
+            return manager.save(created);
         });
-        if (count >= MAX_LISTS_PER_USER) {
-            throw new AppError(
-                `A reader can have at most ${MAX_LISTS_PER_USER} lists`,
-                400,
-            );
-        }
-
-        const list = new BookList();
-        list.user = user;
-        list.name = name;
-        list.description = cleanDescription(input.description);
-        list.isPrivate = input.isPrivate ?? true;
-        await list.save();
         // Une liste neuve est vide : rien à publier ni d'XP à accorder.
         list.xpGained = 0;
         return list;
@@ -333,6 +347,7 @@ export class BookListsResolver {
         const wanted = new Set(listIds);
 
         const changed = await dataSource.transaction(async (manager) => {
+            await lockReader(manager, user.id);
             const myLists = await manager.find(BookList, {
                 where: { user: { id: user.id } },
             });
@@ -417,6 +432,7 @@ export class BookListsResolver {
         const listId = item.list.id;
 
         await dataSource.transaction(async (manager) => {
+            await lockReader(manager, user.id);
             await manager.remove(item);
             await compactBookListPositions(listId, manager);
             await touchList(manager, listId);
@@ -439,6 +455,7 @@ export class BookListsResolver {
         if (!list) throw notFound();
 
         await dataSource.transaction(async (manager) => {
+            await lockReader(manager, user.id);
             const items = await manager.find(BookListItem, {
                 where: { list: { id: listId } },
             });

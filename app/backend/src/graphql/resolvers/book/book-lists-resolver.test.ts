@@ -50,6 +50,16 @@ describe("BookListsResolver", () => {
         stubPersistence(BookList);
         jest.spyOn(BookList, "count").mockResolvedValue(0);
         syncPublication.mockResolvedValue(0);
+        // Transaction : verrou sans effet, comptage et enregistrement délégués
+        // aux statiques espionnés ci-dessus.
+        transactionMock.mockImplementation(async (callback) =>
+            callback({
+                findOne: jest.fn(),
+                count: (_entity: unknown, options: unknown) =>
+                    BookList.count(options as never),
+                save: (entity: BookList) => entity.save(),
+            }),
+        );
     });
 
     // Risque : une liste vide de nom, publique par accident, ou au-delà du
@@ -222,6 +232,8 @@ function fakeManager(lists: BookList[], items: BookListItem[]) {
             return row;
         }),
         update: jest.fn(async () => ({ affected: 1 })),
+        // Verrou du lecteur : sans effet en mémoire.
+        findOne: jest.fn(async () => null),
     };
     transactionMock.mockImplementation(async (callback) => callback(manager));
     return manager;
