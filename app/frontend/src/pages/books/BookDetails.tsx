@@ -302,9 +302,15 @@ export default function BookDetails() {
                         kicker="De la même plume"
                         title={`Du même auteur - ${author}`}
                     />
-                    <div className="flex gap-5">
+                    {/* Défile en largeur dans son bandeau, pas la page ; le
+                        rembourrage laisse la place au survol (agrandissement,
+                        ombre) et à l'anneau de focus. */}
+                    <div className="-mx-3 -my-3 flex snap-x snap-mandatory scroll-px-3 gap-5 overflow-x-auto px-3 py-3">
                         {sameAuthorBooks.map((b) => (
-                            <div key={b.id} className="w-44 shrink-0">
+                            <div
+                                key={b.id}
+                                className="w-44 shrink-0 snap-start"
+                            >
                                 <BookCard
                                     book={{ ...b, author: book.author }}
                                     className="w-full"
