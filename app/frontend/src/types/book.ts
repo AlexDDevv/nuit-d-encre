@@ -227,6 +227,18 @@ export type LayoutButtonsProps = {
     onLayoutChange: (layout: LayoutOptionsValue) => void;
 };
 
+export type SummaryWithNoticeProps = {
+    summary: string | null | undefined;
+    /** Notice rendue à côté du résumé, ou dessous en deux colonnes (`wide`). */
+    notice: (wide: boolean) => ReactNode;
+};
+
+export type BookNoticeProps = {
+    book: Book;
+    /** Lignes sur deux colonnes (notice en pleine largeur). */
+    wide?: boolean;
+};
+
 export type PreviewNoticeProps = {
     book: BookSearchResult;
     /** Lignes sur deux colonnes (notice en pleine largeur). */

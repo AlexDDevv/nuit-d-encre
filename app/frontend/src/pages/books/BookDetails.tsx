@@ -16,7 +16,7 @@ import SectionLead from "@/components/sections/book/detail/SectionLead";
 import BookDetailsSkeleton from "@/components/UI/skeleton/BookDetailsSkeleton";
 import Diamond from "@/components/UI/Diamond";
 import CollectionSeam from "@/components/sections/shared/CollectionSeam";
-import SectionHairline from "@/components/sections/shared/SectionHairline";
+import SummaryWithNotice from "@/components/sections/shared/SummaryWithNotice";
 import FicheManagementBar from "@/components/sections/shared/FicheManagementBar";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
 import { useBookData } from "@/hooks/book/useBookData";
@@ -273,19 +273,10 @@ export default function BookDetails() {
             </div>
 
             {/* RÉSUMÉ COMPLET + NOTICE */}
-            <div
-                id="summary"
-                className="grid scroll-mt-20 gap-8 md:grid-cols-[1fr_0.78fr]"
-            >
-                <section className="flex flex-col gap-4">
-                    <SectionHairline label="Le résumé" />
-                    <p className="text-foreground/88 font-quote text-lg leading-[1.72]">
-                        {book.summary}
-                    </p>
-                </section>
-
-                <BookNotice book={book} />
-            </div>
+            <SummaryWithNotice
+                summary={book.summary}
+                notice={(wide) => <BookNotice book={book} wide={wide} />}
+            />
 
             {/* CARNET DE LECTURE (livre dans la bibliothèque du lecteur) */}
             {userBook && (

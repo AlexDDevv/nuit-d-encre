@@ -1,5 +1,5 @@
 import { FaGlobe } from "react-icons/fa6";
-import { Book } from "@/types/types";
+import { BookNoticeProps } from "@/types/types";
 import { langLabel } from "../preview/previewLabels";
 import { formatLabelMap } from "@/lib/filterMaps";
 import NoticePanel, {
@@ -11,12 +11,12 @@ import NoticePanel, {
  * « Informations complémentaires » - notice de catalogue en monospace (façon
  * page d'import). Affiche « manquant » en ambre pour les champs absents.
  */
-export default function BookNotice({ book }: { book: Book }) {
+export default function BookNotice({ book, wide = false }: BookNoticeProps) {
     const lang = langLabel(book.language);
     const format = book.format ? formatLabelMap[book.format] : null;
 
     return (
-        <NoticePanel title="Informations complémentaires">
+        <NoticePanel title="Informations complémentaires" wide={wide}>
             <NoticeRow label="ISBN-13" value={book.isbn13 || <Missing />} />
             <NoticeRow label="ISBN-10" value={book.isbn10 || <Missing />} />
             <NoticeRow
