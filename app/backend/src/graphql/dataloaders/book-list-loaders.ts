@@ -1,4 +1,5 @@
-import { In } from "typeorm";
+import { In, LessThan } from "typeorm";
+import { Book } from "../../database/entities/book/book";
 import { BookListItem } from "../../database/entities/book/book-list-item";
 
 /** Nombre de livres de chaque liste, en une requête pour la page. */
@@ -15,24 +16,29 @@ export async function batchBookListItemCount(
     return listIds.map((id) => byList.get(id) ?? 0);
 }
 
-/** Jusqu'à trois couvertures (dans l'ordre de la liste) pour la mosaïque. */
-export async function batchBookListPreviewCovers(
+/** Livres montrés en vignette par liste : les trois premiers, dans l'ordre. */
+export const PREVIEW_BOOKS = 3;
+
+/**
+ * Trois premiers livres de chaque liste (positions 0 à 2, contiguës par
+ * construction), avec leur auteur pour la couverture de repli.
+ */
+export async function batchBookListPreviewBooks(
     listIds: readonly string[],
-): Promise<string[][]> {
-    const raw = await BookListItem.createQueryBuilder("item")
-        .innerJoin("item.book", "book")
-        .select('"item"."listId"', "listId")
-        .addSelect('"book"."coverUrl"', "coverUrl")
-        .where('"item"."listId" IN (:...listIds)', { listIds })
-        .andWhere('"book"."coverUrl" IS NOT NULL')
-        .andWhere(`"book"."coverUrl" <> ''`)
-        .orderBy('"item"."position"', "ASC")
-        .getRawMany<{ listId: string; coverUrl: string }>();
-    const byList = new Map<string, string[]>();
-    for (const row of raw) {
-        const covers = byList.get(row.listId) ?? [];
-        if (covers.length < 3) covers.push(row.coverUrl);
-        byList.set(row.listId, covers);
+): Promise<Book[][]> {
+    const items = await BookListItem.find({
+        where: {
+            list: { id: In([...listIds]) },
+            position: LessThan(PREVIEW_BOOKS),
+        },
+        relations: { list: true, book: { author: true } },
+        order: { position: "ASC" },
+    });
+    const byList = new Map<string, Book[]>();
+    for (const item of items) {
+        const books = byList.get(item.list.id) ?? [];
+        books.push(item.book);
+        byList.set(item.list.id, books);
     }
     return listIds.map((id) => byList.get(id) ?? []);
 }

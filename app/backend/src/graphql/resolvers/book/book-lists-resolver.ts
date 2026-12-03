@@ -116,7 +116,13 @@ export class BookListsResolver {
         @Ctx() context: Context,
     ): Promise<BookListItemsResult> {
         await findVisibleList(listId, await getCurrentUser(context));
-        ({ page, limit } = clampPagination(page, limit));
+        // Une liste est bornée (200 livres) : son propriétaire la charge en
+        // entier, car le réordonnancement porte sur l'ordre complet.
+        page = clampPagination(page, 1).page;
+        limit = Math.min(
+            Math.max(1, Math.floor(limit) || 1),
+            MAX_ITEMS_PER_LIST,
+        );
         const [items, total] = await BookListItem.createQueryBuilder("item")
             .leftJoinAndSelect("item.book", "book")
             .leftJoinAndSelect("book.author", "author")
@@ -198,12 +204,13 @@ export class BookListsResolver {
         return context.loaders.bookListItemCount.load(list.id);
     }
 
-    @FieldResolver(() => [String])
-    previewCovers(
+    /** Trois premiers livres, pour la mosaïque et les vignettes. */
+    @FieldResolver(() => [Book])
+    previewBooks(
         @Root() list: BookList,
         @Ctx() context: Context,
-    ): Promise<string[]> {
-        return context.loaders.bookListPreviewCovers.load(list.id);
+    ): Promise<Book[]> {
+        return context.loaders.bookListPreviewBooks.load(list.id);
     }
 
     /** Profil public du propriétaire (mêmes champs protégés que partout). */

@@ -14,6 +14,7 @@ import {
     makeMyUserBookBatch,
     makeMyVoteBatch,
 } from "./viewer-review-loaders";
+import { Book } from "../../database/entities/book/book";
 import { UserBook } from "../../database/entities/user/user-book";
 import { BookReview } from "../../database/entities/book/bookReview";
 import {
@@ -30,7 +31,7 @@ import { batchQuoteLikeCount, makeQuoteLikedByMeBatch } from "./quote-loaders";
 import {
     batchBookListContains,
     batchBookListItemCount,
-    batchBookListPreviewCovers,
+    batchBookListPreviewBooks,
 } from "./book-list-loaders";
 import {
     batchFollowerCount,
@@ -58,7 +59,7 @@ export type Loaders = {
     quoteLikeCount: DataLoader<string, number>;
     quoteLikedByMe: DataLoader<string, boolean>;
     bookListItemCount: DataLoader<string, number>;
-    bookListPreviewCovers: DataLoader<string, string[]>;
+    bookListPreviewBooks: DataLoader<string, Book[]>;
     bookListContains: DataLoader<string, boolean>;
 };
 
@@ -96,8 +97,8 @@ export function createLoaders(getUser: () => Promise<User | null>): Loaders {
         quoteLikeCount: new DataLoader((ids) => batchQuoteLikeCount(ids)),
         quoteLikedByMe: new DataLoader(makeQuoteLikedByMeBatch(getUser)),
         bookListItemCount: new DataLoader((ids) => batchBookListItemCount(ids)),
-        bookListPreviewCovers: new DataLoader((ids) =>
-            batchBookListPreviewCovers(ids),
+        bookListPreviewBooks: new DataLoader((ids) =>
+            batchBookListPreviewBooks(ids),
         ),
         bookListContains: new DataLoader((keys) => batchBookListContains(keys)),
     };

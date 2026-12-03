@@ -440,6 +440,18 @@ describe("BookListsResolver, lectures", () => {
         ).rejects.toMatchObject({ statusCode: 404 });
     });
 
+    it("laisse charger une liste entière (200 livres), pas au-delà", async () => {
+        jest.spyOn(BookList, "findOne").mockResolvedValue(makeList());
+        const { qb } = fakeQueryBuilder();
+        jest.spyOn(BookListItem, "createQueryBuilder").mockReturnValue(
+            qb as never,
+        );
+
+        await resolver.bookListItems("list-1", 1, 500, makeContext(owner));
+
+        expect(qb.limit).toHaveBeenCalledWith(200);
+    });
+
     it("limite le visiteur aux listes publiques d'un lecteur", async () => {
         const { qb, conditions } = fakeQueryBuilder();
         jest.spyOn(BookList, "createQueryBuilder").mockReturnValue(qb as never);
