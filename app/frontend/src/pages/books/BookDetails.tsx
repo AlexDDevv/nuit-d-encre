@@ -6,6 +6,8 @@ import XpPill from "@/components/UI/Banner/XpPill";
 import SelectBookStatus from "@/components/sections/book/SelectBookStatus";
 import FinishedAtField from "@/components/sections/library/UI/FinishedAtField";
 import BookQuotes from "@/components/sections/quote/BookQuotes";
+import AddToListButton from "@/components/sections/bookList/AddToListButton";
+import BookListsForBook from "@/components/sections/bookList/BookListsForBook";
 import BookReviews from "@/components/sections/book/BookReviews";
 import MyReadingBlock from "@/components/sections/reading/MyReadingBlock";
 import BookCard from "@/components/sections/book/BookCard/BookCard";
@@ -259,11 +261,21 @@ export default function BookDetails() {
 
                     {/* statut de lecture - select existant, sans label */}
                     <div className="mt-2 flex flex-col gap-2">
-                        <SelectBookStatus
-                            value={userBook?.status}
-                            onChange={handleStatusChange}
-                            disabled={isSavingStatus}
-                        />
+                        <div className="flex flex-wrap items-center gap-3">
+                            <SelectBookStatus
+                                value={userBook?.status}
+                                onChange={handleStatusChange}
+                                disabled={isSavingStatus}
+                            />
+                            <AddToListButton
+                                book={{
+                                    id: book.id,
+                                    title: book.title,
+                                    coverUrl: book.coverUrl,
+                                    author,
+                                }}
+                            />
+                        </div>
                         {userBook?.status === "READ" && (
                             <FinishedAtField
                                 userBookId={userBook.id}
@@ -298,6 +310,9 @@ export default function BookDetails() {
 
             {/* CITATIONS (vitrine des passages relevés) */}
             <BookQuotes book={book} />
+
+            {/* LISTES DES LECTEURS (publiques, au moins deux livres) */}
+            <BookListsForBook bookId={book.id} />
 
             {/* DÉCOUVERTE - du même auteur (carrousel de cartes overlay) */}
             {sameAuthorBooks.length > 0 && (

@@ -11,6 +11,7 @@ import ProfileStats from "@/components/sections/profile/ProfileStats";
 import ReadingGoalCard from "@/components/sections/profile/readingGoal/ReadingGoalCard";
 import FavoriteBooks from "@/components/sections/profile/FavoriteBooks";
 import ProfileQuotes from "@/components/sections/profile/ProfileQuotes";
+import ProfileBookLists from "@/components/sections/profile/ProfileBookLists";
 import ProfileActivity from "@/components/sections/profile/ProfileActivity";
 import EditProfileModal from "@/components/sections/profile/EditProfileModal";
 import { Ornament } from "@/components/sections/profile/ProfileUI";
@@ -104,6 +105,12 @@ export default function UserProfile() {
                     />
                     <ProfileActivity actions={actions} />
                 </div>
+
+                <ProfileBookLists
+                    userId={profileUser.id}
+                    userName={profileUser.userName}
+                    isOwnProfile={isOwner}
+                />
 
                 <ProfileQuotes userId={profileUser.id} isOwnProfile={isOwner} />
             </div>
