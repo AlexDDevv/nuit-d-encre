@@ -1,5 +1,4 @@
 import { authorFullName } from "@/lib/utils";
-import { parseGraphQLError } from "@/utils/graphql-error";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
@@ -155,8 +154,12 @@ export default function UserLibrary() {
         setSearchParams(newParams, { preventScrollReset: true });
     };
 
-    const { updateUserBook, isUpdatingUserBook, deleteUserBook } =
-        useUserBookMutations();
+    const {
+        updateUserBook,
+        changeFinishedAt,
+        isUpdatingUserBook,
+        deleteUserBook,
+    } = useUserBookMutations();
 
     const handleStatusBookChange = async ({
         userBookId,
@@ -180,21 +183,6 @@ export default function UserLibrary() {
                 description:
                     "La modification du statut de votre livre a échoué...",
             });
-        }
-    };
-
-    const handleFinishedAtChange = async (
-        userBookId: string,
-        finishedAt: string | null,
-    ) => {
-        try {
-            await updateUserBook({ id: userBookId, finishedAt });
-        } catch (error) {
-            const { title, description } = parseGraphQLError(
-                error,
-                "updateUserBook",
-            );
-            showToast({ type: "error", title, description });
         }
     };
 
@@ -399,9 +387,7 @@ export default function UserLibrary() {
                                         readingNumber={userBook.readingNumber}
                                         currentPage={userBook.currentPage}
                                         noteCount={userBook.noteCount}
-                                        onFinishedAtChange={
-                                            handleFinishedAtChange
-                                        }
+                                        onFinishedAtChange={changeFinishedAt}
                                         handleDeleteUserBook={
                                             handleDeleteUserBook
                                         }

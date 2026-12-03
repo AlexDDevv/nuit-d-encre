@@ -1,5 +1,4 @@
-import LibraryCardDialogs from "@/components/sections/library/UI/LibraryCardDialogs";
-import { useState } from "react";
+import { useLibraryCardDialogs } from "@/hooks/userBook/useLibraryCardDialogs";
 import { Link } from "react-router-dom";
 import { FaStar, FaTrashCan } from "react-icons/fa6";
 import { LuBookmark } from "react-icons/lu";
@@ -22,26 +21,23 @@ import AddToListButton from "@/components/sections/bookList/AddToListButton";
  * et statut incrustés, puis titre/auteur/méta/note et une rangée d'actions
  * (sélecteur de statut coloré + retrait avec confirmation).
  */
-export default function LibraryGridCard({
-    id,
-    book,
-    status,
-    isFavorite = false,
-    favoriteRank = null,
-    onStatusChange,
-    isUpdatingUserBook,
-    finishedAt,
-    onFinishedAtChange,
-    handleDeleteUserBook,
-    isDeletingUserBook,
-    readOnly = false,
-    readingNumber,
-    currentPage,
-    noteCount,
-    onAddSession,
-}: BookCardLibraryProps) {
-    const [confirming, setConfirming] = useState(false);
-    const [favOpen, setFavOpen] = useState(false);
+export default function LibraryGridCard(card: BookCardLibraryProps) {
+    const {
+        id,
+        book,
+        status,
+        isFavorite = false,
+        favoriteRank = null,
+        onStatusChange,
+        isUpdatingUserBook,
+        finishedAt,
+        onFinishedAtChange,
+        readOnly = false,
+        readingNumber,
+        currentPage,
+        onAddSession,
+    } = card;
+    const { openConfirm, openFavorites, dialogs } = useLibraryCardDialogs(card);
 
     const author = authorFullName(book.author);
     const bookHref = bookPath(book);
@@ -87,7 +83,7 @@ export default function LibraryGridCard({
                 ) : (
                     <button
                         type="button"
-                        onClick={() => setFavOpen(true)}
+                        onClick={openFavorites}
                         aria-label={
                             isFavorite
                                 ? `Favori, rang ${favoriteRank}. Gérer les favoris`
@@ -119,7 +115,7 @@ export default function LibraryGridCard({
                 {!readOnly && (
                     <button
                         type="button"
-                        onClick={() => setConfirming(true)}
+                        onClick={openConfirm}
                         aria-label="Retirer de vos rayons"
                         className="focus-visible:ring-ring group/remove absolute right-0.5 top-0.5 z-10 grid size-11 cursor-pointer place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 sm:hidden"
                     >
@@ -234,7 +230,7 @@ export default function LibraryGridCard({
                             <Button
                                 variant="destructiveGhost"
                                 size="icon"
-                                onClick={() => setConfirming(true)}
+                                onClick={openConfirm}
                                 ariaLabel="Retirer de vos rayons"
                                 className="size-8 max-sm:hidden"
                             >
@@ -248,22 +244,7 @@ export default function LibraryGridCard({
                 )}
             </div>
 
-            {!readOnly && (
-                <LibraryCardDialogs
-                    id={id}
-                    book={book}
-                    isFavorite={isFavorite}
-                    favoriteRank={favoriteRank}
-                    noteCount={noteCount}
-                    readingNumber={readingNumber}
-                    handleDeleteUserBook={handleDeleteUserBook}
-                    isDeletingUserBook={isDeletingUserBook}
-                    confirming={confirming}
-                    onCloseConfirm={() => setConfirming(false)}
-                    favOpen={favOpen}
-                    onCloseFav={() => setFavOpen(false)}
-                />
-            )}
+            {dialogs}
         </div>
     );
 }

@@ -38,6 +38,7 @@ export default function BookDetails() {
         createUserBook,
         isCreatingUserBook,
         updateUserBook,
+        changeFinishedAt,
         isUpdatingUserBook,
     } = useUserBookMutations();
     const navigate = useNavigate();
@@ -111,21 +112,6 @@ export default function BookDetails() {
             });
         } catch (error) {
             const { title, description } = parseGraphQLError(error, context);
-            showToast({ type: "error", title, description });
-        }
-    };
-
-    const handleFinishedAtChange = async (
-        userBookId: string,
-        finishedAt: string | null,
-    ) => {
-        try {
-            await updateUserBook({ id: userBookId, finishedAt });
-        } catch (error) {
-            const { title, description } = parseGraphQLError(
-                error,
-                "updateUserBook",
-            );
             showToast({ type: "error", title, description });
         }
     };
@@ -280,7 +266,7 @@ export default function BookDetails() {
                             <FinishedAtField
                                 userBookId={userBook.id}
                                 finishedAt={userBook.finishedAt}
-                                onChange={handleFinishedAtChange}
+                                onChange={changeFinishedAt}
                                 disabled={isSavingStatus}
                             />
                         )}

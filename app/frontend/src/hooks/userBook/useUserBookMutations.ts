@@ -159,6 +159,22 @@ export function useUserBookMutations() {
         return result.data?.updateUserBook;
     };
 
+    /** Date « Lu le » corrigée ; un échec s'affiche en toast. */
+    const changeFinishedAt = async (
+        userBookId: string,
+        finishedAt: string | null,
+    ) => {
+        try {
+            await editUserBook({ id: userBookId, finishedAt });
+        } catch (error) {
+            const { title, description } = parseGraphQLError(
+                error,
+                "updateUserBook",
+            );
+            showToast({ type: "error", title, description });
+        }
+    };
+
     // ************************ DELETE ************************
     const [
         deleteUserBooksMutation,
@@ -219,6 +235,7 @@ export function useUserBookMutations() {
 
         // update
         updateUserBook: editUserBook,
+        changeFinishedAt,
         isUpdatingUserBook,
         updateUserBookError,
         resetUpdateUserBookError,
