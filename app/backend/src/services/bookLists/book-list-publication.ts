@@ -17,7 +17,8 @@ const sharedActionWhere = (listId: string) => ({
 /**
  * Aligne le fil sur la liste : une action `BOOK_LIST_SHARED` (0 XP) existe si
  * et seulement si la liste est publique et compte au moins trois livres. Sa
- * date reste celle de la première publication. Au premier franchissement du
+ * date reste celle de la première publication (`BookList.publishedAt`), même
+ * après un passage en privé. Au premier franchissement du
  * seuil, le lecteur reçoit l'XP de première liste publique, une seule fois
  * (clé constante). Renvoie l'XP accordée par cet appel.
  */
@@ -47,7 +48,16 @@ export async function syncBookListPublication(listId: string): Promise<number> {
     });
 
     const where = sharedActionWhere(listId);
-    const action = (await UserActions.findOne({ where })) ?? new UserActions();
+    const existing = await UserActions.findOne({ where });
+    // Première publication : sa date reste celle de l'annonce, même après un
+    // passage en privé (action retirée) puis une republication.
+    if (!list.publishedAt) {
+        list.publishedAt = existing?.createdAt ?? new Date();
+        await list.save();
+    }
+
+    const action = existing ?? new UserActions();
+    action.createdAt = list.publishedAt;
     action.user = list.user;
     action.type = UserActionType.BOOK_LIST_SHARED;
     action.xp = 0;

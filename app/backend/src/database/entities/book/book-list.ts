@@ -53,6 +53,13 @@ export class BookList extends BaseEntity {
     @UpdateDateColumn({ type: "timestamp with time zone" })
     updatedAt!: Date;
 
+    /**
+     * Première publication (publique et au moins trois livres) : date de
+     * l'annonce du fil, qui ne remonte pas à chaque republication. Non exposé.
+     */
+    @Column({ type: "timestamp with time zone", nullable: true })
+    publishedAt!: Date | null;
+
     /** XP accordée par la mutation (première liste publique), null en lecture. */
     @Field(() => Int, { nullable: true })
     xpGained?: number | null;

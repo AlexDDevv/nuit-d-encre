@@ -58,6 +58,11 @@ describe("syncBookListPublication", () => {
                 return this;
             },
         );
+        jest.spyOn(BookList.prototype, "save").mockImplementation(
+            async function (this: BookList) {
+                return this;
+            },
+        );
         deleteSpy = jest
             .spyOn(UserActions, "delete")
             .mockResolvedValue({ raw: [], affected: 1 });
@@ -129,6 +134,29 @@ describe("syncBookListPublication", () => {
         expect(JSON.parse(existing.metadata!).itemCount).toBe(4);
         expect(existing.createdAt).toBe(createdAt);
         expect(xp).toBe(0);
+    });
+
+    it("republiée, l'annonce garde la date de la première publication", async () => {
+        const publishedAt = new Date("2026-10-01T08:00:00Z");
+        setup(Object.assign(makeList(false), { publishedAt }), 3);
+        jest.spyOn(UserActions, "findOne").mockResolvedValue(null);
+        grantXp.mockResolvedValue(false);
+
+        await syncBookListPublication("list-1");
+
+        expect(saved[0].createdAt).toEqual(publishedAt);
+    });
+
+    it("note la date de première publication d'une liste jamais annoncée", async () => {
+        const list = makeList(false);
+        setup(list, 3);
+        jest.spyOn(UserActions, "findOne").mockResolvedValue(null);
+        grantXp.mockResolvedValue(true);
+
+        await syncBookListPublication("list-1");
+
+        expect(list.publishedAt).toBeInstanceOf(Date);
+        expect(saved[0].createdAt).toEqual(list.publishedAt);
     });
 
     it("retire l'action d'une liste disparue", async () => {
