@@ -1,5 +1,5 @@
 import { authorFullName } from "@/lib/utils";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
     BOOK_LIST_PARAM,
@@ -194,6 +194,18 @@ export default function UserLibrary() {
             setDeletingUserBookId(null);
         }
     };
+
+    // Filtre vers une liste supprimée (lien gardé, autre onglet) : on le
+    // retire plutôt que de laisser la bibliothèque en erreur.
+    const staleListFilter =
+        !readOnly && hasList && isNotFoundError(userBooksError);
+    useEffect(() => {
+        if (!staleListFilter) return;
+        setSearchParams(withListParam(searchParams, BOOK_LIST_PARAM, null), {
+            replace: true,
+            preventScrollReset: true,
+        });
+    }, [staleListFilter, searchParams, setSearchParams]);
 
     // Après tous les hooks : la Response levée est captée par le routeur.
     if (readOnly && userBooksError) {
