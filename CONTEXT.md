@@ -191,10 +191,10 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 
 ### Un contrôle de la duplication en CI
 
-- Décision : la CI lance `jscpd` sur le code des deux applications (`pnpm dup:check`, `.jscpd.json`) et échoue si le taux de lignes copiées dépasse le seuil, fixé au taux mesuré à l'installation (0,4 %). CLAUDE.md tient en regard un catalogue des briques à réutiliser (dialogues, états vides, chemins, typographie), à consulter avant d'écrire un composant.
+- Décision : la CI lance `jscpd` sur le code des deux applications (`pnpm dup:check`, `.jscpd.json`) et échoue si le taux de lignes copiées dépasse le seuil, fixé au taux mesuré à l'installation (0,4 %, abaissé à 0,05 % après le nettoyage du même jour). CLAUDE.md tient en regard un catalogue des briques à réutiliser (dialogues, états vides, chemins, typographie), à consulter avant d'écrire un composant.
 - Intention : pendant l'intégration des listes, des blocs recopiés (pieds de dialogue, confirmations, chemins de fiche, en-têtes) ne sont apparus qu'à la relecture demandée par l'auteur. Le contrôle ne dépend plus de cette relecture.
 - Alternative écartée : un seuil à zéro, qui aurait imposé de réécrire d'un coup des répétitions anciennes et assumées (inputs de création et de modification, routes).
-- Effet : la refonte qui a suivi a ramené le taux de 0,47 % à 0,36 %, en passant par un composant de confirmation unique et des helpers de chemins. Le seuil ne se relève pas ; il baisse après chaque nettoyage.
+- Effet : la refonte qui a suivi a ramené le taux de 0,47 % à 0,03 % : confirmation unique, helpers de chemins, classes de base des inputs, comptage générique des DataLoaders, filtres et routes partagés. La seule copie restante est la déstructuration des props commune aux deux vues d'une carte de bibliothèque. Le seuil ne se relève pas ; il baisse après chaque nettoyage.
 - Référence : `.jscpd.json`, `.github/workflows/ci.yml`.
 
 ### Un design system fondé sur des tokens d'état

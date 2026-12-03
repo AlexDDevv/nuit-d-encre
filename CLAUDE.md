@@ -262,7 +262,9 @@ Avant d'écrire un composant, un helper ou une chaîne de classes, chercher ici,
 - **Livres** : `book/BookCover` (image ou repli, remplit son cadre), `book/BookIdentity` (petite couverture + titre + auteur), `library/UI/StatusPill`, `book/SelectBookStatus`.
 - **Filtres et compteurs** : `UI/SegmentedTabs` (bascule), `UI/FilterSegments` (segments avec compteur et pastille), `UI/StatChip` (compteur d'en-tête), `library/UI/LibraryControlBar` (barre collante).
 - **Formulaires** : `shared/fields/TextField` (compteur via `length`), `shared/fields/TextareaField`, `shared/fields/SwitchRow` (interrupteur + libellé + précision), `fieldVariants`.
-- **Cartes** : `UI/cardShell` (`interactiveCardShell`, `pressFeedback`), `library/UI/LibraryCardDialogs` (retrait et favoris des cartes de bibliothèque).
+- **Cartes** : `UI/cardShell` (`interactiveCardShell`, `pressFeedback`), `hooks/userBook/useLibraryCardDialogs` (retrait et favoris des cartes de bibliothèque, grille comme liste).
+- **Données front** : `hooks/book/useCatalogFilters` (page, recherche, catégorie, formats, langue du catalogue et de la bibliothèque), `useUserBookMutations().changeFinishedAt` (date « Lu le » avec toast d'erreur), `withLoader(concept, page)` dans `config/router.tsx` (page paresseuse derrière son loader).
+- **Back** : `batchCountBy(entity, column, ids)` (compteur de DataLoader par clé étrangère), `andWhereBookFilters` (`utils/book-filters.ts`), classes d'input de base pour les champs communs à la création et à la modification (`QuoteFieldsInput`, `SiteBannerFieldsInput`).
 
 **Avant d'annoncer une tâche finie** : relire le diff pour la réutilisation (skill `/simplify`) et lancer `pnpm dup:check`. Le seuil de `.jscpd.json` est le taux de copie actuel : ne le relever jamais, le baisser après un nettoyage.
 
