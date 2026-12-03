@@ -3,7 +3,7 @@ import { motion, Transition } from "motion/react";
 import { LuChevronRight, LuLogIn, LuLogOut, LuUserPlus } from "react-icons/lu";
 import Button from "@/components/UI/Button";
 import Diamond from "@/components/UI/Diamond";
-import LeaderboardAvatar from "@/components/sections/leaderboard/LeaderboardAvatar";
+import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import { Pill } from "@/components/sections/profile/ProfileUI";
 import { MonoEyebrow } from "@/components/sections/shared/ornaments";
 import {
@@ -59,7 +59,8 @@ export default function MobileMorePanel({ id, ref }: MobileMorePanelProps) {
 
                 {user ? (
                     <div className="border-border bg-sunken flex items-center gap-3 rounded-xl border-2 p-4">
-                        <LeaderboardAvatar
+                        <ReaderAvatar
+                            tone="gold"
                             userName={user.userName}
                             avatar={user.avatar}
                             className="size-11 text-base"

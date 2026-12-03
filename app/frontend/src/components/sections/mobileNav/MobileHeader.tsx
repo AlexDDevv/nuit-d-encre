@@ -2,7 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { LuLogIn } from "react-icons/lu";
 import Logo from "@/components/UI/Logo";
 import Button from "@/components/UI/Button";
-import LeaderboardAvatar from "@/components/sections/leaderboard/LeaderboardAvatar";
+import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
 import { NAV } from "@/data/navigation";
 import { loginHref } from "@/lib/navigation";
@@ -26,7 +26,8 @@ export default function MobileHeader() {
                         aria-label="Votre profil"
                         className="rounded-full"
                     >
-                        <LeaderboardAvatar
+                        <ReaderAvatar
+                            tone="gold"
                             userName={user.userName}
                             avatar={user.avatar}
                             spin="hover"

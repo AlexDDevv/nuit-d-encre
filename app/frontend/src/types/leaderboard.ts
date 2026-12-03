@@ -40,13 +40,6 @@ export type LeaderboardPodiumProps = {
     viewerId?: string;
 };
 
-export type LeaderboardAvatarProps = {
-    userName: string;
-    avatar?: string | null;
-    className?: string;
-    spin?: "always" | "hover";
-};
-
 export type LeaderboardViewerBannerProps = {
     /** Position du lecteur, ou null s'il n'a pas gagné d'XP sur la période. */
     standing: LeaderboardStanding | null;

@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { interactiveCardShell } from "@/components/UI/cardShell";
 import { formatRank, formatXp } from "@/lib/leaderboard";
 import { LeaderboardPodiumProps, PodiumStepProps } from "@/types/types";
-import LeaderboardAvatar from "./LeaderboardAvatar";
+import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import {
     LEVEL_PILL_CLASS,
     YOU_PILL_CLASS,
@@ -49,7 +49,7 @@ function PodiumStep({ entry, isViewer, place }: PodiumStepProps) {
 
     const identity = (
         <>
-            <LeaderboardAvatar
+            <ReaderAvatar
                 userName={user.userName}
                 avatar={user.avatar}
                 className={cn(

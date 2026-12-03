@@ -3,7 +3,7 @@ import LevelBadge from "@/components/sections/shared/LevelBadge";
 import { cn } from "@/lib/utils";
 import { formatRank, formatXp, rankParts } from "@/lib/leaderboard";
 import { LeaderboardEntryProps } from "@/types/types";
-import LeaderboardAvatar from "./LeaderboardAvatar";
+import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import { LEVEL_PILL_CLASS, YOU_PILL_CLASS } from "./leaderboardStyles";
 
 /** Ligne du classement après le podium : rang, lecteur, niveau, titre, XP. */
@@ -35,7 +35,7 @@ export default function LeaderboardRow({
                     </span>
                 )}
             </span>
-            <LeaderboardAvatar
+            <ReaderAvatar
                 userName={user.userName}
                 avatar={user.avatar}
                 spin="hover"
