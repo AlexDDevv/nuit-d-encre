@@ -1,19 +1,13 @@
 import { In, LessThan } from "typeorm";
 import { Book } from "../../database/entities/book/book";
+import { batchCountBy } from "./book-aggregate-loaders";
 import { BookListItem } from "../../database/entities/book/book-list-item";
 
 /** Nombre de livres de chaque liste, en une requête pour la page. */
-export async function batchBookListItemCount(
+export function batchBookListItemCount(
     listIds: readonly string[],
 ): Promise<number[]> {
-    const raw = await BookListItem.createQueryBuilder("item")
-        .select('"item"."listId"', "listId")
-        .addSelect("COUNT(*)", "count")
-        .where('"item"."listId" IN (:...listIds)', { listIds })
-        .groupBy('"item"."listId"')
-        .getRawMany<{ listId: string; count: string }>();
-    const byList = new Map(raw.map((r) => [r.listId, Number(r.count)]));
-    return listIds.map((id) => byList.get(id) ?? 0);
+    return batchCountBy(BookListItem, "listId", listIds);
 }
 
 /** Livres montrés en vignette par liste : les trois premiers, dans l'ordre. */

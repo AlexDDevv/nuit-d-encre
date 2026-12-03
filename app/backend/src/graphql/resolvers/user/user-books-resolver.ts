@@ -15,6 +15,7 @@
  * it only manages `UserBook` entries referencing existing books.
  */
 
+import { andWhereBookFilters } from "../../../utils/book-filters";
 import { findVisibleList } from "../../../services/bookLists/find-visible-list";
 import {
     Arg,
@@ -186,29 +187,7 @@ export class UserBooksResolver {
             );
         }
 
-        // Filter by category
-        if (categoryIds && categoryIds.length > 0) {
-            filteredQuery.andWhere("book.category.id IN (:...categoryIds)", {
-                categoryIds,
-            });
-        }
-
-        // Filter by format
-        if (format && format.length > 0) {
-            filteredQuery.andWhere("book.format IN (:...format)", {
-                format,
-            });
-        }
-
-        // Filter by language
-        if (language?.trim()) {
-            filteredQuery.andWhere(
-                "unaccent(book.language) ILIKE unaccent(:language)",
-                {
-                    language: `%${language.trim()}%`,
-                },
-            );
-        }
+        andWhereBookFilters(filteredQuery, { categoryIds, format, language });
 
         // Get the total number of user's books matching the filters (for pagination)
         const totalCount = await filteredQuery.getCount();

@@ -6,6 +6,7 @@
  * It handles book creation, retrieval, update, and deletion.
  */
 
+import { andWhereBookFilters } from "../../../utils/book-filters";
 import { BookListItem } from "../../../database/entities/book/book-list-item";
 import { compactBookListPositions } from "../../../services/bookLists/book-list-positions";
 import { syncBookListPublication } from "../../../services/bookLists/book-list-publication";
@@ -124,29 +125,7 @@ export class BooksResolver {
             });
         }
 
-        // Filter by category
-        if (categoryIds && categoryIds.length > 0) {
-            filteredQuery.andWhere("book.category.id IN (:...categoryIds)", {
-                categoryIds,
-            });
-        }
-
-        // Filter by format
-        if (format && format.length > 0) {
-            filteredQuery.andWhere("book.format IN (:...format)", {
-                format,
-            });
-        }
-
-        // Filter by language
-        if (language?.trim()) {
-            filteredQuery.andWhere(
-                "unaccent(book.language) ILIKE unaccent(:language)",
-                {
-                    language: `%${language.trim()}%`,
-                },
-            );
-        }
+        andWhereBookFilters(filteredQuery, { categoryIds, format, language });
 
         // Get the total number of books matching the filters (for pagination)
         const totalCount = await filteredQuery.getCount();

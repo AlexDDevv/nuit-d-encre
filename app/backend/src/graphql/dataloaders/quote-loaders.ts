@@ -1,21 +1,15 @@
 import { In } from "typeorm";
+import { batchCountBy } from "./book-aggregate-loaders";
 import { QuoteLike } from "../../database/entities/book/quote-like";
 import { User } from "../../database/entities/user/user";
 
 type GetUser = () => Promise<User | null>;
 
 /** Nombre de likes de chaque citation, en une requête pour la page. */
-export async function batchQuoteLikeCount(
+export function batchQuoteLikeCount(
     quoteIds: readonly string[],
 ): Promise<number[]> {
-    const raw = await QuoteLike.createQueryBuilder("like")
-        .select('"like"."quoteId"', "quoteId")
-        .addSelect("COUNT(*)", "count")
-        .where('"like"."quoteId" IN (:...quoteIds)', { quoteIds })
-        .groupBy('"like"."quoteId"')
-        .getRawMany<{ quoteId: string; count: string }>();
-    const byQuote = new Map(raw.map((r) => [r.quoteId, Number(r.count)]));
-    return quoteIds.map((id) => byQuote.get(id) ?? 0);
+    return batchCountBy(QuoteLike, "quoteId", quoteIds);
 }
 
 /** Le lecteur courant aime-t-il chaque citation ? (false pour un visiteur) */

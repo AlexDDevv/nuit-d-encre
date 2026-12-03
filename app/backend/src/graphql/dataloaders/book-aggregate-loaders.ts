@@ -1,3 +1,5 @@
+import { EntityTarget, ObjectLiteral } from "typeorm";
+import { dataSource } from "../../database/config/datasource";
 import { BookReview } from "../../database/entities/book/bookReview";
 import { BookRecommendation } from "../../database/entities/book/bookRecommendation";
 import { BookReviewVote } from "../../database/entities/book/bookReviewVote";
@@ -14,6 +16,34 @@ export function mapRowsToKeys<K extends string | number, V>(
 ): V[] {
     const byKey = new Map<K, V>(rows.map((r) => [r.key, r.value]));
     return keys.map((k) => byKey.get(k) ?? fallback);
+}
+
+/**
+ * Nombre de lignes de `entity` par valeur de sa colonne `column` (clé
+ * étrangère), aligné sur `ids` : 0 pour une clé sans ligne. Un échec de la
+ * base dégrade en 0 plutôt que de casser la requête.
+ */
+export async function batchCountBy(
+    entity: EntityTarget<ObjectLiteral>,
+    column: string,
+    ids: readonly string[],
+): Promise<number[]> {
+    const ref = `counted.${column}`;
+    try {
+        const raw = await dataSource
+            .getRepository(entity)
+            .createQueryBuilder("counted")
+            .select(ref, "key")
+            .addSelect("COUNT(*)", "count")
+            .where(`${ref} IN (:...ids)`, { ids })
+            .groupBy(ref)
+            .getRawMany<{ key: string; count: string }>();
+        const rows = raw.map((r) => ({ key: r.key, value: Number(r.count) }));
+        return mapRowsToKeys<string, number>(ids, rows, 0);
+    } catch (error) {
+        console.error(`Error batching counts by ${column}:`, error);
+        return ids.map(() => 0);
+    }
 }
 
 export async function batchAverageRating(
@@ -43,48 +73,14 @@ export async function batchAverageRating(
     }
 }
 
-export async function batchReviewCount(
-    ids: readonly string[],
-): Promise<number[]> {
-    try {
-        const raw = await BookReview.createQueryBuilder("review")
-            .select("review.bookId", "bookId")
-            .addSelect("COUNT(*)", "count")
-            .where("review.bookId IN (:...ids)", { ids })
-            .groupBy("review.bookId")
-            .getRawMany<{ bookId: string; count: string }>();
-
-        const rows = raw.map((r) => ({
-            key: r.bookId,
-            value: Number(r.count),
-        }));
-        return mapRowsToKeys<string, number>(ids, rows, 0);
-    } catch (error) {
-        console.error("Error batching review counts:", error);
-        return ids.map(() => 0);
-    }
+export function batchReviewCount(ids: readonly string[]): Promise<number[]> {
+    return batchCountBy(BookReview, "bookId", ids);
 }
 
-export async function batchRecommendationCount(
+export function batchRecommendationCount(
     ids: readonly string[],
 ): Promise<number[]> {
-    try {
-        const raw = await BookRecommendation.createQueryBuilder("reco")
-            .select("reco.bookId", "bookId")
-            .addSelect("COUNT(*)", "count")
-            .where("reco.bookId IN (:...ids)", { ids })
-            .groupBy("reco.bookId")
-            .getRawMany<{ bookId: string; count: string }>();
-
-        const rows = raw.map((r) => ({
-            key: r.bookId,
-            value: Number(r.count),
-        }));
-        return mapRowsToKeys<string, number>(ids, rows, 0);
-    } catch (error) {
-        console.error("Error batching recommendation counts:", error);
-        return ids.map(() => 0);
-    }
+    return batchCountBy(BookRecommendation, "bookId", ids);
 }
 
 /** Compteurs de votes d'une critique. */

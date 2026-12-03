@@ -3,16 +3,9 @@ import { IsBoolean, IsInt, IsOptional, Length, Min } from "class-validator";
 
 export const QUOTE_MAX_LENGTH = 1000;
 
-/** Citation relevée dans un livre (publique par défaut). */
+/** Champs facultatifs d'une citation, communs à la création et à la modification. */
 @InputType()
-export class CreateQuoteInput {
-    @Field(() => ID)
-    bookId!: string;
-
-    @Field()
-    @Length(1, QUOTE_MAX_LENGTH)
-    text!: string;
-
+export class QuoteFieldsInput {
     @Field(() => Int, { nullable: true })
     @IsOptional()
     @IsInt()
@@ -28,4 +21,15 @@ export class CreateQuoteInput {
     @IsOptional()
     @IsBoolean()
     hasSpoiler?: boolean;
+}
+
+/** Citation relevée dans un livre (publique par défaut). */
+@InputType()
+export class CreateQuoteInput extends QuoteFieldsInput {
+    @Field(() => ID)
+    bookId!: string;
+
+    @Field()
+    @Length(1, QUOTE_MAX_LENGTH)
+    text!: string;
 }

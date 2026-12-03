@@ -13,14 +13,12 @@ import {
 } from "../../../helpers/validation";
 import { BannerAudience, BannerVariant } from "../../../../types/types";
 
+/**
+ * Champs facultatifs d'une bannière, communs à la création et à la
+ * modification (seul le titre change de statut : requis à la création).
+ */
 @InputType()
-export class CreateSiteBannerInput {
-    @Field()
-    @Length(1, 120, {
-        message: "Le titre doit faire entre 1 et 120 caractères.",
-    })
-    title!: string;
-
+export class SiteBannerFieldsInput {
     @Field(() => String, { nullable: true })
     @IsOptional()
     @Length(0, 1000, {
@@ -63,4 +61,13 @@ export class CreateSiteBannerInput {
     @IsOptional()
     @IsBoolean()
     isActive?: boolean;
+}
+
+@InputType()
+export class CreateSiteBannerInput extends SiteBannerFieldsInput {
+    @Field()
+    @Length(1, 120, {
+        message: "Le titre doit faire entre 1 et 120 caractères.",
+    })
+    title!: string;
 }
