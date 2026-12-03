@@ -6,7 +6,16 @@ const BOOK_LIST_FIELDS = `
     description
     isPrivate
     itemCount
-    previewCovers
+    previewBooks {
+        id
+        title
+        coverUrl
+        author {
+            id
+            firstname
+            lastname
+        }
+    }
     isMine
     createdAt
     updatedAt

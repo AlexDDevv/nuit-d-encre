@@ -3,7 +3,7 @@ import { useState } from "react";
 import { UseUserBooksOptions } from "@/types/types";
 import { useSearchParams } from "react-router-dom";
 import { usePageParam } from "@/hooks/pagination/usePageParam";
-import { STATUS_PARAM } from "@/lib/listNavigation";
+import { BOOK_LIST_PARAM, STATUS_PARAM } from "@/lib/listNavigation";
 import { GET_USER_BOOKS } from "@/graphql/user/userBook";
 import {
     formatLabelMap,
@@ -99,8 +99,6 @@ import {
  */
 
 const PER_PAGE = { library: 24, home: 12 } as const;
-/** Paramètre d'URL du filtre par liste (`?liste=<id>`). */
-export const LIST_PARAM = "liste";
 
 export function useUserBooksData({ mode, userId }: UseUserBooksOptions) {
     const [searchParams] = useSearchParams();
@@ -123,7 +121,7 @@ export function useUserBooksData({ mode, userId }: UseUserBooksOptions) {
     // Filtre « liste » de la bibliothèque, lui aussi dans l'URL.
     const listId =
         mode === "library"
-            ? searchParams.get(LIST_PARAM) || undefined
+            ? searchParams.get(BOOK_LIST_PARAM) || undefined
             : undefined;
 
     const {

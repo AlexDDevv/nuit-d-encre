@@ -5,6 +5,8 @@
 
 export const PAGE_PARAM = "page";
 export const STATUS_PARAM = "status";
+/** Filtre « liste » de la bibliothèque (`?liste=<id>`). */
+export const BOOK_LIST_PARAM = "liste";
 
 /** Numéro de page lu dans l'URL : toute valeur hors entier ≥ 1 vaut 1. */
 export function parsePageParam(value: string | null): number {
