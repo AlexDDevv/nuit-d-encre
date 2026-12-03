@@ -91,6 +91,9 @@ import { SiteBanner } from "../database/entities/banner/site-banner";
 import { register } from "../services/auth-service";
 import { Quote } from "../database/entities/book/quote";
 import { QuoteLike } from "../database/entities/book/quote-like";
+import { BookList } from "../database/entities/book/book-list";
+import { BookListItem } from "../database/entities/book/book-list-item";
+import { PUBLICATION_MIN_ITEMS } from "../services/bookLists/book-list-publication";
 import { eraseUserAccount } from "../services/rgpd/erasure-service";
 import { seedTitles } from "./seed-titles";
 import { createAdmin } from "./create-admin";
@@ -1795,6 +1798,85 @@ const quotesData: QuoteSeed[] = [
     },
 ];
 
+type BookListSeed = {
+    user: string;
+    name: string;
+    description?: string;
+    isPrivate: boolean;
+    /** Livres dans l'ordre, avec le mot facultatif du propriétaire. */
+    items: { book: string; note?: string }[];
+};
+
+// Listes : les deux usages (ranger pour soi, partager ses goûts) et les seuils
+// du fil (3 livres) et de la fiche livre (2 livres).
+const bookListsData: BookListSeed[] = [
+    {
+        user: "elise",
+        name: "Mes classiques de chevet",
+        description:
+            "Les livres que je garde à portée de main, ceux qu'on rouvre au hasard d'une insomnie. Dans l'ordre où je les offrirais.",
+        isPrivate: false,
+        items: [
+            {
+                book: "miserables",
+                note: "À relire chaque hiver : Jean Valjean ne vieillit pas.",
+            },
+            {
+                book: "frankenstein",
+                note: "Commencez par les lettres de Walton, tout le livre y est déjà.",
+            },
+            { book: "1984" },
+            {
+                book: "petitprince",
+                note: "Le seul que je relis en une soirée.",
+            },
+        ],
+    },
+    {
+        user: "elise",
+        name: "À offrir",
+        isPrivate: true,
+        items: [{ book: "petitprince" }, { book: "ferme" }],
+    },
+    {
+        user: "marc",
+        name: "Dystopies pour commencer",
+        description:
+            "Trois portes d'entrée, de la plus courte à la plus vaste.",
+        isPrivate: false,
+        items: [
+            { book: "ferme", note: "Cent pages, et tout est dit." },
+            { book: "1984" },
+            { book: "dune", note: "Plus politique qu'on ne le croit." },
+        ],
+    },
+    {
+        // Publique à deux livres : sur la fiche livre, pas encore dans le fil.
+        user: "nora",
+        name: "Lectures d'été",
+        isPrivate: false,
+        items: [{ book: "lotr" }, { book: "orient" }],
+    },
+    {
+        // Cas limite responsive : nom au plafond de 80 caractères.
+        user: "insomniaque",
+        name: "Les romans qu'on dévore d'une traite, un dimanche de pluie, sous un vieux plaid",
+        isPrivate: false,
+        items: [
+            { book: "longtitle" },
+            { book: "miserables" },
+            { book: "kafka", note: "Pour les nuits où l'on ne dort pas." },
+            { book: "import_no_cover" },
+        ],
+    },
+    {
+        user: "gaspard",
+        name: "Plus tard",
+        isPrivate: true,
+        items: [],
+    },
+];
+
 type RecommendationSeed = { user: string; book: string };
 
 const recommendationsData: RecommendationSeed[] = [
@@ -2076,6 +2158,8 @@ async function seed() {
     await dataSource.query(
         `TRUNCATE TABLE
             "user_actions",
+            "book_list_item",
+            "book_list",
             "quote_like",
             "quote",
             "reading_session",
@@ -2532,6 +2616,53 @@ async function seed() {
     }
     console.log(
         `❝ ${quotesData.length} citations créées, ${quoteLikeCount} likes`,
+    );
+
+    // --- Listes ---------------------------------------------------------------
+    // Comme `setBookInLists` / `syncBookListPublication` : positions 0…n-1,
+    // annonce du fil pour une publique d'au moins 3 livres, XP une fois.
+    let bookListItemCount = 0;
+    const firstListXpGranted = new Set<string>();
+    for (const l of bookListsData) {
+        if (l.name.length > 80)
+            throw new Error(`Nom de liste trop long (${l.name})`);
+        const list = await BookList.create({
+            user: usersByKey.get(l.user)!,
+            name: l.name,
+            description: l.description ?? null,
+            isPrivate: l.isPrivate,
+        }).save();
+        for (const [position, it] of l.items.entries()) {
+            await BookListItem.create({
+                list,
+                book: booksByKey.get(it.book)!,
+                position,
+                note: it.note ?? null,
+            }).save();
+            bookListItemCount++;
+        }
+        if (l.isPrivate || l.items.length < PUBLICATION_MIN_ITEMS) continue;
+        pushAction(l.user, UserActionType.BOOK_LIST_SHARED, {
+            targetId: list.id,
+            metadata: {
+                name: list.name,
+                itemCount: l.items.length,
+                books: l.items.slice(0, 3).map((it) => {
+                    const book = booksByKey.get(it.book)!;
+                    return { id: book.id, title: book.title };
+                }),
+            },
+        });
+        if (!firstListXpGranted.has(l.user)) {
+            firstListXpGranted.add(l.user);
+            pushAction(l.user, UserActionType.BOOK_LIST_PUBLISHED, {
+                targetId: list.id,
+                xpKey: xpKeys.firstPublicList(),
+            });
+        }
+    }
+    console.log(
+        `📜 ${bookListsData.length} listes créées, ${bookListItemCount} livres rangés`,
     );
 
     // --- Recommandations -----------------------------------------------------
