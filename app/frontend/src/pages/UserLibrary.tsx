@@ -371,63 +371,50 @@ export default function UserLibrary() {
                                 />
                             ))}
                         </div>
-                    ) : layout === "grid" ? (
-                        <div className="stagger-in grid grid-cols-2 gap-5 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 xl:grid-cols-5">
-                            {userBooks.map((userBook: BookCardLibraryProps) => (
-                                <LibraryGridCard
-                                    key={userBook.id}
-                                    id={userBook.id}
-                                    book={userBook.book}
-                                    status={userBook.status}
-                                    isFavorite={userBook.isFavorite}
-                                    favoriteRank={userBook.favoriteRank}
-                                    layout={layout}
-                                    onStatusChange={handleStatusBookChange}
-                                    isUpdatingUserBook={isUpdatingUserBook}
-                                    finishedAt={userBook.finishedAt}
-                                    readingNumber={userBook.readingNumber}
-                                    currentPage={userBook.currentPage}
-                                    noteCount={userBook.noteCount}
-                                    onFinishedAtChange={handleFinishedAtChange}
-                                    handleDeleteUserBook={handleDeleteUserBook}
-                                    isDeletingUserBook={
-                                        deletingUserBookId === userBook.id
-                                    }
-                                    readOnly={readOnly}
-                                    onAddSession={() =>
-                                        openSessionDialog(userBook)
-                                    }
-                                />
-                            ))}
-                        </div>
                     ) : (
-                        <div className="stagger-in flex flex-col gap-3">
-                            {userBooks.map((userBook: BookCardLibraryProps) => (
-                                <LibraryListRow
-                                    key={userBook.id}
-                                    id={userBook.id}
-                                    book={userBook.book}
-                                    status={userBook.status}
-                                    isFavorite={userBook.isFavorite}
-                                    favoriteRank={userBook.favoriteRank}
-                                    layout={layout}
-                                    onStatusChange={handleStatusBookChange}
-                                    isUpdatingUserBook={isUpdatingUserBook}
-                                    finishedAt={userBook.finishedAt}
-                                    readingNumber={userBook.readingNumber}
-                                    currentPage={userBook.currentPage}
-                                    noteCount={userBook.noteCount}
-                                    onFinishedAtChange={handleFinishedAtChange}
-                                    handleDeleteUserBook={handleDeleteUserBook}
-                                    isDeletingUserBook={
-                                        deletingUserBookId === userBook.id
-                                    }
-                                    readOnly={readOnly}
-                                    onAddSession={() =>
-                                        openSessionDialog(userBook)
-                                    }
-                                />
-                            ))}
+                        <div
+                            className={
+                                layout === "grid"
+                                    ? "stagger-in grid grid-cols-2 gap-5 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 xl:grid-cols-5"
+                                    : "stagger-in flex flex-col gap-3"
+                            }
+                        >
+                            {userBooks.map((userBook: BookCardLibraryProps) => {
+                                const Card =
+                                    layout === "grid"
+                                        ? LibraryGridCard
+                                        : LibraryListRow;
+                                return (
+                                    <Card
+                                        key={userBook.id}
+                                        id={userBook.id}
+                                        book={userBook.book}
+                                        status={userBook.status}
+                                        isFavorite={userBook.isFavorite}
+                                        favoriteRank={userBook.favoriteRank}
+                                        layout={layout}
+                                        onStatusChange={handleStatusBookChange}
+                                        isUpdatingUserBook={isUpdatingUserBook}
+                                        finishedAt={userBook.finishedAt}
+                                        readingNumber={userBook.readingNumber}
+                                        currentPage={userBook.currentPage}
+                                        noteCount={userBook.noteCount}
+                                        onFinishedAtChange={
+                                            handleFinishedAtChange
+                                        }
+                                        handleDeleteUserBook={
+                                            handleDeleteUserBook
+                                        }
+                                        isDeletingUserBook={
+                                            deletingUserBookId === userBook.id
+                                        }
+                                        readOnly={readOnly}
+                                        onAddSession={() =>
+                                            openSessionDialog(userBook)
+                                        }
+                                    />
+                                );
+                            })}
                         </div>
                     )}
                     {sessionDialog.target && (

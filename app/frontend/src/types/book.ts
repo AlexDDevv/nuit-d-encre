@@ -240,3 +240,21 @@ export type BookIdentityProps = {
     /** Surtitre au-dessus du titre (« Ajouter à une liste »). */
     eyebrow?: string;
 };
+
+/** Dialogues d'une carte de la bibliothèque (retrait, favoris). */
+export type LibraryCardDialogsProps = Pick<
+    BookCardLibraryProps,
+    | "id"
+    | "book"
+    | "isFavorite"
+    | "favoriteRank"
+    | "noteCount"
+    | "readingNumber"
+    | "handleDeleteUserBook"
+    | "isDeletingUserBook"
+> & {
+    confirming: boolean;
+    onCloseConfirm: () => void;
+    favOpen: boolean;
+    onCloseFav: () => void;
+};

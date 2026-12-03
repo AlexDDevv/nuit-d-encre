@@ -1,4 +1,4 @@
-import { shelfRemovalWarning } from "@/lib/readingSession";
+import LibraryCardDialogs from "@/components/sections/library/UI/LibraryCardDialogs";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FaStar, FaTrashCan } from "react-icons/fa6";
@@ -7,9 +7,6 @@ import BookCover from "@/components/sections/book/BookCover";
 import BookCardRating from "@/components/sections/book/BookCard/BookCardRating";
 import SelectBookStatus from "@/components/sections/book/SelectBookStatus";
 import AddToListButton from "@/components/sections/bookList/AddToListButton";
-import FavoriteBookModal from "@/components/sections/library/FavoriteBookModal";
-import { ConfirmDialog } from "@/components/UI/ConfirmDialog";
-import BookIdentity from "@/components/sections/book/BookIdentity";
 import StatusPill from "@/components/sections/library/UI/StatusPill";
 import FinishedAtField from "@/components/sections/library/UI/FinishedAtField";
 import ReadingProgressLine from "@/components/sections/reading/ReadingProgressLine";
@@ -278,31 +275,19 @@ export default function LibraryListRow({
             )}
 
             {!readOnly && (
-                <ConfirmDialog
-                    open={confirming}
-                    onCancel={() => setConfirming(false)}
-                    onConfirm={() => handleDeleteUserBook?.(id)}
-                    loading={isDeletingUserBook}
-                    title="Retirer de vos rayons ?"
-                    confirmLabel="Retirer"
-                    warning={shelfRemovalWarning(noteCount, readingNumber ?? 1)}
-                >
-                    <BookIdentity
-                        title={book.title}
-                        author={author}
-                        coverUrl={book.coverUrl}
-                    />
-                </ConfirmDialog>
-            )}
-
-            {!readOnly && (
-                <FavoriteBookModal
-                    isOpen={favOpen}
-                    onClose={() => setFavOpen(false)}
-                    userBookId={id}
+                <LibraryCardDialogs
+                    id={id}
                     book={book}
                     isFavorite={isFavorite}
                     favoriteRank={favoriteRank}
+                    noteCount={noteCount}
+                    readingNumber={readingNumber}
+                    handleDeleteUserBook={handleDeleteUserBook}
+                    isDeletingUserBook={isDeletingUserBook}
+                    confirming={confirming}
+                    onCloseConfirm={() => setConfirming(false)}
+                    favOpen={favOpen}
+                    onCloseFav={() => setFavOpen(false)}
                 />
             )}
         </div>
