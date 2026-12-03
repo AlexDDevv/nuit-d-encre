@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import FeedAvatar from "./FeedAvatar";
+import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import FeedTargetLink from "./FeedTargetLink";
 import FeedStreak from "./FeedStreak";
 import LevelBadge from "@/components/sections/shared/LevelBadge";
@@ -33,10 +33,13 @@ export default function FeedRow({ entry, discovery }: FeedRowProps) {
 
     return (
         <li className="fade-up relative flex items-start gap-4">
-            <FeedAvatar
+            {/* Posé sur le filet du fil, qu'il masque. */}
+            <ReaderAvatar
                 userName={entry.actor.userName}
                 avatar={entry.actor.avatar}
                 tone={discovery ? "deep" : "gold"}
+                spin="hover"
+                className="bg-background z-10 size-11 text-base"
             />
             <div className="min-w-0 flex-1 pb-1">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">

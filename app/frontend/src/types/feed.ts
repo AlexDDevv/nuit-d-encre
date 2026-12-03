@@ -6,13 +6,6 @@ export type FeedTab = "abonnements" | "communaute";
 /** Filtre du fil : toutes les catégories, ou une seule. */
 export type ActivityFilter = ActivityKind | "all";
 
-export interface FeedAvatarProps {
-    userName: string;
-    avatar?: string | null;
-    tone?: "gold" | "deep";
-    className?: string;
-}
-
 export interface FeedRowProps {
     entry: FeedEntry;
     discovery?: boolean;

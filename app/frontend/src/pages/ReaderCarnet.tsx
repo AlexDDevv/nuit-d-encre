@@ -7,7 +7,7 @@ import EmptyStateCard from "@/components/UI/EmptyStateCard";
 import { Skeleton } from "@/components/UI/skeleton/Skeleton";
 import ReadingJournalSkeleton from "@/components/UI/skeleton/ReadingJournalSkeleton";
 import BookCover from "@/components/sections/book/BookCover";
-import FeedAvatar from "@/components/sections/feed/FeedAvatar";
+import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import LevelBadge from "@/components/sections/shared/LevelBadge";
 import SectionHairline from "@/components/sections/shared/SectionHairline";
 import ReadingHead from "@/components/sections/reading/ReadingHead";
@@ -57,9 +57,11 @@ export default function ReaderCarnet() {
             {/* lecteur */}
             <header className="flex items-center gap-3.5">
                 {reader ? (
-                    <FeedAvatar
+                    <ReaderAvatar
                         userName={reader.userName}
                         avatar={reader.avatar}
+                        tone="gold"
+                        spin="hover"
                         className="md:size-18 size-14 text-xl md:text-2xl"
                     />
                 ) : (
