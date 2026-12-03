@@ -1,6 +1,6 @@
 import { LuUserPlus } from "react-icons/lu";
 import type { AdminRecentActivity } from "@/types/types";
-import { Avatar } from "@/components/sections/admin/ui/Avatar";
+import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import { formatDate } from "@/components/sections/admin/adminFormat";
 import DashBlock from "./DashBlock";
 
@@ -21,7 +21,13 @@ export default function RecentUsers({
                         key={u.id}
                         className="hover:bg-muted/25 flex items-center gap-3.5 px-5 py-3 transition-colors"
                     >
-                        <Avatar name={u.userName} avatar={u.avatar} size={40} />
+                        <ReaderAvatar
+                            userName={u.userName}
+                            avatar={u.avatar}
+                            tone="tinted"
+                            spin="hover"
+                            className="size-10 text-sm"
+                        />
                         <div className="min-w-0 flex-1">
                             <span className="font-body text-foreground truncate text-sm font-bold">
                                 {u.userName}

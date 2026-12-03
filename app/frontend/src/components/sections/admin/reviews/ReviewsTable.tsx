@@ -1,6 +1,6 @@
 import { LuEye } from "react-icons/lu";
 import type { AdminReviewRow } from "@/types/types";
-import { Avatar } from "@/components/sections/admin/ui/Avatar";
+import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import { NoteBadge, StatusChip } from "@/components/sections/admin/ui/chips";
 import { DeleteBtn } from "@/components/sections/admin/ui/DataTable";
 
@@ -59,13 +59,15 @@ export default function ReviewsTable({
                                     « {r.book.title} »
                                 </span>
                                 <span className="flex min-w-0 items-center gap-2">
-                                    <Avatar
-                                        name={
+                                    <ReaderAvatar
+                                        userName={
                                             r.user?.userName ??
                                             "Lecteur supprimé"
                                         }
                                         avatar={r.user?.avatar ?? null}
-                                        size={26}
+                                        tone="tinted"
+                                        spin="hover"
+                                        className="size-6.5 text-xxs"
                                     />
                                     <span className="font-body text-muted-foreground truncate text-xs">
                                         {r.user?.userName ?? "Lecteur supprimé"}
@@ -105,13 +107,15 @@ export default function ReviewsTable({
                                 </div>
                                 <div className="flex items-center justify-between gap-3">
                                     <span className="flex items-center gap-2">
-                                        <Avatar
-                                            name={
+                                        <ReaderAvatar
+                                            userName={
                                                 r.user?.userName ??
                                                 "Lecteur supprimé"
                                             }
                                             avatar={r.user?.avatar ?? null}
-                                            size={24}
+                                            tone="tinted"
+                                            spin="hover"
+                                            className="text-xxs size-6"
                                         />
                                         <span className="font-body text-muted-foreground text-xs">
                                             {r.user?.userName ??

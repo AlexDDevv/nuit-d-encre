@@ -4,7 +4,7 @@ import { useAdminMutations } from "@/hooks/admin/useAdminMutations";
 import { usePagination } from "@/hooks/admin/usePagination";
 import { useToast } from "@/hooks/toast/useToast";
 import type { AdminUserRow } from "@/types/types";
-import { Avatar } from "@/components/sections/admin/ui/Avatar";
+import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import { RoleChip } from "@/components/sections/admin/ui/chips";
 import { SearchInput } from "@/components/sections/admin/ui/SearchInput";
 import Pagination from "@/components/UI/Pagination";
@@ -62,7 +62,13 @@ export function UsersTab() {
             primary: true,
             cell: (u) => (
                 <div className="flex items-center gap-3">
-                    <Avatar name={u.userName} avatar={u.avatar} size={38} />
+                    <ReaderAvatar
+                        userName={u.userName}
+                        avatar={u.avatar}
+                        tone="tinted"
+                        spin="hover"
+                        className="size-9.5 text-sm"
+                    />
                     <div className="min-w-0">
                         <div className="font-body text-foreground truncate text-sm font-bold">
                             {u.userName}
