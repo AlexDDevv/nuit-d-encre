@@ -37,7 +37,7 @@ export default function ListMosaic({ books }: BookListPreviewProps) {
                         author={authorFullName(book.author)}
                         compact
                         className={cn(
-                            "aspect-2/3 shadow-cover shrink-0 rounded-sm",
+                            "aspect-2/3 shadow-lift shrink-0 rounded-sm",
                             isFront
                                 ? "z-10 w-2/5"
                                 : "w-1/3 opacity-90 first:-mr-6 last:-ml-6",

@@ -45,7 +45,7 @@ export default function BookListItemRow({
                         title={book.title}
                         author={author}
                         compact
-                        className="aspect-2/3 bg-background shadow-cover md:w-21 w-16 rounded-sm"
+                        className="aspect-2/3 bg-background shadow-lift md:w-21 w-16 rounded-sm"
                     />
                 </Link>
                 <div className="min-w-0 flex-1">

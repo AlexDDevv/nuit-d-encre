@@ -16,7 +16,7 @@ export default function ListCoverStack({ books }: BookListPreviewProps) {
                         title={book.title}
                         author={authorFullName(book.author)}
                         compact
-                        className="aspect-2/3 shadow-cover border-background w-10 rounded-sm border"
+                        className="aspect-2/3 shadow-lift ring-background w-10 rounded-sm ring-1"
                         imgClassName={index > 0 ? "opacity-90" : undefined}
                     />
                 ))
