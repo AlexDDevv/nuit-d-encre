@@ -4,9 +4,9 @@ import { LuEyeOff, LuLock } from "react-icons/lu";
 import SheetDialog from "@/components/UI/SheetDialog";
 import Button from "@/components/UI/Button/Button";
 import ErrorInput from "@/components/UI/form/ErrorInput";
-import { Switch } from "@/components/UI/Switch/Switch";
 import { fieldVariants } from "@/components/UI/form/field.styles";
 import TextareaField from "@/components/sections/shared/fields/TextareaField";
+import SwitchRow from "@/components/sections/shared/fields/SwitchRow";
 import { useIsBelow } from "@/hooks/responsive/useMediaQuery";
 import { useToast } from "@/hooks/toast/useToast";
 import { useQuoteMutations } from "@/hooks/quote/useQuoteMutations";
@@ -222,58 +222,28 @@ export default function QuoteFormDialog({
             </div>
 
             <div className="border-border bg-sunken/60 divide-border flex flex-col divide-y rounded-lg border px-3.5">
-                <div className="flex min-h-14 items-center justify-between gap-3 py-2">
-                    <span className="flex flex-col">
-                        <span
-                            id="quote-private-label"
-                            className="text-foreground font-body inline-flex items-center gap-2 text-sm font-bold"
-                        >
-                            <LuLock
-                                size={13}
-                                aria-hidden="true"
-                                className="text-gold-muted"
-                            />
-                            Pour moi seul
-                        </span>
-                        <span className="text-muted-foreground font-body text-xs">
-                            Hors de la fiche du livre et du fil.
-                        </span>
-                    </span>
-                    <Switch
-                        checked={values.isPrivate}
-                        disabled={busy}
-                        aria-labelledby="quote-private-label"
-                        onCheckedChange={(checked) =>
-                            setValue("isPrivate", checked)
-                        }
-                    />
-                </div>
-                <div className="flex min-h-14 items-center justify-between gap-3 py-2">
-                    <span className="flex flex-col">
-                        <span
-                            id="quote-spoiler-label"
-                            className="text-foreground font-body inline-flex items-center gap-2 text-sm font-bold"
-                        >
-                            <LuEyeOff
-                                size={13}
-                                aria-hidden="true"
-                                className="text-gold-muted"
-                            />
-                            Contient un spoiler
-                        </span>
-                        <span className="text-muted-foreground font-body text-xs">
-                            La citation reste floutée jusqu'au clic.
-                        </span>
-                    </span>
-                    <Switch
-                        checked={values.hasSpoiler}
-                        disabled={busy}
-                        aria-labelledby="quote-spoiler-label"
-                        onCheckedChange={(checked) =>
-                            setValue("hasSpoiler", checked)
-                        }
-                    />
-                </div>
+                <SwitchRow
+                    id="quote-private-label"
+                    label="Pour moi seul"
+                    description="Hors de la fiche du livre et du fil."
+                    icon={LuLock}
+                    checked={values.isPrivate}
+                    disabled={busy}
+                    onCheckedChange={(checked) =>
+                        setValue("isPrivate", checked)
+                    }
+                />
+                <SwitchRow
+                    id="quote-spoiler-label"
+                    label="Contient un spoiler"
+                    description="La citation reste floutée jusqu'au clic."
+                    icon={LuEyeOff}
+                    checked={values.hasSpoiler}
+                    disabled={busy}
+                    onCheckedChange={(checked) =>
+                        setValue("hasSpoiler", checked)
+                    }
+                />
             </div>
         </SheetDialog>
     );

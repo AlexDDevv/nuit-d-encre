@@ -25,6 +25,8 @@ export type TextFieldProps<T extends FieldValues> = {
     success?: boolean | string;
     /** Empêche la saisie de « . » et « , » (champs entiers). */
     preventDecimal?: boolean;
+    /** Longueur courante : affiche le compteur face à `rules.maxLength`. */
+    length?: number;
 } & Pick<
     ComponentProps<"input">,
     "type" | "placeholder" | "inputMode" | "step" | "autoComplete"
@@ -93,4 +95,15 @@ export type ProfileFieldProps = {
     /** Message de succès, affiché seulement sans erreur. */
     success?: string;
     children: React.ReactNode;
+};
+
+/** Ligne « interrupteur » d'un formulaire : libellé, icône, précision. */
+export type SwitchRowProps = {
+    id: string;
+    label: string;
+    description: string;
+    icon: IconType;
+    checked: boolean;
+    disabled?: boolean;
+    onCheckedChange: (checked: boolean) => void;
 };

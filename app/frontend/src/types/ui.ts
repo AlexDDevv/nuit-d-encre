@@ -223,3 +223,33 @@ export interface SheetDialogProps {
     /** Bloque la fermeture (envoi en cours). */
     busy?: boolean;
 }
+
+/** Un segment de `FilterSegments` : libellé, compteur, pastille facultative. */
+export interface FilterSegment<T extends string> {
+    value: T;
+    label: string;
+    count: number;
+    /** Classe de couleur d'une pastille (statut de lecture). */
+    dotClass?: string;
+}
+
+export interface FilterSegmentsProps<T extends string> {
+    segments: FilterSegment<T>[];
+    value: T;
+    onChange: (value: T) => void;
+    ariaLabel: string;
+}
+
+/** Pastille de compteur d'un en-tête de collection (« 7 listes en tout »). */
+export interface StatChipProps {
+    value: number;
+    label: string;
+    /** Pastille de couleur (statut) ou icône, avant le chiffre. */
+    dotClass?: string;
+    icon?: IconType;
+    primary?: boolean;
+}
+
+export interface LibraryControlBarProps {
+    children: ReactNode;
+}

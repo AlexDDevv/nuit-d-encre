@@ -21,6 +21,7 @@ export default function TextField<T extends FieldValues>({
     mono,
     success,
     preventDecimal,
+    length,
     type = "text",
     ...inputProps
 }: TextFieldProps<T>) {
@@ -54,6 +55,11 @@ export default function TextField<T extends FieldValues>({
                 !error && typeof success === "string" ? success : undefined
             }
             hint={hint}
+            counter={
+                length !== undefined && maxLength !== undefined
+                    ? { value: length, max: maxLength }
+                    : undefined
+            }
         >
             <Input
                 id={name}
