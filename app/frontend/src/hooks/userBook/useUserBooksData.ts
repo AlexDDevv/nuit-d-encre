@@ -1,17 +1,9 @@
 import { useQuery } from "@apollo/client";
-import { useState } from "react";
 import { UseUserBooksOptions } from "@/types/types";
-import { useSearchParams } from "react-router-dom";
-import { usePageParam } from "@/hooks/pagination/usePageParam";
 import { BOOK_LIST_PARAM, STATUS_PARAM } from "@/lib/listNavigation";
 import { GET_USER_BOOKS } from "@/graphql/user/userBook";
-import {
-    formatLabelMap,
-    languageLabelMap,
-    languageLabelToCode,
-    parseStatusParam,
-    statusLabelMap,
-} from "@/lib/filterMaps";
+import { PER_PAGE, useCatalogFilters } from "@/hooks/book/useCatalogFilters";
+import { parseStatusParam, statusLabelMap } from "@/lib/filterMaps";
 
 /**
  * Hook to fetch and manage a list of user books with pagination and label-based filters.
@@ -98,23 +90,15 @@ import {
  * ```
  */
 
-const PER_PAGE = { library: 24, home: 12 } as const;
-
 export function useUserBooksData({ mode, userId }: UseUserBooksOptions) {
-    const [searchParams] = useSearchParams();
-    const [currentPage, setCurrentPage] = usePageParam();
-    const [filters, setFilters] = useState<string[]>([]);
-
-    const limit = mode === "library" ? PER_PAGE.library : PER_PAGE.home;
-    const categoryId = searchParams.get("categoryId");
-
-    const selectedFormat = filters.filter((f) =>
-        Object.values(formatLabelMap).includes(f),
-    );
-
-    const selectedLanguage = filters.find((f) =>
-        Object.values(languageLabelMap).includes(f),
-    );
+    const {
+        searchParams,
+        currentPage,
+        setCurrentPage,
+        filters,
+        setFilters,
+        queryFilters,
+    } = useCatalogFilters(mode);
 
     // Le statut vit dans l'URL, comme la page : il survit au retour d'une fiche.
     const status = parseStatusParam(searchParams.get(STATUS_PARAM));
@@ -131,19 +115,7 @@ export function useUserBooksData({ mode, userId }: UseUserBooksOptions) {
     } = useQuery(GET_USER_BOOKS, {
         variables: {
             filters: {
-                page: currentPage,
-                limit,
-                search: searchParams.get("search") || "",
-                categoryIds: categoryId ? [categoryId] : [],
-                format: selectedFormat.map(
-                    (label) =>
-                        Object.entries(formatLabelMap).find(
-                            ([, v]) => v === label,
-                        )?.[0],
-                ),
-                language: selectedLanguage
-                    ? languageLabelToCode[selectedLanguage]
-                    : undefined,
+                ...queryFilters,
                 status: status ? [status] : undefined,
                 listId,
             },

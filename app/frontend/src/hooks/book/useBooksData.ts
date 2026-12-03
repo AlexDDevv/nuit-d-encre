@@ -1,14 +1,7 @@
 import { useQuery } from "@apollo/client";
 import { GET_BOOKS } from "@/graphql/book/book";
-import { useState } from "react";
+import { PER_PAGE, useCatalogFilters } from "@/hooks/book/useCatalogFilters";
 import { UseBooksMode } from "@/types/types";
-import { useSearchParams } from "react-router-dom";
-import { usePageParam } from "@/hooks/pagination/usePageParam";
-import {
-    formatLabelMap,
-    languageLabelMap,
-    languageLabelToCode,
-} from "@/lib/filterMaps";
 
 /**
  * Hook to fetch and manage a list of books with filters, pagination, and modes.
@@ -63,26 +56,12 @@ import {
  * ```
  */
 
-const PER_PAGE = { library: 24, home: 12 } as const;
-
 export function useBooksData({
     mode,
     skip = false,
 }: UseBooksMode & { skip?: boolean }) {
-    const [searchParams] = useSearchParams();
-    const [currentPage, setCurrentPage] = usePageParam();
-    const [filters, setFilters] = useState<string[]>([]);
-
-    const limit = mode === "library" ? PER_PAGE.library : PER_PAGE.home;
-    const categoryId = searchParams.get("categoryId");
-
-    const selectedFormat = filters.filter((f) =>
-        Object.values(formatLabelMap).includes(f),
-    );
-
-    const selectedLanguage = filters.find((f) =>
-        Object.values(languageLabelMap).includes(f),
-    );
+    const { currentPage, setCurrentPage, setFilters, queryFilters } =
+        useCatalogFilters(mode);
 
     const {
         data: booksData,
@@ -91,21 +70,7 @@ export function useBooksData({
     } = useQuery(GET_BOOKS, {
         skip,
         variables: {
-            filters: {
-                page: currentPage,
-                limit,
-                search: searchParams.get("search") || "",
-                categoryIds: categoryId ? [categoryId] : [],
-                format: selectedFormat.map(
-                    (label) =>
-                        Object.entries(formatLabelMap).find(
-                            ([, v]) => v === label,
-                        )?.[0],
-                ),
-                language: selectedLanguage
-                    ? languageLabelToCode[selectedLanguage]
-                    : undefined,
-            },
+            filters: queryFilters,
         },
     });
 

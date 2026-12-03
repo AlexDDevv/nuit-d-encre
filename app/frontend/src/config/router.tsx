@@ -10,7 +10,8 @@ import AdminRoute from "@/components/hoc/AdminRoute";
 import Books from "@/pages/books/Books";
 import ErrorElement from "@/components/UI/error/ErrorElement";
 import { NocturneLoader } from "@/components/UI/loader";
-import { lazy, Suspense } from "react";
+import { lazy, ReactNode, Suspense } from "react";
+import { LoaderConcept } from "@/types/types";
 import {
     createBrowserRouter,
     RouterProvider,
@@ -59,6 +60,13 @@ const ReaderCarnet = lazy(() => import("@/pages/ReaderCarnet"));
  * Defines all routes in the application with their respective components
  * and protection levels
  */
+/** Page chargée à la demande, derrière le loader de son domaine. */
+const withLoader = (concept: LoaderConcept, page: ReactNode) => (
+    <Suspense fallback={<NocturneLoader concept={concept} fullscreen label />}>
+        {page}
+    </Suspense>
+);
+
 const router = createBrowserRouter([
     {
         path: "/",
@@ -71,89 +79,38 @@ const router = createBrowserRouter([
             },
             {
                 path: "register",
-                element: (
-                    <Suspense
-                        fallback={
-                            <NocturneLoader
-                                concept="medaillon"
-                                fullscreen
-                                label
-                            />
-                        }
-                    >
-                        <PublicRoute>
-                            <Auth />
-                        </PublicRoute>
-                    </Suspense>
+                element: withLoader(
+                    "medaillon",
+                    <PublicRoute>
+                        <Auth />
+                    </PublicRoute>,
                 ),
             },
             {
                 path: "connexion",
-                element: (
-                    <Suspense
-                        fallback={
-                            <NocturneLoader
-                                concept="medaillon"
-                                fullscreen
-                                label
-                            />
-                        }
-                    >
-                        <PublicRoute>
-                            <Auth />
-                        </PublicRoute>
-                    </Suspense>
+                element: withLoader(
+                    "medaillon",
+                    <PublicRoute>
+                        <Auth />
+                    </PublicRoute>,
                 ),
             },
             {
                 path: "mot-de-passe-oublie",
-                element: (
-                    <Suspense
-                        fallback={
-                            <NocturneLoader
-                                concept="medaillon"
-                                fullscreen
-                                label
-                            />
-                        }
-                    >
-                        <PublicRoute>
-                            <ForgotPassword />
-                        </PublicRoute>
-                    </Suspense>
+                element: withLoader(
+                    "medaillon",
+                    <PublicRoute>
+                        <ForgotPassword />
+                    </PublicRoute>,
                 ),
             },
             {
                 path: "reinitialiser-mot-de-passe",
-                element: (
-                    <Suspense
-                        fallback={
-                            <NocturneLoader
-                                concept="medaillon"
-                                fullscreen
-                                label
-                            />
-                        }
-                    >
-                        <ResetPassword />
-                    </Suspense>
-                ),
+                element: withLoader("medaillon", <ResetPassword />),
             },
             {
                 path: "verifier-email",
-                element: (
-                    <Suspense
-                        fallback={
-                            <NocturneLoader
-                                concept="medaillon"
-                                fullscreen
-                                label
-                            />
-                        }
-                    >
-                        <VerifyEmail />
-                    </Suspense>
-                ),
+                element: withLoader("medaillon", <VerifyEmail />),
             },
             {
                 index: true,
@@ -182,30 +139,20 @@ const router = createBrowserRouter([
             },
             {
                 path: "books/scribe",
-                element: (
-                    <Suspense
-                        fallback={
-                            <NocturneLoader concept="plume" fullscreen label />
-                        }
-                    >
-                        <ProtectedRoute>
-                            <BookScribe />
-                        </ProtectedRoute>
-                    </Suspense>
+                element: withLoader(
+                    "plume",
+                    <ProtectedRoute>
+                        <BookScribe />
+                    </ProtectedRoute>,
                 ),
             },
             {
                 path: "books/update/:id",
-                element: (
-                    <Suspense
-                        fallback={
-                            <NocturneLoader concept="plume" fullscreen label />
-                        }
-                    >
-                        <ProtectedRoute>
-                            <BookUpdate />
-                        </ProtectedRoute>
-                    </Suspense>
+                element: withLoader(
+                    "plume",
+                    <ProtectedRoute>
+                        <BookUpdate />
+                    </ProtectedRoute>,
                 ),
             },
             {
@@ -218,30 +165,20 @@ const router = createBrowserRouter([
             },
             {
                 path: "authors/scribe",
-                element: (
-                    <Suspense
-                        fallback={
-                            <NocturneLoader concept="plume" fullscreen label />
-                        }
-                    >
-                        <ProtectedRoute>
-                            <AuthorScribe />
-                        </ProtectedRoute>
-                    </Suspense>
+                element: withLoader(
+                    "plume",
+                    <ProtectedRoute>
+                        <AuthorScribe />
+                    </ProtectedRoute>,
                 ),
             },
             {
                 path: "authors/update/:id",
-                element: (
-                    <Suspense
-                        fallback={
-                            <NocturneLoader concept="plume" fullscreen label />
-                        }
-                    >
-                        <ProtectedRoute>
-                            <AuthorUpdate />
-                        </ProtectedRoute>
-                    </Suspense>
+                element: withLoader(
+                    "plume",
+                    <ProtectedRoute>
+                        <AuthorUpdate />
+                    </ProtectedRoute>,
                 ),
             },
             {
@@ -254,16 +191,11 @@ const router = createBrowserRouter([
             },
             {
                 path: "library",
-                element: (
-                    <Suspense
-                        fallback={
-                            <NocturneLoader concept="livre" fullscreen label />
-                        }
-                    >
-                        <ProtectedRoute>
-                            <UserLibrary />
-                        </ProtectedRoute>
-                    </Suspense>
+                element: withLoader(
+                    "livre",
+                    <ProtectedRoute>
+                        <UserLibrary />
+                    </ProtectedRoute>,
                 ),
             },
             {
@@ -288,133 +220,61 @@ const router = createBrowserRouter([
             },
             {
                 path: "profil",
-                element: (
-                    <Suspense
-                        fallback={
-                            <NocturneLoader
-                                concept="medaillon"
-                                fullscreen
-                                label
-                            />
-                        }
-                    >
-                        <ProtectedRoute>
-                            <UserProfile />
-                        </ProtectedRoute>
-                    </Suspense>
+                element: withLoader(
+                    "medaillon",
+                    <ProtectedRoute>
+                        <UserProfile />
+                    </ProtectedRoute>,
                 ),
             },
             {
                 path: "profil/:id",
-                element: (
-                    <Suspense
-                        fallback={
-                            <NocturneLoader
-                                concept="medaillon"
-                                fullscreen
-                                label
-                            />
-                        }
-                    >
-                        <UserProfile />
-                    </Suspense>
-                ),
+                element: withLoader("medaillon", <UserProfile />),
             },
             {
                 // Bibliothèque partagée d'un autre lecteur, en lecture seule.
                 path: "profil/:id/bibliotheque",
-                element: (
-                    <Suspense
-                        fallback={
-                            <NocturneLoader concept="livre" fullscreen label />
-                        }
-                    >
-                        <ProtectedRoute>
-                            <UserLibrary />
-                        </ProtectedRoute>
-                    </Suspense>
+                element: withLoader(
+                    "livre",
+                    <ProtectedRoute>
+                        <UserLibrary />
+                    </ProtectedRoute>,
                 ),
             },
             {
                 // Une liste de lecture : publique sans compte, privée pour
                 // son seul propriétaire (introuvable pour les autres).
                 path: "listes/:slug",
-                element: (
-                    <Suspense
-                        fallback={
-                            <NocturneLoader concept="livre" fullscreen label />
-                        }
-                    >
-                        <BookListPage />
-                    </Suspense>
-                ),
+                element: withLoader("livre", <BookListPage />),
             },
             {
                 // Carnet de lecture d'un autre lecteur, en lecture seule.
                 path: "profil/:id/carnet/:userBookId",
-                element: (
-                    <Suspense
-                        fallback={
-                            <NocturneLoader concept="livre" fullscreen label />
-                        }
-                    >
-                        <ProtectedRoute>
-                            <ReaderCarnet />
-                        </ProtectedRoute>
-                    </Suspense>
+                element: withLoader(
+                    "livre",
+                    <ProtectedRoute>
+                        <ReaderCarnet />
+                    </ProtectedRoute>,
                 ),
             },
             {
                 path: "admin",
-                element: (
-                    <Suspense
-                        fallback={
-                            <NocturneLoader
-                                concept="medaillon"
-                                fullscreen
-                                label
-                            />
-                        }
-                    >
-                        <ProtectedRoute>
-                            <AdminRoute>
-                                <Admin />
-                            </AdminRoute>
-                        </ProtectedRoute>
-                    </Suspense>
+                element: withLoader(
+                    "medaillon",
+                    <ProtectedRoute>
+                        <AdminRoute>
+                            <Admin />
+                        </AdminRoute>
+                    </ProtectedRoute>,
                 ),
             },
             {
                 path: "terms-of-use",
-                element: (
-                    <Suspense
-                        fallback={
-                            <NocturneLoader
-                                concept="chandelle"
-                                fullscreen
-                                label
-                            />
-                        }
-                    >
-                        <TermsOfUse />
-                    </Suspense>
-                ),
+                element: withLoader("chandelle", <TermsOfUse />),
             },
             {
                 path: "about",
-                element: (
-                    <Suspense
-                        fallback={
-                            <NocturneLoader
-                                concept="chandelle"
-                                fullscreen
-                                label
-                            />
-                        }
-                    >
-                        <Contact />
-                    </Suspense>
-                ),
+                element: withLoader("chandelle", <Contact />),
             },
         ],
     },
