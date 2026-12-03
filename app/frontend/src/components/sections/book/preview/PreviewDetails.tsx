@@ -1,5 +1,6 @@
 import { BookSearchResult } from "@/types/types";
 import Button from "@/components/UI/Button/Button";
+import { scrollToAnchor } from "@/lib/scroll";
 import { Glyph } from "./Glyph";
 import { langLabel } from "./previewLabels";
 
@@ -23,6 +24,7 @@ export function PreviewDetails({
     const author = book.author?.trim() || "Auteur inconnu";
     const knownAuthor = Boolean(book.authorId);
     const lang = langLabel(book.language);
+    const isExcerpt = (book.description?.length ?? 0) > 200;
 
     const meta = [
         book.year && <span key="year">{book.year}</span>,
@@ -101,7 +103,18 @@ export function PreviewDetails({
                         style={{ color: GOLD }}
                     />
                     <p className="text-foreground/85 font-quote pl-7 text-base italic leading-[1.6]">
-                        {book.description}
+                        {isExcerpt
+                            ? `${book.description.substring(0, 200)}… `
+                            : `${book.description} `}
+                        {isExcerpt && (
+                            <a
+                                href="#summary"
+                                onClick={scrollToAnchor}
+                                className="text-primary hover:text-foreground focus-visible:ring-ring font-body rounded-sm text-sm font-bold not-italic underline decoration-dotted underline-offset-2 transition-colors focus-visible:outline-none focus-visible:ring-2"
+                            >
+                                Lire la suite
+                            </a>
+                        )}
                     </p>
                 </div>
             )}

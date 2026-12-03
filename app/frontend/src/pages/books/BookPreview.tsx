@@ -13,6 +13,7 @@ import { sourceInfo } from "@/components/sections/book/preview/previewLabels";
 import { ArrivingCover } from "@/components/sections/book/preview/ArrivingCover";
 import { PreviewDetails } from "@/components/sections/book/preview/PreviewDetails";
 import { PreviewNotice } from "@/components/sections/book/preview/PreviewNotice";
+import SectionHairline from "@/components/sections/shared/SectionHairline";
 import BookPreviewSkeleton from "@/components/UI/skeleton/BookPreviewSkeleton";
 
 export default function BookPreview() {
@@ -125,6 +126,18 @@ export default function BookPreview() {
                         loginHref={loginHref}
                     />
                 </div>
+
+                {book.description && (
+                    <section
+                        id="summary"
+                        className="mt-16 flex scroll-mt-20 flex-col gap-4"
+                    >
+                        <SectionHairline label="Le résumé" />
+                        <p className="text-foreground/88 font-quote text-lg leading-[1.72]">
+                            {book.description}
+                        </p>
+                    </section>
+                )}
 
                 <PreviewNotice book={book} />
             </div>
