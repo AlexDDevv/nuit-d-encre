@@ -1,11 +1,11 @@
 import { Link } from "react-router-dom";
-import GlassAvatar from "@/components/UI/GlassAvatar";
+import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import { cn } from "@/lib/utils";
 import { UserLinkProps } from "@/types/types";
 
 /**
- * Lien réutilisable vers le profil public d'un lecteur : monogramme
- * (ou avatar) + nom, cliquable vers /profil/:id. Point d'entrée social.
+ * Lien réutilisable vers le profil public d'un lecteur : avatar (ou
+ * initiales) + nom, cliquable vers /profil/:id. Point d'entrée social.
  */
 export default function UserLink({
     id,
@@ -14,32 +14,16 @@ export default function UserLink({
     size = "md",
     className,
 }: UserLinkProps) {
-    const initials = userName.slice(0, 2).toUpperCase();
     const box = size === "sm" ? "h-8 w-8 text-sm" : "h-12 w-12 text-lg";
 
     const content = (
         <>
-            <GlassAvatar
+            <ReaderAvatar
+                userName={userName}
+                avatar={avatar}
+                tone="gold"
                 spin="hover"
-                className={cn("font-quote leading-none", box)}
-                face={
-                    avatar ? (
-                        <img
-                            src={avatar}
-                            alt=""
-                            className="h-full w-full object-cover"
-                        />
-                    ) : (
-                        <span
-                            className={cn(
-                                "text-primary grid h-full w-full place-items-center",
-                                "bg-[radial-gradient(circle_at_32%_26%,hsl(43_30%_31%),hsl(20_3%_13%)_82%)]",
-                            )}
-                        >
-                            {initials}
-                        </span>
-                    )
-                }
+                className={box}
             />
             <span className="text-foreground group-hover:text-primary font-title text-sm font-medium transition-colors">
                 {userName}
