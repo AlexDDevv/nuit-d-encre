@@ -35,6 +35,7 @@ const ForgotPassword = lazy(() => import("@/pages/account/ForgotPassword"));
 const ResetPassword = lazy(() => import("@/pages/account/ResetPassword"));
 const VerifyEmail = lazy(() => import("@/pages/account/VerifyEmail"));
 const BookDetails = lazy(() => import("@/pages/books/BookDetails"));
+const BookListPage = lazy(() => import("@/pages/BookListPage"));
 const BookPreview = lazy(() => import("@/pages/books/BookPreview"));
 const BookScribe = lazy(() => import("@/pages/books/BookScribe"));
 const BookUpdate = lazy(() => import("@/pages/books/BookUpdate"));
@@ -331,6 +332,20 @@ const router = createBrowserRouter([
                         <ProtectedRoute>
                             <UserLibrary />
                         </ProtectedRoute>
+                    </Suspense>
+                ),
+            },
+            {
+                // Une liste de lecture : publique sans compte, privée pour
+                // son seul propriétaire (introuvable pour les autres).
+                path: "listes/:slug",
+                element: (
+                    <Suspense
+                        fallback={
+                            <NocturneLoader concept="livre" fullscreen label />
+                        }
+                    >
+                        <BookListPage />
                     </Suspense>
                 ),
             },
