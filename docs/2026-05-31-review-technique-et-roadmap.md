@@ -159,7 +159,7 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 - [x] **Listes perso** publiques ou privées (« Mes polars nordiques »), partageables :
       entités `BookList` et `BookListItem`, n'importe quel livre du catalogue, statut du
       lecteur qui regarde, ordre et mot par livre, vitrine sur la fiche livre, annonce dans
-      le fil à partir de trois livres. *Livré sur `test` le 2026-12-03 (✅).*
+      le fil à partir de trois livres. *Livré et en prod le 2026-12-03 (✅).*
 
 ### Palier 3 — Rétention et social
 
@@ -185,9 +185,15 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 1. ~~**Progression de lecture**~~ (en prod le 2026-12-01), ~~**citations**~~ (2026-12-02) puis ~~**listes**~~ (2026-12-03) : ce sont les
    raisons de revenir sur l'application au quotidien, et le fil, les notifications et le
    bilan s'appuient dessus.
-2. Le **défi annuel** si l'objectif est un effet visible rapide (meilleur rapport
-   visibilité / effort).
-3. Les notifications une fois qu'il y a assez d'événements à notifier.
+   ~~**Défi annuel**~~ : fait le 2026-11-26.
+2. **Dette ciblée** : purge RGPD (durées annoncées dans les mentions légales, non
+   appliquées), puis Sentry, health check HTTP et Pino. Les montées majeures
+   (`type-graphql` stable, TypeORM 1.x, graphql 17) attendent : invisibles côté produit,
+   risquées pendant que le site sert de démo.
+3. **Bilan de l'année** (« Wrapped ») : seul point du palier 3 à faire tout de suite,
+   pertinent en décembre, montrable, et il met en valeur le carnet, le défi, les citations
+   et les listes. Suppose des lectures datées dans l'année sur les comptes de démo.
+4. Le reste du palier 3 (notifications, recommandations, modération) ensuite.
 
 ---
 
@@ -241,5 +247,8 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
   fil). Le même jour : refonte des composants partagés (confirmation unique, pieds de
   dialogue, chemins de fiche) et contrôle de duplication `jscpd` en CI. Palier 2 terminé ;
   prochaine étape : la dette du palier 1 ou le palier 3, au choix.
+- **2026-12-03** : ordre fixé pour la suite (listes déjà en prod) : dette ciblée (purge
+  RGPD, Sentry, health check, Pino) avant toute fonctionnalité, puis le bilan de l'année
+  seul du palier 3. Les montées majeures de dépendances sont reportées.
 
 Specs et plans détaillés : `docs/superpowers/specs/` et `docs/superpowers/plans/`.
