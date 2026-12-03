@@ -263,6 +263,8 @@ export interface ConfirmDialogProps {
     confirmLabel?: string;
     warning?: ReactNode;
     loading?: boolean;
+    /** `danger` : suppression (bouton rouge, corbeille) ; `default` : action réversible. */
+    tone?: "danger" | "default";
 }
 
 /** Surtitre en petites capitales dorées (« Relever une citation »). */

@@ -193,6 +193,19 @@ export function sessionFeedback({
 }
 
 /** Avertissement du retrait d'un livre : ses notes partent avec lui. */
+/** Avertissement avant de retirer un livre de ses rayons, s'il porte des notes. */
+export function shelfRemovalWarning(
+    noteCount: number | null | undefined,
+    readingNumber = 1,
+): string | undefined {
+    if (!noteCount) return undefined;
+    return `${notesLossWarning(noteCount)} ${
+        readingNumber > 1
+            ? "Le carnet de lecture disparaît avec le livre, relectures comprises."
+            : "Le carnet de lecture disparaît avec le livre."
+    }`;
+}
+
 export function notesLossWarning(noteCount: number): string {
     return noteCount > 1
         ? `Vos ${noteCount} notes sur ce livre seront supprimées définitivement.`

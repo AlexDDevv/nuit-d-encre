@@ -1,3 +1,4 @@
+import { shelfRemovalWarning } from "@/lib/readingSession";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { FaStar, FaTrashCan } from "react-icons/fa6";
@@ -7,7 +8,8 @@ import BookCardMeta from "@/components/sections/book/BookCard/BookCardMeta";
 import BookCardRating from "@/components/sections/book/BookCard/BookCardRating";
 import SelectBookStatus from "@/components/sections/book/SelectBookStatus";
 import FavoriteBookModal from "@/components/sections/library/FavoriteBookModal";
-import ConfirmRemoveOverlay from "@/components/sections/library/UI/ConfirmRemoveOverlay";
+import { ConfirmDialog } from "@/components/UI/ConfirmDialog";
+import BookIdentity from "@/components/sections/book/BookIdentity";
 import StatusPill from "@/components/sections/library/UI/StatusPill";
 import FinishedAtField from "@/components/sections/library/UI/FinishedAtField";
 import ReadingProgressLine from "@/components/sections/reading/ReadingProgressLine";
@@ -249,15 +251,21 @@ export default function LibraryGridCard({
                 )}
             </div>
 
-            {confirming && (
-                <ConfirmRemoveOverlay
+            <ConfirmDialog
+                open={confirming}
+                onCancel={() => setConfirming(false)}
+                onConfirm={() => handleDeleteUserBook?.(id)}
+                loading={isDeletingUserBook}
+                title="Retirer de vos rayons ?"
+                confirmLabel="Retirer"
+                warning={shelfRemovalWarning(noteCount, readingNumber ?? 1)}
+            >
+                <BookIdentity
                     title={book.title}
-                    noteCount={noteCount}
-                    loading={isDeletingUserBook}
-                    onConfirm={() => handleDeleteUserBook?.(id)}
-                    onCancel={() => setConfirming(false)}
+                    author={author}
+                    coverUrl={book.coverUrl}
                 />
-            )}
+            </ConfirmDialog>
 
             {!readOnly && (
                 <FavoriteBookModal

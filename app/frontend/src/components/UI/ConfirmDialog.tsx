@@ -4,8 +4,10 @@ import Button from "@/components/UI/Button/Button";
 import { ConfirmDialogProps } from "@/types/types";
 
 /**
- * Dialog de confirmation destructive, bâti sur le `Modal` partagé (overlay,
- * fermeture Échap, verrou de scroll) et les boutons `Button` du projet.
+ * Seule boîte de confirmation de l'application : question en en-tête de la
+ * modale, contenu libre (rappel de l'élément), avertissement facultatif, puis
+ * « Annuler » et l'action à parts égales. `danger` (défaut) pour une
+ * suppression, `default` pour une action réversible.
  */
 export function ConfirmDialog({
     open,
@@ -16,42 +18,48 @@ export function ConfirmDialog({
     confirmLabel = "Supprimer",
     warning,
     loading = false,
+    tone = "danger",
 }: ConfirmDialogProps) {
+    const danger = tone === "danger";
     return (
-        <Modal isOpen={open} onClose={onCancel} size="sm">
-            <h3 className="font-title text-foreground text-xl font-bold">
-                {title}
-            </h3>
-            <div className="font-body text-muted-foreground mt-2 text-sm leading-relaxed">
-                {children}
-            </div>
+        <Modal isOpen={open} onClose={onCancel} title={title} size="sm">
+            {children && (
+                <div className="font-body text-muted-foreground text-sm leading-relaxed">
+                    {children}
+                </div>
+            )}
             {warning && (
                 <div className="border-warning-border bg-warning-surface mt-4 flex items-start gap-2.5 rounded-lg border px-3 py-2.5">
                     <LuTriangleAlert
                         size={16}
                         className="text-warning mt-0.5 shrink-0"
+                        aria-hidden="true"
                     />
                     <p className="font-body text-warning text-sm leading-snug">
                         {warning}
                     </p>
                 </div>
             )}
-            <div className="xs:flex-row mt-6 flex flex-col gap-3">
+            <div className="mt-6 grid grid-cols-2 gap-3">
                 <Button
                     variant="outline"
+                    fullWidth
                     onClick={onCancel}
                     disabled={loading}
-                    className="xs:flex-auto"
                 >
                     Annuler
                 </Button>
                 <Button
-                    variant="destructive"
+                    variant={danger ? "destructive" : "primary"}
+                    fullWidth
                     onClick={onConfirm}
                     disabled={loading}
                     loading={loading}
-                    className="xs:flex-auto"
-                    leftIcon={<LuTrash2 size={15} />}
+                    leftIcon={
+                        danger ? (
+                            <LuTrash2 size={15} aria-hidden="true" />
+                        ) : undefined
+                    }
                 >
                     {confirmLabel}
                 </Button>

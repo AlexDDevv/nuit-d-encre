@@ -167,19 +167,6 @@ export type BookCardLibraryProps = {
     onAddSession?: () => void;
 };
 
-export type ConfirmRemoveDialogProps = {
-    isOpen: boolean;
-    onCancel: () => void;
-    onConfirm: () => void;
-    loading?: boolean;
-    title: string;
-    author: string;
-    coverUrl?: string | null;
-    /** Notes du carnet perdues avec le livre : avertissement si > 0. */
-    noteCount?: number | null;
-    readingNumber?: number;
-};
-
 export type StatusPillProps = {
     status: UserBookStatus;
 };
