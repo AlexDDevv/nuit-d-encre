@@ -15,9 +15,10 @@ docker compose exec back pnpm seed:db   # Seed de démo complet dans le conteneu
 pnpm --filter backend test  # Tests d'un seul workspace depuis la racine
 pnpm --filter frontend test
 pnpm format                 # Prettier sur app/*/src (format:check en CI)
+pnpm dup:check              # Copier-coller entre fichiers (jscpd, .jscpd.json), en CI
 ```
 
-Avant de pousser, ce que la CI vérifiera : `pnpm format:check` (racine), `pnpm lint` + `pnpm test` dans les deux workspaces, `pnpm build` (front) et `pnpm exec tsc --noEmit` (back).
+Avant de pousser, ce que la CI vérifiera : `pnpm format:check` et `pnpm dup:check` (racine), `pnpm lint` + `pnpm test` dans les deux workspaces, `pnpm build` (front) et `pnpm exec tsc --noEmit` (back).
 
 ### Frontend (`app/frontend/`)
 
@@ -61,6 +62,7 @@ Nuit-d-Encre/
 │   │       │   │   ├── profile/          # Page profil : hero, stats, progression, favoris, édition (editProfile/, hero/)
 │   │       │   │   ├── admin/            # Panel admin : onglets (tabs/), banners/, categories/, reviews/, dashboard/, ui/
 │   │       │   │   ├── reading/          # Carnet : saisie rapide (ReadingSessionDialog), progression, « Ma lecture », journal
+│   │       │   │   ├── bookList/         # Listes : cartes, mosaïque, en-tête, livres d'une liste, formulaire, « Ajouter à une liste », vue Listes de la bibliothèque, vitrine de la fiche livre
 │   │       │   │   ├── quote/            # Citations : formulaire (QuoteFormDialog), carte, like, section de la fiche (onglets « Les plus aimées », « Récentes », « Mes citations »), « Mes citations » dans « Ma lecture »
 │   │       │   │   ├── shared/           # Primitives partagées entre pages détail (Diamond via UI, CollectionSeam, SectionHairline, FicheManagementBar, Notice)
 │   │       │   │   ├── sidebar/          # Navigation latérale (collapsible, localStorage), tablette et desktop
@@ -145,9 +147,9 @@ Nuit-d-Encre/
 │           │   └── types.ts              # Enums et types partagés backend (UserRole, UserActionType, Context)
 │           ├── database/
 │           │   ├── config/datasource.ts  # Configuration TypeORM DataSource (PostgreSQL)
-│           │   ├── entities/             # Entités TypeORM + TypeGraphQL (16 entités)
+│           │   ├── entities/             # Entités TypeORM + TypeGraphQL (18 entités)
 │           │   │   ├── user/             # User, UserBook, UserActions, UserFollow, ReadingSession (carnet de lecture), EmailToken
-│           │   │   ├── book/             # Book, BookReview, BookReviewComment, BookReviewVote, BookRecommendation, Quote, QuoteLike
+│           │   │   ├── book/             # Book, BookReview, BookReviewComment, BookReviewVote, BookRecommendation, Quote, QuoteLike, BookList, BookListItem
 │           │   │   ├── author/           # Author
 │           │   │   ├── category/         # Category
 │           │   │   ├── banner/           # SiteBanner
@@ -155,9 +157,9 @@ Nuit-d-Encre/
 │           │   ├── filteredResults/      # Types TypeGraphQL pour pagination (BooksResult, etc.)
 │           │   └── migrations/           # Migrations TypeORM (jouées au boot)
 │           ├── graphql/
-│           │   ├── resolvers/            # 23 resolvers TypeGraphQL
+│           │   ├── resolvers/            # 25 resolvers TypeGraphQL
 │           │   │   ├── user/             # AuthResolver, UserBooksResolver, ProfileResolver, UserActionsResolver, FeedResolver, FollowResolver, PrivacyResolver (RGPD), ReadingSessionsResolver (carnet : sessions et notes)
-│           │   │   ├── book/             # BooksResolver, BookReviewsResolver, BookReviewCommentsResolver, BookReviewVotesResolver, BookRecommendationsResolver, BookSearchResolver, QuotesResolver (citations et likes)
+│           │   │   ├── book/             # BooksResolver, BookReviewsResolver, BookReviewCommentsResolver, BookReviewVotesResolver, BookRecommendationsResolver, BookSearchResolver, QuotesResolver (citations et likes), BookListsResolver + BookListItemResolver (listes de lecture)
 │           │   │   ├── author/           # AuthorsResolver
 │           │   │   ├── category/         # CategoryResolver
 │           │   │   ├── admin/            # AdminResolver (adminStats, recentActivity, listes/suppressions)
@@ -180,6 +182,10 @@ Nuit-d-Encre/
 │           │   │   ├── reading-xp-service.ts # XP du jour et série de 7 jours (aujourd'hui ou hier seulement)
 │           │   │   ├── reading-streak.ts     # Calcul de la série de jours consécutifs
 │           │   │   └── shared-note-action.ts # syncSharedNoteAction() : action de fil d'une note partagée
+│           │   ├── bookLists/
+│           │   │   ├── book-list-publication.ts  # syncBookListPublication() : annonce du fil et XP de première liste publique
+│           │   │   ├── book-list-positions.ts    # compactBookListPositions() : positions 0…n-1 sans trou
+│           │   │   └── find-visible-list.ts      # findVisibleList() : liste lisible ou 404
 │           │   ├── quotes/
 │           │   │   └── quote-feed-action.ts  # syncQuoteSharedAction(), removeBookQuoteActions() : action de fil des citations publiques
 │           │   ├── rgpd/
@@ -245,6 +251,21 @@ Nuit-d-Encre/
 - **Guards HOC** : `ProtectedRoute`, `PublicRoute`, `AdminRoute` dans `components/hoc/`
 - **Aria labels** : générés via `buildBookAriaLabel()` et `buildAuthorAriaLabel()` depuis `@/lib/utils`
 
+### Briques à réutiliser
+
+Avant d'écrire un composant, un helper ou une chaîne de classes, chercher ici, puis dans `components/UI` et `components/sections/shared`, puis dans le code (`grep` sur les classes qu'on s'apprête à écrire). Ce qui existe s'utilise ou s'étend (prop, variante) ; ce qui se répète deux fois s'extrait. Toute nouvelle brique partagée s'ajoute à cette liste.
+
+- **Chemins et noms** (`lib/utils`) : `bookPath(book)`, `authorPath(author)`, `authorFullName(author)`, `bookListPath(list)` (`lib/bookList`). Jamais de `` `/books/${id}-${slugify(…)}` `` à la main.
+- **Dialogues** : `UI/SheetDialog` (saisie : feuille du bas sous `md`, modale au-delà) + `UI/SheetDialogActions` (pied : action seule sur mobile, « Annuler » + action en modale) ; `UI/Modal` (contenu libre) ; `UI/ConfirmDialog`, **seule** confirmation (question en en-tête, boutons à parts égales, `tone` `danger` / `default`, `warning`).
+- **États** : `UI/EmptyStateCard` (vide), `UI/Banner/Banner` (information), `UI/Banner/LoadErrorBanner` (échec de chargement + « Réessayer »), un squelette par page (`UI/skeleton/`), `UI/loader/NocturneLoader`.
+- **Typographie et blocs** : `UI/Eyebrow` (surtitre doré en petites capitales), `book/detail/SectionLead` (filet + surtitre + titre de section de page détail), `profile/ProfileUI` (`Card`, `SectionHeading`, `Pill`), `shared/Passage` (texte à filet doré : citation, mot), `shared/Ornament`, `shared/SectionHairline`.
+- **Livres** : `book/BookCover` (image ou repli, remplit son cadre), `book/BookIdentity` (petite couverture + titre + auteur), `library/UI/StatusPill`, `book/SelectBookStatus`.
+- **Filtres et compteurs** : `UI/SegmentedTabs` (bascule), `UI/FilterSegments` (segments avec compteur et pastille), `UI/StatChip` (compteur d'en-tête), `library/UI/LibraryControlBar` (barre collante).
+- **Formulaires** : `shared/fields/TextField` (compteur via `length`), `shared/fields/TextareaField`, `shared/fields/SwitchRow` (interrupteur + libellé + précision), `fieldVariants`.
+- **Cartes** : `UI/cardShell` (`interactiveCardShell`, `pressFeedback`), `library/UI/LibraryCardDialogs` (retrait et favoris des cartes de bibliothèque).
+
+**Avant d'annoncer une tâche finie** : relire le diff pour la réutilisation (skill `/simplify`) et lancer `pnpm dup:check`. Le seuil de `.jscpd.json` est le taux de copie actuel : ne le relever jamais, le baisser après un nettoyage.
+
 ### State Management
 
 - **Auth globale** : React Context (`AuthContext` + `AuthProvider`) — seul état global de l'application
@@ -263,6 +284,7 @@ Nuit-d-Encre/
 - **Comptes** : `/mot-de-passe-oublie` (`PublicRoute`), `/reinitialiser-mot-de-passe?token=…` et `/verifier-email?token=…` (sans garde : liens reçus par email, `pages/account/`)
 - **Profil** : `/profil` (connecté, profil propre) et `/profil/:id` (public, lecture seule)
 - **Classement** : `/classement` (connecté), à côté du Fil dans la barre latérale
+- **Listes** : `/listes/:slug` (`<uuid>-<slug>`, sans garde : publique pour tous, privée pour son seul propriétaire, NOT_FOUND sinon) ; vue Listes de la bibliothèque : `/library?vue=listes` (`LIBRARY_LISTS_PATH`), filtre des livres par liste : `?liste=<id>` (`BOOK_LIST_PARAM`)
 - **Carnet d'un lecteur** : `/profil/:id/carnet/:userBookId` (connecté, lecture seule, lien « Lire dans son carnet » du fil) ; son propre carnet redirige vers la fiche livre (bloc « Ma lecture »)
 - **Livre preview** : `/books/preview/:isbn13` pour les livres importés non encore enregistrés
 
@@ -316,6 +338,7 @@ Nuit-d-Encre/
 - **Dates de lecture** : `startedAt` / `finishedAt` sont des colonnes `date`, exposées en `String` `YYYY-MM-DD` (TypeORM les lit en chaîne, que le scalaire `DateTimeISO` refuserait). Pas de date de fin dans le futur.
 - **Carnet de lecture** (`ReadingSession`, migration `1791000000000`) : une session = page atteinte, jour (`readOn`, `YYYY-MM-DD`, pas dans le futur), note facultative (2000 caractères) et `isShared` (partage note par note, sans effet si la bibliothèque n'est pas partagée). `UserBook.readingNumber` numérote les lectures ; la page en cours est celle de la dernière session de la lecture courante (`currentPage`, `noteCount` : FieldResolvers par DataLoader, `noteCount` réservé au propriétaire). Relecture : quand le livre quitte `READ` pour `READING` / `TO_READ`, `readingNumber + 1` (`startedAt` = jour pour `READING`, `null` pour `TO_READ`, `finishedAt` conservé) ; `READ` vers `PAUSED` / `ABANDONED`, ou vers n'importe quel statut quand `finishedAt` est le jour même (« lu » coché par erreur), est une correction (`finishedAt = null`, numéro et `startedAt` inchangés). Une session sur un livre non `READ` ne change jamais le numéro (`services/reading/reading-cycle.ts`). Les notes des anciennes lectures restent. Retirer le livre de la bibliothèque supprime ses sessions (cascade) et les actions `READING_NOTE_SHARED` associées. XP : `READING_DAY` (5) et `READING_STREAK` (50, 7 jours consécutifs) seulement si `readOn` est aujourd'hui ou hier (Paris), contre l'antidatage ; `READING_NOTE_SHARED` vaut 0 XP et ne porte jamais le texte. Export RGPD : `carnetDeLecture`. `addReadingSession` / `updateReadingSession` renvoient `reward { xp, streakDays }` (champ non persisté, null en lecture) pour le toast de retour ; l'action `READING_NOTE_SHARED` porte `userBookId` (lien vers le carnet). Front : `components/sections/reading/`, logique pure dans `lib/readingSession.ts`.
 - **Citations** (`Quote`, `QuoteLike`, migration `1793000000000`) : texte 1 à 1 000 caractères (trimé dans le resolver), page facultative bornée par `pageCount` s'il est connu, `isPrivate`, `hasSpoiler` (citation entière floutée). Rattachée au livre et à l'auteur, pas à une séance. Like : un par lecteur, refusé sur sa propre citation (403) et sur une citation invisible (404) ; passer en privé supprime les likes. Fil : action `QUOTE_SHARED` (0 XP, texte en `metadata`) synchronisée par `syncQuoteSharedAction`, supprimée avec la citation, au passage en privé et à la suppression du livre (`removeBookQuoteActions`). `addQuote` renvoie `xpGained` (non persisté) pour le toast. Effacement RGPD : likes et citations privées supprimés, publiques anonymisées. Front : `components/sections/quote/`, saisie aussi depuis `ReadingSessionDialog` (ouverte par-dessus la séance, page préremplie) ; « Voir plus » agrandit la limite (plafond 100) au lieu de paginer.
+- **Listes de lecture** (`BookList`, `BookListItem`, migration `1794000000000`) : nom 1 à 80 caractères (trimé), description 500, `isPrivate` (« pour moi seul », **par défaut**), 50 listes par lecteur, 200 livres par liste, un livre une fois par liste, `position` 0…n-1 sans trou (`compactBookListPositions` après tout retrait, suppression de livre du catalogue comprise), mot facultatif de 280 caractères par livre. Une liste contient n'importe quel livre du catalogue, qu'il soit ou non dans les rayons ; chaque livre affiche le statut **du lecteur qui regarde** (`myUserBook`). Visibilité : `canViewBookList` / `bookListVisibility` (indépendante de `isLibraryPublic`) ; une liste invisible renvoie NOT_FOUND, y compris via le filtre `userBooks(filters.listId)`. Vitrine de la fiche livre (`bookListsForBook`) : listes publiques d'au moins 2 livres, 6 au plus, même pour l'admin. `setBookInLists(bookId, listIds)` fixe en une transaction l'appartenance du livre à **toutes** mes listes (une liste d'autrui annule l'appel, 404) ; `reorderBookList` reçoit l'ordre **complet** (sinon 400 : le front recharge) : le propriétaire charge donc sa liste entière (`bookListItems` jusqu'à 200), les autres par 24. Fil : `BOOK_LIST_SHARED` (0 XP, nom, nombre de livres et trois premiers titres en `metadata`) n'existe que tant que la liste est publique **et** compte au moins 3 livres (`syncBookListPublication` après chaque changement) ; `BOOK_LIST_PUBLISHED` (20 XP, silencieuse, clé `firstPublicList`) une seule fois par lecteur. Effacement RGPD : listes supprimées ; export : `listes`. Front : `components/sections/bookList/`, logique pure dans `lib/bookList.ts`.
 - **Traçabilité** : entité `UserActions` — log de chaque action XP avec timestamp
 - **XP une seule fois par cible** : `grantXpService(user, type, { xpKey, … })` n'accorde rien si le triplet `(user, type, xpKey)` existe déjà en `user_actions` (colonne `xpKey` + index unique partiel, migration `1785000000000`). La déduplication est **par cible, pas globale** : recommander le livre A, retirer puis remettre la recommandation ne redonne pas d'XP, mais recommander le livre B en donne. Le service renvoie un booléen (`true` = XP accordée).
     - Clés construites via `utils/xp-keys.ts` — `book(bookId)` (ajout en bibliothèque, livre terminé, critique + bonus détaillé, recommandation, complétion de fiche), `isbn13(isbn)` (livre créé ou importé), `author(authorId)` (complétion de fiche auteur), `helpfulVote(reviewId, voterId)` (vote utile : l'XP va à l'auteur de la critique, une fois par votant), `quoteLike(quoteId, likerId)` (même principe pour les likes de citations), `readingDay(YYYY-MM-DD)` et `readingStreak(YYYY-MM-DD)` (jour de lecture et série, clés par date de Paris, pas par session : supprimer puis ressaisir une session ne redonne rien).

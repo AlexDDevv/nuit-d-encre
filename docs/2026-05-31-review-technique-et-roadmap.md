@@ -46,10 +46,10 @@ Le MVP est complet et déployable. Le projet avait été considéré comme termi
 | Core (livres/auteurs) | 9/10 | Solide |
 | Recherche & import hybride | 9/10 | BDD d'abord, puis Google Books + Open Library |
 | Critiques, votes, commentaires | 9/10 | Balises spoiler `||…||` |
-| Bibliothèque perso | 6/10 | 5 statuts (dont « abandonné »), une seule lecture par livre, pas de progression, pas de listes |
+| Bibliothèque perso | 8/10 | 5 statuts (dont « abandonné »), relectures, carnet de lecture, listes perso ordonnées et commentées ; pas d'import |
 | Gamification | 9/10 | XP/niveaux/titres + barre XP + classement mensuel + défi annuel ; pas de succès |
 | Social | 6/10 | Follow, fil, commentaires ; pas de notifications ni de modération |
-| Découverte | 5/10 | Citations avec likes ; pas de recommandations personnalisées ni de listes |
+| Découverte | 6/10 | Citations avec likes, listes publiques des lecteurs sur la fiche livre ; pas de recommandations personnalisées |
 | Admin | 8/10 | Complet |
 | Notifications | 0/10 | Absent |
 
@@ -66,7 +66,7 @@ Repères tirés de Babelio, Goodreads, StoryGraph, Hardcover, Gleeph et Booknode
 | **Statut « abandonné » (DNF)** et **relectures** | StoryGraph, Hardcover | fait |
 | **Défi de lecture annuel** | Goodreads, StoryGraph | fait |
 | **Bilan annuel / statistiques** (pages, genres, rythme) | StoryGraph, Hardcover | stats de profil, pas de bilan |
-| **Listes / étagères perso** publiques | Babelio, Hardcover | absent |
+| **Listes / étagères perso** publiques | Babelio, Hardcover | fait (privées ou publiques, ordre et mot par livre, vitrine sur la fiche) |
 | **Balises spoiler** dans les critiques | tous | fait |
 | **Humeur et rythme** d'un livre | StoryGraph | absent |
 | **Import CSV** Goodreads / Babelio | StoryGraph, Hardcover | absent |
@@ -156,7 +156,10 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
       section sur la fiche livre et sur le profil, saisie depuis le carnet. Publiques par
       défaut, « pour moi seul » possible, spoiler sur la citation entière.
       *Livré sur `test` le 2026-12-02 (✅).*
-- [ ] **Listes perso** publiques ou privées (« Mes polars nordiques »), partageables.
+- [x] **Listes perso** publiques ou privées (« Mes polars nordiques »), partageables :
+      entités `BookList` et `BookListItem`, n'importe quel livre du catalogue, statut du
+      lecteur qui regarde, ordre et mot par livre, vitrine sur la fiche livre, annonce dans
+      le fil à partir de trois livres. *Livré sur `test` le 2026-12-03 (✅).*
 
 ### Palier 3 — Rétention et social
 
@@ -179,7 +182,7 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 
 0. ~~Terminer l'audit de sécurité~~ : fait le 2026-11-25.
    ~~Palier 0 bis (sécurité de l'inscription)~~ : fait et en prod le 2026-11-27.
-1. ~~**Progression de lecture**~~ (en prod le 2026-12-01) puis ~~**citations**~~ (2026-12-02) : ce sont les
+1. ~~**Progression de lecture**~~ (en prod le 2026-12-01), ~~**citations**~~ (2026-12-02) puis ~~**listes**~~ (2026-12-03) : ce sont les
    raisons de revenir sur l'application au quotidien, et le fil, les notifications et le
    bilan s'appuient dessus.
 2. Le **défi annuel** si l'objectif est un effet visible rapide (meilleur rapport
@@ -229,5 +232,14 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
   fiche plutôt que des onglets (tri « Les plus aimées », « Récentes », « Mes citations ») ;
   « Mes citations » aussi dans « Ma lecture », bloc désormais placé après le résumé et la
   notice. Prochaine étape du palier 2 : les listes perso.
+- **2026-12-03** : listes perso, dernier point du palier 2. Deux usages (ranger pour soi,
+  partager ses goûts) ; une liste contient tout livre du catalogue et montre le statut du
+  lecteur qui regarde ; favoris laissés à part. Privée par défaut, 50 listes de 200 livres
+  au plus, 20 XP une fois pour la première liste publique d'au moins trois livres, annonce
+  dans le fil au même seuil, vitrine sur la fiche à partir de deux livres. Écrans conçus
+  dans Claude Design (bibliothèque, page de liste, « Ajouter à une liste », profil, fiche,
+  fil). Le même jour : refonte des composants partagés (confirmation unique, pieds de
+  dialogue, chemins de fiche) et contrôle de duplication `jscpd` en CI. Palier 2 terminé ;
+  prochaine étape : la dette du palier 1 ou le palier 3, au choix.
 
 Specs et plans détaillés : `docs/superpowers/specs/` et `docs/superpowers/plans/`.

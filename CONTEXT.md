@@ -186,7 +186,16 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Intention : servir deux usages à la fois, ranger pour soi et partager ses goûts. C'est le dernier point du palier 2 de la roadmap, absent face aux étagères de Babelio et Hardcover.
 - Alternatives écartées : des étiquettes posées sur les livres de la bibliothèque (impossible de ranger un livre qu'on n'a pas, comme une liste « À offrir ») ; les livres d'une liste stockés en JSON (pas de clé étrangère, trous à la suppression d'un livre, recherche des listes d'un livre coûteuse) ; fondre les favoris dans les listes (migration de l'existant pour un concept de moins, la vitrine du profil restant à part).
 - Effet : 20 XP une seule fois, pour la première liste publique d'au moins trois livres (action silencieuse) ; une action « liste partagée » (0 XP) alimente le fil tant que la liste est publique et compte au moins trois livres. Plafonds : 50 listes par lecteur, 200 livres par liste. À l'effacement d'un compte, toutes ses listes sont supprimées, publiques comprises : une liste est une collection personnelle, pas une contribution à la page d'un livre comme une critique. L'export RGPD les contient.
-- Référence : conception en cours de développement sur la branche `test` (tables `book_list` et `book_list_item`, migration `1794000000000`).
+- Interface : écrans conçus dans Claude Design avec le design system du projet, puis intégrés avec les composants existants : vue « Listes » de la bibliothèque (cartes en mosaïque des trois premières couvertures), page d'une liste, dialogue « Ajouter à une liste » depuis la fiche et les cartes de la bibliothèque, section du profil, vitrine de la fiche livre, annonce dans le fil. Le propriétaire réordonne avec des flèches plutôt qu'au glisser-déposer, utilisable au pouce et au clavier ; le serveur reçoit l'ordre complet et refuse un ordre périmé.
+- Référence : tables `book_list` et `book_list_item` (migration `1794000000000`), `app/backend/src/graphql/resolvers/book/book-lists-resolver.ts`, `app/frontend/src/components/sections/bookList/`.
+
+### Un contrôle de la duplication en CI
+
+- Décision : la CI lance `jscpd` sur le code des deux applications (`pnpm dup:check`, `.jscpd.json`) et échoue si le taux de lignes copiées dépasse le seuil, fixé au taux mesuré à l'installation (0,4 %). CLAUDE.md tient en regard un catalogue des briques à réutiliser (dialogues, états vides, chemins, typographie), à consulter avant d'écrire un composant.
+- Intention : pendant l'intégration des listes, des blocs recopiés (pieds de dialogue, confirmations, chemins de fiche, en-têtes) ne sont apparus qu'à la relecture demandée par l'auteur. Le contrôle ne dépend plus de cette relecture.
+- Alternative écartée : un seuil à zéro, qui aurait imposé de réécrire d'un coup des répétitions anciennes et assumées (inputs de création et de modification, routes).
+- Effet : la refonte qui a suivi a ramené le taux de 0,47 % à 0,36 %, en passant par un composant de confirmation unique et des helpers de chemins. Le seuil ne se relève pas ; il baisse après chaque nettoyage.
+- Référence : `.jscpd.json`, `.github/workflows/ci.yml`.
 
 ### Un design system fondé sur des tokens d'état
 
