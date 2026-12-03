@@ -45,7 +45,7 @@ export default function LibraryBookLists({
         <Button
             variant="primary"
             size="lg"
-            className="h-11"
+            className="h-11 self-start sm:self-auto"
             leftIcon={<LuPlus aria-hidden="true" />}
             onClick={() => setCreating(true)}
         >

@@ -19,6 +19,8 @@ type BookCoverProps = {
  * se charge correctement), sinon la couverture de substitution « Nuit d'Encre ».
  * Bascule aussi sur le repli si l'image échoue au chargement. Centralise ainsi
  * le rendu des couvertures sur toutes les surfaces (cartes, détails, biblio…).
+ * L'image remplit le cadre, quel que soit son dimensionnement (`absolute
+ * inset-0` ou `aspect-2/3` + largeur).
  */
 export default function BookCover({
     coverUrl,
@@ -38,7 +40,10 @@ export default function BookCover({
                     src={coverUrl as string}
                     alt={`Couverture de ${title}`}
                     loading="lazy"
-                    className={cn("h-full w-full object-cover", imgClassName)}
+                    className={cn(
+                        "absolute inset-0 h-full w-full object-cover",
+                        imgClassName,
+                    )}
                     onError={() => setErrored(true)}
                 />
             ) : (
