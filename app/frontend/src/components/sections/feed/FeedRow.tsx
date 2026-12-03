@@ -11,10 +11,12 @@ import {
 import {
     describeFeedEntry,
     formatRelativeDate,
+    listShareOf,
     quoteOf,
     streakDaysOf,
 } from "@/lib/profileActivity";
 import { cn } from "@/lib/utils";
+import { bookCountLabel } from "@/lib/bookList";
 import { HiddenPassage } from "@/components/sections/shared/spoiler/SpoilerText";
 import { FeedRowProps } from "@/types/types";
 
@@ -29,6 +31,7 @@ export default function FeedRow({ entry, discovery }: FeedRowProps) {
     const tagLabel = tag?.label ?? CATEGORY_LABEL[kind];
     const streakDays = streakDaysOf(entry);
     const quote = quoteOf(entry);
+    const listShare = listShareOf(entry);
     const created = new Date(entry.createdAt);
 
     return (
@@ -78,6 +81,36 @@ export default function FeedRow({ entry, discovery }: FeedRowProps) {
                                     quote.text
                                 )}
                             </blockquote>
+                        )}
+                        {listShare && (
+                            <div className="mt-1.5">
+                                <p className="text-muted-foreground tracking-label font-mono text-xs uppercase">
+                                    {bookCountLabel(listShare.itemCount)}
+                                </p>
+                                <ul className="text-foreground/85 font-quote mt-1 flex flex-wrap gap-x-2 text-base italic">
+                                    {listShare.titles.map((title, index) => (
+                                        <li key={`${index}-${title}`}>
+                                            {title}
+                                            {index <
+                                                listShare.titles.length - 1 && (
+                                                <span
+                                                    aria-hidden="true"
+                                                    className="text-primary/50 not-italic"
+                                                >
+                                                    {" "}
+                                                    ·
+                                                </span>
+                                            )}
+                                        </li>
+                                    ))}
+                                    {listShare.others > 0 && (
+                                        <li className="text-muted-foreground">
+                                            et {listShare.others} autre
+                                            {listShare.others > 1 ? "s" : ""}
+                                        </li>
+                                    )}
+                                </ul>
+                            </div>
                         )}
                         <FeedTargetLink entry={entry} />
                         <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">

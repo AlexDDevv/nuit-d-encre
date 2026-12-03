@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { LuBookMarked, LuChevronRight } from "react-icons/lu";
+import { LuBookMarked, LuChevronRight, LuList } from "react-icons/lu";
 import { cn } from "@/lib/utils";
 import { pressFeedback } from "@/components/UI/cardShell";
 import { feedTarget } from "./feedTargetHref";
@@ -9,6 +9,7 @@ const TARGET_KIND_LABEL = {
     book: "Livre",
     author: "Auteur",
     carnet: "Lire dans son carnet",
+    list: "Liste",
 } as const;
 
 /**
@@ -27,7 +28,7 @@ export default function FeedTargetLink({ entry }: FeedTargetLinkProps) {
                 pressFeedback,
             )}
         >
-            {target.kind !== "author" ? (
+            {target.kind === "book" || target.kind === "carnet" ? (
                 <span
                     aria-hidden="true"
                     className="border-primary/25 text-primary/40 bg-linear-to-br relative grid h-9 w-6 shrink-0 place-items-center overflow-hidden rounded border from-[hsl(34_34%_24%)] to-[hsl(28_30%_13%)]"
@@ -40,7 +41,11 @@ export default function FeedTargetLink({ entry }: FeedTargetLinkProps) {
                     aria-hidden="true"
                     className="border-primary/30 bg-primary/5 text-primary/70 grid h-9 w-9 shrink-0 place-items-center rounded-full border"
                 >
-                    <LuBookMarked size={15} />
+                    {target.kind === "list" ? (
+                        <LuList size={15} />
+                    ) : (
+                        <LuBookMarked size={15} />
+                    )}
                 </span>
             )}
             <span className="min-w-0 leading-tight">

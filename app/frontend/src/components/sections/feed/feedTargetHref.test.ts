@@ -185,4 +185,23 @@ describe("feedTarget", () => {
             ).toBeNull();
         });
     });
+
+    // Risque : l'annonce d'une liste mène à une autre liste, ou à une page
+    // morte.
+    describe("listes", () => {
+        it("mène à la page de la liste annoncée", () => {
+            expect(
+                feedTarget(
+                    entry(
+                        "BOOK_LIST_SHARED",
+                        '{"name":"Polars nordiques","itemCount":7,"books":[]}',
+                    ),
+                ),
+            ).toEqual({
+                kind: "list",
+                label: "Polars nordiques",
+                href: `/listes/${ID}-polars-nordiques`,
+            });
+        });
+    });
 });

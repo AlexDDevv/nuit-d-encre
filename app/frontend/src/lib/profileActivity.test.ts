@@ -4,6 +4,7 @@ import {
     computeStats,
     describeAction,
     formatRelativeDate,
+    listShareOf,
     sortByRecent,
     timeBucket,
 } from "./profileActivity";
@@ -161,5 +162,38 @@ describe("sortByRecent", () => {
         sortByRecent(input);
 
         expect(input).toEqual(snapshot);
+    });
+});
+
+// Risque : l'annonce d'une liste compte mal les livres qu'elle ne cite pas.
+describe("listShareOf", () => {
+    const shared = (books: number, itemCount: number) => ({
+        type: "BOOK_LIST_SHARED" as const,
+        metadata: JSON.stringify({
+            name: "Polars nordiques",
+            itemCount,
+            books: Array.from({ length: books }, (_, i) => ({
+                id: `b${i}`,
+                title: `Titre ${i}`,
+            })),
+        }),
+    });
+
+    it("annonce les livres restants au-delà des trois cités", () => {
+        expect(listShareOf(shared(3, 7))).toEqual({
+            itemCount: 7,
+            titles: ["Titre 0", "Titre 1", "Titre 2"],
+            others: 4,
+        });
+    });
+
+    it("n'annonce aucun reste quand tous les livres sont cités", () => {
+        expect(listShareOf(shared(3, 3))?.others).toBe(0);
+    });
+
+    it("ignore les autres types d'action", () => {
+        expect(
+            listShareOf({ type: "QUOTE_SHARED", metadata: "{}" }),
+        ).toBeNull();
     });
 });

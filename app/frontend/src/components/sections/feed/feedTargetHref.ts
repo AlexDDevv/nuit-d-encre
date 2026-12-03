@@ -1,4 +1,5 @@
 import { slugify } from "@/lib/utils";
+import { bookListPath } from "@/lib/bookList";
 import { FeedEntry } from "@/types/types";
 
 // Uniquement les actions dont le `targetId` est bien l'id d'une fiche.
@@ -19,6 +20,7 @@ function parseMeta(metadata: string | null): {
     userBookId?: string;
     firstname?: string;
     lastname?: string;
+    name?: string;
 } {
     if (!metadata) return {};
     try {
@@ -31,7 +33,7 @@ function parseMeta(metadata: string | null): {
 
 export interface FeedTarget {
     /** `carnet` : le carnet de lecture de l'acteur, ouvert sur ce livre. */
-    kind: "book" | "author" | "carnet";
+    kind: "book" | "author" | "carnet" | "list";
     label: string;
     href: string;
 }
@@ -72,6 +74,14 @@ export function feedTarget(entry: FeedEntry): FeedTarget | null {
             kind: "book",
             label: m.title,
             href: `/books/${m.bookId}-${slugify(m.title)}`,
+        };
+    }
+    // targetId est la liste ; son nom, figé à l'annonce, ne sert qu'au slug.
+    if (entry.type === "BOOK_LIST_SHARED" && m.name) {
+        return {
+            kind: "list",
+            label: m.name,
+            href: bookListPath({ id: entry.targetId, name: m.name }),
         };
     }
     if (AUTHOR_TYPES.has(entry.type)) {

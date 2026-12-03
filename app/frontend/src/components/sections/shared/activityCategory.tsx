@@ -6,6 +6,7 @@ import {
     LuFeather,
     LuFlame,
     LuNotebookPen,
+    LuList,
     LuQuote,
     LuThumbsUp,
     LuUserPlus,
@@ -53,5 +54,6 @@ export const FEED_TYPE_TAG: Partial<
 > = {
     READING_NOTE_SHARED: { label: "Note partagée", icon: LuNotebookPen },
     QUOTE_SHARED: { label: "Citation", icon: LuQuote },
+    BOOK_LIST_SHARED: { label: "Liste", icon: LuList },
     READING_STREAK: { label: "Série de lecture", icon: LuFlame, reward: true },
 };

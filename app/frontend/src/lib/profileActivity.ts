@@ -23,6 +23,9 @@ type ActionMeta = {
     page?: number;
     text?: string;
     hasSpoiler?: boolean;
+    name?: string;
+    itemCount?: number;
+    books?: { id: string; title: string }[];
 };
 
 const parseMeta = (metadata: string | null): ActionMeta => {
@@ -123,6 +126,15 @@ export function describeAction(action: UserAction): {
                 kind: "review",
             };
         }
+        case "BOOK_LIST_SHARED":
+            return {
+                label: m.name
+                    ? `A partagé la liste « ${m.name} »`
+                    : "A partagé une liste",
+                kind: "added",
+            };
+        case "BOOK_LIST_PUBLISHED":
+            return { label: "A publié sa première liste", kind: "added" };
         default:
             return { label: "A gagné de l'expérience", kind: "added" };
     }
@@ -135,6 +147,24 @@ export function quoteOf(
     if (entry.type !== "QUOTE_SHARED") return null;
     const m = parseMeta(entry.metadata);
     return m.text ? { text: m.text, hasSpoiler: !!m.hasSpoiler } : null;
+}
+
+/**
+ * Livres cités par une action `BOOK_LIST_SHARED` (les trois premiers) et
+ * nombre de ceux qu'elle ne cite pas, null pour une autre action.
+ */
+export function listShareOf(
+    entry: Pick<FeedEntry, "type" | "metadata">,
+): { itemCount: number; titles: string[]; others: number } | null {
+    if (entry.type !== "BOOK_LIST_SHARED") return null;
+    const m = parseMeta(entry.metadata);
+    const titles = (m.books ?? []).map((book) => book.title);
+    const itemCount = m.itemCount ?? titles.length;
+    return {
+        itemCount,
+        titles,
+        others: Math.max(0, itemCount - titles.length),
+    };
 }
 
 /** Jours de la série d'une action `READING_STREAK`, null sinon. */
