@@ -17,43 +17,43 @@ import {
     UpdateBookListItemInput,
 } from "@/types/types";
 
-// Mes listes (bibliothèque, dialogue), listes d'un profil, page de liste,
-// vitrine de la fiche livre et fil (annonce d'une liste publique), XP.
-const REFRESH_AFTER_CHANGE = [
-    "MyBookLists",
-    "UserBookLists",
-    "BookList",
-    "BookListItems",
-    "BookListsForBook",
-    "ActivityFeed",
-    "GlobalActivityFeed",
-    "GetUserProfile",
-    "Whoami",
-];
+// Ce que chaque mutation change, et rien de plus : la suppression ne
+// recharge pas la liste supprimée (NOT_FOUND ferait échouer la mutation).
+const FEEDS = ["ActivityFeed", "GlobalActivityFeed"];
+const XP = ["GetUserProfile", "Whoami"];
+const LIST_CARDS = ["MyBookLists", "UserBookLists", "BookListsForBook"];
+const OPEN_LIST = ["BookList", "BookListItems"];
+const REFRESH = {
+    create: ["MyBookLists", "UserBookLists"],
+    update: [...LIST_CARDS, "BookList", ...FEEDS, ...XP],
+    delete: [...LIST_CARDS, ...FEEDS, "UserBooks"],
+    setInLists: [...LIST_CARDS, ...OPEN_LIST, ...FEEDS, ...XP, "UserBooks"],
+    items: [...LIST_CARDS, ...OPEN_LIST, ...FEEDS],
+};
+
+const refresh = (queries: string[]) => ({
+    refetchQueries: queries,
+    awaitRefetchQueries: true,
+});
 
 /** Mutations des listes : créer, modifier, supprimer, ranger, réordonner. */
 export function useBookListMutations() {
-    const options = {
-        refetchQueries: REFRESH_AFTER_CHANGE,
-        awaitRefetchQueries: true,
-    };
-
     const [createMutation, { loading: isCreating }] = useMutation<
         { createBookList: BookList },
         { input: CreateBookListInput }
-    >(CREATE_BOOK_LIST, options);
+    >(CREATE_BOOK_LIST, refresh(REFRESH.create));
     const [updateMutation, { loading: isUpdating }] = useMutation<
         { updateBookList: BookList },
         { id: string; input: UpdateBookListInput }
-    >(UPDATE_BOOK_LIST, options);
+    >(UPDATE_BOOK_LIST, refresh(REFRESH.update));
     const [deleteMutation, { loading: isDeleting }] = useMutation<
         { deleteBookList: boolean },
         { id: string }
-    >(DELETE_BOOK_LIST, options);
+    >(DELETE_BOOK_LIST, refresh(REFRESH.delete));
     const [setInListsMutation, { loading: isSavingInLists }] = useMutation<
         { setBookInLists: SetBookInListsResult },
         { bookId: string; listIds: string[] }
-    >(SET_BOOK_IN_LISTS, options);
+    >(SET_BOOK_IN_LISTS, refresh(REFRESH.setInLists));
     const [updateItemMutation, { loading: isUpdatingItem }] = useMutation<
         { updateBookListItem: Pick<BookListItem, "id" | "note"> },
         { itemId: string; input: UpdateBookListItemInput }
@@ -61,11 +61,11 @@ export function useBookListMutations() {
     const [removeItemMutation] = useMutation<
         { removeBookListItem: boolean },
         { itemId: string }
-    >(REMOVE_BOOK_LIST_ITEM, options);
+    >(REMOVE_BOOK_LIST_ITEM, refresh(REFRESH.items));
     const [reorderMutation, { loading: isReordering }] = useMutation<
         { reorderBookList: boolean },
         { listId: string; itemIds: string[] }
-    >(REORDER_BOOK_LIST, options);
+    >(REORDER_BOOK_LIST, refresh(REFRESH.items));
 
     return {
         createList: async (input: CreateBookListInput) =>
