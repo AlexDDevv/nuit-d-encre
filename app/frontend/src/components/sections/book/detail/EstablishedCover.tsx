@@ -1,3 +1,4 @@
+import { authorFullName } from "@/lib/utils";
 import { FaFeatherPointed } from "react-icons/fa6";
 import { Book } from "@/types/types";
 import { bookCoverTransitionName } from "@/lib/coverTransition";
@@ -123,7 +124,7 @@ export default function EstablishedCover(props: EstablishedCoverProps) {
     const { book } = props;
     const code =
         (book.isbn13 ?? "").replace(/[^0-9]/g, "").slice(-6) || "------";
-    const author = `${book.author.firstname} ${book.author.lastname}`;
+    const author = authorFullName(book.author);
     const addedOn = formatSince(book.createdAt);
 
     return (

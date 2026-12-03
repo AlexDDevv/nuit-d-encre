@@ -12,7 +12,7 @@ import StatusPill from "@/components/sections/library/UI/StatusPill";
 import FinishedAtField from "@/components/sections/library/UI/FinishedAtField";
 import ReadingProgressLine from "@/components/sections/reading/ReadingProgressLine";
 import ReadingNumberMark from "@/components/sections/reading/ReadingNumberMark";
-import { cn, slugify } from "@/lib/utils";
+import { cn, bookPath, authorPath, authorFullName } from "@/lib/utils";
 import { BookCardLibraryProps } from "@/types/types";
 import Button from "@/components/UI/Button";
 
@@ -42,9 +42,9 @@ export default function LibraryListRow({
     const [confirming, setConfirming] = useState(false);
     const [favOpen, setFavOpen] = useState(false);
 
-    const author = `${book.author.firstname} ${book.author.lastname}`;
-    const bookPath = `/books/${book.id}-${slugify(book.title)}`;
-    const authorPath = `/authors/${book.author.id}-${slugify(author)}`;
+    const author = authorFullName(book.author);
+    const bookHref = bookPath(book);
+    const authorHref = authorPath(book.author);
     const isReading = status === "READING";
     const canAddSession = isReading && !readOnly && !!onAddSession;
 
@@ -115,7 +115,7 @@ export default function LibraryListRow({
             <div className="flex items-center gap-3.5 sm:gap-4">
                 {/* couverture */}
                 <Link
-                    to={bookPath}
+                    to={bookHref}
                     aria-label={`Voir ${book.title}`}
                     className="bg-background h-16.5 sm:h-19.5 sm:w-13 relative w-11 shrink-0 overflow-hidden rounded-md"
                 >
@@ -140,14 +140,14 @@ export default function LibraryListRow({
                 {/* titre + auteur */}
                 <div className="min-w-0 flex-1">
                     <Link
-                        to={bookPath}
+                        to={bookHref}
                         className="text-foreground hover:text-primary font-title block truncate text-sm font-medium transition-colors"
                         title={book.title}
                     >
                         {book.title}
                     </Link>
                     <Link
-                        to={authorPath}
+                        to={authorHref}
                         className="text-muted-foreground hover:text-primary font-body -mx-1 block max-w-full truncate rounded-sm px-1 text-xs transition-colors"
                         aria-label={`Voir l'auteur ${author}`}
                     >

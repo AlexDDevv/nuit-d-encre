@@ -14,7 +14,7 @@ import ReadingHead from "@/components/sections/reading/ReadingHead";
 import ReadingJournal from "@/components/sections/reading/ReadingJournal";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
 import { useReaderCarnet } from "@/hooks/readingSession/useReaderCarnet";
-import { slugify } from "@/lib/utils";
+import { bookPath, authorFullName } from "@/lib/utils";
 
 /**
  * Carnet de lecture d'un autre lecteur, en lecture seule : avancement du
@@ -30,16 +30,12 @@ export default function ReaderCarnet() {
     const book = userBook?.book;
     // Son propre carnet se tient sur la fiche du livre.
     if (book && userBook?.user.id === user?.id) {
-        return (
-            <Navigate to={`/books/${book.id}-${slugify(book.title)}`} replace />
-        );
+        return <Navigate to={bookPath(book)} replace />;
     }
 
     const name = reader?.userName ?? "ce lecteur";
     const firstName = name.split(/\s+/)[0];
-    const author = book
-        ? `${book.author.firstname} ${book.author.lastname}`
-        : "";
+    const author = book ? authorFullName(book.author) : "";
     const journalError = error ?? journal.error;
 
     return (
@@ -107,7 +103,7 @@ export default function ReaderCarnet() {
                     <div className="flex flex-col gap-5">
                         {book ? (
                             <Link
-                                to={`/books/${book.id}-${slugify(book.title)}`}
+                                to={bookPath(book)}
                                 className="focus-visible:ring-ring group flex min-h-11 items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2"
                             >
                                 <span className="bg-background h-16.5 relative w-11 shrink-0 overflow-hidden rounded-md">

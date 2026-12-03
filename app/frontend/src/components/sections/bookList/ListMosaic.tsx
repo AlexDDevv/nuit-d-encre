@@ -1,6 +1,6 @@
 import { LuFeather } from "react-icons/lu";
 import BookCover from "@/components/sections/book/BookCover";
-import { cn } from "@/lib/utils";
+import { cn, authorFullName } from "@/lib/utils";
 import { BookListPreviewProps } from "@/types/types";
 
 /**
@@ -34,7 +34,7 @@ export default function ListMosaic({ books }: BookListPreviewProps) {
                         key={book.id}
                         coverUrl={book.coverUrl}
                         title={book.title}
-                        author={`${book.author.firstname} ${book.author.lastname}`}
+                        author={authorFullName(book.author)}
                         compact
                         className={cn(
                             "aspect-2/3 shadow-cover shrink-0 rounded-sm",

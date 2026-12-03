@@ -15,7 +15,7 @@ import {
     SET_FAVORITE_BOOK,
     REMOVE_FAVORITE_BOOK,
 } from "@/graphql/user/profile";
-import { cn, slugify } from "@/lib/utils";
+import { cn, bookPath, authorFullName } from "@/lib/utils";
 import { pressFeedback } from "@/components/UI/cardShell";
 import { UserBook } from "@/types/types";
 import { SectionHeading } from "./ProfileUI";
@@ -30,11 +30,10 @@ interface FavoriteBooksProps {
 const RANKS = [1, 2, 3] as const;
 
 function Cover({ fav, rank }: { fav: UserBook; rank: number }) {
-    const author =
-        `${fav.book.author.firstname} ${fav.book.author.lastname}`.trim();
+    const author = authorFullName(fav.book.author).trim();
     return (
         <Link
-            to={`/books/${fav.book.id}-${slugify(fav.book.title)}`}
+            to={bookPath(fav.book)}
             className={cn(
                 "group/cover border-border hover:border-primary/50 aspect-2/3 relative block w-full overflow-hidden rounded-lg border-2 shadow-[0_10px_30px_-12px_hsl(0_0%_0%/0.8)] transition-all duration-200",
                 pressFeedback,

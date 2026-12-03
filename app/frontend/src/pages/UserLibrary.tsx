@@ -1,3 +1,4 @@
+import { authorFullName } from "@/lib/utils";
 import { parseGraphQLError } from "@/utils/graphql-error";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -97,7 +98,7 @@ export default function UserLibrary() {
                 status: userBook.status,
                 readingNumber: userBook.readingNumber ?? 1,
                 title: userBook.book.title,
-                author: `${userBook.book.author.firstname} ${userBook.book.author.lastname}`,
+                author: authorFullName(userBook.book.author),
                 pageCount: userBook.book.pageCount,
             },
         }));

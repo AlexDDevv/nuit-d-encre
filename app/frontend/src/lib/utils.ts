@@ -70,6 +70,28 @@ export function slugify(text: string): string {
         .replace(/^-+|-+$/g, "");
 }
 
+/** « Prénom Nom » d'un auteur. */
+export function authorFullName(author: {
+    firstname?: string | null;
+    lastname?: string | null;
+}): string {
+    return [author.firstname, author.lastname].filter(Boolean).join(" ");
+}
+
+/** Fiche d'un livre : `/books/<uuid>-<slug>`, seul l'id compte. */
+export function bookPath(book: { id: string; title: string }): string {
+    return `/books/${book.id}-${slugify(book.title)}`;
+}
+
+/** Fiche d'un auteur : `/authors/<uuid>-<slug>`, seul l'id compte. */
+export function authorPath(author: {
+    id: string;
+    firstname?: string | null;
+    lastname?: string | null;
+}): string {
+    return `/authors/${author.id}-${slugify(authorFullName(author))}`;
+}
+
 export const hasIncompleteBookInfo = (book: Book): boolean => {
     if (!book.isImported) return false;
 

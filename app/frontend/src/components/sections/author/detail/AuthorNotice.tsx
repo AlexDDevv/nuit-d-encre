@@ -1,3 +1,4 @@
+import { authorFullName } from "@/lib/utils";
 import { FaBook, FaCalendar, FaGlobe } from "react-icons/fa6";
 import { Author } from "@/types/types";
 import { getCountryLabel } from "@/lib/filterMaps";
@@ -13,7 +14,7 @@ const Dash = () => <span className="text-subtle-foreground">-</span>;
  * livre). Champs factuels en clé/valeur, « manquant » en ambre si absent.
  */
 export default function AuthorNotice({ author }: { author: Author }) {
-    const name = `${author.firstname} ${author.lastname}`;
+    const name = authorFullName(author);
     const country = getCountryLabel(author.nationality);
     const worksCount = author.books?.length ?? 0;
     const gold =

@@ -25,7 +25,7 @@ import { useBookData } from "@/hooks/book/useBookData";
 import { useUserBookMutations } from "@/hooks/userBook/useUserBookMutations";
 import { useBookMutations } from "@/hooks/book/useBookMutations";
 import { useToast } from "@/hooks/toast/useToast";
-import { hasIncompleteBookInfo, slugify } from "@/lib/utils";
+import { hasIncompleteBookInfo, authorPath, authorFullName } from "@/lib/utils";
 import { formatLabelMap } from "@/lib/filterMaps";
 import { parseGraphQLError } from "@/utils/graphql-error";
 import { UserBookStatus } from "@/types/types";
@@ -77,8 +77,8 @@ export default function BookDetails() {
     const canEdit = !!user && (isOwner || isAdmin);
     const canDelete = !!user && isAdmin;
 
-    const author = `${book.author.firstname} ${book.author.lastname}`;
-    const authorPath = `/authors/${book.author.id}-${slugify(author)}`;
+    const author = authorFullName(book.author);
+    const authorHref = authorPath(book.author);
     const formatLabel = book.format ? formatLabelMap[book.format] : null;
     const isExcerpt = book.summary.length > 200;
     const sameAuthorBooks = (book.author.books ?? []).filter(
@@ -204,7 +204,7 @@ export default function BookDetails() {
                         <p className="text-foreground/90 font-body text-sm">
                             par{" "}
                             <Link
-                                to={authorPath}
+                                to={authorHref}
                                 aria-label={`Voir la fiche de ${author}`}
                                 className="text-foreground hover:text-primary decoration-primary/40 hover:decoration-primary focus-visible:ring-ring font-quote rounded-sm text-lg italic underline decoration-dotted underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2"
                             >
@@ -325,7 +325,7 @@ export default function BookDetails() {
                                 <Button
                                     variant="underlineText"
                                     size="sm"
-                                    to={authorPath}
+                                    to={authorHref}
                                     ariaLabel={`Voir les ${authorBookCount} livres de ${author}`}
                                 >
                                     Voir ses {authorBookCount} livres

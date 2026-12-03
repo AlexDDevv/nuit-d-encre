@@ -3,7 +3,7 @@ import { LuArrowDown, LuArrowUp, LuFeather, LuTrash2 } from "react-icons/lu";
 import Button from "@/components/UI/Button/Button";
 import BookCover from "@/components/sections/book/BookCover";
 import StatusPill from "@/components/sections/library/UI/StatusPill";
-import { slugify } from "@/lib/utils";
+import { bookPath, authorFullName } from "@/lib/utils";
 import { BookListItemRowProps } from "@/types/types";
 
 /**
@@ -22,7 +22,7 @@ export default function BookListItemRow({
     onRemove,
 }: BookListItemRowProps) {
     const { book } = item;
-    const author = `${book.author.firstname} ${book.author.lastname}`;
+    const author = authorFullName(book.author);
     const status = book.myUserBook?.status;
 
     return (
@@ -35,7 +35,7 @@ export default function BookListItemRow({
                     {item.position + 1}
                 </span>
                 <Link
-                    to={`/books/${book.id}-${slugify(book.title)}`}
+                    to={bookPath(book)}
                     aria-label={`Voir ${book.title}`}
                     className="focus-visible:ring-ring shrink-0 rounded-sm focus-visible:outline-none focus-visible:ring-2"
                 >
@@ -49,7 +49,7 @@ export default function BookListItemRow({
                 </Link>
                 <div className="min-w-0 flex-1">
                     <Link
-                        to={`/books/${book.id}-${slugify(book.title)}`}
+                        to={bookPath(book)}
                         className="text-foreground hover:text-primary focus-visible:ring-ring font-title rounded-sm text-base font-medium leading-snug transition-colors focus-visible:outline-none focus-visible:ring-2 md:text-lg"
                     >
                         {book.title}

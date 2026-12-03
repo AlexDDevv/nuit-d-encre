@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { LuBookOpen } from "react-icons/lu";
-import { slugify } from "@/lib/utils";
+import { bookPath } from "@/lib/utils";
 import type { AdminRecentActivity } from "@/types/types";
 import { formatDate } from "@/components/sections/admin/adminFormat";
 import DashBlock from "./DashBlock";
@@ -23,7 +23,7 @@ export default function RecentBooks({
                         </span>
                         <div className="min-w-0 flex-1">
                             <Link
-                                to={`/books/${b.id}-${slugify(b.title)}`}
+                                to={bookPath(b)}
                                 className="font-quote text-foreground hover:text-primary block truncate text-base"
                             >
                                 {b.title}

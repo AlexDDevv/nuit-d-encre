@@ -12,7 +12,7 @@ import StatusPill from "@/components/sections/library/UI/StatusPill";
 import FinishedAtField from "@/components/sections/library/UI/FinishedAtField";
 import ReadingProgressLine from "@/components/sections/reading/ReadingProgressLine";
 import ReadingNumberMark from "@/components/sections/reading/ReadingNumberMark";
-import { cn, slugify } from "@/lib/utils";
+import { cn, bookPath, authorPath, authorFullName } from "@/lib/utils";
 import { formatShortLabelMap } from "@/lib/filterMaps";
 import { BookCardLibraryProps } from "@/types/types";
 import Button from "@/components/UI/Button";
@@ -44,9 +44,9 @@ export default function LibraryGridCard({
     const [confirming, setConfirming] = useState(false);
     const [favOpen, setFavOpen] = useState(false);
 
-    const author = `${book.author.firstname} ${book.author.lastname}`;
-    const bookPath = `/books/${book.id}-${slugify(book.title)}`;
-    const authorPath = `/authors/${book.author.id}-${slugify(author)}`;
+    const author = authorFullName(book.author);
+    const bookHref = bookPath(book);
+    const authorHref = authorPath(book.author);
     const formatLabel = book.format
         ? formatShortLabelMap[book.format]
         : undefined;
@@ -142,14 +142,14 @@ export default function LibraryGridCard({
             {/* corps */}
             <div className="flex flex-1 flex-col gap-1.5 p-3">
                 <Link
-                    to={bookPath}
+                    to={bookHref}
                     className="text-foreground hover:text-primary focus-visible:ring-ring font-title line-clamp-2 min-h-[2.6em] rounded-sm text-base font-medium leading-snug transition-colors focus-visible:outline-none focus-visible:ring-2"
                     title={book.title}
                 >
                     {book.title}
                 </Link>
                 <Link
-                    to={authorPath}
+                    to={authorHref}
                     className="text-muted-foreground hover:text-primary focus-visible:ring-ring font-body -mx-1 w-fit rounded-sm px-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2"
                     aria-label={`Voir l'auteur ${author}`}
                 >

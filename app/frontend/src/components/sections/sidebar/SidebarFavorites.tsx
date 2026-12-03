@@ -3,7 +3,7 @@ import { useQuery } from "@apollo/client";
 import { LuBookOpenCheck, LuAward } from "react-icons/lu";
 import { GET_USER_FAVORITE_BOOKS } from "@/graphql/user/profile";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
-import { cn, slugify } from "@/lib/utils";
+import { cn, bookPath } from "@/lib/utils";
 import Button from "@/components/UI/Button";
 import SidebarFavoritesSkeleton from "@/components/UI/skeleton/SidebarFavoritesSkeleton";
 
@@ -84,7 +84,7 @@ export default function SidebarFavorites({ collapsed }: SidebarFavoritesProps) {
                     <li key={fav.id}>
                         <Button
                             variant="nav"
-                            to={`/books/${fav.book.id}-${slugify(fav.book.title)}`}
+                            to={bookPath(fav.book)}
                             fullWidth
                             ariaLabel={`Voir le livre ${fav.book.title}`}
                             title={fav.book.title}

@@ -1,3 +1,4 @@
+import { authorFullName } from "@/lib/utils";
 import BookCover from "@/components/sections/book/BookCover";
 import { FavoriteBookModalProps } from "@/types/types";
 
@@ -7,7 +8,7 @@ export default function FavoriteBookReminder({
 }: {
     book: FavoriteBookModalProps["book"];
 }) {
-    const author = `${book.author.firstname} ${book.author.lastname}`;
+    const author = authorFullName(book.author);
 
     return (
         <div className="border-border bg-sunken/60 mt-6 flex w-full items-center gap-3.5 rounded-xl border px-3.5 py-3">

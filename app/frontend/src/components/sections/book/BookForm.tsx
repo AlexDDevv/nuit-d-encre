@@ -1,3 +1,4 @@
+import { authorFullName, bookPath } from "@/lib/utils";
 import { useForm } from "react-hook-form";
 import { hasValidIsbn13Checksum } from "@/lib/isbn";
 
@@ -110,7 +111,7 @@ export default function BookForm() {
             reset({
                 title: book.title,
                 summary: book.summary,
-                author: `${book.author.firstname} ${book.author.lastname}`,
+                author: authorFullName(book.author),
                 isbn10: book.isbn10,
                 isbn13: book.isbn13,
                 pageCount: book.pageCount,
@@ -158,8 +159,7 @@ export default function BookForm() {
             errorOperation: isEdit ? "updateBook" : "createBook",
             setError,
             showToast,
-            onSuccess: (result) =>
-                navigate(`/books/${result.id}-${result.title}`),
+            onSuccess: (result) => navigate(bookPath(result)),
         });
     };
 

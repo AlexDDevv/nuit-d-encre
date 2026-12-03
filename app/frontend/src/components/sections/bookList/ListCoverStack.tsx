@@ -1,3 +1,4 @@
+import { authorFullName } from "@/lib/utils";
 import BookCover from "@/components/sections/book/BookCover";
 import { BookListPreviewProps } from "@/types/types";
 
@@ -13,7 +14,7 @@ export default function ListCoverStack({ books }: BookListPreviewProps) {
                         key={book.id}
                         coverUrl={book.coverUrl}
                         title={book.title}
-                        author={`${book.author.firstname} ${book.author.lastname}`}
+                        author={authorFullName(book.author)}
                         compact
                         className="aspect-2/3 shadow-cover border-background w-10 rounded-sm border"
                         imgClassName={index > 0 ? "opacity-90" : undefined}

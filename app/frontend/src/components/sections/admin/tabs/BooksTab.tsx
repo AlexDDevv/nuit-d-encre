@@ -3,7 +3,7 @@ import { useAdminBooks } from "@/hooks/admin/useAdminBooks";
 import { useAdminMutations } from "@/hooks/admin/useAdminMutations";
 import { usePagination } from "@/hooks/admin/usePagination";
 import { useToast } from "@/hooks/toast/useToast";
-import { cn, slugify } from "@/lib/utils";
+import { cn, bookPath } from "@/lib/utils";
 import { selectTriggerClass } from "@/components/UI/form/field.styles";
 import type { AdminBookRow } from "@/types/types";
 import { FormatChip } from "@/components/sections/admin/ui/chips";
@@ -196,7 +196,7 @@ export function BooksTab() {
                         columns={columns}
                         rows={slice}
                         viewLabel="Voir le livre"
-                        viewHref={(b) => `/books/${b.id}-${slugify(b.title)}`}
+                        viewHref={(b) => bookPath(b)}
                         onDelete={setPending}
                     />
                     <Pagination

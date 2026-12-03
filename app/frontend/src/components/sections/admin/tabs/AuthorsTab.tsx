@@ -4,7 +4,7 @@ import { useAdminAuthors } from "@/hooks/admin/useAdminAuthors";
 import { useAdminMutations } from "@/hooks/admin/useAdminMutations";
 import { usePagination } from "@/hooks/admin/usePagination";
 import { useToast } from "@/hooks/toast/useToast";
-import { slugify } from "@/lib/utils";
+import { authorPath, authorFullName } from "@/lib/utils";
 import type { AdminAuthorRow } from "@/types/types";
 import { SearchInput } from "@/components/sections/admin/ui/SearchInput";
 import Pagination from "@/components/UI/Pagination";
@@ -42,7 +42,7 @@ export function AuthorsTab() {
             showToast({
                 type: "success",
                 title: "Auteur supprimé",
-                description: `${pending.firstname} ${pending.lastname} a été retiré.`,
+                description: `${authorFullName(pending)} a été retiré.`,
             });
         } catch (error) {
             showToast({
@@ -164,9 +164,7 @@ export function AuthorsTab() {
                         columns={columns}
                         rows={slice}
                         viewLabel="Voir l'auteur"
-                        viewHref={(a) =>
-                            `/authors/${a.id}-${slugify(a.firstname)}-${slugify(a.lastname)}`
-                        }
+                        viewHref={(a) => authorPath(a)}
                         onDelete={setPending}
                     />
                     <Pagination

@@ -6,7 +6,7 @@ import { BookSearchResult } from "@/types/types";
 import { useImportBook } from "@/hooks/book/useImportBook";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
 import { useToast } from "@/hooks/toast/useToast";
-import { slugify } from "@/lib/utils";
+import { bookPath } from "@/lib/utils";
 import Button from "@/components/UI/Button/Button";
 import { Glyph } from "@/components/sections/book/preview/Glyph";
 import { sourceInfo } from "@/components/sections/book/preview/previewLabels";
@@ -38,7 +38,10 @@ export default function BookPreview() {
     // Déjà en base → on file directement sur sa fiche.
     if (book.isInDatabase && book.id) {
         return (
-            <Navigate to={`/books/${book.id}-${slugify(book.title)}`} replace />
+            <Navigate
+                to={bookPath({ id: book.id, title: book.title })}
+                replace
+            />
         );
     }
 
@@ -56,7 +59,7 @@ export default function BookPreview() {
                 title: "Livre ajouté",
                 description: `« ${imported.title} » a rejoint vos rayons.`,
             });
-            navigate(`/books/${imported.id}-${slugify(imported.title)}`);
+            navigate(bookPath(imported));
         } catch (err) {
             const message =
                 (err instanceof ApolloError && err.graphQLErrors[0]?.message) ||

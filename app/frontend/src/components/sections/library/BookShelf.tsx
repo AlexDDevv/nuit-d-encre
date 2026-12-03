@@ -4,7 +4,7 @@ import { LuCalendarCheck } from "react-icons/lu";
 import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import BookCover from "@/components/sections/book/BookCover";
 import BookCardRating from "@/components/sections/book/BookCard/BookCardRating";
-import { cn, slugify } from "@/lib/utils";
+import { cn, bookPath, authorFullName } from "@/lib/utils";
 import { formatReadingDate } from "@/lib/readingDate";
 import { BOOK_STATES, STATUS_COLORS } from "@/constants/bookStatus";
 import { BookShelfProps } from "@/types/types";
@@ -16,8 +16,8 @@ export default function BookShelf({
     isFavorite = false,
     favoriteRank = null,
 }: BookShelfProps) {
-    const author = `${book.author.firstname} ${book.author.lastname}`;
-    const bookPath = `/books/${book.id}-${slugify(book.title)}`;
+    const author = authorFullName(book.author);
+    const bookHref = bookPath(book);
     const statusConfig = BOOK_STATES.find((s) => s.value === status);
     const StatusIcon = statusConfig?.icon;
     const reviewCount = book.reviewCount ?? 0;
@@ -79,7 +79,7 @@ export default function BookShelf({
                 className="border-primary/40 bg-popover text-popover-foreground w-60 border-2 p-3.5"
             >
                 <Link
-                    to={bookPath}
+                    to={bookHref}
                     aria-label={`${book.title}, ${author} - ${statusConfig?.label ?? ""}`}
                     className="focus-visible:ring-ring group relative block w-28 rounded-md focus-visible:outline-none focus-visible:ring-2"
                 >

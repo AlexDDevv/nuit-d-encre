@@ -1,6 +1,13 @@
 import { memo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { activateOnKey, buildBookAriaLabel, cn, slugify } from "@/lib/utils";
+import {
+    activateOnKey,
+    buildBookAriaLabel,
+    cn,
+    bookPath,
+    authorPath,
+    authorFullName,
+} from "@/lib/utils";
 import { formatShortLabelMap } from "@/lib/filterMaps";
 import { bookCoverTransitionName } from "@/lib/coverTransition";
 import { interactiveCardShell } from "@/components/UI/cardShell";
@@ -19,11 +26,11 @@ import BookCardRating from "./BookCardRating";
  */
 function BookCard({ book, className, isInAuthorPage = false }: BookCardProps) {
     const navigate = useNavigate();
-    const author = `${book.author.firstname} ${book.author.lastname}`;
-    const bookPath = `/books/${book.id}-${slugify(book.title)}`;
-    const authorPath = `/authors/${book.author.id}-${slugify(author)}`;
+    const author = authorFullName(book.author);
+    const bookHref = bookPath(book);
+    const authorHref = authorPath(book.author);
     const ariaLabel = buildBookAriaLabel(book.title, book.author);
-    const isCurrent = bookPath === window.location.pathname;
+    const isCurrent = bookHref === window.location.pathname;
     const formatLabel = book.format
         ? formatShortLabelMap[book.format]
         : undefined;
@@ -36,12 +43,12 @@ function BookCard({ book, className, isInAuthorPage = false }: BookCardProps) {
     const openBook = () => {
         const from = window.location.pathname + window.location.search;
         if (isCurrent || !coverRef.current) {
-            return navigate(bookPath, { state: { from } });
+            return navigate(bookHref, { state: { from } });
         }
         coverRef.current.style.viewTransitionName = bookCoverTransitionName(
             book.id,
         );
-        navigate(bookPath, {
+        navigate(bookHref, {
             viewTransition: true,
             state: {
                 from,
@@ -54,7 +61,7 @@ function BookCard({ book, className, isInAuthorPage = false }: BookCardProps) {
             },
         });
     };
-    const openAuthor = () => navigate(authorPath);
+    const openAuthor = () => navigate(authorHref);
 
     const handleAuthorClick = (e: React.MouseEvent) => {
         e.preventDefault();

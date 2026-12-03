@@ -14,7 +14,7 @@ import {
 import { GET_FAVORITE_PICKER_BOOKS } from "@/graphql/user/userBook";
 import { useDebounce } from "@/hooks/search/useDebounce";
 import { Skeleton } from "@/components/UI/skeleton/Skeleton";
-import { cn } from "@/lib/utils";
+import { cn, authorFullName } from "@/lib/utils";
 import { FavoriteBookPickerProps, UserBook } from "@/types/types";
 
 /** Plafond serveur des listes (MAX_PAGE_SIZE côté backend). */
@@ -151,7 +151,7 @@ export default function FavoriteBookPicker({
                             <PickerRowSkeleton key={i} />
                         ))}
                     {userBooks.map((ub) => {
-                        const author = `${ub.book.author.firstname} ${ub.book.author.lastname}`;
+                        const author = authorFullName(ub.book.author);
                         const current = ub.favoriteRank === rank;
                         return (
                             <li key={ub.id}>

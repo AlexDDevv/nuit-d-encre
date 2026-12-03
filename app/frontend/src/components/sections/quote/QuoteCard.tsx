@@ -7,7 +7,7 @@ import QuoteLikeButton from "@/components/sections/quote/QuoteLikeButton";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
 import { useQuoteMutations } from "@/hooks/quote/useQuoteMutations";
 import { useToast } from "@/hooks/toast/useToast";
-import { cn, slugify } from "@/lib/utils";
+import { cn, bookPath } from "@/lib/utils";
 import { parseGraphQLError } from "@/utils/graphql-error";
 import { QuoteCardProps } from "@/types/types";
 
@@ -42,7 +42,7 @@ export default function QuoteCard({ quote, onEdit, showBook }: QuoteCardProps) {
         >
             {showBook && (
                 <Link
-                    to={`/books/${quote.book.id}-${slugify(quote.book.title)}#citations`}
+                    to={`${bookPath(quote.book)}#citations`}
                     className="font-quote text-gold-muted self-start text-sm italic underline-offset-4 hover:underline"
                 >
                     {quote.book.title}

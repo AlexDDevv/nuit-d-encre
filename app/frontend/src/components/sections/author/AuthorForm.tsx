@@ -1,3 +1,4 @@
+import { authorPath } from "@/lib/utils";
 import { useForm } from "react-hook-form";
 import { isExternalUrl } from "@/lib/url";
 import { useToast } from "@/hooks/toast/useToast";
@@ -115,10 +116,7 @@ export default function AuthorForm() {
             errorOperation: isEdit ? "updateAuthor" : "createAuthor",
             setError,
             showToast,
-            onSuccess: (result) =>
-                navigate(
-                    `/authors/${result.id}-${result.firstname}-${result.lastname}`,
-                ),
+            onSuccess: (result) => navigate(authorPath(result)),
         });
     };
 

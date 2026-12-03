@@ -1,4 +1,4 @@
-import { slugify } from "@/lib/utils";
+import { bookPath, authorPath } from "@/lib/utils";
 import { bookListPath } from "@/lib/bookList";
 import { FeedEntry } from "@/types/types";
 
@@ -47,7 +47,7 @@ export function feedTarget(entry: FeedEntry): FeedTarget | null {
         return {
             kind: "book",
             label: m.title,
-            href: `/books/${entry.targetId}-${slugify(m.title)}`,
+            href: bookPath({ id: entry.targetId, title: m.title }),
         };
     }
     // targetId est la séance : le carnet (puis, pour les actions antérieures
@@ -65,7 +65,7 @@ export function feedTarget(entry: FeedEntry): FeedTarget | null {
             ? {
                   kind: "book",
                   label: m.title,
-                  href: `/books/${m.bookId}-${slugify(m.title)}#citations`,
+                  href: `${bookPath({ id: m.bookId, title: m.title })}#citations`,
               }
             : null;
     }
@@ -73,7 +73,7 @@ export function feedTarget(entry: FeedEntry): FeedTarget | null {
         return {
             kind: "book",
             label: m.title,
-            href: `/books/${m.bookId}-${slugify(m.title)}`,
+            href: bookPath({ id: m.bookId, title: m.title }),
         };
     }
     // targetId est la liste ; son nom, figé à l'annonce, ne sert qu'au slug.
@@ -90,7 +90,11 @@ export function feedTarget(entry: FeedEntry): FeedTarget | null {
             return {
                 kind: "author",
                 label: full,
-                href: `/authors/${entry.targetId}-${slugify(full)}`,
+                href: authorPath({
+                    id: entry.targetId,
+                    firstname: m.firstname,
+                    lastname: m.lastname,
+                }),
             };
         }
     }

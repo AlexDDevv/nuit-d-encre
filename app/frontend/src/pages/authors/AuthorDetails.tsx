@@ -26,7 +26,7 @@ import { useAuthContext } from "@/hooks/auth/useAuthContext";
 import { useAuthorData } from "@/hooks/author/useAuthorData";
 import { useAuthorMutations } from "@/hooks/author/useAuthorMutations";
 import { useToast } from "@/hooks/toast/useToast";
-import { hasIncompleteInfo } from "@/lib/utils";
+import { hasIncompleteInfo, authorFullName } from "@/lib/utils";
 import { getCountryLabel } from "@/lib/filterMaps";
 import {
     GRAPHQL_ERROR_CODES,
@@ -74,7 +74,7 @@ export default function AuthorDetails() {
     const canDelete = !!user && isAdmin;
     const showCompletionBanner = !!isOwner && hasIncompleteInfo(author);
 
-    const name = `${author.firstname} ${author.lastname}`;
+    const name = authorFullName(author);
     const country = getCountryLabel(author.nationality);
     const works = author.books ?? [];
     const worksCount = works.length;

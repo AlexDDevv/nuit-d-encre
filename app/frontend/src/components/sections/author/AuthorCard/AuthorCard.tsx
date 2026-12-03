@@ -1,7 +1,13 @@
 import { memo } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaBook, FaCalendar, FaGlobe } from "react-icons/fa6";
-import { activateOnKey, buildAuthorAriaLabel, cn, slugify } from "@/lib/utils";
+import {
+    activateOnKey,
+    buildAuthorAriaLabel,
+    cn,
+    authorPath,
+    authorFullName,
+} from "@/lib/utils";
 import { getCountryLabel } from "@/lib/filterMaps";
 import { interactiveCardShell } from "@/components/UI/cardShell";
 import Diamond from "@/components/UI/Diamond";
@@ -31,8 +37,8 @@ function AuthorCard({
     officialWebsite,
 }: AuthorCardProps) {
     const navigate = useNavigate();
-    const name = `${firstname} ${lastname}`;
-    const path = `/authors/${id}-${slugify(firstname)}-${slugify(lastname)}`;
+    const name = authorFullName({ firstname, lastname });
+    const path = authorPath({ id, firstname, lastname });
     const ariaLabel = buildAuthorAriaLabel(firstname, lastname);
     const isCurrent = path === window.location.pathname;
     const country = getCountryLabel(nationality);
