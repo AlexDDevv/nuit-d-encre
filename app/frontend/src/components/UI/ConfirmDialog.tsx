@@ -1,18 +1,7 @@
-import type { ReactNode } from "react";
 import { LuTrash2, LuTriangleAlert } from "react-icons/lu";
 import Modal from "@/components/UI/Modal";
 import Button from "@/components/UI/Button/Button";
-
-type ConfirmDialogProps = {
-    open: boolean;
-    onCancel: () => void;
-    onConfirm: () => void;
-    title: string;
-    children?: ReactNode;
-    confirmLabel?: string;
-    warning?: ReactNode;
-    loading?: boolean;
-};
+import { ConfirmDialogProps } from "@/types/types";
 
 /**
  * Dialog de confirmation destructive, bâti sur le `Modal` partagé (overlay,

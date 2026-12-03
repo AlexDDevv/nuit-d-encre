@@ -1,3 +1,4 @@
+import LoadErrorBanner from "@/components/UI/Banner/LoadErrorBanner";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { FaArrowLeftLong } from "react-icons/fa6";
@@ -11,7 +12,7 @@ import BookListHeader from "@/components/sections/bookList/BookListHeader";
 import BookListItemRow from "@/components/sections/bookList/BookListItemRow";
 import BookListFormDialog from "@/components/sections/bookList/BookListFormDialog";
 import BookListNoteDialog from "@/components/sections/bookList/BookListNoteDialog";
-import ConfirmDeleteListDialog from "@/components/sections/bookList/ConfirmDeleteListDialog";
+import { ConfirmDialog } from "@/components/UI/ConfirmDialog";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
 import { useToast } from "@/hooks/toast/useToast";
 import { useBookList, useBookListItems } from "@/hooks/bookList/useBookLists";
@@ -116,19 +117,13 @@ export default function BookListPage() {
             {loading && !list ? (
                 <BookListSkeleton />
             ) : error || !list ? (
-                <Banner
-                    variant="error"
-                    title="La chandelle de l'atelier s'est éteinte"
-                    className="max-w-none"
-                    action={{
-                        label: "Réessayer",
-                        ariaLabel: "Recharger la liste",
-                        onClick: () => void refetch(),
-                    }}
+                <LoadErrorBanner
+                    retryAriaLabel="Recharger la liste"
+                    onRetry={() => void refetch()}
                 >
                     Cette liste n'a pas pu être ouverte. Vérifiez votre
                     connexion, puis réessayez.
-                </Banner>
+                </LoadErrorBanner>
             ) : (
                 <>
                     <BookListHeader
@@ -234,13 +229,16 @@ export default function BookListPage() {
                                 onClose={() => setEditing(false)}
                                 list={list}
                             />
-                            <ConfirmDeleteListDialog
-                                isOpen={deleting}
+                            <ConfirmDialog
+                                open={deleting}
                                 onCancel={() => setDeleting(false)}
                                 onConfirm={confirmDelete}
                                 loading={isDeleting}
-                                list={list}
-                            />
+                                title="Supprimer la liste ?"
+                            >
+                                « {list.name} » disparaît ; ses livres restent
+                                au catalogue et dans vos rayons.
+                            </ConfirmDialog>
                             {noteItem && (
                                 <BookListNoteDialog
                                     key={noteItem.id}

@@ -1,6 +1,7 @@
+import SheetDialogActions from "@/components/UI/SheetDialogActions";
+import Eyebrow from "@/components/UI/Eyebrow";
 import { useForm } from "react-hook-form";
 import SheetDialog from "@/components/UI/SheetDialog";
-import Button from "@/components/UI/Button/Button";
 import TextareaField from "@/components/sections/shared/fields/TextareaField";
 import { useToast } from "@/hooks/toast/useToast";
 import { useBookListMutations } from "@/hooks/bookList/useBookListMutations";
@@ -44,35 +45,19 @@ export default function BookListNoteDialog({
             ariaLabel={`Mot sur ${item.book.title}`}
             header={
                 <>
-                    <p className="text-xxs tracking-caps text-gold-muted mb-1 font-mono uppercase">
-                        Votre mot
-                    </p>
+                    <Eyebrow className="mb-1">Votre mot</Eyebrow>
                     <h2 className="font-quote text-foreground truncate text-xl italic">
                         {item.book.title}
                     </h2>
                 </>
             }
             footer={
-                <>
-                    <Button
-                        variant="text"
-                        size="md"
-                        onClick={onClose}
-                        disabled={isUpdatingItem}
-                    >
-                        Annuler
-                    </Button>
-                    <Button
-                        variant="primary"
-                        size="lg"
-                        className="h-11 flex-1 md:flex-none"
-                        loading={isUpdatingItem}
-                        disabled={isUpdatingItem}
-                        onClick={handleSubmit(save)}
-                    >
-                        Enregistrer
-                    </Button>
-                </>
+                <SheetDialogActions
+                    submitLabel="Enregistrer"
+                    onSubmit={handleSubmit(save)}
+                    onCancel={onClose}
+                    busy={isUpdatingItem}
+                />
             }
         >
             <TextareaField

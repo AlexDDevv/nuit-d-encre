@@ -1,3 +1,4 @@
+import Passage from "@/components/sections/shared/Passage";
 import { Link } from "react-router-dom";
 import { LuLock, LuPencil, LuTrash2 } from "react-icons/lu";
 import Button from "@/components/UI/Button/Button";
@@ -48,7 +49,7 @@ export default function QuoteCard({ quote, onEdit, showBook }: QuoteCardProps) {
                     {quote.book.title}
                 </Link>
             )}
-            <blockquote className="text-foreground/90 font-quote border-primary/40 whitespace-pre-wrap border-l-2 pl-4 text-lg leading-relaxed">
+            <Passage className="text-foreground/90 pl-4 text-lg not-italic leading-relaxed">
                 «&nbsp;
                 {quote.hasSpoiler ? (
                     <HiddenPassage value={quote.text} />
@@ -56,7 +57,7 @@ export default function QuoteCard({ quote, onEdit, showBook }: QuoteCardProps) {
                     quote.text
                 )}
                 &nbsp;»
-            </blockquote>
+            </Passage>
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 {!showBook && (

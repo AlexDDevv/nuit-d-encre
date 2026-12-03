@@ -1,3 +1,4 @@
+import Passage from "@/components/sections/shared/Passage";
 import { Link } from "react-router-dom";
 import { LuArrowDown, LuArrowUp, LuFeather, LuTrash2 } from "react-icons/lu";
 import Button from "@/components/UI/Button/Button";
@@ -63,9 +64,9 @@ export default function BookListItemRow({
                         </div>
                     )}
                     {item.note && (
-                        <p className="text-foreground/85 font-quote border-primary/40 mt-3 max-w-prose whitespace-pre-wrap border-l-2 pl-3 text-base italic">
+                        <Passage as="p" className="mt-3 max-w-prose">
                             {item.note}
-                        </p>
+                        </Passage>
                     )}
                 </div>
             </div>

@@ -5,7 +5,7 @@ import Button from "@/components/UI/Button/Button";
 import EmptyStateCard from "@/components/UI/EmptyStateCard";
 import BlockHeading from "@/components/sections/shared/BlockHeading";
 import SectionHairline from "@/components/sections/shared/SectionHairline";
-import { ConfirmDialog } from "@/components/sections/admin/ui/ConfirmDialog";
+import { ConfirmDialog } from "@/components/UI/ConfirmDialog";
 import { useReadingSessions } from "@/hooks/readingSession/useReadingSessions";
 import { useReadingSessionMutations } from "@/hooks/readingSession/useReadingSessionMutations";
 import { useToast } from "@/hooks/toast/useToast";

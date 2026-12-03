@@ -1,13 +1,12 @@
+import SheetDialogActions from "@/components/UI/SheetDialogActions";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router-dom";
 import { LuLock, LuSparkles } from "react-icons/lu";
 import SheetDialog from "@/components/UI/SheetDialog";
-import Button from "@/components/UI/Button/Button";
 import TextField from "@/components/sections/shared/fields/TextField";
 import TextareaField from "@/components/sections/shared/fields/TextareaField";
 import SwitchRow from "@/components/sections/shared/fields/SwitchRow";
-import { useIsBelow } from "@/hooks/responsive/useMediaQuery";
 import { useToast } from "@/hooks/toast/useToast";
 import { useBookListMutations } from "@/hooks/bookList/useBookListMutations";
 import {
@@ -33,7 +32,6 @@ export default function BookListFormDialog({
     list,
 }: BookListFormDialogProps) {
     const isEdit = !!list;
-    const isSheet = useIsBelow("md");
     const navigate = useNavigate();
     const { showToast } = useToast();
     const { createList, updateList, isCreating, isUpdating } =
@@ -86,11 +84,6 @@ export default function BookListFormDialog({
     };
 
     const submit = handleSubmit(save);
-    const submitLabel = busy
-        ? "Enregistrement…"
-        : isEdit
-          ? "Enregistrer"
-          : "Créer la liste";
 
     return (
         <SheetDialog
@@ -111,26 +104,12 @@ export default function BookListFormDialog({
                 </>
             }
             footer={
-                <>
-                    <Button
-                        variant="text"
-                        size="md"
-                        onClick={onClose}
-                        disabled={busy}
-                    >
-                        Annuler
-                    </Button>
-                    <Button
-                        variant="primary"
-                        size="lg"
-                        className={isSheet ? "h-12 flex-1" : "min-w-45 h-11"}
-                        loading={busy}
-                        disabled={busy}
-                        onClick={submit}
-                    >
-                        {submitLabel}
-                    </Button>
-                </>
+                <SheetDialogActions
+                    submitLabel={isEdit ? "Enregistrer" : "Créer la liste"}
+                    onSubmit={submit}
+                    onCancel={onClose}
+                    busy={busy}
+                />
             }
         >
             <TextField

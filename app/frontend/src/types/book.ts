@@ -244,3 +244,12 @@ export type PreviewNoticeProps = {
     /** Lignes sur deux colonnes (notice en pleine largeur). */
     wide?: boolean;
 };
+
+/** Petite couverture, titre et auteur d'un livre (dialogues, en-têtes). */
+export type BookIdentityProps = {
+    title: string;
+    author: string;
+    coverUrl?: string | null;
+    /** Surtitre au-dessus du titre (« Ajouter à une liste »). */
+    eyebrow?: string;
+};

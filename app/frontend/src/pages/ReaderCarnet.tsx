@@ -1,12 +1,13 @@
+import LoadErrorBanner from "@/components/UI/Banner/LoadErrorBanner";
+import Eyebrow from "@/components/UI/Eyebrow";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { FaArrowLeftLong } from "react-icons/fa6";
 import { LuBookmark, LuEye, LuLock } from "react-icons/lu";
-import Banner from "@/components/UI/Banner/Banner";
 import Button from "@/components/UI/Button/Button";
 import EmptyStateCard from "@/components/UI/EmptyStateCard";
 import { Skeleton } from "@/components/UI/skeleton/Skeleton";
 import ReadingJournalSkeleton from "@/components/UI/skeleton/ReadingJournalSkeleton";
-import BookCover from "@/components/sections/book/BookCover";
+import BookIdentity from "@/components/sections/book/BookIdentity";
 import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import LevelBadge from "@/components/sections/shared/LevelBadge";
 import SectionHairline from "@/components/sections/shared/SectionHairline";
@@ -64,9 +65,7 @@ export default function ReaderCarnet() {
                     <Skeleton className="md:size-18 size-14 rounded-full" />
                 )}
                 <div className="min-w-0">
-                    <p className="text-xxs tracking-caps text-gold-muted mb-1 font-mono uppercase">
-                        Carnet de lecture
-                    </p>
+                    <Eyebrow className="mb-1">Carnet de lecture</Eyebrow>
                     <h1 className="font-quote text-foreground text-3xl font-medium leading-tight md:text-5xl">
                         Le carnet de {firstName}
                     </h1>
@@ -106,23 +105,11 @@ export default function ReaderCarnet() {
                                 to={bookPath(book)}
                                 className="focus-visible:ring-ring group flex min-h-11 items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2"
                             >
-                                <span className="bg-background h-16.5 relative w-11 shrink-0 overflow-hidden rounded-md">
-                                    <BookCover
-                                        coverUrl={book.coverUrl}
-                                        title={book.title}
-                                        author={author}
-                                        compact
-                                        className="absolute inset-0"
-                                    />
-                                </span>
-                                <span className="min-w-0">
-                                    <span className="font-quote text-foreground group-hover:text-primary block text-lg italic leading-snug transition-colors">
-                                        {book.title}
-                                    </span>
-                                    <span className="text-muted-foreground font-body block text-xs">
-                                        {author}
-                                    </span>
-                                </span>
+                                <BookIdentity
+                                    title={book.title}
+                                    author={author}
+                                    coverUrl={book.coverUrl}
+                                />
                             </Link>
                         ) : (
                             loading && <Skeleton className="h-16.5 w-3/4" />
@@ -145,22 +132,17 @@ export default function ReaderCarnet() {
                         {loading || journal.loading ? (
                             <ReadingJournalSkeleton />
                         ) : journalError ? (
-                            <Banner
-                                variant="error"
+                            <LoadErrorBanner
                                 title="Le carnet ne s'est pas ouvert"
-                                className="max-w-none"
-                                action={{
-                                    label: "Réessayer",
-                                    ariaLabel: "Recharger le carnet",
-                                    onClick: () => {
-                                        refetch();
-                                        void journal.refetch();
-                                    },
+                                retryAriaLabel="Recharger le carnet"
+                                onRetry={() => {
+                                    refetch();
+                                    void journal.refetch();
                                 }}
                             >
                                 Le carnet de {firstName} n'a pas pu être chargé.
                                 Réessayez dans un instant.
-                            </Banner>
+                            </LoadErrorBanner>
                         ) : journal.sessions.length === 0 ? (
                             <EmptyStateCard
                                 align="center"

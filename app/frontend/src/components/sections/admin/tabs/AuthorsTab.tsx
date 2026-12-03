@@ -12,7 +12,7 @@ import {
     EmptyState,
     SkeletonRows,
 } from "@/components/sections/admin/ui/feedback";
-import { ConfirmDialog } from "@/components/sections/admin/ui/ConfirmDialog";
+import { ConfirmDialog } from "@/components/UI/ConfirmDialog";
 import {
     DataTable,
     type Column,

@@ -1,13 +1,13 @@
+import SheetDialogActions from "@/components/UI/SheetDialogActions";
+import Eyebrow from "@/components/UI/Eyebrow";
 import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { LuEyeOff, LuLock } from "react-icons/lu";
 import SheetDialog from "@/components/UI/SheetDialog";
-import Button from "@/components/UI/Button/Button";
 import ErrorInput from "@/components/UI/form/ErrorInput";
 import { fieldVariants } from "@/components/UI/form/field.styles";
 import TextareaField from "@/components/sections/shared/fields/TextareaField";
 import SwitchRow from "@/components/sections/shared/fields/SwitchRow";
-import { useIsBelow } from "@/hooks/responsive/useMediaQuery";
 import { useToast } from "@/hooks/toast/useToast";
 import { useQuoteMutations } from "@/hooks/quote/useQuoteMutations";
 import { QUOTE_MAX_LENGTH, quotePageRule } from "@/lib/quote";
@@ -36,7 +36,6 @@ export default function QuoteFormDialog({
     quote,
 }: QuoteFormDialogProps) {
     const isEdit = !!quote;
-    const isSheet = useIsBelow("md");
     const { showToast } = useToast();
     const { addQuote, updateQuote, isAdding, isUpdating } = useQuoteMutations();
     const busy = isAdding || isUpdating;
@@ -94,7 +93,6 @@ export default function QuoteFormDialog({
 
     const pageError = formState.errors.page?.message;
     const submit = handleSubmit(save);
-    const submitLabel = busy ? "Enregistrement…" : "Enregistrer";
 
     return (
         <SheetDialog
@@ -104,50 +102,23 @@ export default function QuoteFormDialog({
             ariaLabel={isEdit ? "Modifier la citation" : "Relever une citation"}
             header={
                 <>
-                    <p className="text-xxs tracking-caps text-gold-muted mb-1 font-mono uppercase">
+                    <Eyebrow className="mb-1">
                         {isEdit
                             ? "Modifier la citation"
                             : "Relever une citation"}
-                    </p>
+                    </Eyebrow>
                     <h2 className="font-quote text-foreground truncate text-xl italic">
                         {book.title}
                     </h2>
                 </>
             }
             footer={
-                isSheet ? (
-                    <Button
-                        variant="primary"
-                        size="lg"
-                        className="h-12 flex-1"
-                        loading={busy}
-                        disabled={busy}
-                        onClick={submit}
-                    >
-                        {submitLabel}
-                    </Button>
-                ) : (
-                    <>
-                        <Button
-                            variant="text"
-                            size="md"
-                            onClick={onClose}
-                            disabled={busy}
-                        >
-                            Annuler
-                        </Button>
-                        <Button
-                            variant="primary"
-                            size="lg"
-                            className="min-w-45 h-11"
-                            loading={busy}
-                            disabled={busy}
-                            onClick={submit}
-                        >
-                            {submitLabel}
-                        </Button>
-                    </>
-                )
+                <SheetDialogActions
+                    submitLabel="Enregistrer"
+                    onSubmit={submit}
+                    onCancel={onClose}
+                    busy={busy}
+                />
             }
         >
             <TextareaField

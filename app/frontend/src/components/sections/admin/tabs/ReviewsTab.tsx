@@ -9,7 +9,7 @@ import {
     EmptyState,
     SkeletonRows,
 } from "@/components/sections/admin/ui/feedback";
-import { ConfirmDialog } from "@/components/sections/admin/ui/ConfirmDialog";
+import { ConfirmDialog } from "@/components/UI/ConfirmDialog";
 import ReviewsTable from "../reviews/ReviewsTable";
 
 /** Onglet Critiques : liste triée par date, dépliage inline et suppression. */

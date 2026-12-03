@@ -145,14 +145,6 @@ export interface BookListHeaderProps {
     onDelete: () => void;
 }
 
-export interface ConfirmDeleteListDialogProps {
-    isOpen: boolean;
-    onCancel: () => void;
-    onConfirm: () => void;
-    loading: boolean;
-    list: BookList;
-}
-
 export interface LibraryBookListsProps {
     lists: BookList[];
     loading: boolean;

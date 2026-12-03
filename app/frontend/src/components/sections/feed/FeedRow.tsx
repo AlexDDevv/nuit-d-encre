@@ -1,3 +1,4 @@
+import Passage from "@/components/sections/shared/Passage";
 import { Link } from "react-router-dom";
 import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import FeedTargetLink from "./FeedTargetLink";
@@ -74,13 +75,13 @@ export default function FeedRow({ entry, discovery }: FeedRowProps) {
                         </p>
                         {streakDays && <FeedStreak days={streakDays} />}
                         {quote && (
-                            <blockquote className="text-foreground/85 font-quote border-primary/40 mt-2 line-clamp-4 whitespace-pre-wrap border-l-2 pl-3 text-base italic">
+                            <Passage className="mt-2 line-clamp-4">
                                 {quote.hasSpoiler ? (
                                     <HiddenPassage value={quote.text} />
                                 ) : (
                                     quote.text
                                 )}
-                            </blockquote>
+                            </Passage>
                         )}
                         {listShare && (
                             <div className="mt-1.5">

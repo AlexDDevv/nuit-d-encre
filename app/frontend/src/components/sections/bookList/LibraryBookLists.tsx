@@ -1,6 +1,6 @@
+import LoadErrorBanner from "@/components/UI/Banner/LoadErrorBanner";
 import { useState } from "react";
 import { LuGlobe, LuLock, LuPlus, LuScrollText } from "react-icons/lu";
-import Banner from "@/components/UI/Banner/Banner";
 import Button from "@/components/UI/Button/Button";
 import EmptyStateCard from "@/components/UI/EmptyStateCard";
 import FilterSegments from "@/components/UI/FilterSegments";
@@ -81,19 +81,13 @@ export default function LibraryBookLists({
         );
     } else if (error) {
         content = (
-            <Banner
-                variant="error"
-                title="La chandelle de l'atelier s'est éteinte"
-                className="max-w-none"
-                action={{
-                    label: "Réessayer",
-                    ariaLabel: "Recharger vos listes",
-                    onClick: onRetry,
-                }}
+            <LoadErrorBanner
+                retryAriaLabel="Recharger vos listes"
+                onRetry={onRetry}
             >
                 Vos listes n'ont pas pu être chargées. Vos livres, eux, sont
                 toujours rangés.
-            </Banner>
+            </LoadErrorBanner>
         );
     } else if (lists.length === 0) {
         content = (

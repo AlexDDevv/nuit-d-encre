@@ -1,3 +1,5 @@
+import SheetDialogActions from "@/components/UI/SheetDialogActions";
+import Eyebrow from "@/components/UI/Eyebrow";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useForm } from "react-hook-form";
@@ -14,7 +16,6 @@ import { fieldVariants } from "@/components/UI/form/field.styles";
 import TextareaField from "@/components/sections/shared/fields/TextareaField";
 import SpoilerButton from "@/components/sections/shared/spoiler/SpoilerButton";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
-import { useIsBelow } from "@/hooks/responsive/useMediaQuery";
 import { useReadingSessionMutations } from "@/hooks/readingSession/useReadingSessionMutations";
 import { useReadingSessions } from "@/hooks/readingSession/useReadingSessions";
 import { useUserBookMutations } from "@/hooks/userBook/useUserBookMutations";
@@ -84,7 +85,6 @@ export default function ReadingSessionDialog({
 }: ReadingSessionDialogProps) {
     const { user } = useAuthContext();
     const { showToast } = useToast();
-    const isSheet = useIsBelow("md");
     const { addReadingSession, updateReadingSession, isAdding, isUpdating } =
         useReadingSessionMutations();
     const { updateUserBook, isUpdatingUserBook } = useUserBookMutations();
@@ -225,9 +225,9 @@ export default function ReadingSessionDialog({
                 ariaLabel={isEdit ? "Modifier la séance" : "Noter ma page"}
                 header={
                     <>
-                        <p className="text-xxs tracking-caps text-gold-muted mb-1 font-mono uppercase">
+                        <Eyebrow className="mb-1">
                             {isEdit ? "Modifier la séance" : "Noter ma page"}
-                        </p>
+                        </Eyebrow>
                         <h2 className="font-quote text-foreground truncate text-xl italic">
                             {target.title}
                         </h2>
@@ -237,41 +237,13 @@ export default function ReadingSessionDialog({
                     </>
                 }
                 footer={
-                    isSheet ? (
-                        <Button
-                            variant="primary"
-                            size="lg"
-                            className="h-12 flex-1"
-                            disabled={blocked}
-                            loading={busy}
-                            onClick={handleSubmit((form) => save(form, false))}
-                        >
-                            {busy ? "Enregistrement…" : submitLabel}
-                        </Button>
-                    ) : (
-                        <>
-                            <Button
-                                variant="text"
-                                size="md"
-                                onClick={onClose}
-                                disabled={busy}
-                            >
-                                Annuler
-                            </Button>
-                            <Button
-                                variant="primary"
-                                size="lg"
-                                className="min-w-45 h-11"
-                                disabled={blocked}
-                                loading={busy}
-                                onClick={handleSubmit((form) =>
-                                    save(form, false),
-                                )}
-                            >
-                                {busy ? "Enregistrement…" : submitLabel}
-                            </Button>
-                        </>
-                    )
+                    <SheetDialogActions
+                        submitLabel={submitLabel}
+                        onSubmit={handleSubmit((form) => save(form, false))}
+                        onCancel={onClose}
+                        busy={busy}
+                        disabled={blocked}
+                    />
                 }
             >
                 {serverError && (

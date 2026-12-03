@@ -1,3 +1,4 @@
+import Eyebrow from "@/components/UI/Eyebrow";
 import { useNavigate, useParams } from "react-router-dom";
 import {
     FaArrowLeftLong,
@@ -299,9 +300,7 @@ export default function AuthorDetails() {
                     {/* liens externes */}
                     {hasExternal && (
                         <div className="flex flex-col gap-2">
-                            <p className="text-xxs tracking-caps text-gold-muted font-mono uppercase">
-                                Pour aller plus loin
-                            </p>
+                            <Eyebrow>Pour aller plus loin</Eyebrow>
                             <div className="flex flex-wrap items-center gap-2.5">
                                 {externalChips}
                             </div>

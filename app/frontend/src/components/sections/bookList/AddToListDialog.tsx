@@ -1,3 +1,4 @@
+import SheetDialogActions from "@/components/UI/SheetDialogActions";
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { LuLock, LuLogIn, LuPlus } from "react-icons/lu";
@@ -5,7 +6,7 @@ import SheetDialog from "@/components/UI/SheetDialog";
 import Button from "@/components/UI/Button/Button";
 import { Checkbox } from "@/components/UI/Checkbox";
 import { Input } from "@/components/UI/form/Input";
-import BookCover from "@/components/sections/book/BookCover";
+import BookIdentity from "@/components/sections/book/BookIdentity";
 import MoonMedallion from "@/components/sections/shared/MoonMedallion";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
 import { useToast } from "@/hooks/toast/useToast";
@@ -94,26 +95,12 @@ export default function AddToListDialog({
     };
 
     const header = (
-        <div className="flex items-center gap-3">
-            <BookCover
-                coverUrl={book.coverUrl}
-                title={book.title}
-                author={book.author}
-                compact
-                className="aspect-2/3 bg-background w-11 shrink-0 rounded-sm"
-            />
-            <div className="min-w-0">
-                <p className="text-xxs tracking-caps text-gold-muted font-mono uppercase">
-                    Ajouter à une liste
-                </p>
-                <p className="font-quote text-foreground truncate text-lg italic">
-                    {book.title}
-                </p>
-                <p className="text-muted-foreground font-body truncate text-xs">
-                    {book.author}
-                </p>
-            </div>
-        </div>
+        <BookIdentity
+            title={book.title}
+            author={book.author}
+            coverUrl={book.coverUrl}
+            eyebrow="Ajouter à une liste"
+        />
     );
 
     if (!user) {
@@ -166,26 +153,13 @@ export default function AddToListDialog({
             ariaLabel="Ajouter à une liste"
             header={header}
             footer={
-                <>
-                    <Button
-                        variant="text"
-                        size="md"
-                        onClick={onClose}
-                        disabled={busy}
-                    >
-                        Annuler
-                    </Button>
-                    <Button
-                        variant="primary"
-                        size="lg"
-                        className="h-11 flex-1 md:flex-none"
-                        loading={isSavingInLists}
-                        disabled={busy || !changed}
-                        onClick={save}
-                    >
-                        Enregistrer
-                    </Button>
-                </>
+                <SheetDialogActions
+                    submitLabel="Enregistrer"
+                    onSubmit={save}
+                    onCancel={onClose}
+                    busy={isSavingInLists}
+                    disabled={busy || !changed}
+                />
             }
         >
             {isEmpty ? (

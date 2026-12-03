@@ -253,3 +253,47 @@ export interface StatChipProps {
 export interface LibraryControlBarProps {
     children: ReactNode;
 }
+
+export interface ConfirmDialogProps {
+    open: boolean;
+    onCancel: () => void;
+    onConfirm: () => void;
+    title: string;
+    children?: ReactNode;
+    confirmLabel?: string;
+    warning?: ReactNode;
+    loading?: boolean;
+}
+
+/** Surtitre en petites capitales dorées (« Relever une citation »). */
+export interface EyebrowProps {
+    children: ReactNode;
+    className?: string;
+}
+
+/** Pied d'une `SheetDialog` : action principale, « Annuler » en modale. */
+export interface SheetDialogActionsProps {
+    submitLabel: string;
+    onSubmit: () => void;
+    onCancel: () => void;
+    /** Envoi en cours : bouton en chargement, « Annuler » inactif. */
+    busy: boolean;
+    disabled?: boolean;
+}
+
+/** Passage en italique à filet doré : citation du fil, mot d'une liste. */
+export interface PassageProps {
+    children: ReactNode;
+    /** `blockquote` pour un texte cité, `p` pour un mot de l'auteur. */
+    as?: "blockquote" | "p";
+    className?: string;
+}
+
+/** Échec de chargement d'un bloc, avec « Réessayer ». */
+export interface LoadErrorBannerProps {
+    children: ReactNode;
+    onRetry: () => void;
+    /** Nom accessible du bouton (« Recharger la liste »). */
+    retryAriaLabel: string;
+    title?: string;
+}
