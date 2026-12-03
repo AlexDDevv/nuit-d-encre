@@ -23,7 +23,7 @@ import { titleAt } from "@/constants/titles";
 import { User } from "@/types/types";
 import { Card } from "./ProfileUI";
 import UploadVeil from "./hero/UploadVeil";
-import GlassAvatar from "@/components/UI/GlassAvatar";
+import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import TitlePlate from "./hero/TitlePlate";
 
 interface ProfileHeroProps {
@@ -31,14 +31,6 @@ interface ProfileHeroProps {
     isOwner: boolean;
     onOpenEdit: () => void;
 }
-
-const initials = (name: string) =>
-    name
-        .split(" ")
-        .map((p) => p[0])
-        .slice(0, 2)
-        .join("")
-        .toUpperCase();
 
 const memberSince = (iso?: string) => {
     if (!iso) return null;
@@ -169,21 +161,12 @@ export default function ProfileHero({
                 {/* Avatar chevauchant, éditable en place */}
                 <div className="@4xl:-top-14 @4xl:left-8 @4xl:translate-x-0 absolute -top-12 left-1/2 z-20 -translate-x-1/2">
                     <div className="relative">
-                        <GlassAvatar
-                            className="@4xl:h-28 @4xl:w-28 h-24 w-24 shadow-[0_8px_30px_-6px_hsl(0_0%_0%/0.6)]"
-                            face={
-                                user.avatar ? (
-                                    <img
-                                        src={user.avatar}
-                                        alt={user.userName}
-                                        className="h-full w-full object-cover"
-                                    />
-                                ) : (
-                                    <div className="bg-linear-to-br font-title text-primary-foreground @4xl:text-4xl grid h-full w-full place-items-center from-[hsl(43_62%_82%)] to-[hsl(38_42%_50%)] text-3xl font-black">
-                                        {initials(user.userName)}
-                                    </div>
-                                )
-                            }
+                        <ReaderAvatar
+                            userName={user.userName}
+                            avatar={user.avatar}
+                            alt={user.userName}
+                            tone="gold"
+                            className="@4xl:h-28 @4xl:w-28 @4xl:text-4xl h-24 w-24 text-3xl shadow-[0_8px_30px_-6px_hsl(0_0%_0%/0.6)]"
                         >
                             {isOwner && busy !== "avatar" && (
                                 <button
@@ -201,7 +184,7 @@ export default function ProfileHero({
                             {busy === "avatar" && (
                                 <UploadVeil rounded="rounded-full" />
                             )}
-                        </GlassAvatar>
+                        </ReaderAvatar>
                         {/* Pastille appareil photo, centrée sur le bord à 45° (½ + ½·cos 45°) */}
                         {isOwner && (
                             <span className="absolute left-[85.36%] top-[85.36%] z-30 -translate-x-1/2 -translate-y-1/2">
