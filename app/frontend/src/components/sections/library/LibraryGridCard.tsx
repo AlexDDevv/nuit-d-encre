@@ -16,6 +16,7 @@ import { cn, slugify } from "@/lib/utils";
 import { formatShortLabelMap } from "@/lib/filterMaps";
 import { BookCardLibraryProps } from "@/types/types";
 import Button from "@/components/UI/Button";
+import AddToListButton from "@/components/sections/bookList/AddToListButton";
 
 /**
  * Carte de la vue Grille de la bibliothèque : couverture héros, favori (rang)
@@ -220,6 +221,16 @@ export default function LibraryGridCard({
                                 disabled={isUpdatingUserBook}
                                 colored
                                 className="h-11 w-full min-w-0 flex-1 py-1 text-xs md:h-8"
+                            />
+                            <AddToListButton
+                                variant="icon"
+                                book={{
+                                    id: book.id,
+                                    title: book.title,
+                                    coverUrl: book.coverUrl,
+                                    author,
+                                }}
+                                className="size-11 shrink-0 md:size-8"
                             />
                             <Button
                                 variant="destructiveGhost"

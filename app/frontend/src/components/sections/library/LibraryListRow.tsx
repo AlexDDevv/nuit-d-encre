@@ -5,6 +5,7 @@ import { LuBookmark } from "react-icons/lu";
 import BookCover from "@/components/sections/book/BookCover";
 import BookCardRating from "@/components/sections/book/BookCard/BookCardRating";
 import SelectBookStatus from "@/components/sections/book/SelectBookStatus";
+import AddToListButton from "@/components/sections/bookList/AddToListButton";
 import FavoriteBookModal from "@/components/sections/library/FavoriteBookModal";
 import ConfirmRemoveDialog from "@/components/sections/library/UI/ConfirmRemoveDialog";
 import StatusPill from "@/components/sections/library/UI/StatusPill";
@@ -76,6 +77,18 @@ export default function LibraryListRow({
         >
             <FaTrashCan className="h-3 w-3" aria-hidden="true" />
         </Button>
+    );
+    const addToListButton = (
+        <AddToListButton
+            variant="icon"
+            book={{
+                id: book.id,
+                title: book.title,
+                coverUrl: book.coverUrl,
+                author,
+            }}
+            className="size-11 rounded-md sm:size-8"
+        />
     );
     const addSessionButton = canAddSession && (
         <Button
@@ -241,6 +254,7 @@ export default function LibraryListRow({
                                         {addSessionButton}
                                     </span>
                                 )}
+                                {addToListButton}
                                 {favoriteButton}
                                 {removeButton}
                             </div>
@@ -255,6 +269,7 @@ export default function LibraryListRow({
                     <span className="flex flex-1 [&>*]:flex-1">
                         {addSessionButton}
                     </span>
+                    {addToListButton}
                     {favoriteButton}
                     {removeButton}
                 </div>

@@ -1,13 +1,26 @@
 import { parseGraphQLError } from "@/utils/graphql-error";
 import { useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { PAGE_PARAM, STATUS_PARAM, withListParam } from "@/lib/listNavigation";
+import {
+    BOOK_LIST_PARAM,
+    PAGE_PARAM,
+    STATUS_PARAM,
+    withListParam,
+} from "@/lib/listNavigation";
+import { LIBRARY_LISTS_VIEW, LIBRARY_VIEW_PARAM } from "@/lib/bookList";
 import { parseStatusParam } from "@/lib/filterMaps";
 import { useQuery } from "@apollo/client";
 import { FaXmark } from "react-icons/fa6";
-import { LuBookOpen } from "react-icons/lu";
+import { LuBookOpen, LuList } from "react-icons/lu";
 import Button from "@/components/UI/Button/Button";
 import EmptyStateCard from "@/components/UI/EmptyStateCard";
+import StatChip from "@/components/UI/StatChip";
+import SegmentedTabs from "@/components/UI/SegmentedTabs";
+import LibraryControlBar from "@/components/sections/library/UI/LibraryControlBar";
+import BookListStatChips from "@/components/sections/bookList/BookListStatChips";
+import LibraryBookLists from "@/components/sections/bookList/LibraryBookLists";
+import SelectBookListFilter from "@/components/sections/bookList/SelectBookListFilter";
+import { useMyBookLists } from "@/hooks/bookList/useBookLists";
 import LibraryGridCard from "@/components/sections/library/LibraryGridCard";
 import LibraryListRow from "@/components/sections/library/LibraryListRow";
 import BookShelf from "@/components/sections/library/BookShelf";
@@ -27,11 +40,12 @@ import {
     hasGraphQLErrorCode,
     isNotFoundError,
 } from "@/lib/graphqlErrors";
-import { cn } from "@/lib/utils";
 import { STATUS_COLORS } from "@/constants/bookStatus";
 import {
     BookCardLibraryProps,
     LayoutOptionsValue,
+    LibraryView,
+    SegmentedOption,
     ReadingSessionTarget,
     UserBookStatus,
 } from "@/types/types";
@@ -44,36 +58,10 @@ const STATUS_STATS: { value: UserBookStatus; label: string }[] = [
     { value: "ABANDONED", label: "Abandonné" },
 ];
 
-function StatChip({
-    value,
-    label,
-    dotClass,
-    primary,
-}: {
-    value: number;
-    label: string;
-    dotClass?: string;
-    primary?: boolean;
-}) {
-    return (
-        <span
-            className={cn(
-                "font-body inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-3 py-1.5 text-xs",
-                primary
-                    ? "border-primary/40 text-primary bg-primary/12"
-                    : "border-border text-muted-foreground bg-popover/60",
-            )}
-        >
-            {dotClass && (
-                <span className={cn("h-2 w-2 rounded-full", dotClass)} />
-            )}
-            <span className="text-foreground font-mono font-medium">
-                {value}
-            </span>
-            <span className="opacity-85">{label}</span>
-        </span>
-    );
-}
+const VIEW_OPTIONS: SegmentedOption<LibraryView>[] = [
+    { value: "books", label: "Livres", icon: LuBookOpen },
+    { value: "lists", label: "Listes", icon: LuList },
+];
 
 /**
  * Bibliothèque : la sienne sur /library, celle d'un autre lecteur en lecture
@@ -131,9 +119,24 @@ export default function UserLibrary() {
 
     const { counts, countByStatus } = useUserBookStatusCounts(libraryUserId);
 
+    // Ses listes ne se montrent que dans sa propre bibliothèque.
+    const view: LibraryView =
+        !readOnly && searchParams.get(LIBRARY_VIEW_PARAM) === LIBRARY_LISTS_VIEW
+            ? "lists"
+            : "books";
+    const myLists = useMyBookLists(undefined, view !== "lists");
+    const changeView = (next: LibraryView) => {
+        const newParams = new URLSearchParams();
+        if (next === "lists") {
+            newParams.set(LIBRARY_VIEW_PARAM, LIBRARY_LISTS_VIEW);
+        }
+        setSearchParams(newParams, { preventScrollReset: true });
+    };
+
     const selectedStatus = parseStatusParam(searchParams.get(STATUS_PARAM));
     const hasCategory = !!searchParams.get("categoryId");
-    const hasAnyFilter = !!selectedStatus || hasCategory;
+    const hasList = !!searchParams.get(BOOK_LIST_PARAM);
+    const hasAnyFilter = !!selectedStatus || hasCategory || hasList;
 
     const handleStatusChange = (statusEnum: UserBookStatus | "") =>
         setSearchParams(
@@ -146,6 +149,7 @@ export default function UserLibrary() {
         newParams.delete("category");
         newParams.delete("categoryId");
         newParams.delete(STATUS_PARAM);
+        newParams.delete(BOOK_LIST_PARAM);
         newParams.delete(PAGE_PARAM);
         setSearchParams(newParams, { preventScrollReset: true });
     };
@@ -247,171 +251,203 @@ export default function UserLibrary() {
                         : "Les ouvrages que vous avez fait entrer dans la maison, rangés, repris, mis de côté ou attendus à la chandelle."}
                 </p>
 
-                {counts.total > 0 && (
-                    <div className="mt-6 flex flex-wrap items-center gap-2.5">
-                        <StatChip
-                            value={counts.total}
-                            label={`ouvrage${counts.total > 1 ? "s" : ""} en tout`}
-                            primary
-                        />
-                        {STATUS_STATS.map((s) => (
+                {!readOnly && (
+                    <SegmentedTabs<LibraryView>
+                        ariaLabel="Contenu de vos rayons"
+                        value={view}
+                        onChange={changeView}
+                        options={VIEW_OPTIONS}
+                        className="mt-6 w-full sm:w-fit"
+                        fullWidth
+                    />
+                )}
+
+                {view === "lists" ? (
+                    <BookListStatChips lists={myLists.lists} />
+                ) : (
+                    counts.total > 0 && (
+                        <div className="mt-6 flex flex-wrap items-center gap-2.5">
                             <StatChip
-                                key={s.value}
-                                value={countByStatus[s.value]}
-                                label={s.label}
-                                dotClass={STATUS_COLORS[s.value].dot}
+                                value={counts.total}
+                                label={`ouvrage${counts.total > 1 ? "s" : ""} en tout`}
+                                primary
                             />
-                        ))}
-                    </div>
+                            {STATUS_STATS.map((s) => (
+                                <StatChip
+                                    key={s.value}
+                                    value={countByStatus[s.value]}
+                                    label={s.label}
+                                    dotClass={STATUS_COLORS[s.value].dot}
+                                />
+                            ))}
+                        </div>
+                    )
                 )}
             </header>
 
-            {/* ── BARRE DE CONTRÔLE ── */}
-            <div className="border-border bg-card/86 sticky top-0 z-30 -mx-4 border-y px-4 py-4 backdrop-blur-sm sm:mx-0 sm:rounded-xl sm:border-2 sm:px-5">
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-                    <StatusFilterSegments
-                        selectedStatus={selectedStatus}
-                        onStatusChange={handleStatusChange}
-                        countByStatus={countByStatus}
-                        total={counts.total}
-                    />
-                    <div className="flex items-center gap-2">
-                        <SelectCategory />
-                        {hasAnyFilter && (
-                            <button
-                                type="button"
-                                onClick={clearAllFilters}
-                                className="text-muted-foreground hover:text-primary focus-visible:ring-ring font-body inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-xs font-bold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2"
-                            >
-                                <FaXmark size={13} aria-hidden="true" /> Tout
-                                effacer
-                            </button>
-                        )}
-                        <span className="bg-border hidden h-7 w-px lg:inline" />
-                        <LayoutButtons
-                            activeLayout={layout}
-                            onLayoutChange={setLayout}
-                        />
-                    </div>
-                </div>
-            </div>
-
-            {/* aucun livre en cours : invitation à en ouvrir un */}
-            {!readOnly &&
-                selectedStatus === "READING" &&
-                counts.total > 0 &&
-                countByStatus.READING === 0 && (
-                    <EmptyStateCard
-                        align="center"
-                        icon={
-                            <LuBookOpen
-                                size={20}
-                                className="text-primary"
-                                aria-hidden="true"
-                            />
-                        }
-                        title="Aucun livre ouvert à la chandelle"
-                        description={
-                            <span className="flex flex-col items-center gap-4">
-                                Passez un ouvrage de vos rayons « En cours »
-                                pour noter vos pages au fil des veillées.
-                                <Button
-                                    variant="outline"
-                                    size="lg"
-                                    onClick={clearAllFilters}
-                                >
-                                    Voir tous vos rayons
-                                </Button>
-                            </span>
-                        }
-                    />
-                )}
-
-            {layout === "shelf" ? (
-                <div className="max-w-180 grid w-full auto-rows-min grid-cols-[repeat(auto-fill,7rem)] items-start justify-start gap-10">
-                    {userBooks.map((userBook: BookCardLibraryProps) => (
-                        <BookShelf
-                            key={userBook.id}
-                            book={userBook.book}
-                            status={userBook.status}
-                            finishedAt={userBook.finishedAt}
-                            isFavorite={userBook.isFavorite}
-                            favoriteRank={userBook.favoriteRank}
-                        />
-                    ))}
-                </div>
-            ) : layout === "grid" ? (
-                <div className="stagger-in grid grid-cols-2 gap-5 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 xl:grid-cols-5">
-                    {userBooks.map((userBook: BookCardLibraryProps) => (
-                        <LibraryGridCard
-                            key={userBook.id}
-                            id={userBook.id}
-                            book={userBook.book}
-                            status={userBook.status}
-                            isFavorite={userBook.isFavorite}
-                            favoriteRank={userBook.favoriteRank}
-                            layout={layout}
-                            onStatusChange={handleStatusBookChange}
-                            isUpdatingUserBook={isUpdatingUserBook}
-                            finishedAt={userBook.finishedAt}
-                            readingNumber={userBook.readingNumber}
-                            currentPage={userBook.currentPage}
-                            noteCount={userBook.noteCount}
-                            onFinishedAtChange={handleFinishedAtChange}
-                            handleDeleteUserBook={handleDeleteUserBook}
-                            isDeletingUserBook={
-                                deletingUserBookId === userBook.id
-                            }
-                            readOnly={readOnly}
-                            onAddSession={() => openSessionDialog(userBook)}
-                        />
-                    ))}
-                </div>
-            ) : (
-                <div className="stagger-in flex flex-col gap-3">
-                    {userBooks.map((userBook: BookCardLibraryProps) => (
-                        <LibraryListRow
-                            key={userBook.id}
-                            id={userBook.id}
-                            book={userBook.book}
-                            status={userBook.status}
-                            isFavorite={userBook.isFavorite}
-                            favoriteRank={userBook.favoriteRank}
-                            layout={layout}
-                            onStatusChange={handleStatusBookChange}
-                            isUpdatingUserBook={isUpdatingUserBook}
-                            finishedAt={userBook.finishedAt}
-                            readingNumber={userBook.readingNumber}
-                            currentPage={userBook.currentPage}
-                            noteCount={userBook.noteCount}
-                            onFinishedAtChange={handleFinishedAtChange}
-                            handleDeleteUserBook={handleDeleteUserBook}
-                            isDeletingUserBook={
-                                deletingUserBookId === userBook.id
-                            }
-                            readOnly={readOnly}
-                            onAddSession={() => openSessionDialog(userBook)}
-                        />
-                    ))}
-                </div>
-            )}
-            {sessionDialog.target && (
-                <ReadingSessionDialog
-                    key={sessionDialog.key}
-                    isOpen={sessionDialog.open}
-                    onClose={() =>
-                        setSessionDialog((d) => ({ ...d, open: false }))
-                    }
-                    target={sessionDialog.target}
+            {view === "lists" ? (
+                <LibraryBookLists
+                    lists={myLists.lists}
+                    loading={myLists.loading}
+                    error={myLists.error}
+                    onRetry={() => void myLists.refetch()}
                 />
+            ) : (
+                <>
+                    {/* ── BARRE DE CONTRÔLE ── */}
+                    <LibraryControlBar>
+                        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                            <StatusFilterSegments
+                                selectedStatus={selectedStatus}
+                                onStatusChange={handleStatusChange}
+                                countByStatus={countByStatus}
+                                total={counts.total}
+                            />
+                            <div className="flex items-center gap-2">
+                                <SelectCategory />
+                                {!readOnly && <SelectBookListFilter />}
+                                {hasAnyFilter && (
+                                    <button
+                                        type="button"
+                                        onClick={clearAllFilters}
+                                        className="text-muted-foreground hover:text-primary focus-visible:ring-ring font-body inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-xs font-bold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2"
+                                    >
+                                        <FaXmark size={13} aria-hidden="true" />{" "}
+                                        Tout effacer
+                                    </button>
+                                )}
+                                <span className="bg-border hidden h-7 w-px lg:inline" />
+                                <LayoutButtons
+                                    activeLayout={layout}
+                                    onLayoutChange={setLayout}
+                                />
+                            </div>
+                        </div>
+                    </LibraryControlBar>
+
+                    {/* aucun livre en cours : invitation à en ouvrir un */}
+                    {!readOnly &&
+                        selectedStatus === "READING" &&
+                        counts.total > 0 &&
+                        countByStatus.READING === 0 && (
+                            <EmptyStateCard
+                                align="center"
+                                icon={
+                                    <LuBookOpen
+                                        size={20}
+                                        className="text-primary"
+                                        aria-hidden="true"
+                                    />
+                                }
+                                title="Aucun livre ouvert à la chandelle"
+                                description={
+                                    <span className="flex flex-col items-center gap-4">
+                                        Passez un ouvrage de vos rayons « En
+                                        cours » pour noter vos pages au fil des
+                                        veillées.
+                                        <Button
+                                            variant="outline"
+                                            size="lg"
+                                            onClick={clearAllFilters}
+                                        >
+                                            Voir tous vos rayons
+                                        </Button>
+                                    </span>
+                                }
+                            />
+                        )}
+
+                    {layout === "shelf" ? (
+                        <div className="max-w-180 grid w-full auto-rows-min grid-cols-[repeat(auto-fill,7rem)] items-start justify-start gap-10">
+                            {userBooks.map((userBook: BookCardLibraryProps) => (
+                                <BookShelf
+                                    key={userBook.id}
+                                    book={userBook.book}
+                                    status={userBook.status}
+                                    finishedAt={userBook.finishedAt}
+                                    isFavorite={userBook.isFavorite}
+                                    favoriteRank={userBook.favoriteRank}
+                                />
+                            ))}
+                        </div>
+                    ) : layout === "grid" ? (
+                        <div className="stagger-in grid grid-cols-2 gap-5 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 xl:grid-cols-5">
+                            {userBooks.map((userBook: BookCardLibraryProps) => (
+                                <LibraryGridCard
+                                    key={userBook.id}
+                                    id={userBook.id}
+                                    book={userBook.book}
+                                    status={userBook.status}
+                                    isFavorite={userBook.isFavorite}
+                                    favoriteRank={userBook.favoriteRank}
+                                    layout={layout}
+                                    onStatusChange={handleStatusBookChange}
+                                    isUpdatingUserBook={isUpdatingUserBook}
+                                    finishedAt={userBook.finishedAt}
+                                    readingNumber={userBook.readingNumber}
+                                    currentPage={userBook.currentPage}
+                                    noteCount={userBook.noteCount}
+                                    onFinishedAtChange={handleFinishedAtChange}
+                                    handleDeleteUserBook={handleDeleteUserBook}
+                                    isDeletingUserBook={
+                                        deletingUserBookId === userBook.id
+                                    }
+                                    readOnly={readOnly}
+                                    onAddSession={() =>
+                                        openSessionDialog(userBook)
+                                    }
+                                />
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="stagger-in flex flex-col gap-3">
+                            {userBooks.map((userBook: BookCardLibraryProps) => (
+                                <LibraryListRow
+                                    key={userBook.id}
+                                    id={userBook.id}
+                                    book={userBook.book}
+                                    status={userBook.status}
+                                    isFavorite={userBook.isFavorite}
+                                    favoriteRank={userBook.favoriteRank}
+                                    layout={layout}
+                                    onStatusChange={handleStatusBookChange}
+                                    isUpdatingUserBook={isUpdatingUserBook}
+                                    finishedAt={userBook.finishedAt}
+                                    readingNumber={userBook.readingNumber}
+                                    currentPage={userBook.currentPage}
+                                    noteCount={userBook.noteCount}
+                                    onFinishedAtChange={handleFinishedAtChange}
+                                    handleDeleteUserBook={handleDeleteUserBook}
+                                    isDeletingUserBook={
+                                        deletingUserBookId === userBook.id
+                                    }
+                                    readOnly={readOnly}
+                                    onAddSession={() =>
+                                        openSessionDialog(userBook)
+                                    }
+                                />
+                            ))}
+                        </div>
+                    )}
+                    {sessionDialog.target && (
+                        <ReadingSessionDialog
+                            key={sessionDialog.key}
+                            isOpen={sessionDialog.open}
+                            onClose={() =>
+                                setSessionDialog((d) => ({ ...d, open: false }))
+                            }
+                            target={sessionDialog.target}
+                        />
+                    )}
+                    <Pagination
+                        className="mx-auto my-0 w-max"
+                        currentPage={currentPage}
+                        totalCount={totalCount}
+                        perPage={PER_PAGE.library}
+                        onPageChange={setCurrentPage}
+                    />
+                </>
             )}
-            <Pagination
-                className="mx-auto my-0 w-max"
-                currentPage={currentPage}
-                totalCount={totalCount}
-                perPage={PER_PAGE.library}
-                onPageChange={setCurrentPage}
-            />
         </section>
     );
 }
