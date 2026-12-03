@@ -44,9 +44,12 @@ export function Missing() {
  */
 export default function NoticePanel({
     title,
+    wide = false,
     children,
 }: {
     title: string;
+    /** Lignes sur deux colonnes, pour une notice en pleine largeur. */
+    wide?: boolean;
     children: ReactNode;
 }) {
     return (
@@ -57,7 +60,9 @@ export default function NoticePanel({
                 </span>
                 <span className="bg-primary/20 h-px flex-1" />
             </div>
-            <div>{children}</div>
+            <div className={cn(wide && "grid gap-x-12 sm:grid-cols-2")}>
+                {children}
+            </div>
         </section>
     );
 }

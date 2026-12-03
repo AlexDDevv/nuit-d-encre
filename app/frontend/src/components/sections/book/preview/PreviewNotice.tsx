@@ -1,89 +1,42 @@
-import { ReactNode } from "react";
-import { BookSearchResult } from "@/types/types";
-import { Glyph, GlyphName } from "./Glyph";
+import { PreviewNoticeProps } from "@/types/types";
+import NoticePanel, { NoticeRow } from "@/components/sections/shared/Notice";
+import { Glyph } from "./Glyph";
 import { langLabel, sourceInfo } from "./previewLabels";
 
-function NoticeRow({
-    label,
-    value,
-    icon,
-}: {
-    label: string;
-    value: ReactNode;
-    icon?: GlyphName;
-}) {
-    return (
-        <div
-            className="flex items-baseline justify-between gap-4 border-b border-dashed py-2.5"
-            style={{ borderColor: "var(--color-hairline)" }}
-        >
-            <span
-                className="text-xxs tracking-label inline-flex shrink-0 items-center gap-2 font-mono uppercase"
-                style={{ color: "var(--color-subtle-foreground)" }}
-            >
-                {icon && (
-                    <Glyph
-                        name={icon}
-                        size={12}
-                        style={{ color: "hsl(43 59% 81% / 0.55)" }}
-                    />
-                )}
-                {label}
-            </span>
-            <span className="text-foreground/90 text-right font-mono text-xs">
-                {value}
-            </span>
-        </div>
-    );
-}
-
-export function PreviewNotice({ book }: { book: BookSearchResult }) {
+export function PreviewNotice({ book, wide = false }: PreviewNoticeProps) {
     const { label: source } = sourceInfo(book.source);
     const lang = langLabel(book.language);
 
+    const rows = [
+        {
+            label: "Source",
+            value: source,
+            icon: (
+                <Glyph name="external" size={12} className="text-primary/55" />
+            ),
+        },
+        book.isbn13 && { label: "ISBN", value: book.isbn13 },
+        book.year && { label: "Première parution", value: book.year },
+        book.publisher && { label: "Éditeur", value: book.publisher },
+        lang && {
+            label: "Langue d'origine",
+            value: lang,
+            icon: <Glyph name="globe" size={12} className="text-primary/55" />,
+        },
+        book.pageCount && { label: "Pages", value: book.pageCount },
+    ].filter((row) => !!row);
+
     return (
-        <section className="border-border bg-card/60 mt-16 rounded-xl border-2 p-6">
-            <div className="mb-3 flex items-center gap-2.5">
-                <span
-                    className="tracking-caps font-mono text-xs uppercase"
-                    style={{ color: "var(--color-gold-muted)" }}
-                >
-                    La notice - telle qu'on l'a trouvée
-                </span>
-                <span
-                    className="h-px flex-1"
-                    style={{ background: "hsl(43 59% 81% / 0.18)" }}
+        <NoticePanel title="La notice - telle qu'on l'a trouvée" wide={wide}>
+            {rows.map((row, i) => (
+                <NoticeRow
+                    key={row.label}
+                    label={row.label}
+                    value={row.value}
+                    icon={row.icon}
+                    last={i === rows.length - 1}
                 />
-            </div>
-            <div className="grid gap-x-12 sm:grid-cols-2">
-                <div>
-                    <NoticeRow label="Source" value={source} icon="external" />
-                    {book.isbn13 && (
-                        <NoticeRow label="ISBN" value={book.isbn13} />
-                    )}
-                    {book.year && (
-                        <NoticeRow
-                            label="Première parution"
-                            value={book.year}
-                        />
-                    )}
-                </div>
-                <div>
-                    {book.publisher && (
-                        <NoticeRow label="Éditeur" value={book.publisher} />
-                    )}
-                    {lang && (
-                        <NoticeRow
-                            label="Langue d'origine"
-                            value={lang}
-                            icon="globe"
-                        />
-                    )}
-                    {book.pageCount && (
-                        <NoticeRow label="Pages" value={book.pageCount} />
-                    )}
-                </div>
-            </div>
-        </section>
+            ))}
+        </NoticePanel>
     );
 }

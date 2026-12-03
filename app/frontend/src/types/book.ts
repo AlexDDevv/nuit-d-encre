@@ -226,3 +226,9 @@ export type LayoutButtonsProps = {
     activeLayout: LayoutOptionsValue;
     onLayoutChange: (layout: LayoutOptionsValue) => void;
 };
+
+export type PreviewNoticeProps = {
+    book: BookSearchResult;
+    /** Lignes sur deux colonnes (notice en pleine largeur). */
+    wide?: boolean;
+};
