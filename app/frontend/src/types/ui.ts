@@ -199,6 +199,17 @@ export type GlassAvatarProps = {
     spin?: "always" | "hover";
 };
 
+/** Fond des initiales d'un avatar sans photo (cf. ReaderAvatar.styles). */
+export type ReaderAvatarTone = "gold" | "deep" | "tinted";
+
+export type ReaderAvatarProps = Omit<GlassAvatarProps, "face"> & {
+    userName: string;
+    avatar?: string | null;
+    tone?: ReaderAvatarTone;
+    /** Texte alternatif ; absent, l'avatar est décoratif (nom affiché à côté). */
+    alt?: string;
+};
+
 export interface SheetDialogProps {
     isOpen: boolean;
     onClose: () => void;
