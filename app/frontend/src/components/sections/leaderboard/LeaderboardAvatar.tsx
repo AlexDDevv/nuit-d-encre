@@ -1,6 +1,6 @@
 import GlassAvatar from "@/components/UI/GlassAvatar";
 import { cn } from "@/lib/utils";
-import { monogram } from "@/lib/leaderboard";
+import { monogram } from "@/lib/monogram";
 import { LeaderboardAvatarProps } from "@/types/types";
 
 /**

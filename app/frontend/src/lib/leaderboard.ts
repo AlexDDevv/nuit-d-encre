@@ -28,14 +28,6 @@ export function formatPeriodXp(xp: number, period: LeaderboardPeriod): string {
     return `${formatXp(xp)} XP ${periodPhrase(period)}`;
 }
 
-/** Monogramme d'un pseudo : ses deux premières majuscules, sinon ses deux premières lettres. */
-export function monogram(userName: string): string {
-    const capitals = userName.match(/[A-ZÀ-Ý]/g) ?? [];
-    const letters =
-        capitals.length >= 2 ? capitals[0] + capitals[1] : userName.slice(0, 2);
-    return letters.toUpperCase();
-}
-
 /** Rangs partagés par plusieurs lecteurs (ex æquo). */
 export function tiedRanks(
     entries: Pick<LeaderboardEntry, "rank">[],
