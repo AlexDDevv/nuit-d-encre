@@ -45,6 +45,12 @@ jobs:
               run: pnpm format:check
               working-directory: .
 
+            # Copier-coller entre fichiers des deux workspaces (.jscpd.json) :
+            # le seuil est le taux actuel, une nouvelle copie le dépasse.
+            - name: Duplication
+              run: pnpm dup:check
+              working-directory: .
+
             - name: Lint
               run: pnpm lint
 

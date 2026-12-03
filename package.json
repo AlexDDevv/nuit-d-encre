@@ -20,7 +20,8 @@
         "deploy:prod:back": "scripts/deploy.sh prod back",
         "deploy:prod:front": "scripts/deploy.sh prod front",
         "format": "prettier --write \"app/*/src/**/*.{ts,tsx,css}\"",
-        "format:check": "prettier --check \"app/*/src/**/*.{ts,tsx,css}\""
+        "format:check": "prettier --check \"app/*/src/**/*.{ts,tsx,css}\"",
+        "dup:check": "jscpd"
     },
     "keywords": [
         "books"
@@ -37,6 +38,7 @@
         ]
     },
     "devDependencies": {
+        "jscpd": "^4.3.0",
         "prettier": "^3.10.1",
         "prettier-plugin-tailwindcss": "^0.6.14"
     }
