@@ -269,7 +269,7 @@ export class BookListsResolver {
                 throw new AppError(
                     `A reader can have at most ${MAX_LISTS_PER_USER} lists`,
                     400,
-                );
+                ).withCode("BOOK_LIST_LIMIT");
             }
             const created = new BookList();
             created.user = user;
@@ -374,7 +374,7 @@ export class BookListsResolver {
                     throw new AppError(
                         `A list can hold at most ${MAX_ITEMS_PER_LIST} books`,
                         400,
-                    );
+                    ).withCode("BOOK_LIST_FULL");
                 }
                 const item = new BookListItem();
                 item.list = mine.get(listId)!;

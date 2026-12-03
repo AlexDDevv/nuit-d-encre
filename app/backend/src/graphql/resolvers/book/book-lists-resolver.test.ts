@@ -87,6 +87,16 @@ describe("BookListsResolver", () => {
             ).rejects.toMatchObject({ statusCode: 400 });
         });
 
+        it("signale le plafond de listes par un code dédié", async () => {
+            jest.spyOn(BookList, "count").mockResolvedValue(50);
+            await expect(
+                resolver.createBookList(
+                    { name: "Une de plus" },
+                    makeContext(owner),
+                ),
+            ).rejects.toMatchObject({ code: "BOOK_LIST_LIMIT" });
+        });
+
         it("crée une liste privée par défaut, description vide ramenée à null", async () => {
             const list = await resolver.createBookList(
                 { name: "  Polars nordiques ", description: "" },
@@ -327,6 +337,23 @@ describe("BookListsResolver, livres d'une liste", () => {
                     makeContext(owner),
                 ),
             ).rejects.toMatchObject({ statusCode: 400 });
+        });
+
+        it("signale le plafond de livres par un code dédié", async () => {
+            const list = makeList();
+            fakeManager(
+                [list],
+                Array.from({ length: 200 }, (_, i) =>
+                    makeItem(list, `b${i}`, i),
+                ),
+            );
+            await expect(
+                resolver.setBookInLists(
+                    "book-9",
+                    ["list-1"],
+                    makeContext(owner),
+                ),
+            ).rejects.toMatchObject({ code: "BOOK_LIST_FULL" });
         });
 
         it("renvoie l'XP gagnée par la publication", async () => {

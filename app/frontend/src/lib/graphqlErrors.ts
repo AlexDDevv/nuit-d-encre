@@ -16,6 +16,8 @@ export const GRAPHQL_ERROR_CODES = {
     // Codes propres (AppError.withCode côté back).
     emailNotVerified: "EMAIL_NOT_VERIFIED",
     invalidToken: "INVALID_TOKEN",
+    bookListLimit: "BOOK_LIST_LIMIT",
+    bookListFull: "BOOK_LIST_FULL",
 } as const;
 
 /** Vrai si l'une des erreurs GraphQL porte le code donné. */

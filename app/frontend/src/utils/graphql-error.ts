@@ -9,6 +9,8 @@ const {
     conflict,
     tooManyRequests,
     badUserInput,
+    bookListLimit,
+    bookListFull,
 } = GRAPHQL_ERROR_CODES;
 
 /** Session absente ou expirée, quelle que soit l'opération. */
@@ -458,6 +460,12 @@ const ERROR_MAP: Record<
     saveBookList: {
         rules: [
             {
+                code: bookListLimit,
+                title: "50 listes au plus",
+                description:
+                    "Vous avez atteint le nombre maximal de listes. Supprimez-en une pour en créer une autre.",
+            },
+            {
                 code: notFound,
                 title: "Liste introuvable",
                 description:
@@ -501,15 +509,16 @@ const ERROR_MAP: Record<
     saveBookInLists: {
         rules: [
             {
+                code: bookListFull,
+                title: "Liste complète",
+                description:
+                    "Une liste compte 200 livres au plus. Retirez-en un pour en ajouter un autre.",
+            },
+            {
                 code: notFound,
                 title: "Liste introuvable",
                 description:
                     "Une de ces listes ou ce livre n'existe plus. Rechargez la page.",
-            },
-            {
-                code: badUserInput,
-                title: "Liste complète",
-                description: "Une liste compte 200 livres au plus.",
             },
             signInRequired("ranger un livre dans vos listes"),
         ],
