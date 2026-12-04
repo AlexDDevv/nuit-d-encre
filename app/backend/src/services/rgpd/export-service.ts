@@ -70,6 +70,8 @@ export const exportUserData = async (userId: string): Promise<string> => {
             xp: user.xp,
             createdAt: user.createdAt,
             updatedAt: user.updatedAt,
+            derniereVisite: user.lastSeenAt,
+            preavisInactiviteEnvoyeLe: user.inactivityNoticeSentAt ?? null,
         },
         bibliotheque: user.userBooks ?? [],
         carnetDeLecture: sessions.map((session) => ({

@@ -1,4 +1,5 @@
 import Cookies from "cookies";
+import { User } from "../database/entities/user/user";
 import { whoami } from "../services/auth-service";
 import { makeContext, makeUser } from "../test/factories";
 import {
@@ -32,6 +33,62 @@ describe("createUserResolver", () => {
         whoamiMock.mockRejectedValue(new Error("No token provided"));
 
         await expect(createUserResolver(cookies)()).resolves.toBeNull();
+    });
+});
+
+// Risque : un lecteur actif est compté comme inactif et son compte effacé, ou
+// chaque requête écrit en base.
+describe("createUserResolver : dernière visite", () => {
+    const NOW = new Date("2026-12-04T10:00:00.000Z");
+    let update: jest.SpyInstance;
+
+    beforeEach(() => {
+        whoamiMock.mockReset();
+        jest.useFakeTimers().setSystemTime(NOW);
+        update = jest.spyOn(User, "update").mockResolvedValue({} as never);
+    });
+
+    afterEach(() => {
+        jest.useRealTimers();
+        jest.restoreAllMocks();
+    });
+
+    it("enregistre la visite d'un compte vu il y a plus d'un jour et annule le préavis", async () => {
+        const user = Object.assign(makeUser("user-1"), {
+            lastSeenAt: new Date("2026-12-03T09:00:00.000Z"),
+            inactivityNoticeSentAt: new Date("2026-11-20T00:00:00.000Z"),
+        });
+        whoamiMock.mockResolvedValue(user);
+
+        await createUserResolver(cookies)();
+
+        expect(update).toHaveBeenCalledWith("user-1", {
+            lastSeenAt: NOW,
+            inactivityNoticeSentAt: null,
+        });
+    });
+
+    it("n'écrit rien pour un compte déjà vu dans la journée", async () => {
+        whoamiMock.mockResolvedValue(
+            Object.assign(makeUser("user-1"), {
+                lastSeenAt: new Date("2026-12-04T01:00:00.000Z"),
+                inactivityNoticeSentAt: null,
+            }),
+        );
+
+        await createUserResolver(cookies)();
+
+        expect(update).not.toHaveBeenCalled();
+    });
+
+    it("garde la session si l'écriture échoue", async () => {
+        const user = Object.assign(makeUser("user-1"), {
+            lastSeenAt: new Date("2025-01-01T00:00:00.000Z"),
+        });
+        whoamiMock.mockResolvedValue(user);
+        update.mockRejectedValue(new Error("db down"));
+
+        await expect(createUserResolver(cookies)()).resolves.toBe(user);
     });
 });
 

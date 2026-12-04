@@ -3,6 +3,7 @@ import {
     BaseEntity,
     Column,
     Entity,
+    Index,
     OneToMany,
     PrimaryGeneratedColumn,
 } from "typeorm";
@@ -67,6 +68,17 @@ export class User extends BaseEntity {
     // Google). Null : connexion par mot de passe refusée. Non exposée.
     @Column({ type: "timestamptz", nullable: true })
     emailVerifiedAt?: Date | null;
+
+    // Dernière visite (session lue, au plus une écriture par jour) : base du
+    // délai de trois ans avant l'effacement d'un compte inactif. Non exposée.
+    @Index("IDX_user_last_seen")
+    @Column({ type: "timestamptz", default: () => "now()" })
+    lastSeenAt!: Date;
+
+    // Préavis d'effacement pour inactivité envoyé ; remis à null à la visite
+    // suivante. Non exposé.
+    @Column({ type: "timestamptz", nullable: true })
+    inactivityNoticeSentAt?: Date | null;
 
     // Identifiant Google (`sub`) pour les comptes liés à Google. Non exposé en GraphQL.
     @Column({ type: "varchar", length: 255, nullable: true, unique: true })
