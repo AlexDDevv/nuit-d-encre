@@ -13,6 +13,7 @@ import {
     BaseEntity,
     Column,
     Entity,
+    Index,
     ManyToOne,
     OneToMany,
     PrimaryGeneratedColumn,
@@ -70,6 +71,7 @@ import { BookRecommendation } from "./bookRecommendation";
  */
 @ObjectType()
 @Entity({ name: "book" })
+@Index("IDX_book_user", ["user"])
 export class Book extends BaseEntity {
     /**
      * Unique identifier for the book

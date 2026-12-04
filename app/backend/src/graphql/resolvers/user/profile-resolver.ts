@@ -63,11 +63,13 @@ export class ProfileResolver {
         @Arg("id", () => ID) id: string,
         @Ctx() context: Context,
     ): Promise<ProfileStats> {
-        const owner = await User.findOne({ where: { id } });
+        const [owner, viewer] = await Promise.all([
+            User.findOne({ where: { id } }),
+            getCurrentUser(context),
+        ]);
         if (!owner) {
             throw new AppError("User not found", 404, "NotFoundError");
         }
-        const viewer = await getCurrentUser(context);
         const byOwner = { user: { id } };
 
         const [added, authors, reviews, recommendations, finished] =

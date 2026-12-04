@@ -41,8 +41,9 @@ export function createUserResolver(
         if (!userPromise) {
             userPromise = whoami(cookies)
                 .catch(() => null)
-                .then(async (user) => {
-                    if (user) await recordVisit(user);
+                .then((user) => {
+                    // Sans attendre : l'écriture ne retarde pas la requête.
+                    if (user) void recordVisit(user);
                     return user;
                 });
         }

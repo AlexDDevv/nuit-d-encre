@@ -48,14 +48,7 @@ export async function purgeInactiveAccounts(
     let notified = 0;
     let erased = 0;
     for (const user of candidates) {
-        const step = inactivityStep(
-            {
-                role: user.role,
-                lastSeenAt: user.lastSeenAt,
-                inactivityNoticeSentAt: user.inactivityNoticeSentAt ?? null,
-            },
-            now,
-        );
+        const step = inactivityStep(user, now);
 
         if (step === "notify") {
             try {
@@ -64,14 +57,7 @@ export async function purgeInactiveAccounts(
                         user.email,
                         user.userName,
                         `${appUrl()}/connexion`,
-                        scheduledErasure(
-                            {
-                                role: user.role,
-                                lastSeenAt: user.lastSeenAt,
-                                inactivityNoticeSentAt: null,
-                            },
-                            now,
-                        ),
+                        scheduledErasure(user, now),
                     ),
                 );
             } catch (error) {

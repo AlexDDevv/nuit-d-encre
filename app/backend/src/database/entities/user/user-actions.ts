@@ -3,6 +3,7 @@ import {
     BaseEntity,
     Column,
     Entity,
+    Index,
     ManyToOne,
     PrimaryGeneratedColumn,
 } from "typeorm";
@@ -23,7 +24,8 @@ import { User } from "./user";
  * This entity enables:
  * - Tracking of all XP-related user activities.
  * - Auditing user progression and gamification logic.
- * - Generating user stats, badges, and progress history.
+ * - The activity feed and progress history (purged after 13 months: durable
+ *   rules such as XP deduplication live in `XpGrant`).
  *
  * The class leverages the following decorators:
  * - `@Entity()`: Marks the class as a TypeORM entity.
@@ -34,6 +36,8 @@ import { User } from "./user";
  */
 @ObjectType()
 @Entity()
+@Index("IDX_user_actions_user_created", ["user", "createdAt"])
+@Index("IDX_user_actions_created", ["createdAt"])
 export class UserActions extends BaseEntity {
     @PrimaryGeneratedColumn("uuid")
     id!: string;

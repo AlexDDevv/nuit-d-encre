@@ -78,7 +78,7 @@ export class User extends BaseEntity {
     // Préavis d'effacement pour inactivité envoyé ; remis à null à la visite
     // suivante. Non exposé.
     @Column({ type: "timestamptz", nullable: true })
-    inactivityNoticeSentAt?: Date | null;
+    inactivityNoticeSentAt!: Date | null;
 
     // Identifiant Google (`sub`) pour les comptes liés à Google. Non exposé en GraphQL.
     @Column({ type: "varchar", length: 255, nullable: true, unique: true })

@@ -10,7 +10,7 @@ export const INACTIVITY_NOTICE_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const NOTICE_MS = INACTIVITY_NOTICE_DAYS * DAY_MS;
 
-export type InactivityStep = "notify" | "erase" | null;
+type InactivityStep = "notify" | "erase" | null;
 
 export type InactivityState = {
     role: UserRole;
