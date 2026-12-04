@@ -1,17 +1,4 @@
-import {
-    ActivityKind,
-    FeedEntry,
-    UserAction,
-    UserActionType,
-} from "@/types/types";
-
-export type ProfileStats = {
-    added: number;
-    finished: number;
-    reviews: number;
-    authors: number;
-    recommendations: number;
-};
+import { ActivityKind, FeedEntry, UserAction } from "@/types/types";
 
 type ActionMeta = {
     title?: string;
@@ -188,30 +175,6 @@ export function describeFeedEntry(
         createdAt: "",
         metadata: entry.metadata,
     });
-}
-
-const COUNTERS: Partial<Record<UserActionType, keyof ProfileStats>> = {
-    BOOK_ADDED: "added",
-    BOOK_FINISHED: "finished",
-    REVIEW_CREATED: "reviews",
-    AUTHOR_ADDED: "authors",
-    BOOK_RECOMMENDED: "recommendations",
-};
-
-/** Agrège les statistiques affichées à partir du journal d'actions. */
-export function computeStats(actions: UserAction[]): ProfileStats {
-    const stats: ProfileStats = {
-        added: 0,
-        finished: 0,
-        reviews: 0,
-        authors: 0,
-        recommendations: 0,
-    };
-    for (const action of actions) {
-        const key = COUNTERS[action.type];
-        if (key) stats[key] += 1;
-    }
-    return stats;
 }
 
 const DIVISIONS: [number, Intl.RelativeTimeFormatUnit][] = [

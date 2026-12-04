@@ -1,4 +1,10 @@
+import { Author } from "../../../database/entities/author/author";
+import { Book } from "../../../database/entities/book/book";
+import { BookRecommendation } from "../../../database/entities/book/bookRecommendation";
+import { BookReview } from "../../../database/entities/book/bookReview";
+import { User } from "../../../database/entities/user/user";
 import { UserBook } from "../../../database/entities/user/user-book";
+import { Roles } from "../../../types/types";
 import {
     makeContext,
     makeUser,
@@ -84,5 +90,67 @@ describe("ProfileResolver.setFavoriteBook", () => {
         );
 
         expect(result).toMatchObject({ isFavorite: true, favoriteRank: 2 });
+    });
+});
+
+// Risque : le nombre de livres lus d'une bibliothèque non partagée fuit vers
+// les autres lecteurs, ou les compteurs dépendent du journal purgé.
+describe("ProfileResolver.userProfileStats", () => {
+    const resolver = new ProfileResolver();
+    const owner = Object.assign(makeUser("owner"), {
+        isLibraryPublic: false,
+    });
+
+    beforeEach(() => {
+        jest.restoreAllMocks();
+        jest.spyOn(User, "findOne").mockResolvedValue(owner);
+        jest.spyOn(Book, "count").mockResolvedValue(2);
+        jest.spyOn(Author, "count").mockResolvedValue(1);
+        jest.spyOn(UserBook, "count").mockResolvedValue(7);
+        jest.spyOn(BookReview, "count").mockResolvedValue(3);
+        jest.spyOn(BookRecommendation, "count").mockResolvedValue(4);
+    });
+
+    it("cache les livres lus d'une bibliothèque privée à un autre lecteur", async () => {
+        const stats = await resolver.userProfileStats(
+            "owner",
+            makeContext(makeUser("other")),
+        );
+        expect(stats.finished).toBeNull();
+        expect(stats.reviews).toBe(3);
+    });
+
+    it("cache les livres lus d'une bibliothèque privée à un visiteur", async () => {
+        const stats = await resolver.userProfileStats(
+            "owner",
+            makeContext(null),
+        );
+        expect(stats.finished).toBeNull();
+    });
+
+    it("montre les livres lus au propriétaire et à l'admin", async () => {
+        const mine = await resolver.userProfileStats(
+            "owner",
+            makeContext(owner),
+        );
+        const admin = await resolver.userProfileStats(
+            "owner",
+            makeContext(makeUser("admin", Roles.Admin)),
+        );
+        expect(mine).toEqual({
+            added: 2,
+            finished: 7,
+            reviews: 3,
+            authors: 1,
+            recommendations: 4,
+        });
+        expect(admin.finished).toBe(7);
+    });
+
+    it("renvoie NOT_FOUND pour un compte inexistant", async () => {
+        jest.spyOn(User, "findOne").mockResolvedValue(null);
+        await expect(
+            resolver.userProfileStats("ghost", makeContext(owner)),
+        ).rejects.toMatchObject({ statusCode: 404 });
     });
 });

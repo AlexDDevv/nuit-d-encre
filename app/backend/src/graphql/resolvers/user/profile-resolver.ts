@@ -10,12 +10,19 @@ import {
     Resolver,
     Root,
 } from "type-graphql";
+import { IsNull, Not } from "typeorm";
+import { Author } from "../../../database/entities/author/author";
+import { Book } from "../../../database/entities/book/book";
+import { BookRecommendation } from "../../../database/entities/book/bookRecommendation";
+import { BookReview } from "../../../database/entities/book/bookReview";
+import { ProfileStats } from "../../../database/entities/user/profile-stats";
 import { User } from "../../../database/entities/user/user";
 import { UserBook } from "../../../database/entities/user/user-book";
 import { Title } from "../../../database/entities/gamification/title";
 import { AppError } from "../../../middlewares/error-handler";
 import { Context, Roles } from "../../../types/types";
 import { getCurrentUser, requireUser } from "../../../utils/current-user";
+import { canViewLibrary } from "../../../utils/visibility";
 
 @Resolver(() => User)
 export class ProfileResolver {
@@ -45,6 +52,38 @@ export class ProfileResolver {
         const user = await User.findOne({ where: { id } });
         if (!user) throw new AppError("User not found", 404, "NotFoundError");
         return user;
+    }
+
+    /**
+     * Compteurs du profil, publics comme le profil, sauf les livres lus :
+     * donnée de bibliothèque, réservée à qui peut la voir (`canViewLibrary`).
+     */
+    @Query(() => ProfileStats)
+    async userProfileStats(
+        @Arg("id", () => ID) id: string,
+        @Ctx() context: Context,
+    ): Promise<ProfileStats> {
+        const owner = await User.findOne({ where: { id } });
+        if (!owner) {
+            throw new AppError("User not found", 404, "NotFoundError");
+        }
+        const viewer = await getCurrentUser(context);
+        const byOwner = { user: { id } };
+
+        const [added, authors, reviews, recommendations, finished] =
+            await Promise.all([
+                Book.count({ where: { ...byOwner, isImported: false } }),
+                Author.count({ where: byOwner }),
+                BookReview.count({ where: byOwner }),
+                BookRecommendation.count({ where: byOwner }),
+                canViewLibrary(viewer, owner)
+                    ? UserBook.count({
+                          where: { ...byOwner, finishedAt: Not(IsNull()) },
+                      })
+                    : null,
+            ]);
+
+        return { added, finished, reviews, authors, recommendations };
     }
 
     @Query(() => [UserBook])

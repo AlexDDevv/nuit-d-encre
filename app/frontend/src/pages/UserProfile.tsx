@@ -1,9 +1,12 @@
 import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@apollo/client";
-import { GET_USER_PROFILE, GET_USER_ACTIONS } from "@/graphql/user/profile";
+import {
+    GET_USER_PROFILE,
+    GET_USER_ACTIONS,
+    GET_USER_PROFILE_STATS,
+} from "@/graphql/user/profile";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
-import { computeStats } from "@/lib/profileActivity";
 import { User, UserAction } from "@/types/types";
 import ProfileHero from "@/components/sections/profile/ProfileHero";
 import ProfileProgression from "@/components/sections/profile/ProfileProgression";
@@ -35,6 +38,11 @@ export default function UserProfile() {
         skip: !profileId,
     });
 
+    const { data: statsData } = useQuery(GET_USER_PROFILE_STATS, {
+        variables: { id: profileId },
+        skip: !profileId,
+    });
+
     const fetched = profileData?.getUserProfile;
     const profileUser: User | undefined =
         isOwner && currentUser
@@ -45,14 +53,7 @@ export default function UserProfile() {
         () => actionsData?.userActionsByUser ?? [],
         [actionsData],
     );
-    const stats = useMemo(() => computeStats(actions), [actions]);
-
-    // Les lectures terminées viennent de la bibliothèque : sans accès, le
-    // backend ne renvoie pas ces actions, le compteur vaudrait 0 à tort.
-    const libraryHidden =
-        !isOwner &&
-        !profileUser?.isLibraryPublic &&
-        currentUser?.role !== "admin";
+    const stats = statsData?.userProfileStats;
 
     if (loading && !profileUser) {
         return (
@@ -92,10 +93,7 @@ export default function UserProfile() {
                     isOwner={isOwner}
                 />
 
-                <ProfileStats
-                    stats={stats}
-                    privateKeys={libraryHidden ? ["finished"] : []}
-                />
+                {stats && <ProfileStats stats={stats} />}
 
                 <div className="grid grid-cols-1 gap-6 md:gap-7 lg:grid-cols-[1.05fr_1fr]">
                     <FavoriteBooks

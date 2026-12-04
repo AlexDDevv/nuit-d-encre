@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { UserAction, UserActionType } from "@/types/types";
 import {
-    computeStats,
     describeAction,
     formatRelativeDate,
     listShareOf,
@@ -21,49 +20,6 @@ const action = (
     metadata: string | null = null,
     createdAt = ago(0),
 ): UserAction => ({ type, xp: 0, createdAt, metadata });
-
-// Risque : les compteurs du profil comptent une action qui ne leur revient pas.
-describe("computeStats", () => {
-    it("part de zéro sans action", () => {
-        expect(computeStats([])).toEqual({
-            added: 0,
-            finished: 0,
-            reviews: 0,
-            authors: 0,
-            recommendations: 0,
-        });
-    });
-
-    it("compte une action par compteur du profil", () => {
-        expect(
-            computeStats([
-                action("BOOK_ADDED"),
-                action("BOOK_ADDED"),
-                action("BOOK_FINISHED"),
-                action("REVIEW_CREATED"),
-                action("AUTHOR_ADDED"),
-                action("BOOK_RECOMMENDED"),
-            ]),
-        ).toEqual({
-            added: 2,
-            finished: 1,
-            reviews: 1,
-            authors: 1,
-            recommendations: 1,
-        });
-    });
-
-    it.each<UserActionType>([
-        "BOOK_ADDED_TO_LIBRARY",
-        "DETAILED_REVIEW_BONUS",
-        "REVIEW_VOTED_HELPFUL",
-        "BOOK_IMPORTED",
-        "BOOK_COMPLETED",
-        "AUTHOR_COMPLETED",
-    ])("ignore %s, qui n'alimente aucun compteur affiché", (type) => {
-        expect(computeStats([action(type)])).toEqual(computeStats([]));
-    });
-});
 
 // Risque : un type d'action nouveau ou des métadonnées corrompues font planter
 // le journal du profil et le fil.

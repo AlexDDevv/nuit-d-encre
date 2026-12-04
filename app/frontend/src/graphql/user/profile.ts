@@ -35,6 +35,18 @@ export const GET_USER_ACTIONS = gql`
     }
 `;
 
+export const GET_USER_PROFILE_STATS = gql`
+    query UserProfileStats($id: ID!) {
+        userProfileStats(id: $id) {
+            added
+            finished
+            reviews
+            authors
+            recommendations
+        }
+    }
+`;
+
 export const GET_USER_FAVORITE_BOOKS = gql`
     query GetUserFavoriteBooks($userId: ID!) {
         getUserFavoriteBooks(userId: $userId) {

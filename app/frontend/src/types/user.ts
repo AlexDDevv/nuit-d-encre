@@ -1,5 +1,3 @@
-import type { ProfileStats } from "@/lib/profileActivity";
-
 // Miroir de l'enum backend (ne pas importer depuis app/backend :
 // cela aspire les entités TypeORM décorées dans la compilation frontend).
 export type UserRole = "user" | "moderator" | "admin";
@@ -103,12 +101,20 @@ export type UserSignUpForm = UserSignUp & {
     acceptTerms: boolean;
 };
 
+/**
+ * Compteurs du profil (query `userProfileStats`), calculés par le serveur
+ * depuis les données. `finished` vaut null quand la bibliothèque est cachée
+ * au visiteur : affiché « Privé ».
+ */
+export type ProfileStats = {
+    added: number;
+    finished: number | null;
+    reviews: number;
+    authors: number;
+    recommendations: number;
+};
+
 /** Props de la grille de statistiques du profil. */
 export interface ProfileStatsProps {
     stats: ProfileStats;
-    /**
-     * Compteurs issus de la bibliothèque, affichés « Privé » quand le
-     * visiteur n'y a pas accès (bibliothèque non partagée).
-     */
-    privateKeys?: (keyof ProfileStats)[];
 }
