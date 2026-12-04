@@ -95,3 +95,40 @@ export function resetPasswordMessage(
         ].join("\n"),
     };
 }
+
+export function inactivityNoticeMessage(
+    to: string,
+    userName: string,
+    link: string,
+    erasureDate: Date,
+): MailMessage {
+    const name = escapeHtml(userName);
+    const date = erasureDate.toLocaleDateString("fr-FR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "Europe/Paris",
+    });
+    return {
+        to,
+        subject: "Votre compte Nuit d'Encre sera bientôt supprimé",
+        html: layout(
+            "Votre compte sera bientôt supprimé",
+            [
+                `Bonjour ${name},`,
+                `Vous ne vous êtes pas connecté à Nuit d'Encre depuis bientôt trois ans. Comme l'annoncent nos mentions légales, votre compte et vos données personnelles seront supprimés le ${date}. Vos critiques et citations publiques resteront, sans votre nom.`,
+                "Pour garder votre compte, il suffit de vous connecter avant cette date.",
+            ],
+            { label: "Me connecter", href: escapeHtml(link) },
+            "Vous pouvez aussi exporter vos données depuis votre profil, rubrique « Mes données », avant la suppression.",
+        ),
+        text: [
+            `Bonjour ${userName},`,
+            "",
+            `Vous ne vous êtes pas connecté à Nuit d'Encre depuis bientôt trois ans. Votre compte et vos données personnelles seront supprimés le ${date}. Vos critiques et citations publiques resteront, sans votre nom.`,
+            "",
+            "Pour garder votre compte, connectez-vous avant cette date :",
+            link,
+        ].join("\n"),
+    };
+}

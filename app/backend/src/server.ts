@@ -41,6 +41,7 @@ import { createLoaders } from "./graphql/dataloaders";
 import { createUserResolver } from "./utils/current-user";
 import { Context } from "./types/types";
 import { getClientIp } from "./utils/client-ip";
+import { startRetentionSchedule } from "./services/rgpd/retention-scheduler";
 
 dotenv.config(); // Load environment variables from .env file
 
@@ -142,6 +143,9 @@ for (const name of ["COOKIE_SECRET", "JWT_SECRET", "APP_PORT"]) {
                 };
             },
         });
+
+        // Purge du journal (13 mois) et des comptes inactifs (3 ans).
+        startRetentionSchedule();
 
         console.log(
             `🚀  Server ready at: ${url} \n 🚀 Backend : http://localhost:5173/api \n 🚀 Frontend : http://localhost:5173`,

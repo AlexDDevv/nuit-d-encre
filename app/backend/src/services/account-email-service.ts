@@ -25,7 +25,7 @@ const invalidToken = () =>
     new AppError("Invalid or expired link", 400).withCode(INVALID_TOKEN_CODE);
 
 /** Origine publique du front, pour les liens des emails. */
-const appUrl = (): string => {
+export const appUrl = (): string => {
     const url = process.env.APP_URL;
     if (url) return url.replace(/\/+$/, "");
     if (process.env.NODE_ENV === "production") {
