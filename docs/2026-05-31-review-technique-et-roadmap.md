@@ -27,8 +27,10 @@ Le MVP est complet et déployable. Le projet avait été considéré comme termi
 
 ### Dette encore ouverte
 
-- [ ] **Purge RGPD** : les durées de conservation sont annoncées dans les mentions légales,
-      mais aucune purge automatique n'existe. Report fixé au 2026-09-20, date dépassée.
+- [x] **Purge RGPD** (✅ 2026-12-04) : tâche quotidienne du back, journal d'activité
+      purgé après 13 mois, compte inactif depuis 3 ans prévenu 30 jours avant puis effacé.
+      Clés d'XP dans `xp_grant` et compteurs du profil comptés dans les vraies tables,
+      pour que la purge ne redonne pas d'XP ni ne fasse baisser les compteurs.
 - [x] **Dépendances** (`joi`, Apollo Server 5, lockfile des Dockerfiles) : lot 2 de l'audit.
       Restent 10 avis `pnpm audit` jugés non exploitables, soldés par les montées ci-dessous.
 - [ ] Passer **`type-graphql`** en stable (toujours `2.0.0-rc.3`), puis TypeORM 1.x et
@@ -143,7 +145,8 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 - [x] **Défi de lecture annuel** : entité `ReadingGoal` par année, jauge sur le profil,
       10 XP par livre visé à l'atteinte (plafond 500) et action dans le fil ; compte les
       livres lus datés dans l'année, champ « Lu le » dans la bibliothèque (✅ 2026-11-26).
-- [ ] **Dette hors audit** : Pino, Sentry, purge RGPD, `type-graphql` stable (voir plus haut).
+- [ ] **Dette hors audit** : Pino, Sentry, `type-graphql` stable (voir plus haut) ;
+      ~~purge RGPD~~ faite le 2026-12-04.
 
 ### Palier 2 — Le cœur lecteur
 
@@ -186,8 +189,8 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
    raisons de revenir sur l'application au quotidien, et le fil, les notifications et le
    bilan s'appuient dessus.
    ~~**Défi annuel**~~ : fait le 2026-11-26.
-2. **Dette ciblée** : purge RGPD (durées annoncées dans les mentions légales, non
-   appliquées), puis Sentry, health check HTTP et Pino. Les montées majeures
+2. **Dette ciblée** : ~~purge RGPD~~ (2026-12-04), puis Sentry (hébergé, région UE),
+   health check HTTP et Pino. Les montées majeures
    (`type-graphql` stable, TypeORM 1.x, graphql 17) attendent : invisibles côté produit,
    risquées pendant que le site sert de démo.
 3. **Bilan de l'année** (« Wrapped ») : seul point du palier 3 à faire tout de suite,

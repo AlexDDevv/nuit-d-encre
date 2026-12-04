@@ -57,6 +57,7 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Détails : la clé ne dérive jamais d'une entité qu'on peut supprimer puis recréer (entrée de bibliothèque, critique, vote). En cas de requêtes concurrentes, l'index unique départage : la violation `23505` est traitée comme « déjà accordée ». L'attribution d'XP et son journal sont écrits dans la même transaction.
 - Coût assumé : les actions antérieures à la migration n'ont pas de clé et peuvent rapporter une dernière fois.
 - Référence : `d3aafae`, `services/grind/grant-xp-service.ts`, `utils/xp-keys.ts`, migration `1785000000000`.
+- Évolution (décembre 2026) : la clé a quitté le journal d'activité pour sa propre table `xp_grant` (utilisateur, type, clé, sans date ni texte), parce que le journal est désormais purgé après 13 mois ; laisser la clé dans le journal aurait permis de regagner une XP à la purge. Migration `1796000000000`, `94e253a`.
 
 ### Recherche hybride : base locale et catalogues externes
 
@@ -80,6 +81,14 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 
 - Décision : `eraseUserAccount` supprime, anonymise (clé étrangère mise à NULL) et détache les contributions dans une seule transaction. La suppression d'un compte par l'admin passe par la même fonction.
 - Référence : `services/rgpd/erasure-service.ts`, `c7665f0`, `97a9bcd`.
+
+### Purge automatique des données (durées de conservation)
+
+- Décision : une tâche quotidienne du back applique les durées annoncées dans les mentions légales. Le journal d'activité est purgé après 13 mois glissants. Un compte sans visite depuis trois ans reçoit un email de préavis 30 jours avant, puis est effacé par `eraseUserAccount`, comme une suppression demandée. La visite est la lecture d'une session valide, enregistrée au plus une fois par jour (`User.lastSeenAt`, non exposée), qui annule aussi un préavis en cours.
+- Intention : tenir les engagements publiés. Ils étaient affichés depuis la mise en production sans qu'aucun code ne les applique, écart relevé en septembre 2026 et reporté jusqu'à la fin du palier 2.
+- Alternative écartée : reformuler les mentions légales pour conserver le journal tant que le compte existe, au motif qu'il garantit que l'XP n'est accordée qu'une fois. Moins de code, mais une promesse revue à la baisse.
+- Effet : le journal ne pouvait plus porter ce qui doit durer. La clé de déduplication de l'XP part dans `xp_grant` ; les compteurs du profil (livres ajoutés et lus, critiques, auteurs, recommandations) sont comptés dans les vraies tables par une query serveur au lieu de compter les actions, ce qui a aussi rendu juste le compteur d'auteurs, que le journal ne renseignait jamais. Le fil d'un lecteur ne remonte plus au-delà de 13 mois. Aucun effacement sans préavis envoyé : un email en échec est retenté le lendemain, et un préavis tardif repousse l'effacement de 30 jours. L'admin n'est jamais concerné ; 50 comptes au plus par passage, pour le quota d'emails. Les comptes existants partent de la date de la migration : aucun effacement possible avant 2029. `xp_grant` dure autant que le compte : il figure à l'export RGPD (`recompensesXp`), et l'effacement d'un compte y retire aussi les clés de vote utile et de like qui portaient son id chez les autres lecteurs.
+- Référence : `services/rgpd/retention-policy.ts` (règles, testées), `services/rgpd/retention-service.ts`, `services/rgpd/retention-scheduler.ts`, `utils/current-user.ts`, migrations `1796000000000` à `1798000000000` (index), commits `94e253a` à `f261c7d`.
 
 ### Le fil d'activité réutilise le journal d'XP
 
@@ -342,7 +351,6 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Pas de notifications, de modération ni de signalement : périmètre MVP volontaire.
 - Pas de recommandations personnalisées ni de recherche d'utilisateurs.
 - Pas de logger structuré.
-- Les durées de conservation RGPD sont annoncées dans les mentions légales, mais aucune purge automatique n'est implémentée.
 - L'import d'un livre prend la première source qui répond (Open Library, sinon Google Books) sans fusionner les champs. La prévisualisation, elle, fusionne les deux sources (`book-search-resolver.ts`). Un livre importé peut donc avoir moins d'informations que sa prévisualisation.
 
 ## État et suite
@@ -353,4 +361,4 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Avant la roadmap, un audit de sécurité et de propreté du code (novembre 2026) pour repartir d'une base saine : rate limiting, pagination, dépendances et builds reproductibles d'abord, puis unification de la résolution de l'utilisateur courant, visibilité des données et convention pour les futurs endpoints.
 - Développé avec l'assistance de Claude (Claude Code pour le code, Claude Design pour les maquettes).
 - Avant le palier 2 de la roadmap, un complément à l'audit sur l'inscription (novembre 2026) : vérification d'email obligatoire, mot de passe oublié, refus des emails jetables et rattachement Google sécurisé, avec Brevo pour l'envoi. Référence : `6d8dfb5`, `c4b2155`.
-- Suite prévue : une roadmap inspirée des applications de lecture existantes (Babelio, Goodreads, StoryGraph, Hardcover). Statut « abandonné » livré en premier (novembre 2026). Balises spoiler, classement mensuel et défi de lecture annuel ensuite. Progression et journal de lecture livrés en décembre 2026, puis les citations. Puis notifications, bilan annuel, recommandations personnalisées et modération. La purge automatique des données RGPD reste à faire. Détail : `docs/2026-05-31-review-technique-et-roadmap.md`.
+- Suite prévue : une roadmap inspirée des applications de lecture existantes (Babelio, Goodreads, StoryGraph, Hardcover). Statut « abandonné » livré en premier (novembre 2026). Balises spoiler, classement mensuel et défi de lecture annuel ensuite. Progression et journal de lecture livrés en décembre 2026, puis les citations. Puis notifications, bilan annuel, recommandations personnalisées et modération. La purge automatique des données RGPD est livrée en décembre 2026. Détail : `docs/2026-05-31-review-technique-et-roadmap.md`.
