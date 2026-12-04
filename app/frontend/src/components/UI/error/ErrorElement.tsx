@@ -3,12 +3,14 @@ import {
     isRouteErrorResponse,
     useNavigate,
 } from "react-router-dom";
+import { useEffect } from "react";
 import { Helmet } from "react-helmet-async";
 import { LuLibrary, LuKeyRound, LuArrowLeft } from "react-icons/lu";
 import Button from "@/components/UI/Button/Button";
 import ErrorScreen from "@/components/UI/error/ErrorScreen";
 import { getErrorContent } from "@/components/UI/error/errorContent";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
+import { reportError } from "@/lib/errorReporting";
 import type { ErrorTechDetails } from "@/types/types";
 
 /** Extrait le code HTTP d'une erreur de route (Response ou ErrorResponse). */
@@ -102,7 +104,13 @@ function RecoveryActions({ code }: { code: string }) {
 /** errorElement du routeur : page d'erreur plein écran selon le code HTTP. */
 export default function ErrorElement() {
     const error = useRouteError();
-    const content = getErrorContent(getStatus(error));
+    const status = getStatus(error);
+    const content = getErrorContent(status);
+
+    // Une réponse HTTP (404, 401…) est un cas prévu ; le reste est un bug.
+    useEffect(() => {
+        if (status === undefined) reportError(error);
+    }, [error, status]);
     const tech = import.meta.env.DEV ? buildTechDetails(error) : undefined;
 
     return (

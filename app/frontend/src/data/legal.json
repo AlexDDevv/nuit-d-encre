@@ -150,6 +150,10 @@
                     "v": "Envoi des emails du service (confirmation d'adresse, réinitialisation du mot de passe, avis avant suppression d'un compte inactif) : adresse email et nom d'utilisateur — société française, données hébergées dans l'Union européenne."
                 },
                 {
+                    "k": "PostHog",
+                    "v": "Suivi des erreurs techniques du site, pour les corriger : message et contexte de l'erreur, page concernée sans ses paramètres, navigateur et système. Aucun cookie, aucun identifiant de compte, aucun suivi de navigation — données hébergées dans l'Union européenne (Francfort)."
+                },
+                {
                     "k": "Open Library",
                     "v": "Recherche de métadonnées de livres — aucune donnée personnelle transmise."
                 }

@@ -3,6 +3,7 @@ import { LuRotateCw, LuLibrary } from "react-icons/lu";
 import Button from "@/components/UI/Button/Button";
 import ErrorScreen from "@/components/UI/error/ErrorScreen";
 import { getErrorContent } from "@/components/UI/error/errorContent";
+import { reportError } from "@/lib/errorReporting";
 import type { ErrorTechDetails } from "@/types/types";
 
 type Props = { children: ReactNode };
@@ -21,8 +22,8 @@ export class ErrorBoundary extends Component<Props, State> {
     }
 
     componentDidCatch(error: Error, info: ErrorInfo) {
-        // Point d'accroche pour un logger/Sentry ultérieur.
         console.error("Erreur de rendu interceptée :", error, info);
+        reportError(error);
     }
 
     render() {

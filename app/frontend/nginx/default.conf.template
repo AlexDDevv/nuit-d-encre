@@ -41,7 +41,7 @@ server {
     #     Cloudinary, d'où https: ;
     #   - accounts.google.com/gsi : bouton et popup de connexion Google ;
     #   - style 'unsafe-inline' : attributs style de React et des animations.
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://accounts.google.com/gsi/ https://eu.i.posthog.com; frame-src https://accounts.google.com/gsi/; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
 
     # IP réelle du client. Le nginx de CapRover ajoute l'IP du client en fin
     # de X-Forwarded-For ; tout ce qui précède vient du client et peut être
