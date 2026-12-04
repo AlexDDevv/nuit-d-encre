@@ -12,13 +12,17 @@ import {
     EmailTokenInput,
     ResetPasswordInput,
 } from "../../inputs/create/user/account-email-input";
+import { reportError } from "../../../services/monitoring/error-reporting";
 
 /**
  * Lancé sans attendre : la réponse part avant l'envoi, que le compte existe
  * ou non, et sa durée ne trahit donc pas l'existence d'un compte.
  */
 const inBackground = (label: string, task: Promise<void>): void => {
-    task.catch((error) => console.error(`${label} failed:`, error));
+    task.catch((error) => {
+        console.error(`${label} failed:`, error);
+        reportError(error);
+    });
 };
 
 /**

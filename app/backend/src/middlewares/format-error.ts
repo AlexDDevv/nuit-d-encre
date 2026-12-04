@@ -8,6 +8,7 @@ import {
 import { ValidationError } from "class-validator";
 import { QueryFailedError } from "typeorm";
 import { AppError } from "./error-handler";
+import { reportError } from "../services/monitoring/error-reporting";
 
 type ValidationIssue = {
     property: string;
@@ -69,6 +70,9 @@ const CLIENT_ERROR_CODES = new Set([
  * - `@Authorized` refusé : UNAUTHENTICATED / FORBIDDEN, message type-graphql
  *   conservé (le front le reconnaît).
  * - Toute autre erreur (BDD, bug) : journalisée, et masquée en production.
+ *
+ * Les erreurs serveur (inattendues ou AppError ≥ 500) partent au suivi
+ * d'erreurs ; jamais les erreurs du client (4xx, validation, session).
  */
 export function formatError(
     formattedError: GraphQLFormattedError,
@@ -88,6 +92,7 @@ export function formatError(
                 original.message,
                 original.additionalInfo ?? "",
             );
+            reportError(original);
         }
         return {
             ...base,
@@ -145,6 +150,7 @@ export function formatError(
     }
 
     console.error("Unexpected GraphQL error:", original);
+    reportError(original);
     if (!isProduction) return formattedError;
     return {
         ...base,

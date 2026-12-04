@@ -20,6 +20,7 @@ import { CloudinaryService } from "../../../services/cloudinary.service";
 import { requireUser } from "../../../utils/current-user";
 import { isDisposableEmail } from "../../../utils/disposable-email";
 import { sendVerificationEmail } from "../../../services/account-email-service";
+import { reportError } from "../../../services/monitoring/error-reporting";
 
 // Même plafond que le front (lib/image.ts : 8 Mo), exprimé en longueur de
 // data URI : le base64 grossit de 4/3, plus l'en-tête "data:image/...".
@@ -72,6 +73,7 @@ export class AuthResolver {
             await sendVerificationEmail(user);
         } catch (error) {
             console.error("Verification email failed:", error);
+            reportError(error);
         }
 
         return user;

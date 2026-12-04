@@ -8,6 +8,11 @@ import { ValidationError } from "class-validator";
 import { QueryFailedError } from "typeorm";
 import { AppError } from "./error-handler";
 import { codeForStatus, formatError } from "./format-error";
+import { reportError } from "../services/monitoring/error-reporting";
+
+jest.mock("../services/monitoring/error-reporting", () => ({
+    reportError: jest.fn(),
+}));
 
 // Apollo transmet l'erreur du resolver enveloppée dans une GraphQLError.
 const wrap = (error: Error) =>
@@ -123,6 +128,35 @@ describe("formatError", () => {
 
 // Risque : le front, qui détecte les erreurs par code, reçoit un code qui ne
 // correspond pas au statut.
+// Risque : une erreur serveur passe inaperçue (jamais remontée au suivi
+// d'erreurs), ou le suivi est noyé sous les erreurs normales du client.
+describe("formatError, remontée au suivi d'erreurs", () => {
+    beforeEach(() => jest.spyOn(console, "error").mockImplementation(() => {}));
+    afterEach(() => jest.clearAllMocks());
+
+    it("remonte une erreur inattendue", () => {
+        const bug = new TypeError("undefined is not a function");
+        formatError(formatted, wrap(bug), true);
+        expect(reportError).toHaveBeenCalledWith(bug);
+    });
+
+    it("remonte une AppError de statut 500", () => {
+        const error = new AppError("Échec du service", 500);
+        formatError(formatted, wrap(error), true);
+        expect(reportError).toHaveBeenCalledWith(error);
+    });
+
+    it("ne remonte pas une erreur du client", () => {
+        formatError(formatted, wrap(new AppError("Introuvable", 404)), true);
+        formatError(
+            formatted,
+            wrap(new AuthenticationError("Access denied!")),
+            true,
+        );
+        expect(reportError).not.toHaveBeenCalled();
+    });
+});
+
 describe("codeForStatus", () => {
     it.each([
         [400, "BAD_USER_INPUT"],

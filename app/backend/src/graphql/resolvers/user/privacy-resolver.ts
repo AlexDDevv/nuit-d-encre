@@ -7,6 +7,7 @@ import { eraseUserAccount } from "../../../services/rgpd/erasure-service";
 import { exportUserData } from "../../../services/rgpd/export-service";
 import { Context } from "../../../types/types";
 import { requireUser } from "../../../utils/current-user";
+import { reportError } from "../../../services/monitoring/error-reporting";
 
 /**
  * Resolver des droits RGPD self-service de l'utilisateur connecté :
@@ -68,6 +69,7 @@ export class PrivacyResolver {
             await this.cloudinaryService.deleteImage(`users/${userId}/banner`);
         } catch (error) {
             console.error("Cloudinary cleanup failed for erased user:", error);
+            reportError(error);
         }
 
         // Invalide la session.

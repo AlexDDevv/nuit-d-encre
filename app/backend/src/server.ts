@@ -42,6 +42,10 @@ import { createUserResolver } from "./utils/current-user";
 import { Context } from "./types/types";
 import { getClientIp } from "./utils/client-ip";
 import { startRetentionSchedule } from "./services/rgpd/retention-scheduler";
+import {
+    flushErrorReporting,
+    reportError,
+} from "./services/monitoring/error-reporting";
 
 dotenv.config(); // Load environment variables from .env file
 
@@ -152,6 +156,8 @@ for (const name of ["COOKIE_SECRET", "JWT_SECRET", "APP_PORT"]) {
         );
     } catch (error) {
         console.error("🚨 Error during initialization:", error);
+        reportError(error);
+        await flushErrorReporting();
         process.exit(1);
     }
 })();

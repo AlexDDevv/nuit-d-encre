@@ -12,6 +12,7 @@ import {
     inactivityStep,
     scheduledErasure,
 } from "./retention-policy";
+import { reportError } from "../monitoring/error-reporting";
 
 /**
  * Comptes traités par passage : les préavis partent par Brevo, dont le quota
@@ -65,6 +66,7 @@ export async function purgeInactiveAccounts(
                     `Préavis d'inactivité non envoyé (compte ${user.id}) :`,
                     error,
                 );
+                reportError(error);
                 continue;
             }
             await User.update(user.id, { inactivityNoticeSentAt: now });
