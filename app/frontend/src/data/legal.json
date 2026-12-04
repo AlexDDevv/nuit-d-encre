@@ -1,5 +1,5 @@
 {
-    "lastUpdate": "27/11/2026",
+    "lastUpdate": "04/12/2026",
     "contactEmail": "contact@nuitdencre.fr",
     "sections": [
         {
@@ -110,7 +110,7 @@
             "intro": "Dans le cadre du fonctionnement du service, les catégories de données personnelles suivantes sont collectées et traitées :",
             "paras": [
                 "Données de compte : adresse email, pseudonyme, mot de passe (haché via l'algorithme Argon2, jamais stocké ni transmis en clair), photo de profil (avatar) et bannière de profil, biographie (texte libre).",
-                "Données d'usage du service : bibliothèque personnelle (livres ajoutés, statuts de lecture), critiques rédigées, recommandations, votes sur les critiques, ainsi qu'un journal d'activité retraçant les actions liées à la gamification (points d'expérience, niveaux, titres débloqués).",
+                "Données d'usage du service : bibliothèque personnelle (livres ajoutés, statuts de lecture), critiques rédigées, recommandations, votes sur les critiques, ainsi qu'un journal d'activité retraçant les actions liées à la gamification (points d'expérience, niveaux, titres débloqués), ainsi que la liste des récompenses d'expérience obtenues et la date de votre dernière visite, qui sert au calcul de l'inactivité.",
                 "En cas de connexion via Google : identifiant Google, adresse email et photo de profil associés à votre compte Google, transmis par Google lors de l'authentification."
             ]
         },
@@ -147,7 +147,7 @@
                 },
                 {
                     "k": "Brevo",
-                    "v": "Envoi des emails du service (confirmation d'adresse, réinitialisation du mot de passe) : adresse email et nom d'utilisateur — société française, données hébergées dans l'Union européenne."
+                    "v": "Envoi des emails du service (confirmation d'adresse, réinitialisation du mot de passe, avis avant suppression d'un compte inactif) : adresse email et nom d'utilisateur — société française, données hébergées dans l'Union européenne."
                 },
                 {
                     "k": "Open Library",
@@ -172,11 +172,11 @@
                 },
                 {
                     "k": "Compte inactif",
-                    "v": "Suppression ou anonymisation après 3 ans sans connexion."
+                    "v": "Supprimé après 3 ans sans connexion. Un email vous prévient 30 jours avant ; il suffit de vous connecter pour conserver le compte. Vos critiques, commentaires et citations publiques restent, sans votre nom."
                 },
                 {
                     "k": "Journal d'activité",
-                    "v": "13 mois glissants (les totaux d'expérience et de niveau restent conservés sur le compte)."
+                    "v": "13 mois glissants. Restent conservés sur le compte tant qu'il existe : vos totaux d'expérience et de niveau, et la liste des récompenses déjà obtenues (type et élément concerné), qui empêche d'obtenir deux fois la même."
                 },
                 {
                     "k": "Journaux techniques",
