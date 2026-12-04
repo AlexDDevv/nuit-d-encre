@@ -11,7 +11,8 @@ import { QuoteLike } from "../../database/entities/book/quote-like";
 import { Category } from "../../database/entities/category/category";
 import { User } from "../../database/entities/user/user";
 import { UserActions } from "../../database/entities/user/user-actions";
-import type { EntityManager } from "typeorm";
+import { XpGrant } from "../../database/entities/user/xp-grant";
+import { Like, type EntityManager } from "typeorm";
 
 // Détache une contribution de son auteur en mettant la FK userId à NULL,
 // sans supprimer la ligne (anonymisation / conservation au catalogue).
@@ -32,7 +33,8 @@ const detachUser = (
  * Efface un compte utilisateur de façon conforme au RGPD (art. 17), en une
  * seule transaction :
  * - supprime les données strictement personnelles (votes, likes de citations,
- *   citations privées, journal d'activité) ;
+ *   citations privées, journal d'activité) et son id dans les clés d'XP des
+ *   autres (vote utile, like de citation) ;
  * - anonymise les contributions publiques (critiques, recommandations,
  *   commentaires, citations publiques) en détachant l'identité (userId -> NULL) ;
  * - détache les contributions au catalogue (livres, auteurs, catégories créées) ;
@@ -49,6 +51,10 @@ export const eraseUserAccount = async (userId: string): Promise<void> => {
         await manager.delete(BookList, { user: { id: userId } });
         // Citation « pour moi seul » : personnelle, elle part avec le compte.
         await manager.delete(Quote, { user: { id: userId }, isPrivate: true });
+        // Ses votes et likes ont laissé son id dans les clés d'XP de leurs
+        // destinataires (`xpKeys.helpfulVote`, `xpKeys.quoteLike`).
+        await manager.delete(XpGrant, { xpKey: Like(`%:voter:${userId}`) });
+        await manager.delete(XpGrant, { xpKey: Like(`%:liker:${userId}`) });
 
         // 2. Contributions publiques : anonymisation (SET NULL).
         await detachUser(manager, BookReview, "user", userId);
@@ -61,7 +67,8 @@ export const eraseUserAccount = async (userId: string): Promise<void> => {
         await detachUser(manager, Author, "user", userId);
         await detachUser(manager, Category, "createdBy", userId);
 
-        // 4. Compte : suppression (cascade user_book, user_follow, reading_goal).
+        // 4. Compte : suppression (cascade user_book, user_follow, reading_goal,
+        // xp_grant).
         await manager.delete(User, { id: userId });
     });
 };

@@ -11,6 +11,8 @@ import { BookList } from "../../database/entities/book/book-list";
 import { Category } from "../../database/entities/category/category";
 import { User } from "../../database/entities/user/user";
 import { UserActions } from "../../database/entities/user/user-actions";
+import { XpGrant } from "../../database/entities/user/xp-grant";
+import { Like } from "typeorm";
 import { eraseUserAccount } from "./erasure-service";
 
 jest.mock("../../database/config/datasource", () => ({
@@ -143,5 +145,39 @@ describe("eraseUserAccount — citations", () => {
         const publicDetached = index("detach", Quote);
         expect(privateDeleted).not.toBe(-1);
         expect(publicDetached).toBeGreaterThan(privateDeleted);
+    });
+});
+
+// Risque : l'id d'un compte effacé survit dans les clés d'XP des autres
+// lecteurs (vote utile, like de citation), table jamais purgée.
+describe("eraseUserAccount — clés d'XP d'autrui", () => {
+    it("retire les clés de vote et de like qui portent l'id du compte effacé", async () => {
+        const deletes: { target: unknown; where: unknown }[] = [];
+        const manager = {
+            delete: jest.fn(async (target: unknown, where: unknown) => {
+                deletes.push({ target, where });
+            }),
+            createQueryBuilder: jest.fn(() => {
+                const qb: Record<string, unknown> = {};
+                qb.update = () => qb;
+                qb.set = () => qb;
+                qb.where = () => qb;
+                qb.execute = async () => undefined;
+                return qb;
+            }),
+        };
+        transactionMock.mockImplementation(async (cb) => cb(manager));
+
+        await eraseUserAccount("user-123");
+
+        const grantDeletes = deletes
+            .filter((d) => d.target === XpGrant)
+            .map((d) => d.where);
+        expect(grantDeletes).toEqual(
+            expect.arrayContaining([
+                { xpKey: Like("%:voter:user-123") },
+                { xpKey: Like("%:liker:user-123") },
+            ]),
+        );
     });
 });

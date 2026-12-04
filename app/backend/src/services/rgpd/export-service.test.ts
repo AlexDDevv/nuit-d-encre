@@ -3,6 +3,7 @@ import { ReadingSession } from "../../database/entities/user/reading-session";
 import { Quote } from "../../database/entities/book/quote";
 import { QuoteLike } from "../../database/entities/book/quote-like";
 import { BookList } from "../../database/entities/book/book-list";
+import { XpGrant } from "../../database/entities/user/xp-grant";
 import { exportUserData } from "./export-service";
 
 jest.mock("../../database/entities/user/user");
@@ -10,11 +11,13 @@ jest.mock("../../database/entities/user/reading-session");
 jest.mock("../../database/entities/book/quote");
 jest.mock("../../database/entities/book/quote-like");
 jest.mock("../../database/entities/book/book-list");
+jest.mock("../../database/entities/user/xp-grant");
 
 beforeEach(() => {
     (Quote.find as jest.Mock) = jest.fn().mockResolvedValue([]);
     (QuoteLike.count as jest.Mock) = jest.fn().mockResolvedValue(0);
     (BookList.find as jest.Mock) = jest.fn().mockResolvedValue([]);
+    (XpGrant.find as jest.Mock) = jest.fn().mockResolvedValue([]);
 });
 
 // Risque : l'export RGPD omet des données ou contient le hash du mot de passe.
@@ -172,5 +175,28 @@ describe("exportUserData", () => {
     it("échoue si l'utilisateur est introuvable", async () => {
         (User.findOne as jest.Mock) = jest.fn().mockResolvedValue(null);
         await expect(exportUserData("nope")).rejects.toThrow();
+    });
+});
+
+// Risque : les clés d'XP, conservées tant que le compte existe (au-delà des
+// 13 mois du journal), échappent au droit d'accès.
+describe("exportUserData — récompenses d'XP", () => {
+    it("exporte le type et la cible de chaque récompense accordée", async () => {
+        (User.findOne as jest.Mock) = jest.fn().mockResolvedValue({
+            id: "u1",
+            email: "reader@example.com",
+        });
+        (ReadingSession.find as jest.Mock) = jest.fn().mockResolvedValue([]);
+        (XpGrant.find as jest.Mock) = jest
+            .fn()
+            .mockResolvedValue([
+                { id: "g1", type: "BOOK_FINISHED", xpKey: "book:b1" },
+            ]);
+
+        const parsed = JSON.parse(await exportUserData("u1"));
+
+        expect(parsed.recompensesXp).toEqual([
+            { type: "BOOK_FINISHED", cle: "book:b1" },
+        ]);
     });
 });

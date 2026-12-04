@@ -3,6 +3,7 @@ import { ReadingSession } from "../../database/entities/user/reading-session";
 import { BookList } from "../../database/entities/book/book-list";
 import { Quote } from "../../database/entities/book/quote";
 import { QuoteLike } from "../../database/entities/book/quote-like";
+import { XpGrant } from "../../database/entities/user/xp-grant";
 import { AppError } from "../../middlewares/error-handler";
 
 /**
@@ -54,6 +55,10 @@ export const exportUserData = async (userId: string): Promise<string> => {
     const likedQuotes = await QuoteLike.count({
         where: { user: { id: userId } },
     });
+    const xpGrants = await XpGrant.find({
+        where: { user: { id: userId } },
+        order: { type: "ASC", xpKey: "ASC" },
+    });
 
     const payload = {
         exportDate: new Date().toISOString(),
@@ -71,7 +76,7 @@ export const exportUserData = async (userId: string): Promise<string> => {
             createdAt: user.createdAt,
             updatedAt: user.updatedAt,
             derniereVisite: user.lastSeenAt,
-            preavisInactiviteEnvoyeLe: user.inactivityNoticeSentAt ?? null,
+            preavisInactiviteEnvoyeLe: user.inactivityNoticeSentAt,
         },
         bibliotheque: user.userBooks ?? [],
         carnetDeLecture: sessions.map((session) => ({
@@ -110,6 +115,10 @@ export const exportUserData = async (userId: string): Promise<string> => {
         recommandations: user.bookRecommendations ?? [],
         votes: user.bookReviewVotes ?? [],
         journalActivite: user.actions ?? [],
+        recompensesXp: xpGrants.map((grant) => ({
+            type: grant.type,
+            cle: grant.xpKey,
+        })),
         abonnements: (user.following ?? []).length,
         abonnes: (user.followers ?? []).length,
         livresAjoutes: user.books ?? [],
