@@ -6,7 +6,8 @@
  *  - comptes avec rôles variés (admin, modérateur, lecteur, nouveau venu),
  *    profils complets/partiels/vides, adresses vérifiées, niveaux & XP
  *    cohérents avec l'historique d'actions (UserActions), chaque action
- *    portant la `xpKey`, la cible et les métadonnées qu'écrit son resolver,
+ *    portant la cible et les métadonnées qu'écrit son resolver, et sa clé
+ *    de déduplication (`xpKey`) écrite dans `xp_grant`,
  *  - auteurs complets et incomplets (hasIncompleteInfo),
  *  - catégories dont « Autre »,
  *  - livres complets et importés-incomplets (hasIncompleteBookInfo), tous les
@@ -78,6 +79,7 @@ import { BookReviewComment } from "../database/entities/book/bookReviewComment";
 import { BookRecommendation } from "../database/entities/book/bookRecommendation";
 import { UserFollow } from "../database/entities/user/user-follow";
 import { UserActions } from "../database/entities/user/user-actions";
+import { XpGrant } from "../database/entities/user/xp-grant";
 import { ReadingSession } from "../database/entities/user/reading-session";
 import { ReadingGoal } from "../database/entities/gamification/reading-goal";
 import { addDays, parisToday, parisYear } from "../utils/paris-date";
@@ -2158,6 +2160,7 @@ async function seed() {
     await dataSource.query(
         `TRUNCATE TABLE
             "user_actions",
+            "xp_grant",
             "book_list_item",
             "book_list",
             "quote_like",
@@ -2929,8 +2932,14 @@ async function seed() {
                 createdAt,
                 targetId: a.targetId,
                 metadata: a.metadata,
-                xpKey: a.xpKey ?? null,
             }).save();
+            if (a.xpKey) {
+                await XpGrant.create({
+                    user,
+                    type: a.type,
+                    xpKey: a.xpKey,
+                }).save();
+            }
             const result = addUserXP(xp, level, gained);
             xp = result.newXP;
             level = result.newLevel;

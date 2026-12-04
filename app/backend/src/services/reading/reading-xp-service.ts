@@ -1,6 +1,6 @@
 import { Like } from "typeorm";
 import { User } from "../../database/entities/user/user";
-import { UserActions } from "../../database/entities/user/user-actions";
+import { XpGrant } from "../../database/entities/user/xp-grant";
 import { ReadingReward } from "../../database/entities/user/reading-reward";
 import { UserActionType } from "../../types/types";
 import { ActionXPMap } from "../../utils/actionsXpMap";
@@ -35,7 +35,7 @@ export async function grantReadingProgressXp(
     if (!dayGranted) return reward;
     reward.xp += ActionXPMap[UserActionType.READING_DAY];
 
-    const rewarded = await UserActions.find({
+    const rewarded = await XpGrant.find({
         where: {
             user: { id: user.id },
             type: UserActionType.READING_DAY,
@@ -43,9 +43,7 @@ export async function grantReadingProgressXp(
         },
         select: { xpKey: true },
     });
-    const days = rewarded.map((a) =>
-        (a.xpKey ?? "").slice(DAY_KEY_PREFIX.length),
-    );
+    const days = rewarded.map((a) => a.xpKey.slice(DAY_KEY_PREFIX.length));
     reward.streakDays = streakLengthUntil(days, readOn);
 
     const milestones = streakMilestoneDays(days, readOn);

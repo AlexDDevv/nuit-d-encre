@@ -1,4 +1,4 @@
-import { UserActions } from "../../database/entities/user/user-actions";
+import { XpGrant } from "../../database/entities/user/xp-grant";
 import { grantXpService } from "../grind/grant-xp-service";
 import { makeUser } from "../../test/factories";
 import { UserActionType } from "../../types/types";
@@ -18,7 +18,7 @@ describe("grantReadingProgressXp", () => {
     beforeEach(() => {
         jest.useFakeTimers().setSystemTime(new Date("2026-11-29T12:00:00Z"));
         grant.mockReset();
-        find = jest.spyOn(UserActions, "find").mockResolvedValue([]);
+        find = jest.spyOn(XpGrant, "find").mockResolvedValue([]);
     });
 
     afterEach(() => {

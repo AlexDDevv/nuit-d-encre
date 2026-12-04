@@ -1,6 +1,7 @@
 import { dataSource } from "../../database/config/datasource";
 import { User } from "../../database/entities/user/user";
 import { UserActions } from "../../database/entities/user/user-actions";
+import { XpGrant } from "../../database/entities/user/xp-grant";
 import { UserActionType } from "../../types/types";
 import { ActionXPMap } from "../../utils/actionsXpMap";
 import { grantXpService } from "./grant-xp-service";
@@ -32,7 +33,7 @@ function mockManager({ exists = false } = {}) {
 // Risque : la même cible rapporte de l'XP deux fois (y compris en concurrence),
 // ou une erreur laisse l'utilisateur avec une XP non persistée.
 describe("grantXpService", () => {
-    it("persists the updated user and the action log in a single transaction", async () => {
+    it("persists the updated user, the action log and the grant in a single transaction", async () => {
         const { saved } = mockManager();
 
         const user = makeUser(0, 1);
@@ -47,15 +48,23 @@ describe("grantXpService", () => {
         expect(saved[0]).toBe(user);
         expect(user.xp).toBe(ActionXPMap[UserActionType.BOOK_ADDED]);
 
-        const action = saved[1] as UserActions;
-        expect(action).toBeInstanceOf(UserActions);
-        expect(action.type).toBe(UserActionType.BOOK_ADDED);
-        expect(action.xp).toBe(ActionXPMap[UserActionType.BOOK_ADDED]);
-        expect(action.xpKey).toBe("isbn13:9782070612758");
-        expect(action.targetId).toBe("42");
-        expect(action.metadata).toBe(
+        const action = saved.find(
+            (e): e is UserActions => e instanceof UserActions,
+        );
+        expect(action).toBeDefined();
+        expect(action!.type).toBe(UserActionType.BOOK_ADDED);
+        expect(action!.xp).toBe(ActionXPMap[UserActionType.BOOK_ADDED]);
+        expect(action!.targetId).toBe("42");
+        expect(action!.metadata).toBe(
             JSON.stringify({ title: "Le Petit Prince" }),
         );
+
+        // La clé vit dans la trace de l'XP, que la purge du journal ne touche pas.
+        const grant = saved.find((e): e is XpGrant => e instanceof XpGrant);
+        expect(grant).toBeDefined();
+        expect(grant!.user).toBe(user);
+        expect(grant!.type).toBe(UserActionType.BOOK_ADDED);
+        expect(grant!.xpKey).toBe("isbn13:9782070612758");
     });
 
     it("levels the user up when the XP threshold is crossed", async () => {
@@ -76,7 +85,7 @@ describe("grantXpService", () => {
             xpKey: "book:b-1",
         });
 
-        expect(manager.exists).toHaveBeenCalledWith(UserActions, {
+        expect(manager.exists).toHaveBeenCalledWith(XpGrant, {
             where: {
                 user: { id: "user-1" },
                 type: UserActionType.BOOK_RECOMMENDED,

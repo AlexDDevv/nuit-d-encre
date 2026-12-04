@@ -1,6 +1,7 @@
 import { dataSource } from "../../database/config/datasource";
 import { User } from "../../database/entities/user/user";
 import { UserActions } from "../../database/entities/user/user-actions";
+import { XpGrant } from "../../database/entities/user/xp-grant";
 import { GrantXPOptions, UserActionType } from "../../types/types";
 import { ActionXPMap } from "../../utils/actionsXpMap";
 import { addUserXP } from "./user-xp-service";
@@ -10,7 +11,8 @@ const UNIQUE_VIOLATION = "23505";
 /**
  * Accorde l'XP d'une action, une seule fois par (utilisateur, type, xpKey) :
  * annuler puis refaire une action (retirer/remettre une recommandation, un
- * vote…) ne rapporte rien de plus.
+ * vote…) ne rapporte rien de plus. La clé est gardée dans `xp_grant`, que la
+ * purge du journal d'activité (13 mois) ne touche pas.
  *
  * @returns `true` si l'XP a été accordée, `false` si la clé était déjà récompensée.
  */
@@ -23,10 +25,10 @@ export async function grantXpService(
     const previous = { xp: user.xp, level: user.level };
 
     try {
-        // The XP update and its audit log must stay consistent: persist both
-        // in a single transaction so a failure can't leave one without the other.
+        // L'XP, son entrée de journal et sa trace de déduplication sont
+        // écrites dans une seule transaction : aucune ne peut exister sans les autres.
         return await dataSource.transaction(async (manager) => {
-            const alreadyGranted = await manager.exists(UserActions, {
+            const alreadyGranted = await manager.exists(XpGrant, {
                 where: {
                     user: { id: user.id },
                     type: actionType,
@@ -44,7 +46,6 @@ export async function grantXpService(
             action.user = user;
             action.type = actionType;
             action.xp = xpToAdd;
-            action.xpKey = options.xpKey;
 
             if (options.targetId) {
                 action.targetId = options.targetId;
@@ -54,7 +55,13 @@ export async function grantXpService(
                 action.metadata = JSON.stringify(options.metadata);
             }
 
+            const grant = new XpGrant();
+            grant.user = user;
+            grant.type = actionType;
+            grant.xpKey = options.xpKey;
+
             await manager.save(user);
+            await manager.save(grant);
             await manager.save(action);
 
             return true;
