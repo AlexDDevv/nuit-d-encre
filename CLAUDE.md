@@ -127,6 +127,8 @@ Nuit-d-Encre/
 │   │       │   ├── spoiler.ts            # parseSpoilers(), wrapSpoiler() : balises ||…|| (rendu : sections/shared/spoiler/)
 │   │       │   ├── quote.ts              # QUOTE_MAX_LENGTH, quotePageRule()
 │   │       │   ├── navigation.ts         # isOnPath(), scribeTarget(), loginHref() / registerHref()
+│   │       │   ├── errorReporting.ts     # reportError() / startErrorReporting() : PostHog chargé à la première erreur
+│   │       │   ├── telemetryPrivacy.ts   # withoutUrlQueries() : jetons d'URL retirés avant envoi
 │   │       │   └── downloadJson.ts       # Téléchargement de l'export RGPD
 │   │       ├── styles/
 │   │       │   ├── index.css             # Point d'entrée : imports seuls, dans l'ordre de la cascade
@@ -194,6 +196,8 @@ Nuit-d-Encre/
 │           │   │   ├── retention-policy.ts    # Durées : journal 13 mois, compte inactif 3 ans, préavis 30 jours
 │           │   │   ├── retention-service.ts   # Purge du journal, préavis puis effacement des inactifs
 │           │   │   └── retention-scheduler.ts # Passage quotidien dans le process du back
+│           │   ├── monitoring/
+│           │   │   └── error-reporting.ts     # reportError() : suivi d'erreurs PostHog (no-op sans POSTHOG_KEY)
 │           │   ├── cloudinary.service.ts # Upload images (avatar, bannière, couverture)
 │           │   └── books/
 │           │       ├── google-books.service.ts    # Intégration API Google Books
@@ -456,6 +460,7 @@ Avant de rendre le prompt, le confronter à `CONTEXT.md` et au code : un écran 
 - **Migrations TypeORM** : `datasource.ts` utilise `synchronize: false` ; les migrations sont jouées au boot, y compris en prod, sauf si `DB_MIGRATIONS_RUN="false"` (cf. `should-run-migrations.ts`). Les migrations sont dans `src/database/migrations/`. Le schéma initial est rejoué au boot après `docker compose down -v`. Logging SQL complet en dev, restreint à `error`/`warn` quand `NODE_ENV=production`.
 - **Identifiants UUID** : toutes les entités utilisent une PK UUID (`@PrimaryGeneratedColumn("uuid")`, `gen_random_uuid()` natif PostgreSQL 15). Le scalaire GraphQL `ID` sérialise en string ; les ids sont des `string` côté back et front. Les URLs sont `/<uuid>-<slug>` et l'id est extrait via `slug.slice(0, 36)` (un UUID contient des tirets).
 - **Admin & Profil implémentés et câblés** : `pages/Admin.tsx` (7 onglets — Dashboard, Utilisateurs, Livres, Auteurs, Catégories, Critiques, Bannières — + `AnalyticsBar`) et `pages/UserProfile.tsx` (hero éditable, stats, progression, favoris, activité) sont complets côté front ET backend. Backend : `AdminResolver` (`adminStats`, `recentActivity`, listes, suppressions), mutations de suppression réparties dans les resolvers de domaine (`deleteBook`/`deleteAuthor`/`updateCategory`/`deleteCategory`), `SiteBannersResolver` (CRUD + `activeSiteBanner`). Hooks front dans `hooks/admin/`. Les compteurs du profil viennent de la query `userProfileStats` (comptés dans les vraies tables, `finished` à null si la bibliothèque est cachée), jamais du journal, purgé après 13 mois.
+- **Suivi d'erreurs** : PostHog (région UE), erreurs seulement. Back : `reportError(error)` (`services/monitoring/error-reporting.ts`) dans `formatError` (inattendues et `AppError` ≥ 500) et dans les `catch` de tâches en arrière-plan qui avalent l'erreur ; jamais pour une erreur du client. Front : `reportError` (`lib/errorReporting.ts`) dans `ErrorBoundary`, `ErrorElement` et sur `error` / `unhandledrejection`. Jamais d'identifiant de lecteur, jamais de capture automatique, de replay, de page vue ni de cookie : en ajouter demanderait un consentement. Toute URL passe par `withoutUrlQueries` (jetons des liens d'email).
 - **Icônes** : migration vers `react-icons` terminée — `lucide-react` a été retiré des dépendances. Pour un équivalent lucide, utiliser le set `react-icons/lu` (préfixe `Lu`). Ne pas réintroduire `lucide-react`. Pour les glyphes animés/teintés sur mesure, primitif SVG inline `@/components/UI/Icon/Icon`.
 - **Rate limiting** : un middleware (`middlewares/rate-limiter.ts`) existe ; le contexte expose l'IP client via `utils/client-ip.ts`, qui lit **uniquement** `X-Real-IP` (réécrit par le nginx du front grâce au module realip) et jamais `X-Forwarded-For`, falsifiable par le client. Le back n'étant joignable que par ce nginx en prod, l'en-tête est fiable. Si un CDN (Cloudflare…) est ajouté devant CapRover, déclarer ses plages dans `set_real_ip_from`. Couvert par `rate-limiter.test.ts` et `client-ip.test.ts`.
 - **Politique de mot de passe** : définie une seule fois dans `utils/password-policy.ts` (8 à 255 caractères, majuscule, minuscule, chiffre, symbole) et appliquée à l'inscription (`CreateUserInput`) **et** au changement de mot de passe (`changePassword`). Miroir côté front dans `lib/password.ts` — le jeu de symboles est celui de `IsStrongPassword` (validator.js), une lettre accentuée n'en fait pas partie : garder les deux fichiers synchronisés.
@@ -502,6 +507,7 @@ Avant de rendre le prompt, le confronter à `CONTEXT.md` et au code : un écran 
 | `CLOUDINARY_ROOT_FOLDER`             | Dossier racine des images (`staging` en préprod, absent en prod et en dev)                            |
 | `SEED_PASSWORD`                      | Mot de passe des comptes du seed (obligatoire en `NODE_ENV=production`)                               |
 | `ALLOW_DESTRUCTIVE_SEED`             | `true` en préprod seulement : sans elle le seed refuse de tourner en `NODE_ENV=production`            |
+| `POSTHOG_KEY`                        | Clé de projet PostHog (suivi d'erreurs). Absente : suivi désactivé (dev, tests). `POSTHOG_HOST` : défaut `https://eu.i.posthog.com` |
 
 ### Frontend (`app/frontend/.env`)
 
@@ -509,6 +515,7 @@ Avant de rendre le prompt, le confronter à `CONTEXT.md` et au code : un écran 
 | ----------------------- | ---------------------------------------------------- |
 | `VITE_GOOGLE_CLIENT_ID` | Client ID OAuth Google (public, GoogleOAuthProvider) |
 | `VITE_APP_ENV`          | `staging` en préprod (bandeau « Préprod »), absente ailleurs |
+| `VITE_POSTHOG_KEY`      | Clé de projet PostHog, au build. Absente : suivi d'erreurs désactivé |
 
 ## Deployment
 

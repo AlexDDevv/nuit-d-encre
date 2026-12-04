@@ -38,7 +38,9 @@ Le MVP est complet et déployable. Le projet avait été considéré comme termi
 - [ ] Pistes laissées par l'audit : mutation « se déconnecter partout » (`tokenVersion`),
       pagination serveur de `getUsers` / `adminReviews`.
 - [ ] **Logger structuré** (Pino) à la place des `console.*`.
-- [ ] **Sentry** (front + back) et health check HTTP propre.
+- [x] **Suivi d'erreurs** front + back : PostHog (région UE), réduit aux erreurs, sans cookie
+      ni capture automatique (✅ 2026-12-04, à la place de Sentry).
+- [ ] Health check HTTP propre.
 - [ ] Reliquats responsive : autres pages connectées.
 
 ### État des fonctionnalités
@@ -145,8 +147,8 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 - [x] **Défi de lecture annuel** : entité `ReadingGoal` par année, jauge sur le profil,
       10 XP par livre visé à l'atteinte (plafond 500) et action dans le fil ; compte les
       livres lus datés dans l'année, champ « Lu le » dans la bibliothèque (✅ 2026-11-26).
-- [ ] **Dette hors audit** : Pino, Sentry, `type-graphql` stable (voir plus haut) ;
-      ~~purge RGPD~~ faite le 2026-12-04.
+- [ ] **Dette hors audit** : Pino, `type-graphql` stable (voir plus haut) ;
+      ~~purge RGPD~~ et ~~suivi d'erreurs~~ faits le 2026-12-04.
 
 ### Palier 2 — Le cœur lecteur
 
@@ -189,8 +191,8 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
    raisons de revenir sur l'application au quotidien, et le fil, les notifications et le
    bilan s'appuient dessus.
    ~~**Défi annuel**~~ : fait le 2026-11-26.
-2. **Dette ciblée** : ~~purge RGPD~~ (2026-12-04), puis Sentry (hébergé, région UE),
-   health check HTTP et Pino. Les montées majeures
+2. **Dette ciblée** : ~~purge RGPD~~ (2026-12-04), ~~suivi d'erreurs~~ (PostHog UE,
+   2026-12-04), puis health check HTTP et Pino. Les montées majeures
    (`type-graphql` stable, TypeORM 1.x, graphql 17) attendent : invisibles côté produit,
    risquées pendant que le site sert de démo.
 3. **Bilan de l'année** (« Wrapped ») : seul point du palier 3 à faire tout de suite,
@@ -253,5 +255,8 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 - **2026-12-03** : ordre fixé pour la suite (listes déjà en prod) : dette ciblée (purge
   RGPD, Sentry, health check, Pino) avant toute fonctionnalité, puis le bilan de l'année
   seul du palier 3. Les montées majeures de dépendances sont reportées.
+- **2026-12-04** : purge RGPD livrée sur test. Suivi d'erreurs : PostHog (région UE) plutôt
+  que Sentry, limité aux erreurs (ni cookie, ni replay, ni statistiques d'usage, qui
+  demanderaient un consentement).
 
 Specs et plans détaillés : `docs/superpowers/specs/` et `docs/superpowers/plans/`.

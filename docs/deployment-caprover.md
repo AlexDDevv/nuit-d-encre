@@ -84,6 +84,7 @@ Procédure détaillée d'installation du serveur : voir
 | `APP_URL` | absente (`http://localhost:5173`) | origine publique du front, sans slash final (liens des emails) |
 | `CLOUDINARY_ROOT_FOLDER` | absente | absente en prod ; `staging` en préprod (images rangées sous `staging/`) |
 | `SEED_PASSWORD` / `ALLOW_DESTRUCTIVE_SEED` | absentes | **jamais en prod** ; en préprod seulement, pour autoriser le seed (destructif) |
+| `POSTHOG_KEY` | absente : suivi d'erreurs désactivé | clé de projet PostHog (région UE, `phc_…`) |
 
 Configuration de Brevo (domaine, DNS OVH, expéditeur, clé API, IP autorisées) :
 [`brevo-setup.md`](./brevo-setup.md).
@@ -96,6 +97,7 @@ App `front` (CapRover) — les deux se saisissent au même endroit (App Configs 
 | `BACKEND_URL` | `http://srv-captain--nuit-encre-back:3310` (**sans** slash final) | au démarrage du conteneur nginx |
 | `VITE_GOOGLE_CLIENT_ID` | Client ID OAuth Google de prod (identifiant public) | **au build** (inlinée dans le bundle) |
 | `VITE_APP_ENV` | absente en prod ; `staging` en préprod (bandeau « Préprod ») | **au build** |
+| `VITE_POSTHOG_KEY` | clé de projet PostHog, la même que `POSTHOG_KEY` du back | **au build** |
 
 CapRover passe les variables d'environnement de l'app en `--build-arg` au
 `docker build` ; le `Dockerfile.prod` du front les récupère via `ARG`/`ENV`

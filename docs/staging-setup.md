@@ -112,6 +112,7 @@ d'un coup) :
 | `APP_URL` | `https://staging.nuitdencre.fr` |
 | `SEED_PASSWORD` | mot de passe des comptes de démo |
 | `ALLOW_DESTRUCTIVE_SEED` | `true` |
+| `POSTHOG_KEY` | la même qu'en prod (l'événement porte l'hôte de `APP_URL`) |
 
 Pourquoi ces valeurs :
 
@@ -144,6 +145,7 @@ Ni domaine ni HTTPS sur le back : seul le front l'appelle, en interne.
 | `BACKEND_URL` | `http://srv-captain--staging-nuit-encre-back:3310` (sans slash final) | au démarrage de nginx |
 | `VITE_GOOGLE_CLIENT_ID` | le même qu'en prod | au build |
 | `VITE_APP_ENV` | `staging` | au build (bandeau « Préprod ») |
+| `VITE_POSTHOG_KEY` | la même qu'en prod | au build (erreurs marquées `environment: staging`) |
 
 **Container HTTP Port** : `8080`, puis **Save & Update**.
 
