@@ -408,11 +408,12 @@ export class BooksResolver {
         if (!book.isImported) return [];
         // Une query qui n'a pas joint la catégorie la fait lire ici, pour les
         // seuls livres importés.
-        const category =
-            book.category ??
-            (await Category.findOne({ where: { books: { id: book.id } } }));
-        if (category === null) return [];
-        return missingImportedBookFields({ ...book, category } as Book);
+        // Gardée sur l'objet : `isIncomplete`, demandé avec, ne relit pas.
+        book.category ??= (await Category.findOne({
+            where: { books: { id: book.id } },
+        })) as Category;
+        if (!book.category) return [];
+        return missingImportedBookFields(book);
     }
 
     /**

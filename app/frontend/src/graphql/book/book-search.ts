@@ -15,7 +15,6 @@ export const SEARCH_BOOKS = gql`
                 averageRating
                 reviewCount
                 isInLibrary
-                isImported
                 isIncomplete
                 isbn13
                 year

@@ -65,7 +65,7 @@ function LevelMedallion({ level, pct }: { level: number; pct: number }) {
     );
 }
 
-type LadderStep = { level: number; label: string };
+type LadderStep = { minLevel: number; label: string };
 
 function TitleFrieze({
     level,
@@ -79,9 +79,9 @@ function TitleFrieze({
             <div className="min-w-140 flex w-full items-start">
                 {ladder.map((t, i) => {
                     const status =
-                        t.level < level
+                        t.minLevel < level
                             ? "past"
-                            : t.level === level
+                            : t.minLevel === level
                               ? "current"
                               : "future";
                     const dot =
@@ -92,14 +92,14 @@ function TitleFrieze({
                               : "h-3 w-3 bg-card border-border";
                     return (
                         <div
-                            key={t.level}
+                            key={t.minLevel}
                             className="group relative flex flex-1 flex-col items-center"
                         >
                             <div className="relative flex h-5 w-full items-center justify-center">
                                 {i > 0 && (
                                     <span
                                         className={`absolute right-1/2 top-1/2 h-px w-full -translate-y-1/2 ${
-                                            t.level <= level
+                                            t.minLevel <= level
                                                 ? "bg-primary/55"
                                                 : "bg-border"
                                         }`}
@@ -120,7 +120,7 @@ function TitleFrieze({
                                         : "text-primary/80"
                                 }`}
                             >
-                                {t.level}
+                                {t.minLevel}
                             </span>
                             {status === "current" && (
                                 <span className="text-foreground/90 max-w-18.5 font-quote mt-0.5 text-center text-xs italic leading-tight">
@@ -140,20 +140,15 @@ function TitleFrieze({
 
 export default function ProfileProgression({ user }: { user: User }) {
     // Paliers et barème servis par le back (titres en base, plafond).
-    const { data } = useQuery<{
-        titleLadder: { label: string; minLevel: number }[];
-    }>(GET_TITLE_LADDER);
-    const ladder: LadderStep[] = (data?.titleLadder ?? []).map((t) => ({
-        level: t.minLevel,
-        label: t.label,
-    }));
-    const need = user.xpForNextLevel ?? null;
-    const isMax = need === null;
+    const { data } = useQuery<{ titleLadder: LadderStep[] }>(GET_TITLE_LADDER);
+    const ladder = data?.titleLadder ?? [];
+    const need = user.xpForNextLevel;
+    const isMax = need == null;
     const pct = isMax ? 1 : Math.min(user.xp / need, 1);
     const remaining = isMax ? 0 : Math.max(need - user.xp, 0);
     const title = user.title?.label ?? "";
     const nextTitle =
-        ladder.find((t) => t.level === user.level + 1)?.label ?? "";
+        ladder.find((t) => t.minLevel === user.level + 1)?.label ?? "";
 
     return (
         <Card

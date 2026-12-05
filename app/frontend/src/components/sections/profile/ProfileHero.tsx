@@ -19,7 +19,6 @@ import {
 import { WHOAMI } from "@/graphql/user/auth";
 import { fileToDataUrl, MAX_IMAGE_BYTES } from "@/lib/image";
 import { useToast } from "@/hooks/toast/useToast";
-
 import { User } from "@/types/types";
 import { Card } from "./ProfileUI";
 import UploadVeil from "./hero/UploadVeil";

@@ -39,7 +39,6 @@ export const GET_AUTHOR = gql`
             books {
                 id
                 title
-                isImported
                 isIncomplete
                 coverUrl
                 publishedYear

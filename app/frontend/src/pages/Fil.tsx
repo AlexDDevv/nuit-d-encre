@@ -22,15 +22,12 @@ export default function Fil() {
     const { entries, discovery, isEmpty, loading, hasMore, loadMore } =
         useActivityFeed(tab, filter);
 
-    const forcedEmpty = isEmpty;
-
     const changeTab = (next: FeedTab) => {
         setTab(next);
         setFilter("all");
     };
-    const changeFilter = (next: ActivityFilter) => setFilter(next);
 
-    const subtitle = forcedEmpty
+    const subtitle = isEmpty
         ? "À défaut d'abonnements, le fil s'ouvre sur la communauté - un seuil vers d'autres veilleurs."
         : discovery
           ? "Les dernières traces d'encre de tous les lecteurs de Nuit d'Encre."
@@ -41,9 +38,9 @@ export default function Fil() {
             <PageTitle>Fil d'activité</PageTitle>
             <div className="mb-7 flex justify-center">
                 <FeedTabs
-                    value={forcedEmpty ? "communaute" : tab}
+                    value={isEmpty ? "communaute" : tab}
                     onChange={changeTab}
-                    locked={forcedEmpty}
+                    locked={isEmpty}
                 />
             </div>
 
@@ -57,10 +54,10 @@ export default function Fil() {
                 </p>
             </div>
 
-            {forcedEmpty && <DiscoveryBanner />}
+            {isEmpty && <DiscoveryBanner />}
 
             <div className="mb-8">
-                <FeedFilterBar value={filter} onChange={changeFilter} />
+                <FeedFilterBar value={filter} onChange={setFilter} />
             </div>
 
             {loading && entries.length === 0 ? (
@@ -75,7 +72,7 @@ export default function Fil() {
                         <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => changeFilter("all")}
+                            onClick={() => setFilter("all")}
                         >
                             Voir tout le fil
                         </Button>

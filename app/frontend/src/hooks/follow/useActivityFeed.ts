@@ -27,29 +27,24 @@ export function useActivityFeed(tab: FeedTab, filter: ActivityFilter) {
         followingAll.data.activityFeed.length === 0;
     const discovery = isEmpty || tab === "communaute";
 
+    // Sans filtre ni découverte, même requête que `followingAll` : Apollo la
+    // sert depuis son cache.
     const feed = useQuery(
         discovery ? GET_GLOBAL_ACTIVITY_FEED : GET_ACTIVITY_FEED,
-        {
-            variables: { limit: PAGE, offset: 0, category },
-            skip: !discovery && category === null,
-        },
+        { variables: { limit: PAGE, offset: 0, category } },
     );
-    const current = !discovery && category === null ? followingAll : feed;
-    const entries: FeedEntry[] =
-        (discovery
-            ? current.data?.globalActivityFeed
-            : current.data?.activityFeed) ?? [];
+    const field = discovery ? "globalActivityFeed" : "activityFeed";
+    const entries: FeedEntry[] = feed.data?.[field] ?? [];
 
     // Une page incomplète, ou vide après « Voir plus », clôt le fil.
     const [exhausted, setExhausted] = useState(false);
     useEffect(() => setExhausted(false), [discovery, category]);
 
     const loadMore = async () => {
-        const { data } = await current.fetchMore({
+        const { data } = await feed.fetchMore({
             variables: { offset: entries.length, category },
         });
-        const page: FeedEntry[] =
-            (discovery ? data?.globalActivityFeed : data?.activityFeed) ?? [];
+        const page: FeedEntry[] = data?.[field] ?? [];
         if (page.length < PAGE) setExhausted(true);
     };
 
@@ -57,7 +52,7 @@ export function useActivityFeed(tab: FeedTab, filter: ActivityFilter) {
         entries,
         discovery,
         isEmpty,
-        loading: current.loading,
+        loading: feed.loading,
         hasMore: !exhausted && entries.length >= PAGE,
         loadMore,
     };

@@ -1,4 +1,5 @@
 import { parisDay } from "./readingSession";
+import { MONTH_NAMES } from "./yearInReview";
 import { LeaderboardEntry, LeaderboardPeriod } from "@/types/types";
 
 /** Nombre de lignes affichées après le podium avant « Afficher les suivantes ». */
@@ -54,9 +55,6 @@ export function leaderboardFooter(
     const [year, monthIndex, day] = parisDay(now).split("-").map(Number);
     const daysInMonth = new Date(Date.UTC(year, monthIndex, 0)).getUTCDate();
     const days = daysInMonth - day + 1;
-    const month = new Date(Date.UTC(year, monthIndex, 1)).toLocaleDateString(
-        "fr-FR",
-        { month: "long", timeZone: "UTC" },
-    );
+    const month = MONTH_NAMES[monthIndex % 12];
     return `Nouvelle joute le 1er ${month}${days <= 1 ? ", demain." : `, dans ${days} jours.`}`;
 }

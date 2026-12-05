@@ -29,7 +29,6 @@ export interface Book {
     category: CategoryBook;
     isbn13: string;
     coverUrl?: string;
-    isImported?: boolean;
     /** Fiche importée à compléter : règle du back (missingImportedBookFields). */
     isIncomplete?: boolean;
     /** Champs à compléter, nommés par le back (« summary », « pageCount », « category »). */
@@ -88,7 +87,6 @@ export interface BookSearchResult {
     averageRating?: number;
     reviewCount?: number;
     isInLibrary?: boolean;
-    isImported?: boolean;
     isIncomplete?: boolean;
     isbn13?: string;
     year?: number;

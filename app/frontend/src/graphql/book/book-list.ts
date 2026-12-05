@@ -45,7 +45,6 @@ export const GET_BOOK_LIST_ITEMS = gql`
                 book {
                     id
                     title
-                    isImported
                     coverUrl
                     publishedYear
                     format
