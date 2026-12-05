@@ -95,7 +95,7 @@ export function StateSelector({
             role="radiogroup"
             aria-label="État de la bannière"
             onKeyDown={onKey}
-            className="grid grid-cols-2 gap-2.5 sm:grid-cols-4"
+            className="@2xl:grid-cols-4 grid grid-cols-2 gap-2.5"
         >
             {VARIANT_ORDER.map((key, idx) => {
                 const v = variantConfig[key];

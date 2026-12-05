@@ -55,7 +55,8 @@ export function DeleteBtn({
 
 /**
  * Tableau de données générique du panel admin : vrai tableau dense sur grand
- * écran, cartes empilées sur mobile.
+ * largeur, cartes empilées quand la place manque. La bascule suit la largeur
+ * du conteneur (sidebar ouverte ou non), pas celle de l'écran.
  */
 export function DataTable<T extends { id: string }>({
     columns,
@@ -68,9 +69,9 @@ export function DataTable<T extends { id: string }>({
     const rest = columns.filter((c) => !c.primary && !c.hideOnMobile);
 
     return (
-        <>
+        <div className="@container">
             {/* Bureau : tableau dense */}
-            <div className="border-border bg-card hidden overflow-hidden rounded-xl border-2 lg:block">
+            <div className="border-border bg-card @4xl:block hidden overflow-hidden rounded-xl border-2">
                 <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-left">
                         <thead>
@@ -128,7 +129,7 @@ export function DataTable<T extends { id: string }>({
             </div>
 
             {/* Mobile : cartes empilées */}
-            <div className="flex flex-col gap-3 lg:hidden">
+            <div className="@4xl:hidden flex flex-col gap-3">
                 {rows.map((row) => (
                     <div
                         key={row.id}
@@ -158,6 +159,6 @@ export function DataTable<T extends { id: string }>({
                     </div>
                 ))}
             </div>
-        </>
+        </div>
     );
 }

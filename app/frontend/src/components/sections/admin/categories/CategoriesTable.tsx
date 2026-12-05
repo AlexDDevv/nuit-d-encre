@@ -21,15 +21,15 @@ export default function CategoriesTable({
     onDelete: (c: AdminCategoryRow) => void;
 }) {
     return (
-        <div className="border-border bg-card overflow-hidden rounded-xl border-2">
+        <div className="border-border bg-card @container overflow-hidden rounded-xl border-2">
             {/* Bureau */}
-            <table className="hidden w-full border-collapse text-left sm:table">
+            <table className="@xl:table hidden w-full border-collapse text-left">
                 <thead>
                     <tr className="border-border bg-muted/30 border-b-2">
                         <th className="font-body text-muted-foreground tracking-label px-4 py-3 text-xs font-bold uppercase">
                             Nom
                         </th>
-                        <th className="font-body text-muted-foreground tracking-label px-4 py-3 text-center text-xs font-bold uppercase">
+                        <th className="font-body text-muted-foreground tracking-label px-4 py-3 text-xs font-bold uppercase">
                             Livres associés
                         </th>
                         <th className="font-body text-muted-foreground tracking-label px-4 py-3 text-xs font-bold uppercase">
@@ -97,7 +97,7 @@ export default function CategoriesTable({
                                     </span>
                                 )}
                             </td>
-                            <td className="px-4 py-3 text-center">
+                            <td className="px-4 py-3">
                                 <span className="border-secondary/60 bg-secondary/35 font-title text-secondary-foreground inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold">
                                     <LuBookOpen size={12} /> {c.books.length}
                                 </span>
@@ -134,7 +134,7 @@ export default function CategoriesTable({
             </table>
 
             {/* Mobile */}
-            <ul className="divide-border/45 divide-y-2 sm:hidden">
+            <ul className="divide-border/45 @xl:hidden divide-y-2">
                 {categories.map((c) => (
                     <li
                         key={c.id}

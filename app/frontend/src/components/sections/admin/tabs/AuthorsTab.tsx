@@ -105,8 +105,6 @@ export function AuthorsTab() {
         {
             key: "nb",
             header: "Livres",
-            thClass: "text-center",
-            tdClass: "text-center",
             cell: (a) => (
                 <span className="border-secondary/60 bg-secondary/35 font-title text-secondary-foreground inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-bold">
                     <LuBookOpen size={12} /> {a.bookCount}

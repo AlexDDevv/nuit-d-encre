@@ -94,8 +94,6 @@ export function UsersTab() {
         {
             key: "level",
             header: "Niveau",
-            thClass: "text-center",
-            tdClass: "text-center",
             cell: (u) => (
                 <span className="border-primary/35 bg-primary/10 font-title text-primary inline-grid h-7 w-7 place-items-center rounded-full border-2 text-sm font-black">
                     {u.level}

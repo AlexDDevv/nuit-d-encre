@@ -144,11 +144,12 @@ export function BannersTab() {
     };
 
     return (
-        <div className="fade-up">
+        <div className="fade-up @container">
             <BannerTabHeader active={!!activeBanner} />
 
-            {/* Disposition : éditeur (gauche) + aperçu épinglé (droite) */}
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(360px,420px)] lg:items-start">
+            {/* Disposition : éditeur (gauche) + aperçu épinglé (droite), selon la
+                largeur disponible (sidebar ouverte ou non), pas celle de l'écran */}
+            <div className="@3xl:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] @3xl:items-start grid gap-6">
                 <BannerEditorPanel
                     draft={draft}
                     set={set}

@@ -41,7 +41,7 @@ export default function BannerEditorPanel({
     isMutating: boolean;
 }) {
     return (
-        <div className="border-border bg-card order-2 rounded-xl border-2 lg:order-1">
+        <div className="border-border bg-card @container @3xl:order-1 order-2 min-w-0 rounded-xl border-2">
             <div className="flex flex-col gap-7 p-5 sm:p-6">
                 {/* État */}
                 <Field
@@ -212,7 +212,7 @@ export default function BannerEditorPanel({
                 </div>
 
                 {/* Pied de l'éditeur */}
-                <div className="border-border/70 bg-popover/30 -mx-5 -mb-5 mt-1 flex flex-col gap-3 border-t-2 px-5 py-4 sm:-mx-6 sm:-mb-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+                <div className="border-border/70 bg-popover/30 @lg:flex-row @lg:items-center @lg:justify-between -mx-5 -mb-5 mt-1 flex flex-col gap-3 border-t-2 px-5 py-4 sm:-mx-6 sm:-mb-6 sm:px-6">
                     <button
                         type="button"
                         onClick={onReset}
@@ -220,7 +220,7 @@ export default function BannerEditorPanel({
                     >
                         <LuRotateCcw size={15} /> Réinitialiser
                     </button>
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                    <div className="@lg:flex-row @lg:items-center flex flex-col gap-3">
                         {hasActive && (
                             <button
                                 type="button"

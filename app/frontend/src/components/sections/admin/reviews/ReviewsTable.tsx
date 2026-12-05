@@ -4,7 +4,7 @@ import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import { NoteBadge, StatusChip } from "@/components/sections/admin/ui/chips";
 import { DeleteBtn } from "@/components/sections/admin/ui/DataTable";
 
-const GRID = "lg:grid-cols-[1.4fr_1fr_auto_2fr_auto_auto_auto]";
+const GRID = "@4xl:grid-cols-[1.4fr_1fr_auto_2fr_auto_auto_auto]";
 
 /** Tableau des critiques (en-tête bureau + lignes desktop/mobile + dépliage). */
 export default function ReviewsTable({
@@ -19,10 +19,10 @@ export default function ReviewsTable({
     onDelete: (r: AdminReviewRow) => void;
 }) {
     return (
-        <div className="border-border bg-card overflow-hidden rounded-xl border-2">
+        <div className="border-border bg-card @container overflow-hidden rounded-xl border-2">
             {/* En-tête bureau */}
             <div
-                className={`border-border bg-muted/30 hidden border-b-2 px-4 py-3 lg:grid ${GRID} lg:items-center lg:gap-4`}
+                className={`border-border bg-muted/30 @4xl:grid hidden border-b-2 px-4 py-3 ${GRID} @4xl:items-center @4xl:gap-4`}
             >
                 {[
                     "Livre",
@@ -53,7 +53,7 @@ export default function ReviewsTable({
                         >
                             {/* Ligne bureau */}
                             <div
-                                className={`hidden items-center gap-4 px-4 py-3 lg:grid ${GRID}`}
+                                className={`@4xl:grid hidden items-center gap-4 px-4 py-3 ${GRID}`}
                             >
                                 <span className="font-quote text-foreground truncate text-sm">
                                     « {r.book.title} »
@@ -98,7 +98,7 @@ export default function ReviewsTable({
                             </div>
 
                             {/* Carte mobile */}
-                            <div className="flex flex-col gap-2 px-4 py-3.5 lg:hidden">
+                            <div className="@4xl:hidden flex flex-col gap-2 px-4 py-3.5">
                                 <div className="flex items-start justify-between gap-3">
                                     <span className="font-quote text-foreground text-base">
                                         « {r.book.title} »
@@ -156,7 +156,7 @@ export default function ReviewsTable({
 
                             {/* Panneau déplié */}
                             {open && r.reviewText && (
-                                <div className="border-border/50 bg-popover/40 border-t-2 px-4 py-4 lg:px-6">
+                                <div className="border-border/50 bg-popover/40 @4xl:px-6 border-t-2 px-4 py-4">
                                     <div className="flex items-start gap-3">
                                         <span className="text-primary/45 mt-0.5 text-sm">
                                             “

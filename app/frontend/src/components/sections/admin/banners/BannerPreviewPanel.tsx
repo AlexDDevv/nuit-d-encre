@@ -34,7 +34,7 @@ export default function BannerPreviewPanel({
             : undefined;
 
     return (
-        <div className="order-1 flex flex-col gap-5 lg:sticky lg:top-24 lg:order-2">
+        <div className="@3xl:sticky @3xl:top-24 @3xl:order-2 order-1 flex min-w-0 flex-col gap-5">
             <div>
                 <div className="mb-3 flex items-center gap-2.5">
                     <Ornament width="w-5" />
