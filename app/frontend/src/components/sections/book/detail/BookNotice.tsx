@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { FaGlobe } from "react-icons/fa6";
 import { BookNoticeProps } from "@/types/types";
 import { langLabel } from "../preview/previewLabels";
@@ -17,8 +18,19 @@ export default function BookNotice({ book, wide = false }: BookNoticeProps) {
 
     return (
         <NoticePanel title="Informations complémentaires" wide={wide}>
+            <NoticeRow
+                label="Catégorie"
+                value={
+                    <Link
+                        to={`/books?categoryId=${book.category.id}`}
+                        aria-label={`Voir les livres de la catégorie ${book.category.name}`}
+                        className="hover:text-primary underline-offset-4 transition-colors hover:underline"
+                    >
+                        {book.category.name}
+                    </Link>
+                }
+            />
             <NoticeRow label="ISBN-13" value={book.isbn13 || <Missing />} />
-            <NoticeRow label="ISBN-10" value={book.isbn10 || <Missing />} />
             <NoticeRow
                 label="Pages"
                 value={book.pageCount ? book.pageCount : <Missing />}

@@ -3,6 +3,7 @@ import { useMutation } from "@apollo/client";
 import {
     CREATE_BOOK,
     DELETE_BOOK,
+    FIND_BOOK_COVER,
     GET_BOOKS,
     UPDATE_BOOK,
 } from "@/graphql/book/book";
@@ -135,6 +136,18 @@ export function useBookMutations() {
         });
     };
 
+    // ************************ COVER ************************
+    // La mutation renvoie { id, coverUrl } : le cache Apollo met la fiche à
+    // jour sans refetch.
+    const [findBookCoverMutation, { loading: isFindingBookCover }] =
+        useMutation<{ findBookCover: Pick<Book, "id" | "coverUrl"> }>(
+            FIND_BOOK_COVER,
+        );
+
+    const findBookCover = async (bookId: string) => {
+        await findBookCoverMutation({ variables: { bookId } });
+    };
+
     return {
         // create
         createBook: addBook,
@@ -153,5 +166,9 @@ export function useBookMutations() {
         isDeletingBook,
         deleteBookError,
         resetDeleteBookError,
+
+        // cover
+        findBookCover,
+        isFindingBookCover,
     };
 }

@@ -46,16 +46,7 @@ import { BookReview } from "../../../database/entities/book/bookReview";
 import { UserBook } from "../../../database/entities/user/user-book";
 import { requireUser } from "../../../utils/current-user";
 import { logger } from "../../../utils/logger";
-
-const IMPORTED_SUMMARY_PLACEHOLDER = "Importé depuis une source externe.";
-
-function isImportedBookIncomplete(book: Book): boolean {
-    return (
-        book.summary === IMPORTED_SUMMARY_PLACEHOLDER ||
-        book.pageCount === 0 ||
-        book.category.name === "Autre"
-    );
-}
+import { isImportedBookIncomplete } from "../../../services/books/imported-book";
 
 /**
  * Book Resolver
@@ -229,14 +220,6 @@ export class BooksResolver {
                 author: authorEntity,
             });
 
-            // isbn10 est optionnel mais soumis à une contrainte UNIQUE :
-            // une chaîne vide doit être persistée comme NULL, sinon le 2e
-            // livre sans ISBN-10 viole la contrainte (plusieurs NULL sont
-            // autorisés, plusieurs "" non).
-            if (!book.isbn10 || book.isbn10.trim() === "") {
-                book.isbn10 = undefined;
-            }
-
             return manager.save(book);
         });
 
@@ -316,15 +299,9 @@ export class BooksResolver {
             book.author = authorEntity;
         }
 
-        const wasIncomplete = book.isImported && isImportedBookIncomplete(book);
+        const wasIncomplete = isImportedBookIncomplete(book);
 
         Object.assign(book, updateData);
-
-        // Voir createBook : une chaîne vide collisionne sur la contrainte
-        // UNIQUE(isbn10), on la ramène à NULL.
-        if (!book.isbn10 || book.isbn10.trim() === "") {
-            book.isbn10 = undefined;
-        }
 
         await book.save();
 
@@ -433,6 +410,23 @@ export class BooksResolver {
      * }
      * ```
      */
+    /**
+     * Fiche importée à compléter (`isImportedBookIncomplete`, même règle que
+     * l'XP de complétion). Une query qui n'a pas joint la catégorie la fait
+     * lire ici, pour les seuls livres importés.
+     */
+    @FieldResolver(() => Boolean)
+    async isIncomplete(@Root() book: Book): Promise<boolean> {
+        if (!book.isImported) return false;
+        const category =
+            book.category ??
+            (await Category.findOne({ where: { books: { id: book.id } } }));
+        return (
+            category !== null &&
+            isImportedBookIncomplete({ ...book, category } as Book)
+        );
+    }
+
     @FieldResolver(() => Float, { nullable: true })
     async averageRating(
         @Root() book: Book,

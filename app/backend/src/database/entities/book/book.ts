@@ -38,7 +38,6 @@ import { BookRecommendation } from "./bookRecommendation";
  * - `summary`: summary or context about the book.
  * - `author`: author of the book.
  * - `category`: category or genre the book belongs to.
- * - `isbn10`: optional 10-digit ISBN.
  * - `isbn13`: required 13-digit ISBN (must be unique).
  * - `pageCount`: required total number of pages.
  * - `publishedYear`: required publication date.
@@ -117,15 +116,6 @@ export class Book extends BaseEntity {
     @ManyToOne(() => Category, (category) => category.books)
     @Field(() => Category)
     category!: Category;
-
-    /**
-     * ISBN-10 code
-     * @description
-     * The 10-digit International Standard Book Number (optional).
-     */
-    @Field({ nullable: true })
-    @Column({ length: 10, unique: true, nullable: true })
-    isbn10?: string;
 
     /**
      * ISBN-13 code

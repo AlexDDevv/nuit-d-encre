@@ -1,3 +1,4 @@
+import { LuImagePlus } from "react-icons/lu";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { FaArrowLeftLong, FaBook, FaQuoteLeft } from "react-icons/fa6";
 import Button from "@/components/UI/Button/Button";
@@ -25,7 +26,7 @@ import { useBookData } from "@/hooks/book/useBookData";
 import { useUserBookMutations } from "@/hooks/userBook/useUserBookMutations";
 import { useBookMutations } from "@/hooks/book/useBookMutations";
 import { useToast } from "@/hooks/toast/useToast";
-import { hasIncompleteBookInfo, authorPath, authorFullName } from "@/lib/utils";
+import { authorPath, authorFullName } from "@/lib/utils";
 import { formatLabelMap } from "@/lib/filterMaps";
 import { parseGraphQLError } from "@/utils/graphql-error";
 import { UserBookStatus } from "@/types/types";
@@ -43,7 +44,8 @@ export default function BookDetails() {
     } = useUserBookMutations();
     const navigate = useNavigate();
     const catalogueReturn = useListReturn("/books");
-    const { deleteBook, isDeletingBook } = useBookMutations();
+    const { deleteBook, isDeletingBook, findBookCover, isFindingBookCover } =
+        useBookMutations();
     const { showToast } = useToast();
     const { slug } = useParams<{ slug: string }>();
     const { user } = useAuthContext();
@@ -135,7 +137,24 @@ export default function BookDetails() {
         }
     };
 
-    const showCompletionBanner = !!isOwner && hasIncompleteBookInfo(book);
+    const handleFindCover = async () => {
+        try {
+            await findBookCover(book.id);
+            showToast({
+                type: "success",
+                title: "Couverture trouvée",
+                description: "La couverture du livre a été ajoutée.",
+            });
+        } catch (error) {
+            const { title, description } = parseGraphQLError(
+                error,
+                "findBookCover",
+            );
+            showToast({ type: "error", title, description });
+        }
+    };
+
+    const showCompletionBanner = !!isOwner && !!book.isIncomplete;
 
     return (
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-16">
@@ -350,7 +369,21 @@ export default function BookDetails() {
                 onDelete={handleDeleteBook}
                 isDeleting={isDeletingBook}
                 deleteAriaLabel={`Supprimer le livre ${book.title} de ${author} en tant qu'administrateur`}
-            />
+            >
+                {canEdit && !book.coverUrl && (
+                    <Button
+                        ariaLabel={`Chercher une couverture pour le livre ${book.title} dans Open Library et Google Books`}
+                        variant="outline"
+                        size="sm"
+                        leftIcon={<LuImagePlus size={16} />}
+                        onClick={handleFindCover}
+                        loading={isFindingBookCover}
+                        disabled={isFindingBookCover}
+                    >
+                        Chercher une couverture
+                    </Button>
+                )}
+            </FicheManagementBar>
         </div>
     );
 }

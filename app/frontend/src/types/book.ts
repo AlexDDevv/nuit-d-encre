@@ -20,10 +20,11 @@ export interface Book {
     pageCount: number;
     format: BookFormat;
     category: CategoryBook;
-    isbn10?: string;
     isbn13: string;
     coverUrl?: string;
     isImported?: boolean;
+    /** Fiche importée à compléter : règle du back (isImportedBookIncomplete). */
+    isIncomplete?: boolean;
     user?: User | null;
     averageRating?: number;
     reviewCount?: number;
@@ -94,7 +95,6 @@ export type CreateBookInput = {
     title: string;
     summary: string;
     author: string;
-    isbn10?: string;
     isbn13: string;
     pageCount: number;
     publishedYear: number;

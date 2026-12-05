@@ -47,6 +47,11 @@ Le MVP est complet et déployable. Le projet avait été considéré comme termi
       la page d'accueil toutes les 5 min, alerte par issue, page de statut publique
       (✅ 2026-12-05).
 - [ ] Reliquats responsive : autres pages connectées.
+- [x] **Import plus complet** : aperçu et import partagent la fusion Open Library + Google
+      Books (résumé, pages et couverture n'étaient pris qu'à Open Library), ISBN-10 retiré,
+      catégorie dans la notice, couverture hors du critère « incomplet » et bouton
+      « Chercher une couverture » (✅ 2026-12-05).
+- [ ] Import : deviner la catégorie depuis celles des sources (les livres arrivent en « Autre »).
 
 ### État des fonctionnalités
 

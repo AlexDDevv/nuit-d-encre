@@ -72,6 +72,7 @@ export type ErrorContext =
     | "createBook"
     | "updateBook"
     | "deleteBook"
+    | "findBookCover"
     | "createAuthor"
     | "updateAuthor"
     | "createReview"

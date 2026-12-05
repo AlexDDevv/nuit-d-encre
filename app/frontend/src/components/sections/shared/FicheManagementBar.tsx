@@ -1,3 +1,4 @@
+import { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import Button from "@/components/UI/Button/Button";
 
@@ -11,6 +12,7 @@ export default function FicheManagementBar({
     isDeleting,
     deleteAriaLabel,
     className,
+    children,
 }: {
     canEdit: boolean;
     canDelete: boolean;
@@ -21,6 +23,8 @@ export default function FicheManagementBar({
     isDeleting: boolean;
     deleteAriaLabel: string;
     className?: string;
+    /** Actions propres à la fiche, placées avant « Modifier » (droits à la charge de l'appelant). */
+    children?: ReactNode;
 }) {
     if (!canEdit && !canDelete) return null;
     return (
@@ -34,6 +38,7 @@ export default function FicheManagementBar({
                 Gestion de la fiche · propriétaire ou administrateur
             </span>
             <div className="flex flex-wrap gap-3">
+                {children}
                 {canEdit && (
                     <Button
                         ariaLabel={editAriaLabel}

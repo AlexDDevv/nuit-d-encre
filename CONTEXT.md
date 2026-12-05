@@ -18,7 +18,7 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 
 - Décision : l'XP récompense l'enrichissement du catalogue autant que la lecture. Ajouter un livre (50 XP), un auteur (30), importer un livre (30), compléter une fiche incomplète (50).
 - Intention : pousser les utilisateurs à saisir leurs lectures en cours et passées, pour que le catalogue grandisse avec l'usage au lieu d'être rempli à la main par l'auteur du projet, ce qui aurait pris un temps considérable.
-- Effet : les livres importés depuis une source externe arrivent volontairement incomplets (résumé par défaut, catégorie « Autre », 0 page). Ils sont signalés comme tels, et les compléter rapporte de l'XP.
+- Effet : les livres importés depuis une source externe arrivent souvent incomplets : toujours en catégorie « Autre », et avec le résumé par défaut ou 0 page quand aucune source ne les fournit. Ils sont signalés comme tels, et les compléter rapporte de l'XP. La couverture ne compte pas : aucun formulaire ne permet d'en déposer une (voir « Pas d'ISBN-10, pas de couverture déposée à la main »).
 
 ### Un bonus pour les critiques développées
 
@@ -230,6 +230,14 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Effet : tout est calculé à la lecture, sans table ni migration. Les livres de l'année sont ceux dont la date de fin y tombe, comme pour le défi ; les pages sont la somme des nombres de pages de ces livres. Le bilan ne montre ni XP de l'année (le journal est purgé après 13 mois, un bilan archivé mentirait) ni aucune note du carnet : seuls les jours de séance servent. Les citations « pour moi seul » et les listes privées ne sont comptées que pour leur auteur. Pas de défilement automatique, pour laisser chacun lire à son rythme.
 - Référence : `app/backend/src/services/yearInReview/`, `app/backend/src/graphql/resolvers/user/year-in-review-resolver.ts`, `app/frontend/src/components/sections/yearInReview/`, `app/frontend/src/lib/yearInReview.ts`, commits `ed7fe6c` à `7561208`.
 
+### Pas d'ISBN-10, pas de couverture déposée à la main
+
+- Décision : la colonne `isbn10` est supprimée (migration `1799000000000`), du formulaire comme de la fiche, où la catégorie prend sa place dans les informations complémentaires. La couverture n'entre plus dans la règle « fiche à compléter ». Cette règle n'existe plus qu'au back (`isImportedBookIncomplete`), qui la sert au front dans le champ `isIncomplete` : le front en tenait une copie qui avait divergé (il exigeait une couverture, le back non). Un livre sans couverture reçoit un bouton « Chercher une couverture » (propriétaire ou admin), qui réinterroge Open Library et Google Books par l'ISBN-13.
+- Intention : l'ISBN-10 n'est plus attribué depuis 2007. Il est absent des livres récents et rarement trouvable en ligne, alors que la fiche l'affichait « manquant » comme une donnée à compléter. Quand il existe, il se déduit de l'ISBN-13 (préfixe 978) ; pour un ISBN en 979, il n'existe pas.
+- Alternatives écartées : l'ISBN-10 calculé à l'affichage, inutile puisqu'aucun livre de la prod n'en avait ; le dépôt d'une couverture par le lecteur, pour les droits sur l'image et la qualité des photos. Sans couverture, la fiche garde sa couverture de repli.
+- Effet : la recherche par ISBN-10 reste, convertie en ISBN-13. Un livre qui a déjà sa couverture la garde : rien ne la remplace.
+- Référence : `app/backend/src/database/migrations/1799000000000-DropBookIsbn10.ts`, `findBookCover` dans `book-search-resolver.ts`.
+
 ### Un contrôle de la duplication en CI
 
 - Décision : la CI lance `jscpd` sur le code des deux applications (`pnpm dup:check`, `.jscpd.json`) et échoue si le taux de lignes copiées dépasse le seuil, fixé au taux mesuré à l'installation (0,4 %, abaissé à 0,05 % après le nettoyage du même jour). CLAUDE.md tient en regard un catalogue des briques à réutiliser (dialogues, états vides, chemins, typographie), à consulter avant d'écrire un composant.
@@ -320,6 +328,11 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Problème : Open Library répond souvent en 4 à 8 s, alors que le timeout était de 3 s. Presque toutes les recherches externes étaient abandonnées, et les échecs n'étaient pas journalisés.
 - Solution : timeout passé à 8 s, journalisation des échecs, normalisation des ISBN saisis (`ce9eaa9`).
 
+### Import moins riche que son aperçu
+
+- Problème : l'aperçu d'un livre fusionnait Open Library et Google Books champ par champ, mais l'import ne prenait que la première source qui répondait, presque toujours Open Library. Or Open Library ne fournit jamais ni résumé ni nombre de pages : un livre importé arrivait avec le résumé par défaut et 0 page alors que l'aperçu les montrait, et sans couverture quand seule Google Books en avait une.
+- Solution : une seule fusion (`mergeIsbnLookup`, `services/books/isbn-lookup.ts`), utilisée par l'aperçu, l'import et la recherche de couverture.
+
 ### Suppression de compte par l'admin qui échouait
 
 - Problème : la suppression par l'admin dupliquait une logique incomplète. Elle oubliait les commentaires et les catégories créées, et échouait sur une contrainte de clé étrangère dès que le compte avait commenté une critique.
@@ -382,8 +395,7 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 
 - Pas de notifications, de modération ni de signalement : périmètre MVP volontaire.
 - Pas de recommandations personnalisées ni de recherche d'utilisateurs.
-- Pas de logger structuré.
-- L'import d'un livre prend la première source qui répond (Open Library, sinon Google Books) sans fusionner les champs. La prévisualisation, elle, fusionne les deux sources (`book-search-resolver.ts`). Un livre importé peut donc avoir moins d'informations que sa prévisualisation.
+- L'import ne devine pas la catégorie d'un livre : il arrive en « Autre », à classer à la main.
 
 ## État et suite
 

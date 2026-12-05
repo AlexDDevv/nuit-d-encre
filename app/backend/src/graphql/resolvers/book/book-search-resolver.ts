@@ -2,6 +2,7 @@ import {
     Arg,
     Authorized,
     Ctx,
+    ID,
     Int,
     Mutation,
     Query,
@@ -42,6 +43,9 @@ import {
     likePattern,
 } from "../../../utils/search-terms";
 import { requireUser } from "../../../utils/current-user";
+import { isOwnerOrAdmin } from "../../../utils/authorizations";
+import { mergeIsbnLookup } from "../../../services/books/isbn-lookup";
+import { IMPORTED_SUMMARY_PLACEHOLDER } from "../../../services/books/imported-book";
 
 const DB_PAGE_SIZE = 24;
 /** Au-delà, l'offset coûte cher pour une page que personne ne lira. */
@@ -295,29 +299,8 @@ export class BookSearchResolver {
 
         enforceRateLimit("externalBookLookup", context.ip);
 
-        // Livre externe : interroger OL + Google Books en parallèle et fusionner
-        // pour maximiser les champs (OL fournit souvent la couverture, Google
-        // Books le résumé et le nombre de pages).
-        const [ol, gb] = await Promise.all([
-            this.olService.findByIsbn(isbn13),
-            this.gbService.findByIsbn(isbn13),
-        ]);
-
-        if (!ol && !gb) return null;
-
-        const merged: BookSearchResult = {
-            title: ol?.title ?? gb!.title,
-            author: ol?.author ?? gb?.author,
-            isbn13: ol?.isbn13 ?? gb?.isbn13 ?? isbn13,
-            year: ol?.year ?? gb?.year,
-            publisher: ol?.publisher ?? gb?.publisher,
-            language: ol?.language ?? gb?.language,
-            coverUrl: ol?.coverUrl ?? gb?.coverUrl,
-            description: ol?.description ?? gb?.description,
-            pageCount: ol?.pageCount ?? gb?.pageCount,
-            source: ol?.source ?? gb?.source,
-            isInDatabase: false,
-        };
+        const merged = await this.lookupIsbn(isbn13);
+        if (!merged) return null;
 
         // Signal « auteur déjà dans la maison » : l'auteur existe-t-il déjà en
         // BDD (même découpage prénom/nom que celui utilisé à l'import) ?
@@ -335,6 +318,76 @@ export class BookSearchResolver {
         }
 
         return merged;
+    }
+
+    /**
+     * Open Library et Google Books interrogés en parallèle et fusionnés
+     * (`mergeIsbnLookup`) : la prévisualisation et l'import voient la même
+     * fiche.
+     */
+    private async lookupIsbn(isbn13: string): Promise<BookSearchResult | null> {
+        const [ol, gb] = await Promise.all([
+            this.olService.findByIsbn(isbn13),
+            this.gbService.findByIsbn(isbn13),
+        ]);
+        return mergeIsbnLookup(ol, gb, isbn13);
+    }
+
+    /** Image d'une source copiée sur Cloudinary ; null si absente ou refusée. */
+    private async uploadCover(sourceUrl?: string): Promise<string | null> {
+        if (!sourceUrl) return null;
+        return this.cloudinaryService.uploadFromUrl(sourceUrl, "books");
+    }
+
+    /**
+     * Cherche une couverture pour un livre qui n'en a pas : les deux sources
+     * sont réinterrogées par l'ISBN-13, l'image passe par Cloudinary. Réservé
+     * à celui qui a ajouté le livre et à l'admin ; un livre qui a déjà sa
+     * couverture est refusé, rien ne la remplace.
+     */
+    @Authorized()
+    @Mutation(() => Book)
+    async findBookCover(
+        @Arg("bookId", () => ID) bookId: string,
+        @Ctx() ctx: Context,
+    ): Promise<Book> {
+        const user = await requireUser(ctx);
+
+        const book = await Book.findOne({
+            where: { id: bookId },
+            relations: { user: true },
+        });
+        if (!book)
+            throw new AppError("Livre introuvable", 404, "NotFoundError");
+        // Livre orphelin (créateur effacé) : seul l'admin passe.
+        if (!isOwnerOrAdmin(book.user?.id ?? "", user))
+            throw new AppError(
+                "Seul le lecteur qui a ajouté ce livre peut lui chercher une couverture",
+                403,
+                "ForbiddenError",
+            );
+        if (book.coverUrl)
+            throw new AppError(
+                "Ce livre a déjà une couverture",
+                409,
+                "ConflictError",
+            );
+
+        // Mêmes appels externes et Cloudinary que l'import : même quota.
+        enforceRateLimit("importBook", ctx.ip);
+
+        const found = await this.lookupIsbn(book.isbn13);
+        const coverUrl = await this.uploadCover(found?.coverUrl);
+        if (!coverUrl)
+            throw new AppError(
+                "Aucune couverture trouvée pour cet ISBN",
+                404,
+                "NotFoundError",
+            );
+
+        book.coverUrl = coverUrl;
+        await book.save();
+        return book;
     }
 
     @Authorized()
@@ -357,10 +410,7 @@ export class BookSearchResolver {
                 "ConflictError",
             );
 
-        // Données depuis OL ou Google Books
-        const result =
-            (await this.olService.findByIsbn(isbn13)) ??
-            (await this.gbService.findByIsbn(isbn13));
+        const result = await this.lookupIsbn(isbn13);
         if (!result)
             throw new AppError(
                 "Livre introuvable dans les sources externes",
@@ -368,15 +418,8 @@ export class BookSearchResolver {
                 "NotFoundError",
             );
 
-        // Cover → Cloudinary (non bloquant si échec)
-        let coverUrl: string | undefined;
-        if (result.coverUrl) {
-            coverUrl =
-                (await this.cloudinaryService.uploadFromUrl(
-                    result.coverUrl,
-                    "books",
-                )) ?? undefined;
-        }
+        // Couverture → Cloudinary (non bloquant si échec)
+        const coverUrl = (await this.uploadCover(result.coverUrl)) ?? undefined;
 
         // Auteur
         const authorName = result.author ?? "Auteur inconnu";
@@ -391,7 +434,7 @@ export class BookSearchResolver {
 
         const book = Book.create({
             title: result.title,
-            summary: result.description ?? "Importé depuis une source externe.",
+            summary: result.description ?? IMPORTED_SUMMARY_PLACEHOLDER,
             isbn13,
             pageCount: result.pageCount ?? 0,
             publishedYear: result.year ?? 0,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { Author, Book } from "@/types/types";
-import { hasIncompleteBookInfo, hasIncompleteInfo, slugify } from "./utils";
+import { Author } from "@/types/types";
+import { hasIncompleteInfo, slugify } from "./utils";
 
 // Risque : un slug mal formé produit une URL de fiche cassée ou ambiguë.
 describe("slugify", () => {
@@ -19,66 +19,6 @@ describe("slugify", () => {
         expect(slugify("  Voyage   au bout -- de la nuit  ")).toBe(
             "voyage-au-bout-de-la-nuit",
         );
-    });
-});
-
-// Risque : le badge « fiche à compléter » diverge de la règle backend qui
-// accorde l'XP de complétion (isImportedBookIncomplete).
-describe("hasIncompleteBookInfo", () => {
-    const completeImportedBook = {
-        isImported: true,
-        summary: "Un vrai résumé.",
-        pageCount: 96,
-        category: { name: "Roman" },
-        coverUrl: "https://example.com/cover.jpg",
-    } as Book;
-
-    it("never flags a book that was not imported", () => {
-        expect(
-            hasIncompleteBookInfo({
-                ...completeImportedBook,
-                isImported: false,
-                pageCount: 0,
-            } as Book),
-        ).toBe(false);
-    });
-
-    it("accepts an imported book with full information", () => {
-        expect(hasIncompleteBookInfo(completeImportedBook)).toBe(false);
-    });
-
-    it("flags an imported book with a missing field", () => {
-        expect(
-            hasIncompleteBookInfo({
-                ...completeImportedBook,
-                summary: "Importé depuis une source externe.",
-            } as Book),
-        ).toBe(true);
-        expect(
-            hasIncompleteBookInfo({
-                ...completeImportedBook,
-                pageCount: 0,
-            } as Book),
-        ).toBe(true);
-        expect(
-            hasIncompleteBookInfo({
-                ...completeImportedBook,
-                category: { name: "Autre" },
-            } as Book),
-        ).toBe(true);
-    });
-
-    it("est plus strict que le backend sur la couverture", () => {
-        // Divergence connue : le front exige une couverture, le backend
-        // l'ignore. Un livre importé sans couverture mais complet par ailleurs
-        // garde son badge alors que l'XP est déjà accordée. Si le backend
-        // ajoute coverUrl à sa règle, supprimer ce test.
-        expect(
-            hasIncompleteBookInfo({
-                ...completeImportedBook,
-                coverUrl: undefined,
-            } as Book),
-        ).toBe(true);
     });
 });
 

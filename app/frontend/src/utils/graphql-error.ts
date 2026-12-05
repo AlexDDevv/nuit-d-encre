@@ -78,6 +78,33 @@ const ERROR_MAP: Record<
             description: "Impossible de modifier le livre. Veuillez réessayer.",
         },
     },
+    findBookCover: {
+        rules: [
+            {
+                code: notFound,
+                title: "Aucune couverture trouvée",
+                description:
+                    "Ni Open Library ni Google Books n'ont de couverture pour cet ISBN.",
+            },
+            {
+                code: conflict,
+                title: "Couverture déjà présente",
+                description: "Ce livre a déjà une couverture.",
+            },
+            {
+                code: forbidden,
+                title: "Action non autorisée",
+                description:
+                    "Seul le lecteur qui a ajouté ce livre peut lui chercher une couverture.",
+            },
+            signInRequired("chercher une couverture"),
+        ],
+        fallback: {
+            title: "Échec de la recherche",
+            description:
+                "Impossible de chercher une couverture. Veuillez réessayer.",
+        },
+    },
     deleteBook: {
         rules: [
             {

@@ -43,11 +43,6 @@ export class UpdateBookInput {
     author?: string;
 
     @Field({ nullable: true })
-    @Length(10, 10, { message: "ISBN-10 must be exactly 10 characters" })
-    @IsOptional()
-    isbn10?: string;
-
-    @Field({ nullable: true })
     @Matches(ISBN13_PATTERN, { message: "ISBN-13 must be exactly 13 digits" })
     @IsOptional()
     isbn13?: string;

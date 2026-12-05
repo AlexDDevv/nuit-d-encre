@@ -95,7 +95,6 @@ export default function BookForm() {
             title: "",
             summary: "",
             author: "",
-            isbn10: "",
             isbn13: "",
             pageCount: 1,
             publishedYear: new Date().getFullYear(),
@@ -112,7 +111,6 @@ export default function BookForm() {
                 title: book.title,
                 summary: book.summary,
                 author: authorFullName(book.author),
-                isbn10: book.isbn10,
                 isbn13: book.isbn13,
                 pageCount: book.pageCount,
                 publishedYear: book.publishedYear,
@@ -266,53 +264,35 @@ export default function BookForm() {
                 <FormNoticeBlock
                     refValue={isbn13Value ? isbn13Value : "-- en attente --"}
                 >
-                    <TextField
-                        name="isbn13"
-                        label="ISBN-13"
-                        icon={LuHash}
-                        mono
-                        required
-                        inputMode="numeric"
-                        placeholder="9782070368228"
-                        success={
-                            hasValidIsbn13Checksum(isbn13Value)
-                                ? "Clé de contrôle vérifiée"
-                                : undefined
-                        }
-                        register={register}
-                        errors={errors}
-                        rules={{
-                            required: "Le ISBN-13 est requis",
-                            pattern: {
-                                value: /^\d{13}$/,
-                                message: "13 chiffres, sans tiret.",
-                            },
-                            maxLength: {
-                                value: 13,
-                                message: "13 chiffres, sans tiret.",
-                            },
-                        }}
-                    />
-                    <TextField
-                        name="isbn10"
-                        label="ISBN-10"
-                        icon={LuHash}
-                        mono
-                        inputMode="numeric"
-                        placeholder="2070368220 (optionnel)"
-                        register={register}
-                        errors={errors}
-                        rules={{
-                            pattern: {
-                                value: /^(.{10}|)$/,
-                                message: "10 caractères, sans tiret.",
-                            },
-                            maxLength: {
-                                value: 10,
-                                message: "10 caractères, sans tiret.",
-                            },
-                        }}
-                    />
+                    <div className="sm:col-span-2">
+                        <TextField
+                            name="isbn13"
+                            label="ISBN-13"
+                            icon={LuHash}
+                            mono
+                            required
+                            inputMode="numeric"
+                            placeholder="9782070368228"
+                            success={
+                                hasValidIsbn13Checksum(isbn13Value)
+                                    ? "Clé de contrôle vérifiée"
+                                    : undefined
+                            }
+                            register={register}
+                            errors={errors}
+                            rules={{
+                                required: "Le ISBN-13 est requis",
+                                pattern: {
+                                    value: /^\d{13}$/,
+                                    message: "13 chiffres, sans tiret.",
+                                },
+                                maxLength: {
+                                    value: 13,
+                                    message: "13 chiffres, sans tiret.",
+                                },
+                            }}
+                        />
+                    </div>
                     <TextField
                         name="pageCount"
                         label="Nombre de pages"

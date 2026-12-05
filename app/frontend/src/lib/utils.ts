@@ -1,4 +1,4 @@
-import { Author, Book, RequiredAuthorFields } from "@/types/types";
+import { Author, RequiredAuthorFields } from "@/types/types";
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 import type { KeyboardEvent } from "react";
@@ -91,17 +91,6 @@ export function authorPath(author: {
 }): string {
     return `/authors/${author.id}-${slugify(authorFullName(author))}`;
 }
-
-export const hasIncompleteBookInfo = (book: Book): boolean => {
-    if (!book.isImported) return false;
-
-    return (
-        book.summary === "Importé depuis une source externe." ||
-        book.pageCount === 0 ||
-        book.category.name === "Autre" ||
-        !book.coverUrl
-    );
-};
 
 export const hasIncompleteInfo = (author: Author): boolean => {
     const requiredFields: RequiredAuthorFields[] = [

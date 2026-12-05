@@ -1,12 +1,4 @@
-import {
-    Length,
-    Matches,
-    IsIn,
-    IsInt,
-    Min,
-    Max,
-    ValidateIf,
-} from "class-validator";
+import { Length, Matches, IsIn, IsInt, Min, Max } from "class-validator";
 import { ISBN13_PATTERN } from "../../../../utils/isbn";
 import { Field, ID, InputType, Int } from "type-graphql";
 
@@ -18,7 +10,6 @@ import { Field, ID, InputType, Int } from "type-graphql";
  * - `title`: title of the book, must be between 1 and 255 characters.
  * - `summary`: summary or context about the book, between 1 and 5000 characters.
  * - `author`: name of the book's author, between 1 and 255 characters.
- * - `isbn10`: optional 10-character ISBN code.
  * - `isbn13`: required 13-character ISBN code.
  * - `pageCount`: optional number of pages, must be a positive integer if provided.
  * - `publishedYear`: required publication year.
@@ -31,7 +22,6 @@ import { Field, ID, InputType, Int } from "type-graphql";
  * - `@Field()`: Exposes the property in the GraphQL schema (via type-graphql).
  * - `@Length()`: Validates string length.
  * - `@IsIn()`: Ensures the value is within a set of allowed values.
- * - `@ValidateIf()`: Allowed to accept empty fields.
  * - `@IsInt()` and `@Min()`: Ensure numeric fields are valid integers and not negative.
  * - `@IsDateString()`: Ensures the value is a valid date string.
  */
@@ -52,11 +42,6 @@ export class CreateBookInput {
         message: "Author name must be between 1 and 255 characters",
     })
     author!: string;
-
-    @Field({ nullable: true })
-    @ValidateIf((o) => o.isbn10 !== "" && o.isbn10 != null)
-    @Length(10, 10, { message: "ISBN-10 must be exactly 10 characters" })
-    isbn10?: string;
 
     @Field()
     @Matches(ISBN13_PATTERN, { message: "ISBN-13 must be exactly 13 digits" })

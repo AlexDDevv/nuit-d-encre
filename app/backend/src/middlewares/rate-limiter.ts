@@ -19,7 +19,8 @@ export const RATE_LIMIT_RULES = {
     register: { limit: 5, windowMs: 15 * 60 * 1000 },
     // Brute-force protection sur l'auth Google (même budget que login).
     googleAuth: { limit: 10, windowMs: 5 * 60 * 1000 },
-    // Throttle book import spam (hits external APIs + Cloudinary).
+    // Throttle book import spam (hits external APIs + Cloudinary). Partagé
+    // avec « Chercher une couverture » (findBookCover), mêmes appels.
     importBook: { limit: 20, windowMs: 5 * 60 * 1000 },
     // Appels Google Books / Open Library déclenchés par l'aperçu public d'un
     // livre : protège le quota des API externes.

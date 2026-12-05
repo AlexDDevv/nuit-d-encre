@@ -485,7 +485,6 @@ type BookSeed = {
     author: string;
     category: string;
     isbn13: string;
-    isbn10?: string;
     pageCount: number;
     publishedYear: number;
     language: string;
@@ -524,7 +523,6 @@ const booksData: BookSeed[] = [
         author: "exupery",
         category: "Roman",
         isbn13: "9782070612758",
-        isbn10: "2070612759",
         pageCount: 96,
         publishedYear: 1943,
         language: "fr",
@@ -542,7 +540,6 @@ const booksData: BookSeed[] = [
         author: "orwell",
         category: "Science-Fiction",
         isbn13: "9780451524935",
-        isbn10: "0451524934",
         pageCount: 328,
         publishedYear: 1949,
         language: "en",
@@ -560,7 +557,6 @@ const booksData: BookSeed[] = [
         author: "herbert",
         category: "Science-Fiction",
         isbn13: "9780441013593",
-        isbn10: "0441013597",
         pageCount: 412,
         publishedYear: 1965,
         language: "en",
@@ -578,7 +574,6 @@ const booksData: BookSeed[] = [
         author: "shelley",
         category: "Fantastique",
         isbn13: "9780486282114",
-        isbn10: "0486282112",
         pageCount: 166,
         publishedYear: 1818,
         language: "en",
@@ -596,7 +591,6 @@ const booksData: BookSeed[] = [
         author: "tolkien",
         category: "Fantasy",
         isbn13: "9780544003415",
-        isbn10: "0544003411",
         pageCount: 1178,
         publishedYear: 1954,
         language: "en",
@@ -614,7 +608,6 @@ const booksData: BookSeed[] = [
         author: "christie",
         category: "Policier",
         isbn13: "9780062693662",
-        isbn10: "0062693662",
         pageCount: 274,
         publishedYear: 1934,
         language: "en",
@@ -632,7 +625,6 @@ const booksData: BookSeed[] = [
         author: "murakami",
         category: "Roman",
         isbn13: "9782264043498",
-        isbn10: "2264043490",
         pageCount: 618,
         publishedYear: 2002,
         language: "fr",
@@ -650,7 +642,6 @@ const booksData: BookSeed[] = [
         author: "orwell",
         category: "Roman",
         isbn13: "9780451526342",
-        isbn10: "0451526341",
         pageCount: 112,
         publishedYear: 1945,
         language: "fr",
@@ -670,7 +661,6 @@ const booksData: BookSeed[] = [
         author: "hugo",
         category: "Roman",
         isbn13: "9782253096337",
-        isbn10: "2253096334",
         pageCount: 1664,
         publishedYear: 1862,
         language: "fr",
@@ -2381,7 +2371,6 @@ async function seed() {
             summary: b.summary,
             author: authorsByKey.get(b.author)!,
             category: categoriesByName.get(b.category)!,
-            isbn10: b.isbn10,
             isbn13: b.isbn13,
             pageCount: b.pageCount,
             publishedYear: b.publishedYear,

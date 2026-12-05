@@ -61,10 +61,10 @@ export const GET_BOOK = gql`
                 id
                 name
             }
-            isbn10
             isbn13
             coverUrl
             isImported
+            isIncomplete
             pageCount
             publishedYear
             language
@@ -110,6 +110,15 @@ export const UPDATE_BOOK = gql`
         updateBook(data: $data) {
             id
             title
+        }
+    }
+`;
+
+export const FIND_BOOK_COVER = gql`
+    mutation FindBookCover($bookId: ID!) {
+        findBookCover(bookId: $bookId) {
+            id
+            coverUrl
         }
     }
 `;
