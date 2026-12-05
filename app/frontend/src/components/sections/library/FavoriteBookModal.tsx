@@ -1,5 +1,4 @@
-import { useModalLock } from "@/hooks/modal/useModalLock";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client";
 import { FaStar, FaTrashCan, FaCheck } from "react-icons/fa6";
 import {
@@ -16,8 +15,7 @@ import FavoriteBookReminder from "./favoriteBook/FavoriteBookReminder";
 import FavoriteMoveNote from "./favoriteBook/FavoriteMoveNote";
 import Button from "@/components/UI/Button";
 import { useModalTransition } from "@/hooks/modal/useModalTransition";
-import { cn } from "@/lib/utils";
-import ModalCloseButton from "@/components/UI/ModalCloseButton";
+import DialogFrame from "@/components/UI/DialogFrame";
 
 // ── La modale ───────────────────────────────────────────────────────────────
 export default function FavoriteBookModal({
@@ -30,7 +28,6 @@ export default function FavoriteBookModal({
 }: FavoriteBookModalProps) {
     const { user } = useAuthContext();
     const { showToast } = useToast();
-    const dialogRef = useRef<HTMLDivElement>(null);
     const { mounted, closing, requestClose } = useModalTransition({
         isOpen,
         onClose,
@@ -73,8 +70,6 @@ export default function FavoriteBookModal({
     useEffect(() => {
         if (isOpen) setSelectedRank((favoriteRank as Rank) ?? null);
     }, [isOpen, favoriteRank]);
-
-    useModalLock(isOpen, requestClose, dialogRef);
 
     const onPick = useCallback((rank: Rank) => setSelectedRank(rank), []);
 
@@ -136,124 +131,99 @@ export default function FavoriteBookModal({
             : null;
 
     return (
-        // Clic sur le voile : raccourci souris, Échap ferme au clavier (useModalLock).
-        // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-        <div
-            className={cn(
-                "z-70 bg-scrim/78 fixed inset-0 flex items-center justify-center px-4 backdrop-blur-[3px]",
-                closing ? "overlay-out" : "overlay-in",
-            )}
-            onMouseDown={(e) => {
-                if (e.target === e.currentTarget) requestClose();
-            }}
+        <DialogFrame
+            closing={closing}
+            onClose={requestClose}
+            labelledBy="fav-title"
+            describedBy="fav-sub"
+            active={isOpen}
         >
-            <div
-                ref={dialogRef}
-                role="dialog"
-                aria-modal="true"
-                tabIndex={-1}
-                aria-labelledby="fav-title"
-                aria-describedby="fav-sub"
-                className={cn(
-                    "border-primary/40 max-w-135 bg-popover shadow-modal relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border-2 outline-none",
-                    closing ? "modal-out" : "modal-in",
-                )}
-            >
-                {/* fermeture */}
-                <ModalCloseButton
-                    onClick={requestClose}
-                    className="absolute right-3.5 top-3.5 z-10"
-                />
-
-                <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5 pt-7 sm:px-8 sm:pt-8">
-                    {/* en-tête */}
-                    <div className="text-center">
-                        <div className="mb-2.5 flex items-center justify-center gap-2.5">
-                            <span className="bg-primary/45 h-px w-7" />
-                            <FaStar
-                                size={13}
-                                className="text-primary/70"
-                                aria-hidden="true"
-                            />
-                            <span className="bg-primary/45 h-px w-7" />
-                        </div>
-                        <h2
-                            id="fav-title"
-                            className="text-foreground font-quote text-3xl leading-tight tracking-tight"
-                        >
-                            Vos favoris
-                        </h2>
-                        <p
-                            id="fav-sub"
-                            className="font-quote text-muted-foreground mx-auto mt-2 max-w-sm text-base italic leading-relaxed"
-                        >
-                            Choisissez la place de ce livre sur votre podium.
-                        </p>
+            <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5 pt-7 sm:px-8 sm:pt-8">
+                {/* en-tête */}
+                <div className="text-center">
+                    <div className="mb-2.5 flex items-center justify-center gap-2.5">
+                        <span className="bg-primary/45 h-px w-7" />
+                        <FaStar
+                            size={13}
+                            className="text-primary/70"
+                            aria-hidden="true"
+                        />
+                        <span className="bg-primary/45 h-px w-7" />
                     </div>
-
-                    {/* rappel du livre */}
-                    <FavoriteBookReminder book={book} />
-
-                    {/* podium */}
-                    <div className="border-border mt-7 rounded-xl border bg-[radial-gradient(120%_90%_at_50%_0%,hsl(43_18%_17%/0.55),hsl(20_3%_15%/0.2)_70%)] px-3 pb-3 pt-2 sm:px-5">
-                        <div className="flex items-end justify-center gap-3 sm:gap-4">
-                            {([2, 1, 3] as Rank[]).map((rank) => (
-                                <div
-                                    key={rank}
-                                    className={
-                                        rank === 1 ? "w-[34%]" : "w-[30%]"
-                                    }
-                                >
-                                    <Socle
-                                        rank={rank}
-                                        selected={selectedRank === rank}
-                                        current={favoriteRank === rank}
-                                        occupant={slots[rank]}
-                                        bookTitle={book.title}
-                                        onPick={onPick}
-                                    />
-                                </div>
-                            ))}
-                        </div>
-                        {/* sol du podium */}
-                        <div className="mt-1 h-2 rounded-full bg-[linear-gradient(to_bottom,hsl(43_30%_30%),hsl(43_30%_16%))] shadow-[0_6px_14px_-4px_hsl(20_3%_3%/0.85),inset_0_1px_0_hsl(43_59%_81%/0.16)]" />
-                    </div>
-
-                    {/* note de déplacement / aide */}
-                    <FavoriteMoveNote
-                        selectedRank={selectedRank}
-                        isFavorite={isFavorite}
-                        displaced={displaced}
-                        moved={moved}
-                        favoriteRank={favoriteRank}
-                    />
-                </div>
-
-                {/* actions */}
-                <div className="border-hairline flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-t border-dashed px-5 py-4 sm:px-8">
-                    {isFavorite && selectedRank != null && (
-                        <Button
-                            variant="destructiveGhost"
-                            onClick={() => setSelectedRank(null)}
-                            disabled={loading}
-                            leftIcon={<FaTrashCan aria-hidden="true" />}
-                        >
-                            Retirer des favoris
-                        </Button>
-                    )}
-
-                    <Button
-                        variant="primary"
-                        type="button"
-                        onClick={handleValidate}
-                        loading={loading}
-                        disabled={loading || !changed}
-                        leftIcon={<FaCheck aria-hidden="true" />}
+                    <h2
+                        id="fav-title"
+                        className="text-foreground font-quote text-3xl leading-tight tracking-tight"
                     >
-                        {loading ? "Validation…" : "Valider"}
-                    </Button>
+                        Vos favoris
+                    </h2>
+                    <p
+                        id="fav-sub"
+                        className="font-quote text-muted-foreground mx-auto mt-2 max-w-sm text-base italic leading-relaxed"
+                    >
+                        Choisissez la place de ce livre sur votre podium.
+                    </p>
                 </div>
+
+                {/* rappel du livre */}
+                <FavoriteBookReminder book={book} />
+
+                {/* podium */}
+                <div className="border-border mt-7 rounded-xl border bg-[radial-gradient(120%_90%_at_50%_0%,hsl(43_18%_17%/0.55),hsl(20_3%_15%/0.2)_70%)] px-3 pb-3 pt-2 sm:px-5">
+                    <div className="flex items-end justify-center gap-3 sm:gap-4">
+                        {([2, 1, 3] as Rank[]).map((rank) => (
+                            <div
+                                key={rank}
+                                className={rank === 1 ? "w-[34%]" : "w-[30%]"}
+                            >
+                                <Socle
+                                    rank={rank}
+                                    selected={selectedRank === rank}
+                                    current={favoriteRank === rank}
+                                    occupant={slots[rank]}
+                                    bookTitle={book.title}
+                                    onPick={onPick}
+                                />
+                            </div>
+                        ))}
+                    </div>
+                    {/* sol du podium */}
+                    <div className="mt-1 h-2 rounded-full bg-[linear-gradient(to_bottom,hsl(43_30%_30%),hsl(43_30%_16%))] shadow-[0_6px_14px_-4px_hsl(20_3%_3%/0.85),inset_0_1px_0_hsl(43_59%_81%/0.16)]" />
+                </div>
+
+                {/* note de déplacement / aide */}
+                <FavoriteMoveNote
+                    selectedRank={selectedRank}
+                    isFavorite={isFavorite}
+                    displaced={displaced}
+                    moved={moved}
+                    favoriteRank={favoriteRank}
+                />
             </div>
-        </div>
+
+            {/* actions */}
+            <div className="border-hairline flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-t border-dashed px-5 py-4 sm:px-8">
+                {isFavorite && selectedRank != null && (
+                    <Button
+                        variant="destructiveGhost"
+                        onClick={() => setSelectedRank(null)}
+                        disabled={loading}
+                        leftIcon={<FaTrashCan aria-hidden="true" />}
+                    >
+                        Retirer des favoris
+                    </Button>
+                )}
+
+                <Button
+                    variant="primary"
+                    type="button"
+                    onClick={handleValidate}
+                    loading={loading}
+                    disabled={loading || !changed}
+                    leftIcon={<FaCheck aria-hidden="true" />}
+                >
+                    {loading ? "Validation…" : "Valider"}
+                </Button>
+            </div>
+        </DialogFrame>
     );
 }
