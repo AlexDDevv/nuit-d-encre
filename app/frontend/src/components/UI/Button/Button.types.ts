@@ -7,7 +7,6 @@ export type ButtonVariant =
     | "destructiveGhost"
     | "outline"
     | "text"
-    | "checkable"
     | "icon"
     | "iconUnderlined"
     | "card"
@@ -65,12 +64,6 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
      * @default false
      */
     loading?: boolean;
-
-    /**
-     * Indique si le bouton est coché
-     * @default false
-     */
-    isChecked?: boolean;
 
     /**
      * Indique si le bouton de navigation est sélectionné (route active)

@@ -4,7 +4,6 @@ import { cn } from "@/lib/utils";
 import {
     IconClasses,
     baseClasses,
-    checkedClasses,
     navSelectedClasses,
     sizeClasses,
     variantClasses,
@@ -18,12 +17,11 @@ import type {
  * Button component
  * @param {React.ReactNode} props.children - Button children (texte ou icone)
  * @param {string} props.className - Button className (optionnel)
- * @param {string} props.variant - Button variant (primary, secondary, danger, outline, text, checkable, icon, iconUnderlined, card, underlineText, nav, layout) (par défaut : primary)
+ * @param {string} props.variant - Button variant (primary, secondary, danger, outline, text, icon, iconUnderlined, card, underlineText, nav, layout) (par défaut : primary)
  * @param {string} props.size - Button size (xxs, xs, sm, md, lg, xl, icon, card) (par défaut : md)
  * @param {boolean} props.fullWidth - Button taille 100% (par défaut : false)
  * @param {boolean} props.disabled - Button disabled (par défaut : false)
  * @param {boolean} props.loading - Button loading (par défaut : false)
- * @param {boolean} props.isChecked - Button isChecked (par défaut : false)
  * @param {boolean} props.isNavBtnSelected - Indique si le bouton de navigation est actif (par défaut : false)
  * @param {string} props.ariaLabel - Label d'accessibilité
  * @param {string} props.to - Route react-router (rend le bouton comme un lien)
@@ -41,7 +39,6 @@ const Button = forwardRef<HTMLElement, ButtonProps>(
             fullWidth = false,
             disabled = false,
             loading = false,
-            isChecked,
             isNavBtnSelected = false,
             ariaLabel,
             to,
@@ -61,7 +58,6 @@ const Button = forwardRef<HTMLElement, ButtonProps>(
             sizeClasses[size],
             fullWidth ? "w-full" : "",
             isNavBtnSelected && navSelectedClasses[variant],
-            variant === "checkable" && isChecked && checkedClasses,
             className,
         );
 
@@ -78,7 +74,6 @@ const Button = forwardRef<HTMLElement, ButtonProps>(
                 <div
                     className={cn(
                         "min-w-0 overflow-hidden",
-                        variant === "checkable" && "flex w-4/6 justify-start",
                         (
                             [
                                 "bookCard",

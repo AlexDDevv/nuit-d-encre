@@ -45,10 +45,6 @@ export const variantClasses: Record<ButtonVariant, string> = {
     underlineText:
         "justify-center bg-transparent text-muted-foreground rounded-md underline decoration-2 decoration-transparent underline-offset-4 hover:text-primary hover:decoration-primary active:text-primary active:decoration-primary/70",
 
-    // Cote cochable
-    checkable:
-        "justify-between bg-transparent text-muted-foreground border-border hover:border-primary/50 hover:text-primary active:scale-[0.98]",
-
     // Cachets icône (sans contour : teinte dorée + léger enfoncement)
     icon: "justify-center bg-transparent text-muted-foreground hover:text-primary active:scale-[0.95]",
     iconUnderlined:
@@ -90,7 +86,6 @@ export const navSelectedClasses: Record<ButtonVariant, string> = {
     text: "",
     ghost: "",
     underlineText: "",
-    checkable: "",
     icon: "",
     iconUnderlined: "",
     hamburger: "",
@@ -102,11 +97,6 @@ export const navSelectedClasses: Record<ButtonVariant, string> = {
     searchResultCard: "",
 };
 
-/**
- * État coché du conteneur `checkable` (cercle vide → ✓ doré, bordure et fond dorés).
- */
-export const checkedClasses = "border-primary text-primary bg-secondary/30";
-
 export const IconClasses: Record<ButtonVariant, string> = {
     icon: "w-4 h-4",
     iconUnderlined: "cursor-pointer w-4 h-4 text-foreground",
@@ -117,7 +107,6 @@ export const IconClasses: Record<ButtonVariant, string> = {
     bookCard: "",
     underlineText: "",
     text: "",
-    checkable: "",
     destructive: "",
     destructiveGhost: "",
     nav: "",
