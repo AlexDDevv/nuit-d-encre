@@ -20,6 +20,10 @@ export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs));
 }
 
+/** Rang d'un favori, même formule pour la bulle et le lecteur d'écran. */
+export const favoriteRankLabel = (rank: number | null) =>
+    `Favori, rang ${rank}`;
+
 export function buildBookAriaLabel(
     title: string,
     author: { firstname: string; lastname: string },

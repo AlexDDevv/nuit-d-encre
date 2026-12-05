@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 
-export type TooltipPosition = "top" | "bottom" | "left" | "right";
+type TooltipPosition = "top" | "bottom" | "left" | "right";
 
 export interface TooltipProps {
     /** Contenu de la bulle. Vide : la bulle ne s'ouvre pas. */
@@ -13,9 +13,11 @@ export interface TooltipProps {
     className?: string;
     /** Écart en px entre le déclencheur et la tooltip (défaut : 6) */
     gap?: number;
-    /** Ouverture contrôlée (voir `TruncatedTooltip`). */
-    open?: boolean;
-    onOpenChange?: (open: boolean) => void;
+    /**
+     * Garde d'ouverture, consultée à l'entrée du pointeur et au focus : faux,
+     * Radix n'est même pas prévenu (voir `TruncatedTooltip`).
+     */
+    canOpen?: () => boolean;
 }
 
 export interface TruncatedTooltipProps extends Omit<

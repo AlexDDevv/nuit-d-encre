@@ -61,7 +61,7 @@ export default function EditProfileModal({
                     title: "Profil mis à jour",
                     description: "Vos informations ont été enregistrées.",
                 });
-                finishClose();
+                requestClose();
             },
             onError: () =>
                 showToast({
@@ -80,7 +80,7 @@ export default function EditProfileModal({
                     title: "Mot de passe modifié",
                     description: "Votre nouveau sésame est scellé.",
                 });
-                finishClose();
+                requestClose();
             },
             onError: (err) =>
                 showToast({
@@ -94,12 +94,10 @@ export default function EditProfileModal({
     );
     const submitting = savingInfos || savingPw;
 
-    // Fermeture inconditionnelle (après succès) ; useModalLock rend le focus au déclencheur.
-    const finishClose = () => requestClose();
     // Fermeture manuelle (Annuler / backdrop / Échap) : bloquée pendant l'envoi.
     const close = () => {
         if (submitting) return;
-        finishClose();
+        requestClose();
     };
 
     useModalLock(true, close, dialogRef);

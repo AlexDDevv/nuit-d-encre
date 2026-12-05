@@ -1,4 +1,4 @@
-import { forwardRef } from "react";
+import { forwardRef, useRef } from "react";
 import { Tooltip as TooltipPrimitive } from "radix-ui";
 import { tooltipContentClass } from "./Tooltip.style";
 import type { TooltipProps } from "./Tooltip.type";
@@ -20,22 +20,32 @@ export const Tooltip = forwardRef<HTMLElement, TooltipProps>(
             className,
             delay,
             gap = 6,
-            open,
-            onOpenChange,
+            canOpen,
         },
         ref,
     ) => {
-        // Sans contenu, la bulle reste fermée mais l'arbre ne change pas :
+        // Refuser l'ouverture en amont (événement marqué `defaultPrevented`,
+        // que Radix ignore) plutôt qu'en la contrôlant : une ouverture refusée
+        // par `open={false}` laisserait le fournisseur en mode « sans délai ».
+        // Sans contenu, la bulle ne s'ouvre pas mais l'arbre ne change pas :
         // basculer `content` (barre latérale repliée) ne remonte pas l'enfant.
+        const allowed = useRef(false);
+        const check = () => !!content && (canOpen?.() ?? true);
+
         return (
-            <TooltipPrimitive.Root
-                delayDuration={delay}
-                open={content ? open : false}
-                onOpenChange={onOpenChange}
-            >
+            <TooltipPrimitive.Root delayDuration={delay}>
                 <TooltipPrimitive.Trigger
                     asChild
                     ref={ref as React.Ref<HTMLButtonElement>}
+                    onPointerEnter={() => {
+                        allowed.current = check();
+                    }}
+                    onPointerMove={(e) => {
+                        if (!allowed.current) e.preventDefault();
+                    }}
+                    onFocus={(e) => {
+                        if (!check()) e.preventDefault();
+                    }}
                 >
                     {children}
                 </TooltipPrimitive.Trigger>

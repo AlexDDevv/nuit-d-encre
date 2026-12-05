@@ -96,7 +96,6 @@ Nuit-d-Encre/
 │   │       │   ├── auth/                 # useAuthContext
 │   │       │   ├── responsive/           # useMediaQuery (+ useIsBelow/useIsAbove)
 │   │       │   ├── modal/                # useModalTransition, useModalLock (défilement bloqué, Échap, focus retenu puis rendu)
-│   │       │   ├── navigation/           # useFocusMainOnNavigate (focus sur <main> à chaque nouvelle page)
 │   │       │   ├── storage/              # useLocalStorage
 │   │       │   ├── toast/                # useToast
 │   │       │   └── search/               # useDebounce
@@ -264,7 +263,7 @@ Nuit-d-Encre/
 - **Modales** : `useModalLock(active, onEscape, panelRef)`, le panneau porte `role="dialog"`, `aria-modal`, un nom (`aria-labelledby` du titre) et `tabIndex={-1}`. Focus entré à l'ouverture, retenu par Tab, rendu au déclencheur ; seule la modale du dessus réagit à Échap. Le voile ferme au clic sur lui-même (`e.target === e.currentTarget`).
 - **Option désactivée qui s'explique** (bulle) : `aria-disabled`, pas `disabled`, qui retire l'élément du focus et des événements.
 - **Cartes avec plusieurs liens** : `linkedCardShell` + `stretchedLink` sur le lien principal (pseudo-élément sur toute la carte), autres liens en `relative z-10`. Jamais de `role="link"` sur un `div`, jamais de lien dans un lien. Navigation par code au clic : `isPlainClick(e)` d'abord, pour laisser Ctrl/Cmd+clic ouvrir un onglet.
-- **Pages** : un `<h1>` et un `UI/PageTitle` (titre de l'onglet) par page ; « Aller au contenu » et le focus sur `<main id="contenu">` au changement de chemin sont dans `App.tsx`.
+- **Pages** : un `<h1>` et un `UI/PageTitle` (titre de l'onglet) par page ; « Aller au contenu » et le focus sur `<main id="contenu">` au changement de chemin (`sections/navigation/FocusMainOnNavigate`) sont posés par `App.tsx`.
 - **Champs** : message relié par `aria-describedby={fieldMessageId(id)}` (`lib/fieldIds`, posé par `FieldShell`, `Input`, `Field` du profil). Pas de `aria-live` qui parle à chaque frappe.
 - **Nom accessible** : il contient le texte visible (WCAG 2.5.3) ; pas d'`aria-label` qui change avec l'état d'un bouton à `aria-pressed`.
 - **Lint** : `eslint-plugin-jsx-a11y` (strict). Une exception se justifie en commentaire au-dessus du `eslint-disable-next-line`.

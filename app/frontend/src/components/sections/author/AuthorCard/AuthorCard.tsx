@@ -1,6 +1,6 @@
 import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { memo } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { FaBook, FaCalendar, FaGlobe } from "react-icons/fa6";
 import {
     buildAuthorAriaLabel,
@@ -9,7 +9,11 @@ import {
     authorFullName,
 } from "@/lib/utils";
 import { getCountryLabel } from "@/lib/filterMaps";
-import { linkedCardShell, stretchedLink } from "@/components/UI/cardShell";
+import {
+    isPlainClick,
+    linkedCardShell,
+    stretchedLink,
+} from "@/components/UI/cardShell";
 import Diamond from "@/components/UI/Diamond";
 import IncompleteChip from "@/components/UI/IncompleteChip";
 import { AuthorCardProps } from "@/types/types";
@@ -38,7 +42,16 @@ function AuthorCard({
 }: AuthorCardProps) {
     const name = authorFullName({ firstname, lastname });
     const path = authorPath({ id, firstname, lastname });
-    const location = useLocation();
+    // Lu au clic : un useLocation ferait rendre toutes les cartes (memo) à
+    // chaque frappe dans la recherche.
+    const navigate = useNavigate();
+    const openAuthor = (e: React.MouseEvent) => {
+        if (!isPlainClick(e)) return;
+        e.preventDefault();
+        navigate(path, {
+            state: { from: window.location.pathname + window.location.search },
+        });
+    };
     const ariaLabel = buildAuthorAriaLabel(firstname, lastname);
     const isCurrent = path === window.location.pathname;
     const country = getCountryLabel(nationality);
@@ -75,9 +88,7 @@ function AuthorCard({
                     <TruncatedTooltip>
                         <Link
                             to={path}
-                            state={{
-                                from: location.pathname + location.search,
-                            }}
+                            onClick={openAuthor}
                             aria-label={ariaLabel}
                             aria-current={isCurrent ? "page" : undefined}
                             className={cn(stretchedLink, "line-clamp-2")}

@@ -12,7 +12,13 @@ import StatusPill from "@/components/sections/library/UI/StatusPill";
 import FinishedAtField from "@/components/sections/library/UI/FinishedAtField";
 import ReadingProgressLine from "@/components/sections/reading/ReadingProgressLine";
 import ReadingNumberMark from "@/components/sections/reading/ReadingNumberMark";
-import { cn, bookPath, authorPath, authorFullName } from "@/lib/utils";
+import {
+    cn,
+    bookPath,
+    authorPath,
+    authorFullName,
+    favoriteRankLabel,
+} from "@/lib/utils";
 import { formatShortLabelMap } from "@/lib/filterMaps";
 import { BookCardLibraryProps } from "@/types/types";
 import Button from "@/components/UI/Button";
@@ -72,7 +78,7 @@ export default function LibraryGridCard(card: BookCardLibraryProps) {
                 {/* favori (haut-gauche) */}
                 {readOnly ? (
                     isFavorite && (
-                        <Tooltip content={`Favori · rang ${favoriteRank}`}>
+                        <Tooltip content={favoriteRankLabel(favoriteRank)}>
                             <span className="text-primary-foreground border-primary/40 bg-primary/90 py-1.25 absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full border px-2 backdrop-blur-sm">
                                 <FaStar size={12} aria-hidden="true" />
                                 <span className="sr-only">Favori, rang</span>
@@ -86,7 +92,7 @@ export default function LibraryGridCard(card: BookCardLibraryProps) {
                     <Tooltip
                         content={
                             isFavorite
-                                ? `Favori · rang ${favoriteRank}`
+                                ? favoriteRankLabel(favoriteRank)
                                 : "Ajouter aux favoris"
                         }
                     >
@@ -95,7 +101,7 @@ export default function LibraryGridCard(card: BookCardLibraryProps) {
                             onClick={openFavorites}
                             aria-label={
                                 isFavorite
-                                    ? `Favori, rang ${favoriteRank}. Gérer les favoris`
+                                    ? `${favoriteRankLabel(favoriteRank)}. Gérer les favoris`
                                     : "Ajouter aux favoris"
                             }
                             className={cn(

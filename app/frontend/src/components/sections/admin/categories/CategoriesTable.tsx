@@ -10,6 +10,22 @@ const focusOnMount = (el: HTMLInputElement | null) => el?.focus();
 
 type Editing = { id: string; value: string } | null;
 
+/** Bouton de renommage d'une catégorie (tableau et liste mobile). */
+function RenameBtn({ name, onClick }: { name: string; onClick: () => void }) {
+    return (
+        <Tooltip content="Renommer">
+            <button
+                type="button"
+                onClick={onClick}
+                aria-label={`Renommer ${name}`}
+                className="border-border text-muted-foreground hover:border-primary hover:text-primary focus-visible:ring-ring grid h-8 w-8 place-items-center rounded-md border-2 transition-all focus:outline-none focus-visible:ring-2"
+            >
+                <LuPencil aria-hidden="true" />
+            </button>
+        </Tooltip>
+    );
+}
+
 /** Tableau des catégories (vue bureau + liste mobile) avec renommage inline. */
 export default function CategoriesTable({
     categories,
@@ -117,21 +133,15 @@ export default function CategoriesTable({
                             </td>
                             <td className="px-4 py-3">
                                 <div className="flex items-center justify-end gap-1.5 opacity-75 transition-opacity group-hover:opacity-100">
-                                    <Tooltip content="Renommer">
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                setEditing({
-                                                    id: c.id,
-                                                    value: c.name,
-                                                })
-                                            }
-                                            aria-label={`Renommer ${c.name}`}
-                                            className="border-border text-muted-foreground hover:border-primary hover:text-primary focus-visible:ring-ring grid h-8 w-8 place-items-center rounded-md border-2 transition-all focus:outline-none focus-visible:ring-2"
-                                        >
-                                            <LuPencil aria-hidden="true" />
-                                        </button>
-                                    </Tooltip>
+                                    <RenameBtn
+                                        name={c.name}
+                                        onClick={() =>
+                                            setEditing({
+                                                id: c.id,
+                                                value: c.name,
+                                            })
+                                        }
+                                    />
                                     <DeleteBtn
                                         onClick={() => onDelete(c)}
                                         label={`Supprimer ${c.name}`}
@@ -192,16 +202,12 @@ export default function CategoriesTable({
                             )}
                         </div>
                         <div className="flex shrink-0 items-center gap-1.5">
-                            <button
-                                type="button"
+                            <RenameBtn
+                                name={c.name}
                                 onClick={() =>
                                     setEditing({ id: c.id, value: c.name })
                                 }
-                                aria-label={`Renommer ${c.name}`}
-                                className="border-border text-muted-foreground hover:border-primary hover:text-primary focus-visible:ring-ring grid h-8 w-8 place-items-center rounded-md border-2 focus:outline-none focus-visible:ring-2"
-                            >
-                                <LuPencil aria-hidden="true" />
-                            </button>
+                            />
                             <DeleteBtn
                                 onClick={() => onDelete(c)}
                                 label={`Supprimer ${c.name}`}

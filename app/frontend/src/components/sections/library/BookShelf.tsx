@@ -4,7 +4,7 @@ import { LuCalendarCheck } from "react-icons/lu";
 import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import BookCover from "@/components/sections/book/BookCover";
 import BookCardRating from "@/components/sections/book/BookCard/BookCardRating";
-import { cn, bookPath, authorFullName } from "@/lib/utils";
+import { cn, bookPath, authorFullName, favoriteRankLabel } from "@/lib/utils";
 import { formatReadingDate } from "@/lib/readingDate";
 import { BOOK_STATES, STATUS_COLORS } from "@/constants/bookStatus";
 import { BookShelfProps } from "@/types/types";
@@ -32,7 +32,7 @@ export default function BookShelf({
             {isFavorite && (
                 <p className="text-primary font-body inline-flex items-center gap-1.5 text-xs">
                     <FaStar size={11} aria-hidden="true" />
-                    Favori · rang {favoriteRank}
+                    {favoriteRankLabel(favoriteRank)}
                 </p>
             )}
             <p className="font-quote text-gold-muted text-xs italic">
@@ -85,7 +85,7 @@ export default function BookShelf({
             >
                 <Link
                     to={bookHref}
-                    aria-label={`${book.title}, ${author} - ${statusConfig?.label ?? ""}${isFavorite ? `, favori rang ${favoriteRank}` : ""}`}
+                    aria-label={`${book.title}, ${author} - ${statusConfig?.label ?? ""}${isFavorite ? `, ${favoriteRankLabel(favoriteRank)}` : ""}`}
                     className="focus-visible:ring-ring group relative block w-28 rounded-md focus-visible:outline-none focus-visible:ring-2"
                 >
                     <div className="bg-background border-border group-hover:border-primary/55 aspect-4/5 group-hover:shadow-lift relative overflow-hidden rounded-md border-2 shadow-lg transition-all duration-200 group-hover:-translate-y-1.5">

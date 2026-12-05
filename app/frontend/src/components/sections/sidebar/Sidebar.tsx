@@ -1,4 +1,5 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useRef } from "react";
+import { useModalLock } from "@/hooks/modal/useModalLock";
 import { useLocation } from "react-router-dom";
 import { useLocalStorage } from "@/hooks/storage/useLocalStorage";
 import { useIsAbove } from "@/hooks/responsive/useMediaQuery";
@@ -55,14 +56,10 @@ export default function Sidebar() {
         setOverlayOpen(false);
     }, []);
 
-    const handleKeyDown = useCallback(
-        (e: React.KeyboardEvent) => {
-            if (e.key === "Escape" && overlayOpen) {
-                setOverlayOpen(false);
-            }
-        },
-        [overlayOpen],
-    );
+    // Tablette, panneau déplié par-dessus la page : Échap le referme, Tab y
+    // reste, le focus revient au bouton qui l'a ouvert.
+    const asideRef = useRef<HTMLElement>(null);
+    useModalLock(isTablet && overlayOpen, handleOverlayClose, asideRef);
 
     // Mobile : barre d'onglets en bas et panneau « Plus » (MobileNav).
     if (isMobile) return <MobileNav />;
@@ -88,11 +85,9 @@ export default function Sidebar() {
         return (
             <>
                 <Scrim visible={overlayOpen} onClose={handleOverlayClose} />
-                {/* Échap referme le panneau déplié, depuis n'importe quel lien qu'il contient. */}
-                {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
                 <aside
+                    ref={asideRef}
                     aria-label="Navigation principale"
-                    onKeyDown={handleKeyDown}
                     className={cn(
                         "bg-card border-border flex shrink-0 flex-col overflow-hidden border-r transition-[width] duration-300 ease-in-out",
                         overlayOpen

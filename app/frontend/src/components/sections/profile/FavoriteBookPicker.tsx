@@ -135,45 +135,44 @@ export default function FavoriteBookPicker({
                     const current = ub.favoriteRank === rank;
                     return (
                         <li key={ub.id}>
-                            <button
-                                type="button"
-                                disabled={loading || current}
-                                onClick={() =>
-                                    setFavoriteBook({
-                                        variables: {
-                                            userBookId: ub.id,
-                                            rank,
-                                        },
-                                    })
-                                }
-                                className={cn(
-                                    "border-border bg-sunken/60 group flex w-full cursor-pointer items-center gap-3.5 rounded-xl border px-3 py-2.5 text-left transition-colors duration-200",
-                                    "hover:border-primary/55 focus-visible:ring-primary/60 focus-visible:outline-none focus-visible:ring-2",
-                                    "disabled:hover:border-border disabled:cursor-default",
-                                    current && "border-primary/40",
-                                )}
+                            {/* Une bulle par ligne (titre et auteur), pas une par texte coupé. */}
+                            <TruncatedTooltip
+                                content={`${ub.book.title} · ${author}`}
                             >
-                                <BookCover
-                                    coverUrl={ub.book.coverUrl}
-                                    title={ub.book.title}
-                                    author={author}
-                                    compact
-                                    className="border-border aspect-2/3 w-11 shrink-0 rounded-md border"
-                                />
-                                <div className="min-w-0 flex-1">
-                                    <TruncatedTooltip>
+                                <button
+                                    type="button"
+                                    disabled={loading || current}
+                                    onClick={() =>
+                                        setFavoriteBook({
+                                            variables: {
+                                                userBookId: ub.id,
+                                                rank,
+                                            },
+                                        })
+                                    }
+                                    className={cn(
+                                        "border-border bg-sunken/60 group flex w-full cursor-pointer items-center gap-3.5 rounded-xl border px-3 py-2.5 text-left transition-colors duration-200",
+                                        "hover:border-primary/55 focus-visible:ring-primary/60 focus-visible:outline-none focus-visible:ring-2",
+                                        "disabled:hover:border-border disabled:cursor-default",
+                                        current && "border-primary/40",
+                                    )}
+                                >
+                                    <BookCover
+                                        coverUrl={ub.book.coverUrl}
+                                        title={ub.book.title}
+                                        author={author}
+                                        compact
+                                        className="border-border aspect-2/3 w-11 shrink-0 rounded-md border"
+                                    />
+                                    <div className="min-w-0 flex-1">
                                         <p className="text-foreground font-quote group-hover:text-primary truncate text-lg leading-tight transition-colors">
                                             {ub.book.title}
                                         </p>
-                                    </TruncatedTooltip>
-                                    <TruncatedTooltip>
                                         <p className="font-body text-muted-foreground mt-0.5 truncate text-xs">
                                             {author}
                                         </p>
-                                    </TruncatedTooltip>
-                                    {(ub.book.category?.name ||
-                                        ub.book.publishedYear) && (
-                                        <TruncatedTooltip>
+                                        {(ub.book.category?.name ||
+                                            ub.book.publishedYear) && (
                                             <p className="font-quote text-gold-muted mt-0.5 truncate text-xs italic">
                                                 {[
                                                     ub.book.category?.name,
@@ -182,16 +181,19 @@ export default function FavoriteBookPicker({
                                                     .filter(Boolean)
                                                     .join(" · ")}
                                             </p>
-                                        </TruncatedTooltip>
+                                        )}
+                                    </div>
+                                    {ub.favoriteRank && (
+                                        <span className="bg-primary text-primary-foreground text-xxs inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 font-mono font-medium">
+                                            <FaStar
+                                                size={10}
+                                                aria-hidden="true"
+                                            />{" "}
+                                            {ub.favoriteRank}
+                                        </span>
                                     )}
-                                </div>
-                                {ub.favoriteRank && (
-                                    <span className="bg-primary text-primary-foreground text-xxs inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 font-mono font-medium">
-                                        <FaStar size={10} aria-hidden="true" />{" "}
-                                        {ub.favoriteRank}
-                                    </span>
-                                )}
-                            </button>
+                                </button>
+                            </TruncatedTooltip>
                         </li>
                     );
                 })}

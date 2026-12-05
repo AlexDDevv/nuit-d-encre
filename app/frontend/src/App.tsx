@@ -4,11 +4,10 @@ import { Toaster } from "sonner";
 import Sidebar from "@/components/sections/sidebar/Sidebar";
 import SiteBannerHost from "@/components/sections/banner/SiteBannerHost";
 import EnvironmentBadge from "@/components/UI/EnvironmentBadge";
-import { useFocusMainOnNavigate } from "@/hooks/navigation/useFocusMainOnNavigate";
+import { FocusMainOnNavigate } from "@/components/sections/navigation/FocusMainOnNavigate";
 
 function App() {
     const mainRef = useRef<HTMLElement>(null);
-    useFocusMainOnNavigate(mainRef);
 
     return (
         <>
@@ -23,6 +22,7 @@ function App() {
                 restaurée. Les filtres et recherches (paramètres d'URL) passent
                 preventScrollReset pour ne pas faire défiler la page. */}
             <ScrollRestoration />
+            <FocusMainOnNavigate mainRef={mainRef} />
             <EnvironmentBadge />
             <Toaster
                 richColors

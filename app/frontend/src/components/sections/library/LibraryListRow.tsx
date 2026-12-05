@@ -12,7 +12,13 @@ import StatusPill from "@/components/sections/library/UI/StatusPill";
 import FinishedAtField from "@/components/sections/library/UI/FinishedAtField";
 import ReadingProgressLine from "@/components/sections/reading/ReadingProgressLine";
 import ReadingNumberMark from "@/components/sections/reading/ReadingNumberMark";
-import { cn, bookPath, authorPath, authorFullName } from "@/lib/utils";
+import {
+    cn,
+    bookPath,
+    authorPath,
+    authorFullName,
+    favoriteRankLabel,
+} from "@/lib/utils";
 import { BookCardLibraryProps } from "@/types/types";
 import Button from "@/components/UI/Button";
 
@@ -51,7 +57,7 @@ export default function LibraryListRow(card: BookCardLibraryProps) {
             onClick={openFavorites}
             aria-label={
                 isFavorite
-                    ? `Favori, rang ${favoriteRank}. Gérer les favoris`
+                    ? `${favoriteRankLabel(favoriteRank)}. Gérer les favoris`
                     : "Ajouter aux favoris"
             }
             className={cn(
@@ -113,7 +119,7 @@ export default function LibraryListRow(card: BookCardLibraryProps) {
                 {/* couverture */}
                 <Link
                     to={bookHref}
-                    aria-label={`Voir ${book.title}${isFavorite ? `, favori rang ${favoriteRank}` : ""}`}
+                    aria-label={`Voir ${book.title}${isFavorite ? `, ${favoriteRankLabel(favoriteRank)}` : ""}`}
                     className="bg-background h-16.5 sm:h-19.5 sm:w-13 relative w-11 shrink-0 overflow-hidden rounded-md"
                 >
                     <BookCover
@@ -124,7 +130,7 @@ export default function LibraryListRow(card: BookCardLibraryProps) {
                         className="absolute inset-0"
                     />
                     {isFavorite && (
-                        <Tooltip content={`Favori · rang ${favoriteRank}`}>
+                        <Tooltip content={favoriteRankLabel(favoriteRank)}>
                             <span className="bg-primary text-primary-foreground py-0.75 text-xxs absolute -right-1 -top-1 inline-flex items-center gap-0.5 rounded-full px-1.5 font-mono font-medium shadow-sm">
                                 <FaStar size={9} aria-hidden="true" />{" "}
                                 {favoriteRank}
@@ -234,11 +240,13 @@ export default function LibraryListRow(card: BookCardLibraryProps) {
                         {readOnly ? (
                             isFavorite && (
                                 <Tooltip
-                                    content={`Favori · rang ${favoriteRank}`}
+                                    content={favoriteRankLabel(favoriteRank)}
                                 >
                                     <span
                                         role="img"
-                                        aria-label={`Favori, rang ${favoriteRank}`}
+                                        aria-label={favoriteRankLabel(
+                                            favoriteRank,
+                                        )}
                                         className="border-primary/50 text-primary bg-primary/14 grid h-8 w-8 shrink-0 place-items-center rounded-md border"
                                     >
                                         <FaStar
