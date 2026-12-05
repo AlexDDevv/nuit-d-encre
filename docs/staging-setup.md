@@ -146,7 +146,6 @@ Ni domaine ni HTTPS sur le back : seul le front l'appelle, en interne.
 | `VITE_GOOGLE_CLIENT_ID` | le même qu'en prod | au build |
 | `VITE_APP_ENV` | `staging` | au build (bandeau « Préprod ») |
 | `VITE_POSTHOG_KEY` | la même qu'en prod | au build (erreurs marquées `environment: staging`) |
-| `POSTHOG_PERSONAL_API_KEY` / `POSTHOG_PROJECT_ID` | les mêmes qu'en prod | au build : envoi des source maps |
 
 **Container HTTP Port** : `8080`, puis **Save & Update**.
 
