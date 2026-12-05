@@ -74,7 +74,7 @@ Repères tirés de Babelio, Goodreads, StoryGraph, Hardcover, Gleeph et Booknode
 | **Progression de lecture** (page / %) et notes de lecture | StoryGraph, Hardcover, Goodreads | fait (carnet de lecture) |
 | **Statut « abandonné » (DNF)** et **relectures** | StoryGraph, Hardcover | fait |
 | **Défi de lecture annuel** | Goodreads, StoryGraph | fait |
-| **Bilan annuel / statistiques** (pages, genres, rythme) | StoryGraph, Hardcover | stats de profil, pas de bilan |
+| **Bilan annuel / statistiques** (pages, genres, rythme) | StoryGraph, Hardcover | fait (diapositives, partage par lien et image) |
 | **Listes / étagères perso** publiques | Babelio, Hardcover | fait (privées ou publiques, ordre et mot par livre, vitrine sur la fiche) |
 | **Balises spoiler** dans les critiques | tous | fait |
 | **Humeur et rythme** d'un livre | StoryGraph | absent |
@@ -175,7 +175,8 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 
 - [ ] **Notifications in-app** : nouveau follower, commentaire sur une critique, vote utile.
       Polling d'abord, subscription GraphQL ensuite.
-- [ ] **Bilan de l'année** façon « Wrapped » : graphiques et page partageable.
+- [x] **Bilan de l'année** façon « Wrapped » : diapositives plein écran, partage par lien
+      et par image, ouvert le 1er décembre. *Livré sur test le 2026-12-05.*
 - [ ] **Recommandations « pour toi »** : SQL sur catégories et auteurs lus, plus « les
       lecteurs que tu suis ont aimé ».
 - [ ] **Modération et signalement** : entité `Report` + onglet admin.
@@ -200,7 +201,7 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
    2026-12-04), ~~health check HTTP~~ et ~~Pino~~ (2026-12-05). Les montées majeures
    (`type-graphql` stable, TypeORM 1.x, graphql 17) attendent : invisibles côté produit,
    risquées pendant que le site sert de démo.
-3. **Bilan de l'année** (« Wrapped ») : seul point du palier 3 à faire tout de suite,
+3. ~~**Bilan de l'année**~~ (sur test le 2026-12-05) : seul point du palier 3 à faire tout de suite,
    pertinent en décembre, montrable, et il met en valeur le carnet, le défi, les citations
    et les listes. Suppose des lectures datées dans l'année sur les comptes de démo.
 4. Le reste du palier 3 (notifications, recommandations, modération) ensuite.
@@ -267,5 +268,9 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
   standalone d'Apollo à Express, HEALTHCHECK Docker) et logs Pino (JSON en prod). Dette
   ciblée terminée, en prod le même jour, et supervisée par Upptime (sondes externes, page
   de statut). Prochaine étape : le bilan de l'année.
+- **2026-12-05** : bilan de l'année livré sur test. Choix : diapositives plein écran plutôt
+  qu'une page qui défile, visibilité de la bibliothèque, partage par lien et par image (canvas),
+  ouverture le 1er décembre et mise en avant jusqu'à fin janvier. Prochaine étape : la suite
+  du palier 3 (notifications, recommandations, modération).
 
 Specs et plans détaillés : `docs/superpowers/specs/` et `docs/superpowers/plans/`.

@@ -1273,6 +1273,30 @@ const libraryData: LibrarySeed[] = [
         started: { inYear: 0.74 },
         finished: { inYear: 0.8 },
     },
+    // Trois lectures de plus pour un bilan de l'année fourni : Orwell deux
+    // fois (auteur le plus lu), un policier, et Frankenstein lu d'une traite
+    // (série au carnet, voir sessionsData).
+    {
+        user: "elise",
+        book: "orient",
+        status: ReadingStatus.READ,
+        started: { inYear: 0.3 },
+        finished: { inYear: 0.33 },
+    },
+    {
+        user: "elise",
+        book: "ferme",
+        status: ReadingStatus.READ,
+        started: { inYear: 0.31 },
+        finished: { inYear: 0.34 },
+    },
+    {
+        user: "elise",
+        book: "frankenstein",
+        status: ReadingStatus.READ,
+        started: { ago: 30 },
+        finished: { ago: 22 },
+    },
     // Marc : quelques lectures, un favori
     {
         user: "marc",
@@ -1492,6 +1516,20 @@ const sessionsData: SessionSeed[] = [
         page: 240,
         note: "La novlangue me fait plus peur que Big Brother.",
         shared: true,
+    },
+    // Elise, Frankenstein : huit soirs d'affilée (plus longue série du bilan).
+    ...[30, 29, 28, 27, 26, 25, 24, 23].map((ago, i) => ({
+        user: "elise",
+        book: "frankenstein",
+        day: { ago },
+        page: 20 * (i + 1),
+    })),
+    {
+        user: "elise",
+        book: "frankenstein",
+        day: { ago: 22 },
+        page: 166,
+        note: "Fini d'une traite, la créature m'a émue bien plus que son créateur.",
     },
     // Marc (bibliothèque privée) : six jours d'affilée jusqu'à hier, rien
     // aujourd'hui, pour qu'une séance saisie le jour même rapporte +5 XP et
