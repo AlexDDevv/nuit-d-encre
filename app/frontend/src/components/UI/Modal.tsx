@@ -1,8 +1,8 @@
-import { ReactNode, useId, useRef } from "react";
+import { ReactNode, useId } from "react";
 import { cn } from "@/lib/utils";
 import ModalCloseButton from "@/components/UI/ModalCloseButton";
+import DialogFrame from "@/components/UI/DialogFrame";
 import { useModalTransition } from "@/hooks/modal/useModalTransition";
-import { useModalLock } from "@/hooks/modal/useModalLock";
 
 interface ModalProps {
     isOpen: boolean;
@@ -22,6 +22,7 @@ const sizeClasses = {
     xl: "max-w-4xl",
 };
 
+/** Modale à en-tête titré (confirmations, formulaires courts), sur `DialogFrame`. */
 export default function Modal({
     isOpen,
     onClose,
@@ -31,64 +32,38 @@ export default function Modal({
     className,
     size = "md",
 }: ModalProps) {
-    const panelRef = useRef<HTMLDivElement>(null);
     const titleId = useId();
     const { mounted, closing, requestClose } = useModalTransition({
         isOpen,
         onClose,
     });
 
-    useModalLock(isOpen, requestClose, panelRef);
-
     if (!mounted) return null;
 
     return (
-        // Clic sur le voile : raccourci souris, Échap ferme au clavier (useModalLock).
-        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
-        <div
-            className={cn(
-                "bg-scrim/78 fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm",
-                closing ? "overlay-out" : "overlay-in",
-            )}
-            onClick={(e) => {
-                if (e.target === e.currentTarget) requestClose();
-            }}
+        <DialogFrame
+            active={isOpen}
+            closing={closing}
+            onClose={requestClose}
+            labelledBy={title ? titleId : undefined}
+            ariaLabel={ariaLabel}
+            closeButton={false}
+            className={cn(sizeClasses[size], className)}
         >
-            <div
-                ref={panelRef}
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby={title ? titleId : undefined}
-                aria-label={title ? undefined : ariaLabel}
-                tabIndex={-1}
-                className={cn(
-                    "relative w-full overflow-hidden rounded-xl outline-none",
-                    closing ? "modal-out" : "modal-in",
-                    "border-primary/40 shadow-modal border",
-                    sizeClasses[size],
-                    className,
+            <div className="border-border flex shrink-0 items-center justify-between border-b px-6 py-4">
+                {title ? (
+                    <h2
+                        id={titleId}
+                        className="font-quote text-foreground text-xl italic"
+                    >
+                        {title}
+                    </h2>
+                ) : (
+                    <span />
                 )}
-            >
-                {/* Header */}
-                <div className="bg-popover border-border flex items-center justify-between border-b px-6 py-4">
-                    {title ? (
-                        <h2
-                            id={titleId}
-                            className="font-quote text-foreground text-xl italic"
-                        >
-                            {title}
-                        </h2>
-                    ) : (
-                        <span />
-                    )}
-                    <ModalCloseButton onClick={requestClose} />
-                </div>
-
-                {/* Content */}
-                <div className="bg-popover max-h-[calc(100vh-10rem)] overflow-y-auto p-6">
-                    {children}
-                </div>
+                <ModalCloseButton onClick={requestClose} />
             </div>
-        </div>
+            <div className="min-h-0 overflow-y-auto p-6">{children}</div>
+        </DialogFrame>
     );
 }
