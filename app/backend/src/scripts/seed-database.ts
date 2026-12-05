@@ -50,9 +50,9 @@
  * ⚠️ Destructif : vide toutes les tables métier (sauf `title`) avant insertion.
  * L'admin défini dans `.env` (ADMIN_*) est recréé en fin de seed.
  *
- * Mot de passe des comptes de test : variable d'environnement `SEED_PASSWORD`.
- * Défaut faible toléré en dev uniquement ; en production (`NODE_ENV=production`)
- * le script refuse de s'exécuter sans elle.
+ * Mot de passe des comptes de test : variable d'environnement `SEED_PASSWORD`,
+ * obligatoire partout (aucun défaut versionné) : sans elle le script s'arrête
+ * avant de toucher à la base.
  *
  * La préprod tourne aussi en `NODE_ENV=production` (cookie `secure`). Pour
  * qu'une commande lancée dans le mauvais conteneur ne vide pas la vraie base,
@@ -114,16 +114,19 @@ import {
 // Données déclaratives (référencées par clés)
 // ---------------------------------------------------------------------------
 
-// Mot de passe commun aux comptes de test. Le défaut est public (versionné) :
-// il n'est toléré qu'en dev, la prod exige SEED_PASSWORD pour ne jamais créer
-// un compte admin de démo au mot de passe connu.
-const PASSWORD = process.env.SEED_PASSWORD ?? "Password123!";
-
-if (process.env.NODE_ENV === "production" && !process.env.SEED_PASSWORD) {
-    throw new Error(
-        "SEED_PASSWORD est obligatoire en production (mot de passe par défaut public).",
-    );
+// Mot de passe commun aux comptes de test. Pas de défaut versionné : un mot de
+// passe public finirait sur un compte admin de démo.
+function requireSeedPassword(): string {
+    const password = process.env.SEED_PASSWORD;
+    if (!password) {
+        throw new Error(
+            "SEED_PASSWORD est obligatoire : définissez-la dans app/backend/.env.",
+        );
+    }
+    return password;
 }
+
+const PASSWORD = requireSeedPassword();
 
 if (
     process.env.NODE_ENV === "production" &&
@@ -3188,11 +3191,7 @@ async function seed() {
     console.log(
         `   • lecteur01..${String(FILLER_REVIEWERS).padStart(2, "0")}@nuitdencre.test  (figurants, critiques de « ${popularTitle} »)`,
     );
-    console.log(
-        process.env.SEED_PASSWORD
-            ? "   Mot de passe : valeur de SEED_PASSWORD"
-            : `   Mot de passe : ${PASSWORD}`,
-    );
+    console.log("   Mot de passe : valeur de SEED_PASSWORD");
 
     await dataSource.destroy();
 }

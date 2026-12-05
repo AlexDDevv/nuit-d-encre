@@ -482,7 +482,7 @@ Avant de rendre le prompt, le confronter à `CONTEXT.md` et au code : un écran 
 - **Decorators TypeScript** activés dans le backend (`experimentalDecorators: true`, `emitDecoratorMetadata: true`) — requis pour TypeORM et TypeGraphQL.
 - **`schema.gql` auto-généré** : `emitSchemaFile: true` dans `buildSchema()` génère un fichier de schéma en développement — ne pas éditer manuellement.
 - **Admin auto-créé** : `createAdmin()` est appelé au démarrage du serveur et crée l'admin si absent — configurer `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_USERNAME` dans `.env` (le rôle est toujours admin, `ADMIN_ROLE` n'est lue nulle part).
-- **Seed hors dev** : le conteneur compilé n'a pas ts-node, le seed s'y lance par `node dist/scripts/seed-database.js` (en SSH, ou via le *Service Update Override* de CapRover, voir `docs/staging-setup.md`). Refusé en `NODE_ENV=production` sans `SEED_PASSWORD` et `ALLOW_DESTRUCTIVE_SEED=true` (posée sur la préprod seulement).
+- **Seed hors dev** : le conteneur compilé n'a pas ts-node, le seed s'y lance par `node dist/scripts/seed-database.js` (en SSH, ou via le *Service Update Override* de CapRover, voir `docs/staging-setup.md`). Refusé partout sans `SEED_PASSWORD`, et en `NODE_ENV=production` sans `ALLOW_DESTRUCTIVE_SEED=true` (posée sur la préprod seulement).
 - **Cloudinary côté serveur uniquement** : tous les uploads (avatar, bannière, couvertures importées) passent par le backend avec les clés API (`cloudinary.service.ts`). Le front n'envoie que des data URI ; aucun preset non signé n'est utilisé.
 - **Contrainte unique** `(user, book)` sur `BookReview` — une seule critique par utilisateur par livre, géré par contrainte BDD.
 - **Prettier 4 espaces** : tabWidth: 4 avec `prettier-plugin-tailwindcss` pour le tri automatique des classes Tailwind.
@@ -516,7 +516,7 @@ Avant de rendre le prompt, le confronter à `CONTEXT.md` et au code : un écran 
 | `MAIL_FROM_EMAIL` / `MAIL_FROM_NAME` | Expéditeur des emails (validé dans Brevo)                                                             |
 | `APP_URL`                            | Origine publique du front pour les liens des emails (dev : `http://localhost:5173`)                   |
 | `CLOUDINARY_ROOT_FOLDER`             | Dossier racine des images (`staging` en préprod, absent en prod et en dev)                            |
-| `SEED_PASSWORD`                      | Mot de passe des comptes du seed (obligatoire en `NODE_ENV=production`)                               |
+| `SEED_PASSWORD`                      | Mot de passe des comptes du seed (obligatoire, aucun défaut)                                          |
 | `ALLOW_DESTRUCTIVE_SEED`             | `true` en préprod seulement : sans elle le seed refuse de tourner en `NODE_ENV=production`            |
 | `LOG_LEVEL`                          | Niveau des logs Pino (défaut : `info` en prod, `debug` en dev, `silent` en tests)                     |
 | `POSTHOG_KEY`                        | Clé de projet PostHog (suivi d'erreurs). Absente : suivi désactivé (dev, tests). `POSTHOG_HOST` : défaut `https://eu.i.posthog.com` |
