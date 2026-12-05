@@ -1,4 +1,4 @@
-import { In } from "typeorm";
+import { In, SelectQueryBuilder } from "typeorm";
 import { Arg, Authorized, Ctx, Int, Query, Resolver } from "type-graphql";
 import { UserActions } from "../../../database/entities/user/user-actions";
 import { UserFollow } from "../../../database/entities/user/user-follow";
@@ -7,12 +7,20 @@ import { Context, UserActionType } from "../../../types/types";
 import { FeedEntry } from "./feed-entry";
 import { onlyVisibleActions } from "../../../utils/visibility";
 import { requireUser } from "../../../utils/current-user";
+import { User } from "../../../database/entities/user/user";
+import { AppError } from "../../../middlewares/error-handler";
+import {
+    ACTION_CATEGORY,
+    actionTypesIn,
+    isActivityCategory,
+} from "../../../services/feed/activity-category";
 
 /** Projette une action (avec sa relation `user`) vers un FeedEntry. */
 export function toFeedEntry(action: UserActions): FeedEntry {
     return {
         id: action.id,
         type: action.type,
+        category: ACTION_CATEGORY[action.type as UserActionType] ?? "added",
         metadata: action.metadata ?? null,
         targetId: action.targetId ?? null,
         createdAt: action.createdAt,
@@ -61,13 +69,19 @@ export async function attachSharedNotes(
 
 @Resolver()
 export class FeedResolver {
-    /** Activité des comptes suivis, actions de bibliothèque privée exclues. */
+    /**
+     * Activité des comptes suivis, actions de bibliothèque privée exclues.
+     * `category` restreint à une famille d'action (filtre du fil), en SQL pour
+     * que la pagination reste exacte.
+     */
     @Authorized()
     @Query(() => [FeedEntry])
     async activityFeed(
         @Arg("limit", () => Int, { defaultValue: 20 }) limit: number,
         @Arg("offset", () => Int, { defaultValue: 0 }) offset: number,
         @Ctx() context: Context,
+        @Arg("category", () => String, { nullable: true })
+        category?: string | null,
     ): Promise<FeedEntry[]> {
         const me = await requireUser(context);
 
@@ -78,18 +92,8 @@ export class FeedResolver {
                 "follow",
                 '"follow"."followingId" = "user"."id" AND "follow"."followerId" = :meId',
                 { meId: me.id },
-            )
-            .orderBy("action.createdAt", "DESC")
-            .take(Math.min(Math.max(limit, 1), 50))
-            .skip(Math.max(offset, 0));
-
-        const actions = await onlyVisibleActions(
-            qb,
-            me,
-            "action",
-            "user",
-        ).getMany();
-        return attachSharedNotes(actions.map(toFeedEntry));
+            );
+        return readFeedPage(qb, me, { limit, offset, category });
     }
 
     /** Activité de tous les lecteurs (découverte), mêmes règles de visibilité. */
@@ -98,20 +102,45 @@ export class FeedResolver {
     async globalActivityFeed(
         @Arg("limit", () => Int, { defaultValue: 20 }) limit: number,
         @Ctx() context: Context,
+        @Arg("offset", () => Int, { defaultValue: 0 }) offset = 0,
+        @Arg("category", () => String, { nullable: true })
+        category?: string | null,
     ): Promise<FeedEntry[]> {
         const me = await requireUser(context);
 
-        const qb = UserActions.createQueryBuilder("action")
-            .innerJoinAndSelect("action.user", "user")
-            .orderBy("action.createdAt", "DESC")
-            .take(Math.min(Math.max(limit, 1), 50));
-
-        const actions = await onlyVisibleActions(
-            qb,
-            me,
-            "action",
+        const qb = UserActions.createQueryBuilder("action").innerJoinAndSelect(
+            "action.user",
             "user",
-        ).getMany();
-        return attachSharedNotes(actions.map(toFeedEntry));
+        );
+        return readFeedPage(qb, me, { limit, offset, category });
     }
+}
+
+/**
+ * Page de fil : tri total (date puis id, pagination stable), famille d'action
+ * facultative, règles de visibilité, notes partagées.
+ */
+async function readFeedPage(
+    qb: SelectQueryBuilder<UserActions>,
+    me: User,
+    page: { limit: number; offset: number; category?: string | null },
+): Promise<FeedEntry[]> {
+    qb.orderBy({ "action.createdAt": "DESC", "action.id": "DESC" })
+        .take(Math.min(Math.max(page.limit, 1), 50))
+        .skip(Math.max(page.offset, 0));
+    if (page.category) {
+        if (!isActivityCategory(page.category)) {
+            throw new AppError("Catégorie d'activité inconnue", 400);
+        }
+        qb.andWhere("action.type IN (:...categoryTypes)", {
+            categoryTypes: actionTypesIn(page.category),
+        });
+    }
+    const actions = await onlyVisibleActions(
+        qb,
+        me,
+        "action",
+        "user",
+    ).getMany();
+    return attachSharedNotes(actions.map(toFeedEntry));
 }

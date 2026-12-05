@@ -23,6 +23,10 @@ export class FeedEntry {
     @Field()
     type!: string;
 
+    /** Famille de l'action (`ACTION_CATEGORY`) : icône et filtre du fil. */
+    @Field()
+    category!: string;
+
     @Field(() => String, { nullable: true })
     metadata?: string | null;
 

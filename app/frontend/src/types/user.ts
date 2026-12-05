@@ -76,6 +76,8 @@ export interface FeedActor {
 export interface FeedEntry {
     id: string;
     type: UserActionType;
+    /** Famille de l'action, classée par le back (icône et filtre). */
+    category?: ActivityKind;
     metadata: string | null;
     targetId: string | null;
     /** Texte d'une note de lecture partagée (READING_NOTE_SHARED). */

@@ -27,7 +27,10 @@ import { FeedRowProps } from "@/types/types";
  * repère catégoriel, libellé d'action, chip de cible et horodatage relatif.
  */
 export default function FeedRow({ entry, discovery }: FeedRowProps) {
-    const { label, kind } = describeFeedEntry(entry);
+    const described = describeFeedEntry(entry);
+    const label = described.label;
+    // Famille classée par le back (même règle que le filtre du fil).
+    const kind = entry.category ?? described.kind;
     const tag = FEED_TYPE_TAG[entry.type];
     const Icon = tag?.icon ?? CATEGORY_ICON[kind];
     const tagLabel = tag?.label ?? CATEGORY_LABEL[kind];

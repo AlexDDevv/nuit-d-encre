@@ -1,5 +1,5 @@
 import PageTitle from "@/components/UI/PageTitle";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useActivityFeed } from "@/hooks/follow/useActivityFeed";
 import FeedTabs from "@/components/sections/feed/FeedTabs";
 import FeedFilterBar from "@/components/sections/feed/FeedFilterBar";
@@ -8,10 +8,7 @@ import DiscoveryBanner from "@/components/sections/feed/DiscoveryBanner";
 import { FeedTimelineSkeleton } from "@/components/UI/skeleton/FeedSkeleton";
 import Ornament from "@/components/sections/shared/Ornament";
 import Button from "@/components/UI/Button";
-import { describeFeedEntry } from "@/lib/profileActivity";
 import { ActivityFilter, FeedTab } from "@/types/types";
-
-const PAGE = 8;
 
 /**
  * Page « Fil d'activité » : bascule abonnements / communauté, filtres par
@@ -21,35 +18,17 @@ const PAGE = 8;
 export default function Fil() {
     const [tab, setTab] = useState<FeedTab>("abonnements");
     const [filter, setFilter] = useState<ActivityFilter>("all");
-    const [visible, setVisible] = useState(PAGE);
 
-    const { followingEntries, globalEntries, isEmpty, loading } =
-        useActivityFeed(tab);
+    const { entries, discovery, isEmpty, loading, hasMore, loadMore } =
+        useActivityFeed(tab, filter);
 
     const forcedEmpty = isEmpty;
-    const discovery = forcedEmpty || tab === "communaute";
 
     const changeTab = (next: FeedTab) => {
         setTab(next);
         setFilter("all");
-        setVisible(PAGE);
     };
-    const changeFilter = (next: ActivityFilter) => {
-        setFilter(next);
-        setVisible(PAGE);
-    };
-
-    const base = discovery ? globalEntries : followingEntries;
-    const filtered = useMemo(
-        () =>
-            filter === "all"
-                ? base
-                : base.filter(
-                      (entry) => describeFeedEntry(entry).kind === filter,
-                  ),
-        [base, filter],
-    );
-    const shown = filtered.slice(0, visible);
+    const changeFilter = (next: ActivityFilter) => setFilter(next);
 
     const subtitle = forcedEmpty
         ? "À défaut d'abonnements, le fil s'ouvre sur la communauté - un seuil vers d'autres veilleurs."
@@ -84,9 +63,9 @@ export default function Fil() {
                 <FeedFilterBar value={filter} onChange={changeFilter} />
             </div>
 
-            {loading && shown.length === 0 ? (
+            {loading && entries.length === 0 ? (
                 <FeedTimelineSkeleton />
-            ) : shown.length === 0 ? (
+            ) : entries.length === 0 ? (
                 <div className="flex flex-col items-center gap-3 py-10 text-center">
                     <Ornament width="w-10" />
                     <p className="text-muted-foreground/80 font-quote text-base italic">
@@ -104,10 +83,10 @@ export default function Fil() {
                 </div>
             ) : (
                 <FeedList
-                    entries={shown}
+                    entries={entries}
                     discovery={discovery}
-                    hasMore={visible < filtered.length}
-                    onLoadMore={() => setVisible((v) => v + PAGE)}
+                    hasMore={hasMore}
+                    onLoadMore={loadMore}
                 />
             )}
 
