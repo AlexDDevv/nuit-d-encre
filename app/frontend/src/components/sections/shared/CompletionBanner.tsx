@@ -10,7 +10,6 @@ const FIELD_LABELS: Record<string, string> = {
     birthDate: "la date de naissance",
     nationality: "la nationalité",
     biography: "la biographie",
-    wikipediaUrl: "le lien Wikipédia",
 };
 
 const listFormat = new Intl.ListFormat("fr", { type: "conjunction" });

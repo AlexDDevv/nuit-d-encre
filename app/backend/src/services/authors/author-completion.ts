@@ -1,11 +1,14 @@
 import { Author } from "../../database/entities/author/author";
 
-/** Champs d'une fiche auteur à renseigner, dans l'ordre du formulaire. */
+/**
+ * Champs d'une fiche auteur à renseigner, dans l'ordre du formulaire. Les
+ * liens (Wikipédia, site officiel) sont facultatifs : un auteur peut n'en
+ * avoir aucun, sa fiche ne doit pas rester incomplète pour autant.
+ */
 const AUTHOR_COMPLETION_FIELDS = [
     "birthDate",
     "nationality",
     "biography",
-    "wikipediaUrl",
 ] as const;
 
 export type MissingAuthorField = (typeof AUTHOR_COMPLETION_FIELDS)[number];

@@ -27,6 +27,17 @@ describe("missingAuthorFields", () => {
                     wikipediaUrl: undefined,
                 }),
             ),
-        ).toEqual(["birthDate", "biography", "wikipediaUrl"]);
+        ).toEqual(["birthDate", "biography"]);
+    });
+
+    it("ne compte pas les liens, facultatifs (Wikipédia, site officiel)", () => {
+        expect(
+            missingAuthorFields(
+                Object.assign(completeAuthor(), {
+                    wikipediaUrl: undefined,
+                    officialWebsite: undefined,
+                }),
+            ),
+        ).toEqual([]);
     });
 });

@@ -238,6 +238,22 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Effet : la recherche par ISBN-10 reste, convertie en ISBN-13. Un livre qui a déjà sa couverture la garde : rien ne la remplace.
 - Référence : `app/backend/src/database/migrations/1799000000000-DropBookIsbn10.ts`, `findBookCover` dans `book-search-resolver.ts`.
 
+### Formats d'édition
+
+- Décision : sept formats (relié, broché, grand format, semi-poche, poche, numérique, livre audio), listés une seule fois côté back (`BOOK_FORMATS`). « Couverture souple » est fusionné dans « broché » (migration `1800000000000`, qui recrée l'enum Postgres : une valeur d'enum ne se retire pas).
+- Intention : couvrir les éditions qu'un lecteur possède réellement, numérique compris. Un broché est une couverture souple : les deux valeurs faisaient doublon, et « couverture souple » s'affichait même « Poche ».
+- Effet : l'import pose toujours « broché » ; les sources n'indiquent pas le format de façon fiable.
+- Référence : `app/backend/src/types/book.ts`, `app/backend/src/database/migrations/1800000000000-BookFormats.ts`.
+
+### Le back sert les règles, le front les affiche
+
+- Décision : plusieurs règles recopiées côté front sont servies par le back. Les champs qui manquent à une fiche livre ou auteur (`missingFields`, nommés dans le bandeau de complétion), les titres et l'XP du niveau suivant (`titleLadder`, `xpForNextLevel`), le barème d'XP (`xpRewards`), et la famille d'une action du fil, avec un filtre appliqué en SQL et une vraie pagination. Le niveau est plafonné à 10, celui du dernier titre ; au-delà, l'XP continue de compter pour le classement.
+- Intention : une seule source par règle. La copie front de la complétion des livres avait déjà divergé, et le filtre du fil ne triait que les 20 dernières actions chargées.
+- Alternative écartée : des titres au-delà du niveau 10, à créer plus tard si besoin.
+- Fiche auteur complète : date de naissance, nationalité et biographie. Le lien Wikipédia en sortait facultatif au formulaire mais comptait dans la règle : un auteur qui n'a pas de page Wikipédia restait incomplet pour toujours. Les liens n'y comptent plus.
+- Effet : une requête de plus pour le barème et les titres, mise en cache par Apollo. Restent côté front, testés, les aperçus calculés pendant la saisie (XP du défi, jour de lecture récompensé) et l'ouverture des bilans, que le back revérifie.
+- Référence : `services/authors/author-completion.ts`, `services/feed/activity-category.ts`, `graphql/resolvers/gamification/xp-rewards-resolver.ts`.
+
 ### Un contrôle de la duplication en CI
 
 - Décision : la CI lance `jscpd` sur le code des deux applications (`pnpm dup:check`, `.jscpd.json`) et échoue si le taux de lignes copiées dépasse le seuil, fixé au taux mesuré à l'installation (0,4 %, abaissé à 0,05 % après le nettoyage du même jour). CLAUDE.md tient en regard un catalogue des briques à réutiliser (dialogues, états vides, chemins, typographie), à consulter avant d'écrire un composant.
@@ -357,6 +373,16 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 
 - Problème : deux créations simultanées du même auteur plantaient ou créaient un doublon (pattern check-then-act).
 - Solution : contrainte unique `(firstname, lastname)` et `INSERT ... ON CONFLICT DO NOTHING` suivi d'une relecture (`c68f46d`).
+
+### Cartes cliquables sur le seul titre
+
+- Problème : après le passage des cartes livre et auteur à un lien étendu (pour y loger le lien de l'auteur sans imbriquer de liens), seul le titre ouvrait la fiche. Le pseudo-élément du lien couvre son ancêtre positionné le plus proche : le bloc du bas, en `absolute`, et non la carte.
+- Solution : le contenu reste dans le flux (la coque est une colonne flex calée en bas), les fonds passent dessous (`cardLayer`).
+
+### Format effacé dans le formulaire de modification
+
+- Problème : le format d'un livre n'était pas prérempli à la modification. Radix Select recopie sa valeur dans un `<select>` natif caché puis la relit ; juste après le `reset` du formulaire, ses options n'étaient pas encore inscrites et il relisait une valeur vide, qui effaçait le champ.
+- Solution : une valeur vide est ignorée (`TypeSelect`), aucune option n'en ayant.
 
 ### Politique de mot de passe contournable
 
