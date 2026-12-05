@@ -16,6 +16,7 @@ import {
 import { Book } from "../../../database/entities/book/book";
 import { Quote } from "../../../database/entities/book/quote";
 import { QuoteLike } from "../../../database/entities/book/quote-like";
+import { LIKE_COUNT_SQL } from "../../../services/quotes/like-count-sql";
 import { AppError } from "../../../middlewares/error-handler";
 import { enforceRateLimit } from "../../../middlewares/rate-limiter";
 import { grantXpService } from "../../../services/grind/grant-xp-service";
@@ -48,8 +49,6 @@ registerEnumType(QuoteSort, {
 
 /** Code PostgreSQL d'une violation de contrainte unique. */
 const UNIQUE_VIOLATION = "23505";
-
-const LIKE_COUNT_SQL = `(SELECT COUNT(*) FROM "quote_like" "ql" WHERE "ql"."quoteId" = "quote"."id")`;
 
 @ObjectType()
 export class QuoteLikeResult {
