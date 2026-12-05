@@ -25,7 +25,8 @@ export interface Book {
     publishedYear: number;
     language: string;
     pageCount: number;
-    format: BookFormat;
+    /** Null pour un livre importé tant que le format n'est pas complété. */
+    format: BookFormat | null;
     category: CategoryBook;
     isbn13: string;
     coverUrl?: string;
@@ -67,7 +68,7 @@ export type BookCardData = {
     isIncomplete?: boolean;
     coverUrl?: string;
     publishedYear?: number;
-    format?: BookFormat;
+    format?: BookFormat | null;
     category?: CategoryBook;
     averageRating?: number;
     reviewCount?: number;
@@ -83,7 +84,7 @@ export interface BookSearchResult {
     // Nombre d'ouvrages de l'auteur déjà en base (signal « auteur connu » à l'import) :
     authorBookCount?: number;
     category?: string;
-    format?: BookFormat;
+    format?: BookFormat | null;
     averageRating?: number;
     reviewCount?: number;
     isInLibrary?: boolean;

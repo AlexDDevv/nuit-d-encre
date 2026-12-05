@@ -114,7 +114,7 @@ export default function BookForm() {
                 publishedYear: book.publishedYear,
                 language: book.language,
                 publisher: book.publisher,
-                format: book.format,
+                format: book.format ?? undefined,
                 category: book.category.id,
             });
         }

@@ -242,7 +242,7 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 
 - Décision : sept formats (relié, broché, grand format, semi-poche, poche, numérique, livre audio), listés une seule fois côté back (`BOOK_FORMATS`). « Couverture souple » est fusionné dans « broché » (migration `1800000000000`, qui recrée l'enum Postgres : une valeur d'enum ne se retire pas).
 - Intention : couvrir les éditions qu'un lecteur possède réellement, numérique compris. Un broché est une couverture souple : les deux valeurs faisaient doublon, et « couverture souple » s'affichait même « Poche ».
-- Effet : l'import pose toujours « broché » ; les sources n'indiquent pas le format de façon fiable.
+- Effet : un livre importé arrive sans format, que le lecteur choisit en complétant la fiche (le bandeau le nomme). Open Library donne un format par ISBN, en texte libre et souvent absent pour les éditions françaises ; Google Books n'en donne pas. Le lire aurait coûté une requête de plus par import et une traduction incertaine : l'import posait jusque-là « broché » d'office, y compris pour des éditions numériques. Les livres déjà importés gardent leur format.
 - Référence : `app/backend/src/types/book.ts`, `app/backend/src/database/migrations/1800000000000-BookFormats.ts`.
 
 ### Le back sert les règles, le front les affiche

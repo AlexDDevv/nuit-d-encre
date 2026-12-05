@@ -55,6 +55,17 @@ describe("missingImportedBookFields", () => {
         ).toEqual(["pageCount"]);
     });
 
+    it("nomme le format d'un livre importé sans format, avant la catégorie", () => {
+        expect(
+            missingImportedBookFields(
+                makeImportedBook({
+                    format: null,
+                    category: makeCategory("Autre"),
+                }),
+            ),
+        ).toEqual(["format", "category"]);
+    });
+
     it("ne nomme rien pour un livre saisi à la main", () => {
         expect(missingImportedBookFields(makeBook({ pageCount: 0 }))).toEqual(
             [],

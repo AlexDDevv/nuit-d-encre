@@ -126,7 +126,12 @@ export function BooksTab() {
         {
             key: "format",
             header: "Format",
-            cell: (b) => <FormatChip format={b.format} />,
+            cell: (b) =>
+                b.format ? (
+                    <FormatChip format={b.format} />
+                ) : (
+                    <span className="text-muted-foreground/75">-</span>
+                ),
         },
         {
             key: "par",

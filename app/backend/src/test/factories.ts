@@ -19,6 +19,7 @@ export function makeBook(overrides: Partial<Book> = {}): Book {
         summary: "Un aviateur rencontre un petit prince.",
         isbn13: "9782070612758",
         pageCount: 96,
+        format: "paperback",
         isImported: false,
         category: makeCategory(),
         ...overrides,

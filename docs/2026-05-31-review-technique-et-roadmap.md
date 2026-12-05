@@ -54,8 +54,7 @@ Le MVP est complet et déployable. Le projet avait été considéré comme termi
 - [ ] Import : deviner la catégorie depuis celles des sources (les livres arrivent en « Autre »).
 - [x] **Formats d'édition** : grand format, semi-poche, numérique, livre audio ; « couverture
       souple » fusionné dans « broché ».
-- [ ] Import : lire le format de l'édition (`physical_format` d'Open Library par ISBN) au lieu
-      de poser « broché » d'office.
+- [x] Import : plus de « broché » d'office, le format est un champ à compléter.
 - [x] **Règles servies par le back** : champs à compléter nommés dans le bandeau, titres et
       barème d'XP, niveau plafonné à 10, filtre du fil en SQL avec pagination.
 

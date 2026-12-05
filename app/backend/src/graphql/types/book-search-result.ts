@@ -24,8 +24,8 @@ export class BookSearchResult {
     @Field({ nullable: true })
     category?: string;
 
-    @Field({ nullable: true })
-    format?: string;
+    @Field(() => String, { nullable: true })
+    format?: string | null;
 
     @Field(() => Float, { nullable: true })
     averageRating?: number;

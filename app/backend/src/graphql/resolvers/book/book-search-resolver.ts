@@ -447,7 +447,9 @@ export class BookSearchResolver {
             publishedYear: result.year ?? 0,
             language: result.language ?? "fr",
             publisher: result.publisher ?? "Inconnu",
-            format: "paperback",
+            // Les sources ne donnent pas le format de façon fiable : le
+            // lecteur le choisit en complétant la fiche.
+            format: null,
             coverUrl,
             author,
             category,

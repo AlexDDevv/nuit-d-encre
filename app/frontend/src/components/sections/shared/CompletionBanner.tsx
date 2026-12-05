@@ -6,6 +6,7 @@ import { useXpReward } from "@/hooks/gamification/useXpReward";
 const FIELD_LABELS: Record<string, string> = {
     summary: "le résumé",
     pageCount: "le nombre de pages",
+    format: "le format",
     category: "la catégorie",
     birthDate: "la date de naissance",
     nationality: "la nationalité",

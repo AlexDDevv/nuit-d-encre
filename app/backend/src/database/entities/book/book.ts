@@ -166,14 +166,16 @@ export class Book extends BaseEntity {
     publisher!: string;
 
     /**
-     * Format du livre, parmi `BOOK_FORMATS`.
+     * Format du livre, parmi `BOOK_FORMATS`. Null pour un livre importé :
+     * les sources ne le donnent pas de façon fiable, il est à compléter.
      */
-    @Field()
+    @Field(() => String, { nullable: true })
     @Column({
         type: "enum",
         enum: [...BOOK_FORMATS],
+        nullable: true,
     })
-    format!: string;
+    format!: string | null;
 
     /**
      * Cover URL

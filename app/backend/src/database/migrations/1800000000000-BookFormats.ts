@@ -4,7 +4,9 @@ import { MigrationInterface, QueryRunner } from "typeorm";
  * Formats d'édition : ajoute grand format, semi-poche, numérique et livre
  * audio, et retire « softcover », doublon de « paperback » (un broché est une
  * couverture souple) qui s'affichait pourtant « Poche ». Postgres ne retire pas
- * une valeur d'enum : le type est recréé. Le retour replie les nouveaux formats
+ * une valeur d'enum : le type est recréé. La colonne devient facultative : un
+ * livre importé arrive sans format, à compléter. Les livres déjà importés
+ * gardent le leur. Le retour replie les nouveaux formats et l'absence de format
  * sur « paperback ».
  */
 export class BookFormats1800000000000 implements MigrationInterface {
@@ -24,9 +26,18 @@ export class BookFormats1800000000000 implements MigrationInterface {
             ],
             `CASE WHEN "format"::text = 'softcover' THEN 'paperback' ELSE "format"::text END`,
         );
+        await queryRunner.query(
+            `ALTER TABLE "book" ALTER COLUMN "format" DROP NOT NULL`,
+        );
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(
+            `UPDATE "book" SET "format" = 'paperback' WHERE "format" IS NULL`,
+        );
+        await queryRunner.query(
+            `ALTER TABLE "book" ALTER COLUMN "format" SET NOT NULL`,
+        );
         await this.recreateEnum(
             queryRunner,
             ["hardcover", "paperback", "softcover", "pocket"],
