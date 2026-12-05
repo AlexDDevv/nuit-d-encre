@@ -1,3 +1,4 @@
+import PageTitle from "@/components/UI/PageTitle";
 import { useMemo, useState } from "react";
 import { useActivityFeed } from "@/hooks/follow/useActivityFeed";
 import FeedTabs from "@/components/sections/feed/FeedTabs";
@@ -58,6 +59,7 @@ export default function Fil() {
 
     return (
         <section className="mx-auto w-full max-w-3xl px-4 py-7 md:px-6 md:py-9">
+            <PageTitle>Fil d'activité</PageTitle>
             <div className="mb-7 flex justify-center">
                 <FeedTabs
                     value={forcedEmpty ? "communaute" : tab}

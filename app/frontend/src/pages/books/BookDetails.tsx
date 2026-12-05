@@ -1,4 +1,5 @@
 import { LuImagePlus } from "react-icons/lu";
+import PageTitle from "@/components/UI/PageTitle";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { FaArrowLeftLong, FaBook, FaQuoteLeft } from "react-icons/fa6";
 import Button from "@/components/UI/Button/Button";
@@ -158,6 +159,9 @@ export default function BookDetails() {
 
     return (
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-16">
+            <PageTitle>
+                {author ? `${book.title}, ${author}` : book.title}
+            </PageTitle>
             {showCompletionBanner && (
                 <Banner
                     variant="completion"

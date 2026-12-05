@@ -1,3 +1,4 @@
+import PageTitle from "@/components/UI/PageTitle";
 import LoadErrorBanner from "@/components/UI/Banner/LoadErrorBanner";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
@@ -106,6 +107,7 @@ export default function BookListPage() {
 
     return (
         <section className="mx-auto flex w-full max-w-5xl flex-col gap-7">
+            <PageTitle>{list?.name ?? "Liste de lecture"}</PageTitle>
             <Button
                 variant="underlineText"
                 size="sm"

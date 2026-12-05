@@ -1,3 +1,4 @@
+import PageTitle from "@/components/UI/PageTitle";
 import { GoogleOAuthProvider } from "@react-oauth/google";
 import Signin from "@/components/sections/auth/Signin";
 import Signup from "@/components/sections/auth/Signup";
@@ -16,6 +17,9 @@ const Auth = () => {
 
     return (
         <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID}>
+            <PageTitle>
+                {pathname === "/connexion" ? "Connexion" : "Inscription"}
+            </PageTitle>
             {pathname === "/connexion" ? <Signin /> : <Signup />}
         </GoogleOAuthProvider>
     );

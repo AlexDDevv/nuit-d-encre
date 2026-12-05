@@ -1,3 +1,4 @@
+import PageTitle from "@/components/UI/PageTitle";
 import { authorFullName } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
@@ -226,6 +227,11 @@ export default function UserLibrary() {
 
     return (
         <section className="max-w-330 mx-auto flex w-full flex-col gap-8">
+            <PageTitle>
+                {readOnly
+                    ? `Bibliothèque de ${ownerName ?? "ce lecteur"}`
+                    : "Votre bibliothèque"}
+            </PageTitle>
             {/* ── EN-TÊTE ÉDITORIAL ── */}
             <header>
                 <div className="mb-3 flex items-center gap-2.5">

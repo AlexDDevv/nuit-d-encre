@@ -1,3 +1,4 @@
+import PageTitle from "@/components/UI/PageTitle";
 import { useState } from "react";
 import { useMutation } from "@apollo/client";
 import { SubmitHandler, useForm } from "react-hook-form";
@@ -76,6 +77,7 @@ export default function ResetPassword() {
 
     return (
         <AuthShell mode="connexion" onSubmit={handleSubmit(onSubmit)}>
+            <PageTitle>Nouveau mot de passe</PageTitle>
             <AuthCardHeader
                 welcome="Une clé neuve pour la bibliothèque."
                 eyebrow="Nouveau mot de passe"

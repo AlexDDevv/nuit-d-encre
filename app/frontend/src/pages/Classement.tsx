@@ -1,3 +1,4 @@
+import PageTitle from "@/components/UI/PageTitle";
 import { useMemo, useState } from "react";
 import { useQuery } from "@apollo/client";
 import SegmentedTabs from "@/components/UI/SegmentedTabs";
@@ -79,6 +80,7 @@ export default function Classement() {
 
     return (
         <section className="max-w-204 mx-auto w-full px-3.5 pb-14 pt-5 sm:px-6 sm:pb-20 sm:pt-12">
+            <PageTitle>Classement</PageTitle>
             <header className="flex flex-col items-center gap-2.5 text-center">
                 <Ornament width="w-12" />
                 <h1 className="text-primary font-quote text-5xl font-medium leading-[1.05] tracking-tight sm:text-6xl">

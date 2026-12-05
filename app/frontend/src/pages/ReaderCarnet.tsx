@@ -1,3 +1,4 @@
+import PageTitle from "@/components/UI/PageTitle";
 import LoadErrorBanner from "@/components/UI/Banner/LoadErrorBanner";
 import Eyebrow from "@/components/UI/Eyebrow";
 import { Link, Navigate, useParams } from "react-router-dom";
@@ -41,6 +42,7 @@ export default function ReaderCarnet() {
 
     return (
         <section className="max-w-330 mx-auto flex w-full flex-col gap-7 md:gap-10">
+            <PageTitle>{`Carnet de ${name}${book ? ` · ${book.title}` : ""}`}</PageTitle>
             <Button
                 variant="underlineText"
                 size="sm"

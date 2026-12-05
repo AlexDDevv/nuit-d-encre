@@ -1,3 +1,4 @@
+import PageTitle from "@/components/UI/PageTitle";
 import Eyebrow from "@/components/UI/Eyebrow";
 import { useNavigate, useParams } from "react-router-dom";
 import {
@@ -151,6 +152,7 @@ export default function AuthorDetails() {
 
     return (
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-16">
+            <PageTitle>{name}</PageTitle>
             {showCompletionBanner && (
                 <Banner
                     variant="completion"

@@ -1,3 +1,4 @@
+import PageTitle from "@/components/UI/PageTitle";
 import { useEffect, useRef, useState } from "react";
 import { useApolloClient, useMutation } from "@apollo/client";
 import { SubmitHandler, useForm } from "react-hook-form";
@@ -70,6 +71,7 @@ export default function VerifyEmail() {
 
     return (
         <AuthShell mode="connexion" onSubmit={handleSubmit(onSubmit)}>
+            <PageTitle>Vérification de l'adresse</PageTitle>
             <AuthCardHeader
                 welcome="Un dernier sceau sur votre carte d'accès."
                 eyebrow="Confirmation"

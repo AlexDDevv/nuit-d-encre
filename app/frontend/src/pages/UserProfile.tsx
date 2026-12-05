@@ -1,3 +1,4 @@
+import PageTitle from "@/components/UI/PageTitle";
 import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@apollo/client";
@@ -71,6 +72,9 @@ export default function UserProfile() {
 
     return (
         <section className="mx-auto w-full max-w-5xl">
+            <PageTitle>
+                {isOwner ? "Votre profil" : `Profil de ${profileUser.userName}`}
+            </PageTitle>
             {!isOwner && (
                 <div className="text-muted-foreground tracking-caps mb-4 flex items-center justify-center gap-3 text-xs uppercase">
                     <Ornament width="w-8" />

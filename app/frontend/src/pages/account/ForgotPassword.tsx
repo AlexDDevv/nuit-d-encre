@@ -1,3 +1,4 @@
+import PageTitle from "@/components/UI/PageTitle";
 import { useState } from "react";
 import { useMutation } from "@apollo/client";
 import { SubmitHandler, useForm } from "react-hook-form";
@@ -47,6 +48,7 @@ export default function ForgotPassword() {
 
     return (
         <AuthShell mode="connexion" onSubmit={handleSubmit(onSubmit)}>
+            <PageTitle>Mot de passe oublié</PageTitle>
             <AuthCardHeader
                 welcome="Une clé perdue se remplace : nous vous en envoyons une neuve."
                 eyebrow="Mot de passe oublié"
