@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { useQuery } from "@apollo/client";
 import { FaUserGroup } from "react-icons/fa6";
 import { GET_FOLLOWERS, GET_FOLLOWING } from "@/graphql/user/follow";
@@ -33,9 +34,12 @@ export default function FollowListModal({
           ? "Les lecteurs dont vous suivez les lectures."
           : `Les lecteurs que suit ${userName}.`;
 
-    useModalLock(true, requestClose);
+    const dialogRef = useRef<HTMLDivElement>(null);
+    useModalLock(true, requestClose, dialogRef);
 
     return (
+        // Clic sur le voile : raccourci souris, Échap ferme au clavier (useModalLock).
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions
         <div
             className={cn(
                 "z-70 bg-scrim/78 fixed inset-0 flex items-center justify-center px-4 backdrop-blur-[3px]",
@@ -46,11 +50,13 @@ export default function FollowListModal({
             }}
         >
             <div
+                ref={dialogRef}
                 role="dialog"
                 aria-modal="true"
+                tabIndex={-1}
                 aria-labelledby="follow-title"
                 className={cn(
-                    "border-primary/40 bg-popover shadow-modal relative flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border-2",
+                    "border-primary/40 bg-popover shadow-modal relative flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-2xl border-2 outline-none",
                     closing ? "modal-out" : "modal-in",
                 )}
             >
@@ -101,6 +107,9 @@ export default function FollowListModal({
                                 : "Aucun abonnement pour l'instant."}
                         </p>
                     ) : (
+                        // Délégation : un lien de la liste ferme la modale. Entrée sur un
+                        // lien déclenche aussi un clic, le clavier est donc couvert.
+                        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
                         <ul
                             className="flex flex-col gap-2"
                             onClick={requestClose}

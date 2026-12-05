@@ -5,6 +5,9 @@ import { fieldVariants } from "@/components/UI/form/field.styles";
 import { cn } from "@/lib/utils";
 import { DeleteBtn } from "@/components/sections/admin/ui/DataTable";
 
+/** Champ ouvert par « Renommer » : il prend le focus que le clic annonçait. */
+const focusOnMount = (el: HTMLInputElement | null) => el?.focus();
+
 type Editing = { id: string; value: string } | null;
 
 /** Tableau des catégories (vue bureau + liste mobile) avec renommage inline. */
@@ -54,7 +57,8 @@ export default function CategoriesTable({
                                 {editing?.id === c.id ? (
                                     <div className="flex items-center gap-2">
                                         <input
-                                            autoFocus
+                                            ref={focusOnMount}
+                                            aria-label={`Nouveau nom de ${c.name}`}
                                             value={editing.value}
                                             maxLength={40}
                                             onChange={(e) =>
@@ -150,7 +154,8 @@ export default function CategoriesTable({
                             {editing?.id === c.id ? (
                                 <div className="flex items-center gap-2">
                                     <input
-                                        autoFocus
+                                        ref={focusOnMount}
+                                        aria-label={`Nouveau nom de ${c.name}`}
                                         value={editing.value}
                                         maxLength={40}
                                         onChange={(e) =>

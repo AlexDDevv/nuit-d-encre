@@ -1,5 +1,5 @@
 import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery, useMutation } from "@apollo/client";
 import { FaStar } from "react-icons/fa6";
 import BookCover from "@/components/sections/book/BookCover";
@@ -71,7 +71,8 @@ export default function FavoriteBookPicker({
         onCompleted: requestClose,
     });
 
-    useModalLock(true, requestClose);
+    const dialogRef = useRef<HTMLDivElement>(null);
+    useModalLock(true, requestClose, dialogRef);
 
     const shown = data ?? previousData;
     const userBooks: UserBook[] = shown?.userBooks?.userBooks ?? [];
@@ -81,6 +82,8 @@ export default function FavoriteBookPicker({
     const refreshing = loadingBooks && !!shown;
 
     return (
+        // Clic sur le voile : raccourci souris, Échap ferme au clavier (useModalLock).
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions
         <div
             className={cn(
                 "z-70 bg-scrim/78 fixed inset-0 flex items-center justify-center px-4 backdrop-blur-[3px]",
@@ -91,11 +94,13 @@ export default function FavoriteBookPicker({
             }}
         >
             <div
+                ref={dialogRef}
                 role="dialog"
                 aria-modal="true"
+                tabIndex={-1}
                 aria-labelledby="picker-title"
                 className={cn(
-                    "border-primary/40 max-w-135 bg-popover shadow-modal relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border-2",
+                    "border-primary/40 max-w-135 bg-popover shadow-modal relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border-2 outline-none",
                     closing ? "modal-out" : "modal-in",
                 )}
             >

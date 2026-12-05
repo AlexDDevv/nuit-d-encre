@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useMutation } from "@apollo/client";
 import { FaCheck, FaLock } from "react-icons/fa6";
 import ModalCloseButton from "@/components/UI/ModalCloseButton";
+import { useModalLock } from "@/hooks/modal/useModalLock";
 import { useModalTransition } from "@/hooks/modal/useModalTransition";
 import Button from "@/components/UI/Button/Button";
 import { Switch } from "@/components/UI/Switch/Switch";
@@ -31,7 +32,6 @@ export default function EditProfileModal({
     onClose,
 }: EditProfileModalProps) {
     const dialogRef = useRef<HTMLDivElement>(null);
-    const lastFocus = useRef<Element | null>(null);
     const { closing, requestClose } = useModalTransition({ onClose });
     const { showToast } = useToast();
 
@@ -94,64 +94,24 @@ export default function EditProfileModal({
     );
     const submitting = savingInfos || savingPw;
 
-    // Fermeture inconditionnelle (après succès) : restaure le focus déclencheur.
-    const finishClose = () => {
-        requestClose();
-        if (lastFocus.current instanceof HTMLElement) {
-            const el = lastFocus.current;
-            setTimeout(() => el.focus(), 0);
-        }
-    };
+    // Fermeture inconditionnelle (après succès) ; useModalLock rend le focus au déclencheur.
+    const finishClose = () => requestClose();
     // Fermeture manuelle (Annuler / backdrop / Échap) : bloquée pendant l'envoi.
     const close = () => {
         if (submitting) return;
         finishClose();
     };
 
-    // Verrou de défilement + Échap + piège de focus + focus initial
+    useModalLock(true, close, dialogRef);
+
+    // Focus initial sur le premier champ, après l'animation d'entrée.
     useEffect(() => {
-        lastFocus.current = document.activeElement;
         const first = dialogRef.current?.querySelector<HTMLElement>(
             "input, textarea, button",
         );
         const focusTimer = setTimeout(() => first?.focus(), 60);
-
-        const onKey = (ev: KeyboardEvent) => {
-            if (ev.key === "Escape" && !submitting) {
-                ev.preventDefault();
-                close();
-            }
-            if (ev.key === "Tab" && dialogRef.current) {
-                const nodes = Array.from(
-                    dialogRef.current.querySelectorAll<HTMLElement>(
-                        'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
-                    ),
-                ).filter(
-                    (n) =>
-                        n.offsetParent !== null || n === document.activeElement,
-                );
-                if (!nodes.length) return;
-                const firstEl = nodes[0];
-                const lastEl = nodes[nodes.length - 1];
-                if (ev.shiftKey && document.activeElement === firstEl) {
-                    ev.preventDefault();
-                    lastEl.focus();
-                } else if (!ev.shiftKey && document.activeElement === lastEl) {
-                    ev.preventDefault();
-                    firstEl.focus();
-                }
-            }
-        };
-        document.addEventListener("keydown", onKey);
-        const prevOverflow = document.body.style.overflow;
-        document.body.style.overflow = "hidden";
-        return () => {
-            clearTimeout(focusTimer);
-            document.removeEventListener("keydown", onKey);
-            document.body.style.overflow = prevOverflow;
-        };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [submitting]);
+        return () => clearTimeout(focusTimer);
+    }, []);
 
     const errInfos = validateInfos({ name, bio });
     const errSec = validateSecurity({ current, newpw, confirm });
@@ -201,9 +161,10 @@ export default function EditProfileModal({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="edit-modal-title"
+                tabIndex={-1}
                 className={cn(
                     closing ? "modal-out" : "modal-in",
-                    "border-border bg-popover grain max-w-130 shadow-modal relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border-2",
+                    "border-border bg-popover grain max-w-130 shadow-modal relative z-10 flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border-2 outline-none",
                 )}
             >
                 {/* En-tête */}

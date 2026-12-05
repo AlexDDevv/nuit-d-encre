@@ -88,6 +88,8 @@ export default function Sidebar() {
         return (
             <>
                 <Scrim visible={overlayOpen} onClose={handleOverlayClose} />
+                {/* Échap referme le panneau déplié, depuis n'importe quel lien qu'il contient. */}
+                {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions */}
                 <aside
                     aria-label="Navigation principale"
                     onKeyDown={handleKeyDown}

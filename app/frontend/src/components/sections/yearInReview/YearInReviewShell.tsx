@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, useRef } from "react";
 import ModalCloseButton from "@/components/UI/ModalCloseButton";
 import { useModalLock } from "@/hooks/modal/useModalLock";
 
@@ -20,11 +20,14 @@ export default function YearInReviewShell({
     after?: ReactNode;
     children: ReactNode;
 }) {
-    useModalLock(true, onClose);
+    const dialogRef = useRef<HTMLDivElement>(null);
+    useModalLock(true, onClose, dialogRef);
 
     return (
         <div
-            className="bg-scrim fixed inset-0 z-50 flex items-center justify-center gap-6"
+            ref={dialogRef}
+            tabIndex={-1}
+            className="bg-scrim fixed inset-0 z-50 flex items-center justify-center gap-6 outline-none"
             role="dialog"
             aria-modal="true"
             aria-label={label}

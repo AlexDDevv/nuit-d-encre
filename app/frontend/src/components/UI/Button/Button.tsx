@@ -30,7 +30,6 @@ import type {
  * @param {React.ReactNode} props.leftIcon - Icône à gauche du texte (optionnel)
  * @param {React.ReactNode} props.rightIcon - Icône à droite du texte (optionnel)
  * @param {React.ReactNode} props.icon - Icône centrée, pour les boutons icon (optionnel)
- * @param {React.MouseEventHandler<HTMLButtonElement>} props.handleCheck - Fonction de clic sur l'icône de droite
  */
 const Button = forwardRef<HTMLElement, ButtonProps>(
     (
@@ -41,7 +40,6 @@ const Button = forwardRef<HTMLElement, ButtonProps>(
             size = "md",
             fullWidth = false,
             disabled = false,
-            handleCheck,
             loading = false,
             isChecked,
             isNavBtnSelected = false,
@@ -51,7 +49,6 @@ const Button = forwardRef<HTMLElement, ButtonProps>(
             leftIcon,
             icon,
             rightIcon,
-            checkedRightIcon,
             type = "button",
             onClick,
             ...props
@@ -97,18 +94,8 @@ const Button = forwardRef<HTMLElement, ButtonProps>(
                     {children}
                 </div>
 
-                {!loading && (rightIcon || checkedRightIcon) && (
-                    <span
-                        onClick={handleCheck}
-                        className={cn(
-                            "ml-3",
-                            checkedRightIcon &&
-                                "text-muted-foreground hover:text-foreground",
-                            isChecked && "text-foreground",
-                        )}
-                    >
-                        {isChecked ? checkedRightIcon : rightIcon}
-                    </span>
+                {!loading && rightIcon && (
+                    <span className="ml-3">{rightIcon}</span>
                 )}
             </>
         );

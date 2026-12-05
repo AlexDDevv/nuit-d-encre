@@ -145,6 +145,9 @@ export default function YearInReviewPlayer({
                     Diapositive {index + 1} sur {slides.length}
                 </p>
 
+                {/* Toucher à gauche / à droite de la scène : raccourci des boutons
+                    « Diapositive précédente / suivante » et des flèches du clavier. */}
+                {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
                 <div
                     className="relative h-full cursor-pointer select-none"
                     onClick={onStageClick}

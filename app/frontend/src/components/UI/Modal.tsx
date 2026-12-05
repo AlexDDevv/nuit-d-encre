@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, useId, useRef } from "react";
 import { cn } from "@/lib/utils";
 import ModalCloseButton from "@/components/UI/ModalCloseButton";
 import { useModalTransition } from "@/hooks/modal/useModalTransition";
@@ -8,6 +8,8 @@ interface ModalProps {
     isOpen: boolean;
     onClose: () => void;
     title?: string;
+    /** Nom du dialogue quand il n'a pas de `title` visible. */
+    ariaLabel?: string;
     children: ReactNode;
     className?: string;
     size?: "sm" | "md" | "lg" | "xl";
@@ -24,43 +26,56 @@ export default function Modal({
     isOpen,
     onClose,
     title,
+    ariaLabel,
     children,
     className,
     size = "md",
 }: ModalProps) {
+    const panelRef = useRef<HTMLDivElement>(null);
+    const titleId = useId();
     const { mounted, closing, requestClose } = useModalTransition({
         isOpen,
         onClose,
     });
 
-    useModalLock(isOpen, requestClose);
+    useModalLock(isOpen, requestClose, panelRef);
 
     if (!mounted) return null;
 
     return (
+        // Clic sur le voile : raccourci souris, Échap ferme au clavier (useModalLock).
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
         <div
             className={cn(
                 "bg-scrim/78 fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm",
                 closing ? "overlay-out" : "overlay-in",
             )}
-            onClick={requestClose}
-            aria-modal="true"
-            role="dialog"
+            onClick={(e) => {
+                if (e.target === e.currentTarget) requestClose();
+            }}
         >
             <div
+                ref={panelRef}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={title ? titleId : undefined}
+                aria-label={title ? undefined : ariaLabel}
+                tabIndex={-1}
                 className={cn(
-                    "relative w-full overflow-hidden rounded-xl",
+                    "relative w-full overflow-hidden rounded-xl outline-none",
                     closing ? "modal-out" : "modal-in",
                     "border-primary/40 shadow-modal border",
                     sizeClasses[size],
                     className,
                 )}
-                onClick={(e) => e.stopPropagation()}
             >
                 {/* Header */}
                 <div className="bg-popover border-border flex items-center justify-between border-b px-6 py-4">
                     {title ? (
-                        <h2 className="font-quote text-foreground text-xl italic">
+                        <h2
+                            id={titleId}
+                            className="font-quote text-foreground text-xl italic"
+                        >
                             {title}
                         </h2>
                     ) : (

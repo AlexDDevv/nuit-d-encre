@@ -92,6 +92,9 @@ export function StateSelector({
     };
 
     return (
+        // Tabulation itinérante : le radio coché porte le focus, les flèches
+        // déplacent la sélection. Le groupe lui-même n'a pas à être focusable.
+        // eslint-disable-next-line jsx-a11y/interactive-supports-focus
         <div
             role="radiogroup"
             aria-label="État de la bannière"

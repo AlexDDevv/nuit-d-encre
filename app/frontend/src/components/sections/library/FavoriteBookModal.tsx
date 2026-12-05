@@ -1,3 +1,4 @@
+import { useModalLock } from "@/hooks/modal/useModalLock";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client";
 import { FaStar, FaTrashCan, FaCheck } from "react-icons/fa6";
@@ -73,42 +74,7 @@ export default function FavoriteBookModal({
         if (isOpen) setSelectedRank((favoriteRank as Rank) ?? null);
     }, [isOpen, favoriteRank]);
 
-    // Verrou de défilement + Échap + piège de focus.
-    useEffect(() => {
-        if (!isOpen) return;
-        document.body.style.overflow = "hidden";
-        const node = dialogRef.current;
-        const focusables = () =>
-            node?.querySelectorAll<HTMLElement>(
-                'button, [href], input, [tabindex]:not([tabindex="-1"])',
-            ) ?? [];
-        focusables()[0]?.focus();
-
-        const onKey = (e: KeyboardEvent) => {
-            if (e.key === "Escape") {
-                e.preventDefault();
-                requestClose();
-                return;
-            }
-            if (e.key !== "Tab") return;
-            const els = Array.from(focusables());
-            if (!els.length) return;
-            const first = els[0];
-            const last = els[els.length - 1];
-            if (e.shiftKey && document.activeElement === first) {
-                e.preventDefault();
-                last.focus();
-            } else if (!e.shiftKey && document.activeElement === last) {
-                e.preventDefault();
-                first.focus();
-            }
-        };
-        document.addEventListener("keydown", onKey);
-        return () => {
-            document.body.style.overflow = "unset";
-            document.removeEventListener("keydown", onKey);
-        };
-    }, [isOpen, requestClose]);
+    useModalLock(isOpen, requestClose, dialogRef);
 
     const onPick = useCallback((rank: Rank) => setSelectedRank(rank), []);
 
@@ -170,6 +136,8 @@ export default function FavoriteBookModal({
             : null;
 
     return (
+        // Clic sur le voile : raccourci souris, Échap ferme au clavier (useModalLock).
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions
         <div
             className={cn(
                 "z-70 bg-scrim/78 fixed inset-0 flex items-center justify-center px-4 backdrop-blur-[3px]",
@@ -183,10 +151,11 @@ export default function FavoriteBookModal({
                 ref={dialogRef}
                 role="dialog"
                 aria-modal="true"
+                tabIndex={-1}
                 aria-labelledby="fav-title"
                 aria-describedby="fav-sub"
                 className={cn(
-                    "border-primary/40 max-w-135 bg-popover shadow-modal relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border-2",
+                    "border-primary/40 max-w-135 bg-popover shadow-modal relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl border-2 outline-none",
                     closing ? "modal-out" : "modal-in",
                 )}
             >

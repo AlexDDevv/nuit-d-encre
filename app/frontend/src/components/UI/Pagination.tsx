@@ -44,23 +44,16 @@ export default function Pagination({
             <PaginationContent>
                 <PaginationItem>
                     <PaginationPrevious
-                        href="#"
-                        onClick={(e) => {
-                            e.preventDefault();
-                            goToPage(currentPage - 1);
-                        }}
-                        aria-disabled={currentPage === 1}
+                        onClick={() => goToPage(currentPage - 1)}
+                        disabled={currentPage === 1}
                     />
                 </PaginationItem>
                 {pages.map((page) => (
                     <PaginationItem key={page}>
                         <PaginationLink
-                            href="#"
                             isActive={page === currentPage}
-                            onClick={(e) => {
-                                e.preventDefault();
-                                goToPage(page);
-                            }}
+                            aria-label={`Page ${page}`}
+                            onClick={() => goToPage(page)}
                         >
                             {page}
                         </PaginationLink>
@@ -68,12 +61,8 @@ export default function Pagination({
                 ))}
                 <PaginationItem>
                     <PaginationNext
-                        href="#"
-                        onClick={(e) => {
-                            e.preventDefault();
-                            goToPage(currentPage + 1);
-                        }}
-                        aria-disabled={currentPage === totalPages}
+                        onClick={() => goToPage(currentPage + 1)}
+                        disabled={currentPage === totalPages}
                     />
                 </PaginationItem>
             </PaginationContent>

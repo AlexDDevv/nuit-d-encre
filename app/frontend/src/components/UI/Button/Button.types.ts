@@ -94,11 +94,6 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
     category?: string;
 
     /**
-     * Fonction de clic sur l'icône de droite (état coché)
-     */
-    handleCheck?: React.MouseEventHandler<HTMLButtonElement>;
-
-    /**
      * Icône à afficher avant le texte
      */
     leftIcon?: React.ReactNode;
@@ -112,9 +107,4 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
      * Icône centrée (boutons icon)
      */
     icon?: React.ReactNode;
-
-    /**
-     * Icône de droite affichée quand isChecked est true
-     */
-    checkedRightIcon?: React.ReactNode;
 }
