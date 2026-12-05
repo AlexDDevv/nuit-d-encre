@@ -59,6 +59,22 @@ Circuit : push sur `test`, CI verte, `deploy:staging` et essais en ligne, puis
 > (jamais des commits locaux non poussés, ni `.env` local, ni `node_modules`). Un
 > `Dockerfile.prod` construit sans cette archive échoue (`_workspace/` absent).
 
+## Santé du back et surveillance
+
+- Le `Dockerfile.prod` du back déclare un `HEALTHCHECK` sur `/health` : toutes
+  les 30 s, 3 échecs de suite (base injoignable ou back bloqué) et Docker Swarm
+  remplace le conteneur. Les 90 premières secondes ne comptent pas (migrations).
+  L'état est visible dans CapRover (logs de déploiement) ou par
+  `docker ps` sur le VPS (`healthy` / `unhealthy`).
+- Surveillance externe : `https://nuitdencre.fr/api/health` (et
+  `https://staging.nuitdencre.fr/api/health`, derrière le mot de passe HTTP)
+  répond `{"status":"ok"}` (200) ou `{"status":"unavailable"}` (503). Une sonde
+  gratuite (UptimeRobot, Better Stack…) sur l'URL de prod suffit pour être
+  prévenu d'une panne.
+- Logs du back : une ligne JSON par événement (`level`, `time`, `msg`, champs).
+  `LOG_LEVEL=debug` dans les variables de l'app pour un diagnostic ponctuel
+  (défaut `info`).
+
 Procédure détaillée d'installation du serveur : voir
 [`caprover-setup.md`](./caprover-setup.md).
 

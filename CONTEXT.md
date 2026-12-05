@@ -98,6 +98,22 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Effet : pas de bandeau de cookies, le suivi relevant de l'intérêt légitime. Sans clé (`POSTHOG_KEY`, `VITE_POSTHOG_KEY`), tout est désactivé, en dev comme en tests. La CSP autorise `https://eu.i.posthog.com` en `connect-src`.
 - Référence : `services/monitoring/error-reporting.ts`, `middlewares/format-error.ts`, `lib/errorReporting.ts`, `lib/telemetryPrivacy.ts` (testé).
 
+### Health check HTTP et passage à Express
+
+- Décision : le back passe du serveur standalone d'Apollo à Express (`@as-integrations/express5`), qui seul permet d'ajouter une route. `/health` (HEALTHCHECK Docker du `Dockerfile.prod`) et `/api/health` (via nginx, pour une surveillance externe) répondent 200 si la base répond à un `SELECT 1` en moins de 2 secondes, 503 sinon, avec seulement `{ status }`. Le CORS et la limite de corps de 50 Mo du serveur standalone sont repris à l'identique. Un `SIGTERM` laisse finir les requêtes en cours avant l'arrêt.
+- Intention : que Docker Swarm (CapRover) remplace un back qui ne sert plus rien, et pouvoir surveiller la prod de l'extérieur.
+- Alternative écartée : un petit serveur HTTP sur un port interne, sans toucher à Apollo. Moins de changement, mais aucune surveillance externe possible.
+- Effet : un JSON mal formé ou un corps trop gros reçoit une réponse JSON courte (400, 413) au lieu de la page d'erreur d'Express. Il faut reconstruire l'image de dev (`docker compose up --build`) pour installer les nouvelles dépendances.
+- Référence : `src/http-app.ts`, `services/monitoring/health.ts` (testé), `server.ts`, `app/backend/Dockerfile.prod`.
+
+### Logs structurés avec Pino
+
+- Décision : tous les `console.*` du back passent par un logger Pino unique (`utils/logger.ts`) : une ligne JSON par log en préprod et en prod, texte coloré en dev (pino-pretty, dépendance de dev), muet en tests, niveau réglable par `LOG_LEVEL`. Les erreurs passent sous la clé `err` (pile comprise), les champs `password`, `email` et `token` sont masqués par précaution. TypeORM et Apollo écrivent dans le même logger. Seul le script de seed garde `console`, c'est un outil en ligne de commande.
+- Intention : des logs filtrables par niveau et par champ, prêts à être envoyés ailleurs.
+- Alternative écartée : du texte lisible aussi en prod, plus agréable dans CapRover mais impossible à filtrer.
+- Effet : en prod, une requête SQL en échec ou lente n'écrit plus ses paramètres (emails, textes saisis), seulement le SQL paramétré ; ils restent en dev. Les échecs des catalogues externes passent en `warn`, une connexion refusée aussi (ce n'était pas une erreur du serveur).
+- Référence : `utils/logger.ts`, `database/config/typeorm-logger.ts` (testé).
+
 ### Le fil d'activité réutilise le journal d'XP
 
 - Décision : le fil est construit sur `UserActions`, la table qui journalise déjà chaque gain d'XP. Aucune nouvelle source d'événements n'a été créée.

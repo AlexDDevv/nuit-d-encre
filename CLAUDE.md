@@ -144,7 +144,8 @@ Nuit-d-Encre/
 │   │
 │   └── backend/                          # Apollo Server 5 + TypeGraphQL + TypeORM
 │       └── src/
-│           ├── server.ts                 # Initialisation (BDD → admin → titres → schema → serveur)
+│           ├── server.ts                 # Initialisation (BDD → admin → titres → schema → Express + Apollo, SIGTERM)
+│           ├── http-app.ts               # mountRoutes() : /health, /api/health, Apollo (expressMiddleware), erreurs HTTP
 │           ├── types/
 │           │   └── types.ts              # Enums et types partagés backend (UserRole, UserActionType, Context)
 │           ├── database/
@@ -197,7 +198,8 @@ Nuit-d-Encre/
 │           │   │   ├── retention-service.ts   # Purge du journal, préavis puis effacement des inactifs
 │           │   │   └── retention-scheduler.ts # Passage quotidien dans le process du back
 │           │   ├── monitoring/
-│           │   │   └── error-reporting.ts     # reportError() : suivi d'erreurs PostHog (no-op sans POSTHOG_KEY)
+│           │   │   ├── error-reporting.ts     # reportError() : suivi d'erreurs PostHog (no-op sans POSTHOG_KEY)
+│           │   │   └── health.ts              # checkHealth() : ping de la base, 200 ou 503
 │           │   ├── cloudinary.service.ts # Upload images (avatar, bannière, couverture)
 │           │   └── books/
 │           │       ├── google-books.service.ts    # Intégration API Google Books
@@ -212,6 +214,7 @@ Nuit-d-Encre/
 │           │   ├── author-factory.ts     # getOrCreateAuthorByFullName()
 │           │   ├── authorizations.ts     # isOwnerOrAdmin()
 │           │   ├── banner-visibility.ts  # isBannerVisibleTo() (audience d'une bannière)
+│           │   ├── logger.ts             # Logger Pino unique (JSON en prod, pino-pretty en dev, muet en tests)
 │           │   ├── password-policy.ts    # Règles de mot de passe partagées inscription/changement
 │           │   ├── paris-date.ts         # parisToday(), parisYear(), parisYesterday(), addDays(), assertNotInFuture() : dates de lecture, défi et carnet à l'heure de Paris
 │           │   ├── xp-keys.ts            # Clés de déduplication de l'XP (book, isbn13, author, helpfulVote, quoteLike, readingGoal, readingDay, readingStreak)
@@ -460,6 +463,8 @@ Avant de rendre le prompt, le confronter à `CONTEXT.md` et au code : un écran 
 - **Migrations TypeORM** : `datasource.ts` utilise `synchronize: false` ; les migrations sont jouées au boot, y compris en prod, sauf si `DB_MIGRATIONS_RUN="false"` (cf. `should-run-migrations.ts`). Les migrations sont dans `src/database/migrations/`. Le schéma initial est rejoué au boot après `docker compose down -v`. Logging SQL complet en dev, restreint à `error`/`warn` quand `NODE_ENV=production`.
 - **Identifiants UUID** : toutes les entités utilisent une PK UUID (`@PrimaryGeneratedColumn("uuid")`, `gen_random_uuid()` natif PostgreSQL 15). Le scalaire GraphQL `ID` sérialise en string ; les ids sont des `string` côté back et front. Les URLs sont `/<uuid>-<slug>` et l'id est extrait via `slug.slice(0, 36)` (un UUID contient des tirets).
 - **Admin & Profil implémentés et câblés** : `pages/Admin.tsx` (7 onglets — Dashboard, Utilisateurs, Livres, Auteurs, Catégories, Critiques, Bannières — + `AnalyticsBar`) et `pages/UserProfile.tsx` (hero éditable, stats, progression, favoris, activité) sont complets côté front ET backend. Backend : `AdminResolver` (`adminStats`, `recentActivity`, listes, suppressions), mutations de suppression réparties dans les resolvers de domaine (`deleteBook`/`deleteAuthor`/`updateCategory`/`deleteCategory`), `SiteBannersResolver` (CRUD + `activeSiteBanner`). Hooks front dans `hooks/admin/`. Les compteurs du profil viennent de la query `userProfileStats` (comptés dans les vraies tables, `finished` à null si la bibliothèque est cachée), jamais du journal, purgé après 13 mois.
+- **Logs** : jamais de `console.*` dans le back (sauf `scripts/seed-database.ts`, outil CLI) : `logger` de `utils/logger.ts`, message en français, contexte en champs (`logger.error({ err, userId }, "…")`), erreur sous la clé `err`. Niveaux : `error` pour un échec du serveur, `warn` pour un échec attendu ou externe (catalogue, connexion refusée), `info` pour un événement notable. Jamais d'email, de mot de passe ni de jeton (masqués par précaution). TypeORM passe par `PinoTypeOrmLogger` (`database/config/typeorm-logger.ts`) : en prod, le SQL sans ses paramètres.
+- **Serveur HTTP** : Express + `expressMiddleware` d'Apollo (`http-app.ts`), Apollo sur tout chemin (nginx transmet `/api`). `/health` et `/api/health` : 200 si la base répond, 503 sinon (HEALTHCHECK du `Dockerfile.prod`). Une route HTTP s'ajoute dans `mountRoutes`, avant Apollo. Nouvelles dépendances du back en dev : `docker compose up --build`.
 - **Suivi d'erreurs** : PostHog (région UE), erreurs seulement. Back : `reportError(error)` (`services/monitoring/error-reporting.ts`) dans `formatError` (inattendues et `AppError` ≥ 500) et dans les `catch` de tâches en arrière-plan qui avalent l'erreur ; jamais pour une erreur du client. Front : `reportError` (`lib/errorReporting.ts`) dans `ErrorBoundary`, `ErrorElement` et sur `error` / `unhandledrejection`. Jamais d'identifiant de lecteur, jamais de capture automatique, de replay, de page vue ni de cookie : en ajouter demanderait un consentement. Toute URL passe par `withoutUrlQueries` (jetons des liens d'email).
 - **Icônes** : migration vers `react-icons` terminée — `lucide-react` a été retiré des dépendances. Pour un équivalent lucide, utiliser le set `react-icons/lu` (préfixe `Lu`). Ne pas réintroduire `lucide-react`. Pour les glyphes animés/teintés sur mesure, primitif SVG inline `@/components/UI/Icon/Icon`.
 - **Rate limiting** : un middleware (`middlewares/rate-limiter.ts`) existe ; le contexte expose l'IP client via `utils/client-ip.ts`, qui lit **uniquement** `X-Real-IP` (réécrit par le nginx du front grâce au module realip) et jamais `X-Forwarded-For`, falsifiable par le client. Le back n'étant joignable que par ce nginx en prod, l'en-tête est fiable. Si un CDN (Cloudflare…) est ajouté devant CapRover, déclarer ses plages dans `set_real_ip_from`. Couvert par `rate-limiter.test.ts` et `client-ip.test.ts`.
@@ -507,6 +512,7 @@ Avant de rendre le prompt, le confronter à `CONTEXT.md` et au code : un écran 
 | `CLOUDINARY_ROOT_FOLDER`             | Dossier racine des images (`staging` en préprod, absent en prod et en dev)                            |
 | `SEED_PASSWORD`                      | Mot de passe des comptes du seed (obligatoire en `NODE_ENV=production`)                               |
 | `ALLOW_DESTRUCTIVE_SEED`             | `true` en préprod seulement : sans elle le seed refuse de tourner en `NODE_ENV=production`            |
+| `LOG_LEVEL`                          | Niveau des logs Pino (défaut : `info` en prod, `debug` en dev, `silent` en tests)                     |
 | `POSTHOG_KEY`                        | Clé de projet PostHog (suivi d'erreurs). Absente : suivi désactivé (dev, tests). `POSTHOG_HOST` : défaut `https://eu.i.posthog.com` |
 
 ### Frontend (`app/frontend/.env`)
@@ -522,7 +528,7 @@ Avant de rendre le prompt, le confronter à `CONTEXT.md` et au code : un écran 
 - **Docker Compose** : stack 3 services — `front` (Node 24 Alpine, port 5173), `back` (Node 24 Alpine, port 3310), `db` (PostgreSQL 15, port 5433 exposé)
 - **Réseau** : deux réseaux isolés — `frontend_network` (front ↔ back) et `backend_network` (back ↔ db)
 - **Volumes** : `db_data` pour la persistance PostgreSQL ; montages de source pour le hot reload en dev
-- **Health check** : la BDD doit passer `pg_isready` avant le démarrage du backend (`depends_on: condition: service_healthy`)
+- **Health check** : la BDD doit passer `pg_isready` avant le démarrage du backend (`depends_on: condition: service_healthy`). En prod, le back a son HEALTHCHECK Docker sur `/health` (30 s, 3 échecs, 90 s de démarrage pour les migrations) ; `https://nuitdencre.fr/api/health` sert à la surveillance externe
 - **Hot reload** : frontend via Vite polling (`usePolling: true`) ; backend via `ts-node-dev`
 - **Commande de démarrage** : `docker compose up --build` depuis la racine du projet
 - **En-têtes nginx (prod)** : `app/frontend/nginx/default.conf.template` pose nosniff, Referrer-Policy, X-Frame-Options DENY, Permissions-Policy, HSTS et `server_tokens off`. La CSP est appliquée (`Content-Security-Policy`, après une phase Report-Only sans violation) : toute nouvelle origine externe (script, iframe, API appelée par le navigateur) doit y être ajoutée, sinon le navigateur la bloque. Les erreurs « Cross-Origin-Opener-Policy … window.closed » à la connexion Google viennent du script Google lui-même (popup protégée par COOP) et sont sans effet.

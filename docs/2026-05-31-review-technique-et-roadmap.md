@@ -37,10 +37,12 @@ Le MVP est complet et déployable. Le projet avait été considéré comme termi
       graphql 17 (montées majeures, chantier séparé).
 - [ ] Pistes laissées par l'audit : mutation « se déconnecter partout » (`tokenVersion`),
       pagination serveur de `getUsers` / `adminReviews`.
-- [ ] **Logger structuré** (Pino) à la place des `console.*`.
+- [x] **Logger structuré** (Pino) à la place des `console.*` : JSON en prod, texte en dev,
+      requêtes SQL sans leurs paramètres en prod (✅ 2026-12-05).
 - [x] **Suivi d'erreurs** front + back : PostHog (région UE), réduit aux erreurs, sans cookie
       ni capture automatique (✅ 2026-12-04, à la place de Sentry).
-- [ ] Health check HTTP propre.
+- [x] **Health check HTTP** : `/health` et `/api/health` (base pingée, 200 ou 503),
+      HEALTHCHECK Docker, back passé sur Express (✅ 2026-12-05).
 - [ ] Reliquats responsive : autres pages connectées.
 
 ### État des fonctionnalités
@@ -147,8 +149,8 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 - [x] **Défi de lecture annuel** : entité `ReadingGoal` par année, jauge sur le profil,
       10 XP par livre visé à l'atteinte (plafond 500) et action dans le fil ; compte les
       livres lus datés dans l'année, champ « Lu le » dans la bibliothèque (✅ 2026-11-26).
-- [ ] **Dette hors audit** : Pino, `type-graphql` stable (voir plus haut) ;
-      ~~purge RGPD~~ et ~~suivi d'erreurs~~ faits le 2026-12-04.
+- [ ] **Dette hors audit** : `type-graphql` stable (voir plus haut) ; ~~purge RGPD~~ et
+      ~~suivi d'erreurs~~ faits le 2026-12-04, ~~health check~~ et ~~Pino~~ le 2026-12-05.
 
 ### Palier 2 — Le cœur lecteur
 
@@ -191,8 +193,8 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
    raisons de revenir sur l'application au quotidien, et le fil, les notifications et le
    bilan s'appuient dessus.
    ~~**Défi annuel**~~ : fait le 2026-11-26.
-2. **Dette ciblée** : ~~purge RGPD~~ (2026-12-04), ~~suivi d'erreurs~~ (PostHog UE,
-   2026-12-04), puis health check HTTP et Pino. Les montées majeures
+2. ~~**Dette ciblée**~~ : ~~purge RGPD~~ (2026-12-04), ~~suivi d'erreurs~~ (PostHog UE,
+   2026-12-04), ~~health check HTTP~~ et ~~Pino~~ (2026-12-05). Les montées majeures
    (`type-graphql` stable, TypeORM 1.x, graphql 17) attendent : invisibles côté produit,
    risquées pendant que le site sert de démo.
 3. **Bilan de l'année** (« Wrapped ») : seul point du palier 3 à faire tout de suite,
@@ -258,5 +260,8 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 - **2026-12-04** : purge RGPD livrée sur test. Suivi d'erreurs : PostHog (région UE) plutôt
   que Sentry, limité aux erreurs (ni cookie, ni replay, ni statistiques d'usage, qui
   demanderaient un consentement).
+- **2026-12-05** : purge et suivi d'erreurs en prod. Health check HTTP (back passé du serveur
+  standalone d'Apollo à Express, HEALTHCHECK Docker) et logs Pino (JSON en prod). Dette
+  ciblée terminée ; prochaine étape : le bilan de l'année.
 
 Specs et plans détaillés : `docs/superpowers/specs/` et `docs/superpowers/plans/`.
