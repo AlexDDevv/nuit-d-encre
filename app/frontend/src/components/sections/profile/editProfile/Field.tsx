@@ -1,5 +1,6 @@
 import type { ProfileFieldProps } from "@/types/types";
 import { FaCircleCheck, FaCircleExclamation } from "react-icons/fa6";
+import { fieldMessageId } from "@/lib/fieldIds";
 
 // - Champ : étiquette ornementale + indice + erreur inline -
 export default function Field({
@@ -28,18 +29,20 @@ export default function Field({
             {children}
             {error && (
                 <p
+                    id={fieldMessageId(id)}
                     role="alert"
                     className="text-error font-body flex items-center gap-1.5 text-xs font-bold"
                 >
-                    <FaCircleExclamation size={13} /> {error}
+                    <FaCircleExclamation size={13} aria-hidden="true" /> {error}
                 </p>
             )}
             {!error && success && (
                 <p
+                    id={fieldMessageId(id)}
                     role="status"
                     className="text-success font-body flex items-center gap-1.5 text-xs font-bold"
                 >
-                    <FaCircleCheck size={13} /> {success}
+                    <FaCircleCheck size={13} aria-hidden="true" /> {success}
                 </p>
             )}
         </div>

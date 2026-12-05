@@ -3,6 +3,7 @@ import { LuEye, LuEyeOff } from "react-icons/lu";
 import { FieldError, FieldValues } from "react-hook-form";
 import { Input } from "@/components/UI/form/Input";
 import FieldShell from "@/components/sections/shared/FieldShell";
+import { fieldMessageId } from "@/lib/fieldIds";
 import { useRecovered } from "@/hooks/form/useRecovered";
 import { ruleValue } from "@/lib/fieldLimits";
 import { cn } from "@/lib/utils";
@@ -91,6 +92,11 @@ export default function TextField<T extends FieldValues>({
                     return onChange(e);
                 }}
                 aria-invalid={error ? "true" : "false"}
+                aria-describedby={
+                    error || typeof success === "string" || hint
+                        ? fieldMessageId(name)
+                        : undefined
+                }
                 errorMessage={error}
                 hideErrorMessage
             />
@@ -98,16 +104,16 @@ export default function TextField<T extends FieldValues>({
                 <button
                     type="button"
                     onClick={() => setRevealed((v) => !v)}
-                    aria-label={
-                        revealed
-                            ? "Masquer le mot de passe"
-                            : "Afficher le mot de passe"
-                    }
+                    aria-label="Afficher le mot de passe"
                     aria-pressed={revealed}
                     aria-controls={name}
                     className="text-primary/45 hover:text-primary focus-visible:ring-primary/70 absolute right-2 top-[22px] z-10 grid size-8 -translate-y-1/2 place-items-center rounded-md transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2"
                 >
-                    {revealed ? <LuEyeOff size={17} /> : <LuEye size={17} />}
+                    {revealed ? (
+                        <LuEyeOff size={17} aria-hidden="true" />
+                    ) : (
+                        <LuEye size={17} aria-hidden="true" />
+                    )}
                 </button>
             )}
         </FieldShell>

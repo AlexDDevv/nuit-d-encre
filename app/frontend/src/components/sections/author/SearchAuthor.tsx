@@ -39,6 +39,7 @@ export default function SearchAuthor() {
 
     return (
         <form
+            role="search"
             onSubmit={handleSubmit(onSubmit)}
             className="flex w-full max-w-lg items-center"
         >

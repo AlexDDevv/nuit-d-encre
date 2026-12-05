@@ -37,7 +37,7 @@ const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
                     <button
                         type="submit"
                         aria-label={submitLabel}
-                        className="text-muted-foreground hover:text-primary absolute left-2 top-1/2 z-10 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md transition-colors focus:outline-none"
+                        className="text-muted-foreground hover:text-primary focus-visible:ring-ring absolute left-2 top-1/2 z-10 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md transition-colors focus:outline-none focus-visible:ring-2"
                     >
                         <LuSearch size={17} />
                     </button>
@@ -62,7 +62,7 @@ const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
                         type="button"
                         onClick={onClear}
                         aria-label="Effacer la recherche"
-                        className="text-muted-foreground hover:text-primary absolute right-2.5 top-1/2 z-10 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-md transition-colors focus:outline-none"
+                        className="text-muted-foreground hover:text-primary focus-visible:ring-ring absolute right-2.5 top-1/2 z-10 grid h-6 w-6 -translate-y-1/2 place-items-center rounded-md transition-colors focus:outline-none focus-visible:ring-2"
                     >
                         <LuX />
                     </button>

@@ -1,16 +1,15 @@
 import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { memo } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { FaBook, FaCalendar, FaGlobe } from "react-icons/fa6";
 import {
-    activateOnKey,
     buildAuthorAriaLabel,
     cn,
     authorPath,
     authorFullName,
 } from "@/lib/utils";
 import { getCountryLabel } from "@/lib/filterMaps";
-import { interactiveCardShell } from "@/components/UI/cardShell";
+import { linkedCardShell, stretchedLink } from "@/components/UI/cardShell";
 import Diamond from "@/components/UI/Diamond";
 import IncompleteChip from "@/components/UI/IncompleteChip";
 import { AuthorCardProps } from "@/types/types";
@@ -37,9 +36,9 @@ function AuthorCard({
     wikipediaUrl,
     officialWebsite,
 }: AuthorCardProps) {
-    const navigate = useNavigate();
     const name = authorFullName({ firstname, lastname });
     const path = authorPath({ id, firstname, lastname });
+    const location = useLocation();
     const ariaLabel = buildAuthorAriaLabel(firstname, lastname);
     const isCurrent = path === window.location.pathname;
     const country = getCountryLabel(nationality);
@@ -48,21 +47,10 @@ function AuthorCard({
     const booksLabel =
         count === 0 ? "Aucun livre" : `${count} livre${count > 1 ? "s" : ""}`;
 
-    const openAuthor = () =>
-        navigate(path, {
-            state: { from: window.location.pathname + window.location.search },
-        });
-
     return (
         <div
-            role="link"
-            tabIndex={0}
-            aria-label={ariaLabel}
-            aria-current={isCurrent ? "page" : undefined}
             data-category="Auteur"
-            onClick={openAuthor}
-            onKeyDown={activateOnKey(openAuthor)}
-            className={cn(interactiveCardShell, "aspect-2/3")}
+            className={cn(linkedCardShell, "aspect-2/3")}
         >
             <MonogramCover first={firstname} last={lastname} />
 
@@ -70,7 +58,7 @@ function AuthorCard({
             <div className="cover-scrim pointer-events-none absolute inset-0" />
 
             {isIncomplete && (
-                <div className="absolute left-2 top-2 z-10">
+                <div className="touch:pointer-events-none absolute left-2 top-2 z-10">
                     <IncompleteChip />
                 </div>
             )}
@@ -83,11 +71,21 @@ function AuthorCard({
                     <Diamond className="text-primary/50 text-xxs" />
                 </div>
 
-                <TruncatedTooltip>
-                    <h2 className="text-foreground font-title text-shadow-legible line-clamp-2 text-base font-medium leading-snug">
-                        {name}
-                    </h2>
-                </TruncatedTooltip>
+                <h2 className="text-foreground font-title text-shadow-legible text-base font-medium leading-snug">
+                    <TruncatedTooltip>
+                        <Link
+                            to={path}
+                            state={{
+                                from: location.pathname + location.search,
+                            }}
+                            aria-label={ariaLabel}
+                            aria-current={isCurrent ? "page" : undefined}
+                            className={cn(stretchedLink, "line-clamp-2")}
+                        >
+                            {name}
+                        </Link>
+                    </TruncatedTooltip>
+                </h2>
 
                 {/* nationalité - information clé toujours visible */}
                 {country && (
@@ -97,7 +95,7 @@ function AuthorCard({
                 )}
 
                 {/* méta, biographie et liens révélés au survol / focus, affichés d'office sans survol */}
-                <div className="touch:grid-rows-[1fr] touch:opacity-100 grid grid-rows-[0fr] opacity-0 transition-all duration-300 group-hover:grid-rows-[1fr] group-hover:opacity-100 group-focus-visible:grid-rows-[1fr] group-focus-visible:opacity-100">
+                <div className="touch:grid-rows-[1fr] touch:opacity-100 grid grid-rows-[0fr] opacity-0 transition-all duration-300 group-focus-within:grid-rows-[1fr] group-focus-within:opacity-100 group-hover:grid-rows-[1fr] group-hover:opacity-100">
                     <div className="overflow-hidden">
                         <div className="flex flex-col gap-1.5 pt-1.5">
                             <p className="text-foreground/60 font-body text-xxs flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-none">

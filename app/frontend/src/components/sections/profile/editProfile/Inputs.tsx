@@ -2,6 +2,7 @@ import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import { useState } from "react";
 import { FaEye, FaEyeSlash } from "react-icons/fa6";
 import { Input } from "@/components/UI/form/Input";
+import { fieldMessageId } from "@/lib/fieldIds";
 import type { ProfileInputProps } from "@/types/types";
 
 export function TextInput({ id, error, success, ...rest }: ProfileInputProps) {
@@ -9,6 +10,7 @@ export function TextInput({ id, error, success, ...rest }: ProfileInputProps) {
         <Input
             id={id}
             aria-invalid={!!error}
+            aria-describedby={error ? fieldMessageId(id) : undefined}
             errorMessage=""
             hideErrorMessage
             state={error ? "error" : success ? "success" : "default"}
@@ -30,6 +32,7 @@ export function PasswordInput({
                 id={id}
                 type={show ? "text" : "password"}
                 aria-invalid={!!error}
+                aria-describedby={error ? fieldMessageId(id) : undefined}
                 errorMessage=""
                 hideErrorMessage
                 state={error ? "error" : success ? "success" : "default"}

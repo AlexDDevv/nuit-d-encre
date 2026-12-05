@@ -119,21 +119,22 @@ export default function ProfileHero({
                 <div className="via-primary/45 bg-linear-to-r absolute inset-x-0 bottom-0 z-10 h-px from-transparent to-transparent" />
 
                 {isOwner && busy !== "banner" && (
-                    <div className="absolute right-3 top-3 z-10 flex items-center gap-2 opacity-0 transition-opacity duration-200 focus-within:opacity-100 group-hover/banner:opacity-100">
+                    <div className="touch:opacity-100 absolute right-3 top-3 z-10 flex items-center gap-2 opacity-0 transition-opacity duration-200 focus-within:opacity-100 group-hover/banner:opacity-100">
                         <button
                             type="button"
                             onClick={() => bannerInput.current?.click()}
-                            className="border-primary/70 bg-background/55 text-primary hover:bg-primary hover:text-primary-foreground inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border-2 px-3 py-1.5 text-sm font-bold backdrop-blur-sm transition-colors focus:outline-none"
+                            className="border-primary/70 bg-background/55 text-primary hover:bg-primary hover:text-primary-foreground focus-visible:ring-ring inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border-2 px-3 py-1.5 text-sm font-bold backdrop-blur-sm transition-colors focus:outline-none focus-visible:ring-2"
                         >
-                            <FaCamera /> Changer la bannière
+                            <FaCamera aria-hidden="true" /> Changer la bannière
                         </button>
                         {user.banner && (
                             <button
                                 type="button"
                                 onClick={() => removeBanner()}
-                                className="border-destructive/60 bg-background/55 text-error hover:bg-destructive inline-flex items-center gap-2 whitespace-nowrap rounded-lg border-2 px-3 py-1.5 text-sm font-bold backdrop-blur-sm transition-colors hover:text-white focus:outline-none"
+                                className="border-destructive/60 bg-background/55 text-error hover:bg-destructive focus-visible:ring-ring inline-flex items-center gap-2 whitespace-nowrap rounded-lg border-2 px-3 py-1.5 text-sm font-bold backdrop-blur-sm transition-colors hover:text-white focus:outline-none focus-visible:ring-2"
                             >
-                                <FaTrash /> Retirer
+                                <FaTrash aria-hidden="true" /> Retirer
+                                <span className="sr-only"> la bannière</span>
                             </button>
                         )}
                     </div>
@@ -173,7 +174,7 @@ export default function ProfileHero({
                                     type="button"
                                     aria-label="Changer la photo de profil"
                                     onClick={() => avatarInput.current?.click()}
-                                    className="bg-background/65 text-primary absolute inset-0 z-10 grid cursor-pointer place-items-center rounded-full opacity-0 transition-opacity duration-200 hover:opacity-100 focus:opacity-100 focus:outline-none"
+                                    className="bg-background/65 text-primary focus-visible:ring-ring absolute inset-0 z-10 grid cursor-pointer place-items-center rounded-full opacity-0 transition-opacity duration-200 hover:opacity-100 focus:opacity-100 focus:outline-none focus-visible:ring-2"
                                 >
                                     <FaCamera size={22} />
                                     <span className="text-xxs mt-1 font-bold uppercase tracking-wider">

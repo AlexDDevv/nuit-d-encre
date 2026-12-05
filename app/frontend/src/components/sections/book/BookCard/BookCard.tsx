@@ -1,8 +1,7 @@
 import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { memo, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
-    activateOnKey,
     buildBookAriaLabel,
     cn,
     bookPath,
@@ -11,7 +10,11 @@ import {
 } from "@/lib/utils";
 import { formatShortLabelMap } from "@/lib/filterMaps";
 import { bookCoverTransitionName } from "@/lib/coverTransition";
-import { interactiveCardShell } from "@/components/UI/cardShell";
+import {
+    isPlainClick,
+    linkedCardShell,
+    stretchedLink,
+} from "@/components/UI/cardShell";
 import IncompleteChip from "@/components/UI/IncompleteChip";
 import { BookCardProps } from "@/types/types";
 import BookCover from "../BookCover";
@@ -62,24 +65,18 @@ function BookCard({ book, className, isInAuthorPage = false }: BookCardProps) {
             },
         });
     };
-    const openAuthor = () => navigate(authorHref);
-
-    const handleAuthorClick = (e: React.MouseEvent) => {
+    // Un vrai lien : Ctrl/Cmd+clic et clic du milieu ouvrent un onglet ;
+    // le clic ordinaire garde la transition de couverture.
+    const handleBookClick = (e: React.MouseEvent) => {
+        if (!isPlainClick(e)) return;
         e.preventDefault();
-        e.stopPropagation();
-        openAuthor();
+        openBook();
     };
 
     return (
         <div
-            role="link"
-            tabIndex={0}
-            aria-label={ariaLabel}
-            aria-current={isCurrent ? "page" : undefined}
             data-category="Livre"
-            onClick={openBook}
-            onKeyDown={activateOnKey(openBook)}
-            className={cn(interactiveCardShell, "aspect-2/3", className)}
+            className={cn(linkedCardShell, "aspect-2/3", className)}
         >
             {/* couverture plein cadre (arrondi intérieur repris pour la transition,
                 dont l'instantané ignore le découpage de la carte) */}
@@ -99,36 +96,43 @@ function BookCard({ book, className, isInAuthorPage = false }: BookCardProps) {
             {/* voile dégradé pour la lisibilité du texte */}
             <div className="cover-scrim pointer-events-none absolute inset-0" />
 
+            {/* Pastilles au-dessus du lien étendu (bulle au survol) ; au
+                toucher, l'appui les traverse et ouvre la fiche. */}
             {book.isImported && (
-                <div className="absolute left-2 top-2 z-10">
+                <div className="touch:pointer-events-none absolute left-2 top-2 z-10">
                     <IncompleteChip />
                 </div>
             )}
             {book.isInLibrary && (
-                <div className="absolute right-2 top-2 z-10">
+                <div className="touch:pointer-events-none absolute right-2 top-2 z-10">
                     <LibraryMark />
                 </div>
             )}
 
             {/* contenu en bas */}
             <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-3.5">
-                <TruncatedTooltip>
-                    <h2 className="text-foreground font-title text-shadow-legible line-clamp-2 font-medium leading-snug">
-                        {book.title}
-                    </h2>
-                </TruncatedTooltip>
+                <h2 className="text-foreground font-title text-shadow-legible font-medium leading-snug">
+                    <TruncatedTooltip>
+                        <Link
+                            to={bookHref}
+                            onClick={handleBookClick}
+                            aria-label={ariaLabel}
+                            aria-current={isCurrent ? "page" : undefined}
+                            className={cn(stretchedLink, "line-clamp-2")}
+                        >
+                            {book.title}
+                        </Link>
+                    </TruncatedTooltip>
+                </h2>
 
                 {!isInAuthorPage && (
-                    <span
-                        role="link"
-                        tabIndex={0}
-                        onClick={handleAuthorClick}
-                        onKeyDown={activateOnKey(openAuthor, true)}
+                    <Link
+                        to={authorHref}
                         aria-label={`Voir l'auteur ${author}`}
-                        className="text-foreground/70 hover:text-primary focus-visible:ring-ring font-body -mx-1 w-fit cursor-pointer self-start rounded-sm px-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2"
+                        className="text-foreground/70 hover:text-primary focus-visible:ring-ring font-body relative z-10 -mx-1 w-fit self-start rounded-sm px-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2"
                     >
                         {author}
-                    </span>
+                    </Link>
                 )}
 
                 {/* méta + note révélées au survol / focus ; sans survol, la

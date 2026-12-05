@@ -2,6 +2,7 @@ import { forwardRef } from "react";
 import { cn } from "@/lib/utils";
 import ErrorInput from "@/components/UI/form/ErrorInput";
 import { fieldVariants } from "@/components/UI/form/field.styles";
+import { fieldMessageId } from "@/lib/fieldIds";
 import type { InputProps } from "@/types/types";
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
@@ -16,6 +17,11 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
         },
         ref,
     ) => {
+        // Message affiché par le champ lui-même : relié pour être lu au focus.
+        const ownMessageId =
+            !hideErrorMessage && errorMessage && props.id
+                ? fieldMessageId(props.id)
+                : undefined;
         return (
             <div className="flex w-full flex-col gap-1">
                 <input
@@ -29,10 +35,12 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
                         className,
                     )}
                     ref={ref}
+                    aria-invalid={errorMessage ? true : undefined}
+                    aria-describedby={ownMessageId}
                     {...props}
                 />
                 {!hideErrorMessage && errorMessage && (
-                    <ErrorInput message={errorMessage} />
+                    <ErrorInput id={ownMessageId} message={errorMessage} />
                 )}
             </div>
         );

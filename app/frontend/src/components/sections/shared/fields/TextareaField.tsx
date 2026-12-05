@@ -1,6 +1,7 @@
 import { FieldError, FieldValues } from "react-hook-form";
 import { Textarea } from "@/components/UI/form/Textarea";
 import FieldShell from "@/components/sections/shared/FieldShell";
+import { fieldMessageId } from "@/lib/fieldIds";
 import { useRecovered } from "@/hooks/form/useRecovered";
 import { TextareaFieldProps } from "@/types/types";
 
@@ -44,6 +45,7 @@ export default function TextareaField<T extends FieldValues>({
                     if (textareaRef) textareaRef.current = element;
                 }}
                 aria-invalid={error ? "true" : "false"}
+                aria-describedby={error ? fieldMessageId(name) : undefined}
                 errorMessage={error}
                 hideErrorMessage
             />

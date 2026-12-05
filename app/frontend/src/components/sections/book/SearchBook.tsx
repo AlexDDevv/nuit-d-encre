@@ -51,6 +51,7 @@ export default function SearchBook({ isInLibrary }: { isInLibrary?: boolean }) {
 
     return (
         <form
+            role="search"
             onSubmit={handleSubmit(onSubmit)}
             className={cn(
                 "flex items-center",

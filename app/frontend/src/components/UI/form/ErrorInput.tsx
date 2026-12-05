@@ -1,10 +1,11 @@
 type ErrorInputProps = {
     message: string;
+    id?: string;
 };
 
-export default function ErrorInput({ message }: ErrorInputProps) {
+export default function ErrorInput({ message, id }: ErrorInputProps) {
     return (
-        <p className="text-error text-xs font-medium" role="alert">
+        <p id={id} className="text-error text-xs font-medium" role="alert">
             {message}
         </p>
     );

@@ -2,15 +2,19 @@ import { ReactNode } from "react";
 import { IconType } from "react-icons";
 import { LuCircleAlert, LuCircleCheck } from "react-icons/lu";
 import { cn } from "@/lib/utils";
+import { fieldMessageId } from "@/lib/fieldIds";
 
-/** Compteur de caractères - ambre à l'approche de la limite, rouge au-delà. */
+/**
+ * Compteur de caractères - ambre à l'approche de la limite, rouge au-delà.
+ * Un lecteur d'écran n'est prévenu qu'au changement d'état (proche, dépassé),
+ * pas à chaque frappe.
+ */
 export function CharCounter({ value, max }: { value: number; max: number }) {
     const over = value > max;
     const near = !over && value >= max * 0.9;
 
     return (
         <span
-            aria-live="polite"
             className={cn(
                 "text-xxs font-mono tabular-nums tracking-wide transition-colors duration-200",
                 over
@@ -21,6 +25,13 @@ export function CharCounter({ value, max }: { value: number; max: number }) {
             )}
         >
             {value.toLocaleString("fr-FR")} / {max.toLocaleString("fr-FR")}
+            <span className="sr-only" aria-live="polite">
+                {over
+                    ? "Limite de caractères dépassée"
+                    : near
+                      ? "Limite de caractères bientôt atteinte"
+                      : ""}
+            </span>
         </span>
     );
 }
@@ -74,7 +85,7 @@ export default function FieldShell({
             <div className="group relative">
                 {Icon && (
                     <span className="text-primary/45 group-focus-within:text-primary pointer-events-none absolute left-3.5 top-[22px] z-10 -translate-y-1/2 transition-colors duration-200">
-                        <Icon size={17} />
+                        <Icon size={17} aria-hidden="true" />
                     </span>
                 )}
                 {children}
@@ -82,22 +93,35 @@ export default function FieldShell({
 
             {error ? (
                 <span
+                    id={fieldMessageId(htmlFor)}
                     role="alert"
                     className="text-error flex items-start gap-1.5 text-xs"
                 >
-                    <LuCircleAlert size={13} className="mt-px shrink-0" />
+                    <LuCircleAlert
+                        size={13}
+                        className="mt-px shrink-0"
+                        aria-hidden="true"
+                    />
                     {error}
                 </span>
             ) : success ? (
                 <span
+                    id={fieldMessageId(htmlFor)}
                     role="status"
                     className="text-success flex items-start gap-1.5 text-xs"
                 >
-                    <LuCircleCheck size={13} className="mt-px shrink-0" />
+                    <LuCircleCheck
+                        size={13}
+                        className="mt-px shrink-0"
+                        aria-hidden="true"
+                    />
                     {success}
                 </span>
             ) : hint ? (
-                <span className="text-muted-foreground/75 font-quote text-xs italic">
+                <span
+                    id={fieldMessageId(htmlFor)}
+                    className="text-muted-foreground/75 font-quote text-xs italic"
+                >
                     {hint}
                 </span>
             ) : null}
