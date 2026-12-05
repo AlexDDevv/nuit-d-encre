@@ -110,9 +110,29 @@ export const CREATE_BOOK = gql`
 
 export const UPDATE_BOOK = gql`
     mutation UpdateBook($data: UpdateBookInput!) {
+        # Renvoie ce que le formulaire modifie, complétude comprise : le cache
+        # est à jour avant le retour sur la fiche (sans bandeau périmé).
         updateBook(data: $data) {
             id
             title
+            summary
+            isbn13
+            pageCount
+            publishedYear
+            language
+            publisher
+            format
+            category {
+                id
+                name
+            }
+            author {
+                id
+                firstname
+                lastname
+            }
+            isIncomplete
+            missingFields
         }
     }
 `;

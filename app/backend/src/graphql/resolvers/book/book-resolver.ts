@@ -284,6 +284,10 @@ export class BooksResolver {
             );
         }
 
+        // Avant toute modification : la nouvelle catégorie compte déjà pour
+        // la complétion, la lire après ferait passer la fiche pour complète.
+        const wasIncomplete = isImportedBookIncomplete(book);
+
         const { id, category, author, ...updateData } = data;
 
         if (category) {
@@ -303,8 +307,6 @@ export class BooksResolver {
             );
             book.author = authorEntity;
         }
-
-        const wasIncomplete = isImportedBookIncomplete(book);
 
         Object.assign(book, updateData);
 

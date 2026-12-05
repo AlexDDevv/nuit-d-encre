@@ -94,6 +94,29 @@ describe("BooksResolver", () => {
             );
         });
 
+        it("récompense la complétion quand seule la catégorie manquait", async () => {
+            jest.spyOn(Book, "findOne").mockResolvedValue(
+                ownedBook({
+                    isImported: true,
+                    category: makeCategory("Autre"),
+                }),
+            );
+            jest.spyOn(Category, "findOne").mockResolvedValue(
+                makeCategory("Roman"),
+            );
+
+            await resolver.updateBook(
+                { id: "book-1", category: "cat-roman" },
+                makeContext(owner),
+            );
+
+            expect(grantXp).toHaveBeenCalledWith(
+                owner,
+                UserActionType.BOOK_COMPLETED,
+                expect.objectContaining({ xpKey: "book:book-1" }),
+            );
+        });
+
         it("ne récompense rien si le livre reste incomplet", async () => {
             jest.spyOn(Book, "findOne").mockResolvedValue(
                 ownedBook({ isImported: true, pageCount: 0 }),

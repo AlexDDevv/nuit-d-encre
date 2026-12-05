@@ -73,6 +73,9 @@ export const CREATE_AUTHOR = gql`
             nationality
             wikipediaUrl
             officialWebsite
+            # Complétude à jour dans le cache avant le retour sur la fiche.
+            isIncomplete
+            missingFields
             user {
                 id
             }
