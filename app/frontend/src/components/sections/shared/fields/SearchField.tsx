@@ -42,7 +42,7 @@ const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
                         <LuSearch size={17} />
                     </button>
                 ) : (
-                    <span className="text-muted-foreground/70 pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2">
+                    <span className="text-muted-foreground/70 pointer-events-none absolute left-3.5 top-1/2 z-10 flex -translate-y-1/2">
                         <LuSearch size={17} />
                     </span>
                 )}

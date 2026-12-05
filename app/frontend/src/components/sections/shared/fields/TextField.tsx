@@ -23,6 +23,7 @@ export default function TextField<T extends FieldValues>({
     success,
     preventDecimal,
     length,
+    mask,
     type = "text",
     ...inputProps
 }: TextFieldProps<T>) {
@@ -85,6 +86,7 @@ export default function TextField<T extends FieldValues>({
                 {...inputProps}
                 {...field}
                 onChange={(e) => {
+                    if (mask) e.target.value = mask(e.target.value);
                     if (maxDigits && e.target.value.length > maxDigits) {
                         e.target.value = e.target.value.slice(0, maxDigits);
                     }

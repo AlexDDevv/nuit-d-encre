@@ -1,5 +1,6 @@
 import { authorPath } from "@/lib/utils";
 import { useForm } from "react-hook-form";
+import { maskFrenchDate } from "@/lib/dateInput";
 import { isExternalUrl } from "@/lib/url";
 import { useToast } from "@/hooks/toast/useToast";
 import { useNavigate, useParams } from "react-router-dom";
@@ -193,6 +194,7 @@ export default function AuthorForm() {
                         icon={LuCalendar}
                         inputMode="numeric"
                         placeholder="JJ/MM/AAAA"
+                        mask={maskFrenchDate}
                         register={register}
                         errors={errors}
                         rules={{

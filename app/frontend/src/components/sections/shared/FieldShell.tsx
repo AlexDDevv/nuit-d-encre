@@ -53,7 +53,8 @@ type FieldShellProps = {
 /**
  * Habillage d'un champ de l'atelier : libellé mono, icône en préfixe, compteur,
  * message d'erreur (ou indice). Le contrôle (Input/Textarea/TypeSelect) est passé
- * en `children` ; l'icône se superpose au centre vertical d'un contrôle de 44px.
+ * en `children` ; l'icône se centre sur la première ligne du contrôle (`h-10`,
+ * hauteur des champs de `fieldVariants`).
  */
 export default function FieldShell({
     htmlFor,
@@ -84,7 +85,7 @@ export default function FieldShell({
 
             <div className="group relative">
                 {Icon && (
-                    <span className="text-primary/45 group-focus-within:text-primary pointer-events-none absolute left-3.5 top-[22px] z-10 -translate-y-1/2 transition-colors duration-200">
+                    <span className="text-primary/45 group-focus-within:text-primary pointer-events-none absolute left-3.5 top-0 z-10 flex h-10 items-center transition-colors duration-200">
                         <Icon size={17} aria-hidden="true" />
                     </span>
                 )}

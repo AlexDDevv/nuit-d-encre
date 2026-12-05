@@ -27,6 +27,8 @@ export type TextFieldProps<T extends FieldValues> = {
     preventDecimal?: boolean;
     /** Longueur courante : affiche le compteur face à `rules.maxLength`. */
     length?: number;
+    /** Masque de saisie appliqué à chaque frappe (ex. `maskFrenchDate`). */
+    mask?: (raw: string) => string;
 } & Pick<
     ComponentProps<"input">,
     "type" | "placeholder" | "inputMode" | "step" | "autoComplete"
