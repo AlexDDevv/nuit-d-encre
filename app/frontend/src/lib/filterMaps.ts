@@ -1,18 +1,25 @@
 import { BookFormat, UserBookStatus } from "@/types/types";
 
+/** Libellés de format, dans l'ordre du formulaire (`BOOK_FORMATS` du back). */
 export const formatLabelMap: Record<BookFormat, string> = {
     hardcover: "Livre relié",
     paperback: "Livre broché",
-    softcover: "Livre de poche",
+    large: "Grand format",
+    semi_pocket: "Semi-poche",
     pocket: "Livre de poche",
+    ebook: "Numérique",
+    audiobook: "Livre audio",
 };
 
 /** Libellés de format compacts, pour les métadonnées denses des cartes. */
 export const formatShortLabelMap: Record<BookFormat, string> = {
     hardcover: "Relié",
     paperback: "Broché",
-    softcover: "Poche",
+    large: "Grand format",
+    semi_pocket: "Semi-poche",
     pocket: "Poche",
+    ebook: "Numérique",
+    audiobook: "Audio",
 };
 
 /** Libellé lisible des sources externes (chip de la carte d'import). */

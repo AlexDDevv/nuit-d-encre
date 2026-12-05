@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { Chipset } from "@/components/UI/Chipset";
-import type { UserRole } from "@/types/types";
+import type { BookFormat, UserRole } from "@/types/types";
+import { formatShortLabelMap } from "@/lib/filterMaps";
 
 /** Ornement signature - réexporté depuis la primitive partagée. */
 export { default as Ornament } from "@/components/sections/shared/Ornament";
@@ -66,16 +67,9 @@ export function StatusChip({ signaled = false }: { signaled?: boolean }) {
     );
 }
 
-const FORMAT_LABELS: Record<string, string> = {
-    hardcover: "Relié",
-    paperback: "Broché",
-    softcover: "Souple",
-    pocket: "Poche",
-};
-
 /** Pastille de format de livre. */
 export function FormatChip({ format }: { format: string }) {
-    const label = FORMAT_LABELS[format] ?? format;
+    const label = formatShortLabelMap[format as BookFormat] ?? format;
     return (
         <Chipset
             ariaLabel={`Format : ${label}`}

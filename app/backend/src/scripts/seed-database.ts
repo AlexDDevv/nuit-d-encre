@@ -110,6 +110,7 @@ import {
     UserActionType,
 } from "../types/types";
 
+import { BookFormat } from "../types/book";
 // ---------------------------------------------------------------------------
 // Données déclaratives (référencées par clés)
 // ---------------------------------------------------------------------------
@@ -489,7 +490,7 @@ type BookSeed = {
     publishedYear: number;
     language: string;
     publisher: string;
-    format: "hardcover" | "paperback" | "softcover" | "pocket";
+    format: BookFormat;
     summary: string;
     cover: boolean; // si vrai, couverture Open Library dérivée de l'ISBN
     coverUrl?: string; // couverture explicite (prioritaire sur `cover`)
@@ -578,7 +579,7 @@ const booksData: BookSeed[] = [
         publishedYear: 1818,
         language: "en",
         publisher: "Dover Publications",
-        format: "softcover",
+        format: "large",
         summary:
             "Le savant Victor Frankenstein donne vie à une créature qu'il abandonne aussitôt. Récit fondateur sur la responsabilité de la science et la solitude.",
         cover: true,
@@ -700,7 +701,7 @@ const booksData: BookSeed[] = [
         publishedYear: 2015,
         language: "de",
         publisher: "Unbekannter Verlag",
-        format: "softcover",
+        format: "semi_pocket",
         summary:
             "Un livre importé dont seul le rangement en catégorie « Autre » reste à corriger.",
         cover: true, // …et couverture présente : incomplet uniquement par la catégorie
@@ -828,7 +829,7 @@ const booksData: BookSeed[] = [
                 1865,
                 288,
                 "Folio",
-                "softcover",
+                "ebook",
                 "Les membres du Gun-Club de Baltimore décident d'envoyer un obus habité vers la Lune.",
                 "elise",
                 true,
@@ -906,7 +907,7 @@ const booksData: BookSeed[] = [
                 1963,
                 180,
                 "Presses de la Cité",
-                "softcover",
+                "paperback",
                 "Un clochard est repêché dans la Seine après une agression. Maigret s'intéresse à cet ancien médecin devenu vagabond.",
                 "marc",
                 true,

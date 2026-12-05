@@ -2,6 +2,7 @@ import { makeBook, makeCategory, makeImportedBook } from "../../test/factories";
 import {
     IMPORTED_SUMMARY_PLACEHOLDER,
     isImportedBookIncomplete,
+    missingImportedBookFields,
 } from "./imported-book";
 
 // Risque : le bandeau « fiche à compléter » s'affiche sur une fiche saisie à
@@ -33,5 +34,30 @@ describe("isImportedBookIncomplete", () => {
         expect(
             isImportedBookIncomplete(makeImportedBook({ coverUrl: undefined })),
         ).toBe(false);
+    });
+});
+
+// Risque : le bandeau nomme un champ déjà rempli, ou en oublie un, et le
+// lecteur ne sait pas quoi corriger pour toucher l'XP de complétion.
+describe("missingImportedBookFields", () => {
+    it("nomme chaque champ manquant d'une fiche importée, dans l'ordre du formulaire", () => {
+        expect(
+            missingImportedBookFields(
+                makeImportedBook({
+                    summary: IMPORTED_SUMMARY_PLACEHOLDER,
+                    pageCount: 0,
+                    category: makeCategory("Autre"),
+                }),
+            ),
+        ).toEqual(["summary", "pageCount", "category"]);
+        expect(
+            missingImportedBookFields(makeImportedBook({ pageCount: 0 })),
+        ).toEqual(["pageCount"]);
+    });
+
+    it("ne nomme rien pour un livre saisi à la main", () => {
+        expect(missingImportedBookFields(makeBook({ pageCount: 0 }))).toEqual(
+            [],
+        );
     });
 });

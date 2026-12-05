@@ -11,8 +11,7 @@ import {
     FaQuoteLeft,
 } from "react-icons/fa6";
 import Button from "@/components/UI/Button/Button";
-import Banner from "@/components/UI/Banner/Banner";
-import XpPill from "@/components/UI/Banner/XpPill";
+import CompletionBanner from "@/components/sections/shared/CompletionBanner";
 import BookCard from "@/components/sections/book/BookCard/BookCard";
 import EstablishedCover from "@/components/sections/book/detail/EstablishedCover";
 import SectionLead from "@/components/sections/book/detail/SectionLead";
@@ -28,7 +27,7 @@ import { useAuthContext } from "@/hooks/auth/useAuthContext";
 import { useAuthorData } from "@/hooks/author/useAuthorData";
 import { useAuthorMutations } from "@/hooks/author/useAuthorMutations";
 import { useToast } from "@/hooks/toast/useToast";
-import { hasIncompleteInfo, authorFullName } from "@/lib/utils";
+import { authorFullName } from "@/lib/utils";
 import { getCountryLabel } from "@/lib/filterMaps";
 import {
     GRAPHQL_ERROR_CODES,
@@ -74,7 +73,7 @@ export default function AuthorDetails() {
     const isAdmin = user && user.role === "admin";
     const canEdit = !!user && (isOwner || isAdmin);
     const canDelete = !!user && isAdmin;
-    const showCompletionBanner = !!isOwner && hasIncompleteInfo(author);
+    const showCompletionBanner = !!isOwner && !!author.isIncomplete;
 
     const name = authorFullName(author);
     const country = getCountryLabel(author.nationality);
@@ -154,19 +153,14 @@ export default function AuthorDetails() {
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-16">
             <PageTitle>{name}</PageTitle>
             {showCompletionBanner && (
-                <Banner
-                    variant="completion"
+                <CompletionBanner
                     title="Les informations de cet auteur sont incomplètes."
-                    action={{
-                        label: "Compléter",
-                        to: `/authors/update/${author.id}`,
-                        ariaLabel: `Modifier les informations de l'auteur ${name} pour compléter son profil`,
-                        xp: 50,
-                    }}
-                >
-                    Complète-les pour gagner <XpPill amount={50} /> et enrichir
-                    la fiche de cet auteur.
-                </Banner>
+                    missingFields={author.missingFields ?? []}
+                    to={`/authors/update/${author.id}`}
+                    ariaLabel={`Modifier les informations de l'auteur ${name} pour compléter son profil`}
+                    xp={50}
+                    reward="et enrichir la fiche de cet auteur."
+                />
             )}
 
             {/* retour */}

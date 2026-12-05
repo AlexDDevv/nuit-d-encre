@@ -14,14 +14,15 @@ export interface Author {
     bookCount?: number;
     createdAt?: string;
     user?: User | null;
+    /** Fiche à compléter : règle du back (missingAuthorFields). */
+    isIncomplete?: boolean;
+    /** Champs à compléter, nommés par le back, dans l'ordre du formulaire. */
+    missingFields?: string[];
 }
 
 export type CreateAuthorInput = Author;
 
 export type UpdateAuthorInput = Partial<CreateAuthorInput> & { id: string };
-
-export type RequiredAuthorFields =
-    "birthDate" | "nationality" | "wikipediaUrl" | "biography";
 
 export type UseAuthorsMode = UseBooksMode;
 

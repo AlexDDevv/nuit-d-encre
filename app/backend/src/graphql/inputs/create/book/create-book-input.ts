@@ -1,5 +1,6 @@
 import { Length, Matches, IsIn, IsInt, Min, Max } from "class-validator";
 import { ISBN13_PATTERN } from "../../../../utils/isbn";
+import { BOOK_FORMATS } from "../../../../types/book";
 import { Field, ID, InputType, Int } from "type-graphql";
 
 /**
@@ -15,7 +16,7 @@ import { Field, ID, InputType, Int } from "type-graphql";
  * - `publishedYear`: required publication year.
  * - `language`: required language of the book (e.g., "en", "fr"), max 100 characters.
  * - `publisher`: required name of the publishing house, max 255 characters.
- * - `format`: required physical format of the book (must be one of: hardcover, paperback, softcover).
+ * - `format`: required physical format of the book (one of `BOOK_FORMATS`).
  * - `category`: category ID the book belongs to.
  *
  * The class uses the following decorators:
@@ -70,9 +71,8 @@ export class CreateBookInput {
     publisher!: string;
 
     @Field()
-    @IsIn(["hardcover", "paperback", "softcover", "pocket"], {
-        message:
-            "Format must be one of: hardcover, paperback, softcover or pocket",
+    @IsIn(BOOK_FORMATS, {
+        message: `Format must be one of: ${BOOK_FORMATS.join(", ")}`,
     })
     format!: string;
 

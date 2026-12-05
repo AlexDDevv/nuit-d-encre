@@ -1,6 +1,7 @@
 import { authorFullName, bookPath } from "@/lib/utils";
 import { useForm } from "react-hook-form";
 import { hasValidIsbn13Checksum } from "@/lib/isbn";
+import { formatLabelMap } from "@/lib/filterMaps";
 
 import { useToast } from "@/hooks/toast/useToast";
 import { useNavigate, useParams } from "react-router-dom";
@@ -36,12 +37,9 @@ const BOOK_PAGE_COUNT_MAX = 50000;
 
 const SUMMARY_MAX = 5000;
 
-const FORMAT_OPTIONS: TypeSelectOptions[] = [
-    { label: "Relié", value: "hardcover" },
-    { label: "Broché", value: "paperback" },
-    { label: "Couverture souple", value: "softcover" },
-    { label: "Livre de poche", value: "pocket" },
-];
+const FORMAT_OPTIONS: TypeSelectOptions[] = Object.entries(formatLabelMap).map(
+    ([value, label]) => ({ value, label }),
+);
 
 const HEADINGS = {
     create: {

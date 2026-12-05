@@ -39,6 +39,10 @@ export class BookSearchResult {
     @Field({ nullable: true })
     isImported?: boolean;
 
+    /** Fiche importée à compléter (`isImportedBookIncomplete`). */
+    @Field({ nullable: true })
+    isIncomplete?: boolean;
+
     @Field({ nullable: true })
     isbn13?: string;
 

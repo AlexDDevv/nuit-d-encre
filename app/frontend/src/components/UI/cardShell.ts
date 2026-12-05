@@ -23,10 +23,18 @@ export const interactiveCardShell =
  * Carte dont la navigation passe par un lien étendu (`stretchedLink`), pour y
  * loger d'autres liens (l'auteur d'une carte livre) sans imbriquer de liens.
  * L'anneau de focus suit celui du lien.
+ *
+ * Le pseudo-élément du lien se cale sur l'ancêtre positionné le plus proche :
+ * le contenu reste donc dans le flux (calé en bas par la colonne flex), jamais
+ * dans un bloc `absolute`, qui réduirait la zone cliquable à ce bloc. Les fonds
+ * (couverture, voile) passent dessous avec `cardLayer`.
  */
 export const linkedCardShell =
     cardBase +
-    " has-[.card-link:focus-visible]:ring-ring has-[.card-link:focus-visible]:ring-offset-background has-[.card-link:focus-visible]:ring-2 has-[.card-link:focus-visible]:ring-offset-2";
+    " isolate flex flex-col justify-end has-[.card-link:focus-visible]:ring-ring has-[.card-link:focus-visible]:ring-offset-background has-[.card-link:focus-visible]:ring-2 has-[.card-link:focus-visible]:ring-offset-2";
+
+/** Fond d'une `linkedCardShell` (couverture, voile) : plein cadre, sous le contenu. */
+export const cardLayer = "absolute inset-0 -z-10";
 
 /**
  * Lien principal d'une `linkedCardShell` : son pseudo-élément couvre toute la

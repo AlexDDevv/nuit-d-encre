@@ -11,6 +11,7 @@ import {
 import { getCountryLabel } from "@/lib/filterMaps";
 import {
     isPlainClick,
+    cardLayer,
     linkedCardShell,
     stretchedLink,
 } from "@/components/UI/cardShell";
@@ -68,7 +69,7 @@ function AuthorCard({
             <MonogramCover first={firstname} last={lastname} />
 
             {/* voile dégradé pour la lisibilité du texte */}
-            <div className="cover-scrim pointer-events-none absolute inset-0" />
+            <div className={cn(cardLayer, "cover-scrim pointer-events-none")} />
 
             {isIncomplete && (
                 <div className="touch:pointer-events-none absolute left-2 top-2 z-10">
@@ -77,7 +78,7 @@ function AuthorCard({
             )}
 
             {/* contenu en bas */}
-            <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-3.5">
+            <div className="flex flex-col gap-1 p-3.5">
                 {/* ornement filet + losange */}
                 <div className="mb-0.5 flex items-center gap-2">
                     <span className="bg-primary/45 h-px w-5" />

@@ -46,7 +46,11 @@ import { BookReview } from "../../../database/entities/book/bookReview";
 import { UserBook } from "../../../database/entities/user/user-book";
 import { requireUser } from "../../../utils/current-user";
 import { logger } from "../../../utils/logger";
-import { isImportedBookIncomplete } from "../../../services/books/imported-book";
+import {
+    isImportedBookIncomplete,
+    missingImportedBookFields,
+    MissingBookField,
+} from "../../../services/books/imported-book";
 
 /**
  * Book Resolver
@@ -390,6 +394,28 @@ export class BooksResolver {
      * ======================================================================== */
 
     /**
+     * Fiche importée à compléter (`missingImportedBookFields`, même règle que
+     * l'XP de complétion).
+     */
+    @FieldResolver(() => Boolean)
+    async isIncomplete(@Root() book: Book): Promise<boolean> {
+        return (await this.missingFields(book)).length > 0;
+    }
+
+    /** Champs que le bandeau de complétion nomme (« summary », « pageCount », « category »). */
+    @FieldResolver(() => [String])
+    async missingFields(@Root() book: Book): Promise<MissingBookField[]> {
+        if (!book.isImported) return [];
+        // Une query qui n'a pas joint la catégorie la fait lire ici, pour les
+        // seuls livres importés.
+        const category =
+            book.category ??
+            (await Category.findOne({ where: { books: { id: book.id } } }));
+        if (category === null) return [];
+        return missingImportedBookFields({ ...book, category } as Book);
+    }
+
+    /**
      * Field Resolver: Average rating for a book
      *
      * @description
@@ -410,23 +436,6 @@ export class BooksResolver {
      * }
      * ```
      */
-    /**
-     * Fiche importée à compléter (`isImportedBookIncomplete`, même règle que
-     * l'XP de complétion). Une query qui n'a pas joint la catégorie la fait
-     * lire ici, pour les seuls livres importés.
-     */
-    @FieldResolver(() => Boolean)
-    async isIncomplete(@Root() book: Book): Promise<boolean> {
-        if (!book.isImported) return false;
-        const category =
-            book.category ??
-            (await Category.findOne({ where: { books: { id: book.id } } }));
-        return (
-            category !== null &&
-            isImportedBookIncomplete({ ...book, category } as Book)
-        );
-    }
-
     @FieldResolver(() => Float, { nullable: true })
     async averageRating(
         @Root() book: Book,

@@ -33,15 +33,11 @@ import { AuthorsQueryInput } from "../../queries/authors/authors-query-input";
 import { Book } from "../../../database/entities/book/book";
 import { requireUser } from "../../../utils/current-user";
 import { logger } from "../../../utils/logger";
-
-function isAuthorIncomplete(author: Author): boolean {
-    return (
-        !author.birthDate ||
-        !author.nationality ||
-        !author.wikipediaUrl ||
-        !author.biography
-    );
-}
+import {
+    isAuthorIncomplete,
+    missingAuthorFields,
+    MissingAuthorField,
+} from "../../../services/authors/author-completion";
 
 /**
  * Author Resolver
@@ -77,6 +73,12 @@ export class AuthorsResolver {
     @FieldResolver(() => Boolean)
     isIncomplete(@Root() author: Author): boolean {
         return isAuthorIncomplete(author);
+    }
+
+    /** Champs que le bandeau de complétion nomme, dans l'ordre du formulaire. */
+    @FieldResolver(() => [String])
+    missingFields(@Root() author: Author): MissingAuthorField[] {
+        return missingAuthorFields(author);
     }
 
     /**

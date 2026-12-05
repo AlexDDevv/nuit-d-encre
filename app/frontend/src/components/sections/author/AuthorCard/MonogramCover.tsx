@@ -1,3 +1,5 @@
+import { cn } from "@/lib/utils";
+import { cardLayer } from "@/components/UI/cardShell";
 import { MonogramCoverProps } from "@/types/types";
 
 /**
@@ -12,7 +14,7 @@ export default function MonogramCover({ first, last }: MonogramCoverProps) {
 
     return (
         <div
-            className="absolute inset-0 overflow-hidden"
+            className={cn(cardLayer, "overflow-hidden")}
             style={{
                 background:
                     "radial-gradient(128% 82% at 50% -6%, hsl(43 30% 23%) 0%, hsl(20 3% 15%) 46%, hsl(20 3% 10%) 100%)",

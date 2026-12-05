@@ -1,4 +1,3 @@
-import { Author, RequiredAuthorFields } from "@/types/types";
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
@@ -77,19 +76,6 @@ export function authorPath(author: {
 }): string {
     return `/authors/${author.id}-${slugify(authorFullName(author))}`;
 }
-
-export const hasIncompleteInfo = (author: Author): boolean => {
-    const requiredFields: RequiredAuthorFields[] = [
-        "birthDate",
-        "nationality",
-        "wikipediaUrl",
-        "biography",
-    ];
-
-    return requiredFields.some(
-        (field) => !author[field] || author[field] === "",
-    );
-};
 
 export const getRatingClasses = (rating: number): string => {
     if (rating >= 4) return "border-l-primary hover:border-primary";

@@ -7,6 +7,7 @@ export const GET_BOOKS = gql`
                 id
                 title
                 isImported
+                isIncomplete
                 coverUrl
                 publishedYear
                 format
@@ -65,6 +66,7 @@ export const GET_BOOK = gql`
             coverUrl
             isImported
             isIncomplete
+            missingFields
             pageCount
             publishedYear
             language

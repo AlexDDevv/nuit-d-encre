@@ -34,10 +34,13 @@ export const GET_AUTHOR = gql`
             wikipediaUrl
             officialWebsite
             createdAt
+            isIncomplete
+            missingFields
             books {
                 id
                 title
                 isImported
+                isIncomplete
                 coverUrl
                 publishedYear
                 format

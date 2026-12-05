@@ -12,6 +12,7 @@ import { formatShortLabelMap } from "@/lib/filterMaps";
 import { bookCoverTransitionName } from "@/lib/coverTransition";
 import {
     isPlainClick,
+    cardLayer,
     linkedCardShell,
     stretchedLink,
 } from "@/components/UI/cardShell";
@@ -82,7 +83,10 @@ function BookCard({ book, className, isInAuthorPage = false }: BookCardProps) {
                 dont l'instantané ignore le découpage de la carte) */}
             <div
                 ref={coverRef}
-                className="cover-transition absolute inset-0 overflow-hidden rounded-[10px]"
+                className={cn(
+                    cardLayer,
+                    "cover-transition overflow-hidden rounded-[10px]",
+                )}
             >
                 <BookCover
                     coverUrl={book.coverUrl}
@@ -94,11 +98,11 @@ function BookCard({ book, className, isInAuthorPage = false }: BookCardProps) {
             </div>
 
             {/* voile dégradé pour la lisibilité du texte */}
-            <div className="cover-scrim pointer-events-none absolute inset-0" />
+            <div className={cn(cardLayer, "cover-scrim pointer-events-none")} />
 
             {/* Pastilles au-dessus du lien étendu (bulle au survol) ; au
                 toucher, l'appui les traverse et ouvre la fiche. */}
-            {book.isImported && (
+            {book.isIncomplete && (
                 <div className="touch:pointer-events-none absolute left-2 top-2 z-10">
                     <IncompleteChip />
                 </div>
@@ -110,7 +114,7 @@ function BookCard({ book, className, isInAuthorPage = false }: BookCardProps) {
             )}
 
             {/* contenu en bas */}
-            <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-3.5">
+            <div className="flex flex-col gap-1 p-3.5">
                 <h2 className="text-foreground font-title text-shadow-legible font-medium leading-snug">
                     <TruncatedTooltip>
                         <Link

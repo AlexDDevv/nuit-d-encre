@@ -45,7 +45,10 @@ import {
 import { requireUser } from "../../../utils/current-user";
 import { isOwnerOrAdmin } from "../../../utils/authorizations";
 import { mergeIsbnLookup } from "../../../services/books/isbn-lookup";
-import { IMPORTED_SUMMARY_PLACEHOLDER } from "../../../services/books/imported-book";
+import {
+    IMPORTED_SUMMARY_PLACEHOLDER,
+    isImportedBookIncomplete,
+} from "../../../services/books/imported-book";
 
 const DB_PAGE_SIZE = 24;
 /** Au-delà, l'offset coûte cher pour une page que personne ne lira. */
@@ -97,6 +100,9 @@ function matchingBooksQuery(trimmed: string) {
             "book.coverUrl",
             "book.format",
             "book.isImported",
+            // Pour isIncomplete (règle partagée avec la fiche et l'XP).
+            "book.summary",
+            "book.pageCount",
         ])
         .leftJoin("book.author", "author")
         .addSelect(["author.id", "author.firstname", "author.lastname"])
@@ -214,6 +220,7 @@ export class BookSearchResolver {
                 reviewCount: rating ? rating.count : 0,
                 isInLibrary: librarySet.has(b.id),
                 isImported: b.isImported,
+                isIncomplete: isImportedBookIncomplete(b),
                 isbn13: b.isbn13,
                 year: b.publishedYear,
                 publisher: b.publisher,

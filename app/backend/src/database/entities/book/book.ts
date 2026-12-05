@@ -24,6 +24,7 @@ import { Author } from "../author/author";
 import { UserBook } from "../user/user-book";
 import { BookReview } from "./bookReview";
 import { BookRecommendation } from "./bookRecommendation";
+import { BOOK_FORMATS } from "../../../types/book";
 
 /**
  * Book Entity
@@ -43,7 +44,7 @@ import { BookRecommendation } from "./bookRecommendation";
  * - `publishedYear`: required publication date.
  * - `language`: required language of the book.
  * - `publisher`: required name of the publisher.
- * - `format`: book format (required, one of: "hardcover", "paperback", "softcover").
+ * - `format`: book format (required, one of `BOOK_FORMATS`).
  * - `user`: user who added the book (foreign key).
  * - `createdAt`: timestamp when the book was created.
  * - `updatedAt`: timestamp when the book was last updated.
@@ -165,20 +166,12 @@ export class Book extends BaseEntity {
     publisher!: string;
 
     /**
-     * Book format
-     * @description
-     * The physical format of the book.
-     * For example:
-     * - "hardcover"
-     * - "paperback"
-     * - "softcover"
-     *
-     * This field is required and limited to these values.
+     * Format du livre, parmi `BOOK_FORMATS`.
      */
     @Field()
     @Column({
         type: "enum",
-        enum: ["hardcover", "paperback", "softcover", "pocket"],
+        enum: [...BOOK_FORMATS],
     })
     format!: string;
 

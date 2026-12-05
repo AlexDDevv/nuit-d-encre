@@ -3,8 +3,7 @@ import PageTitle from "@/components/UI/PageTitle";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { FaArrowLeftLong, FaBook, FaQuoteLeft } from "react-icons/fa6";
 import Button from "@/components/UI/Button/Button";
-import Banner from "@/components/UI/Banner/Banner";
-import XpPill from "@/components/UI/Banner/XpPill";
+import CompletionBanner from "@/components/sections/shared/CompletionBanner";
 import SelectBookStatus from "@/components/sections/book/SelectBookStatus";
 import FinishedAtField from "@/components/sections/library/UI/FinishedAtField";
 import BookQuotes from "@/components/sections/quote/BookQuotes";
@@ -163,19 +162,14 @@ export default function BookDetails() {
                 {author ? `${book.title}, ${author}` : book.title}
             </PageTitle>
             {showCompletionBanner && (
-                <Banner
-                    variant="completion"
+                <CompletionBanner
                     title="Ce livre a été importé automatiquement et certaines informations sont manquantes."
-                    action={{
-                        label: "Compléter",
-                        to: `/books/update/${book.id}`,
-                        ariaLabel: `Modifier le livre ${book.title} pour compléter ses informations`,
-                        xp: 50,
-                    }}
-                >
-                    Complète-les pour gagner <XpPill amount={50} /> et faire
-                    entrer cet ouvrage dans la collection.
-                </Banner>
+                    missingFields={book.missingFields ?? []}
+                    to={`/books/update/${book.id}`}
+                    ariaLabel={`Modifier le livre ${book.title} pour compléter ses informations`}
+                    xp={50}
+                    reward="et faire entrer cet ouvrage dans la collection."
+                />
             )}
             {/* retour */}
             <Button

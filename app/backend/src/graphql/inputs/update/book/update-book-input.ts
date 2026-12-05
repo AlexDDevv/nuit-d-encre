@@ -8,6 +8,7 @@ import {
     Max,
 } from "class-validator";
 import { ISBN13_PATTERN } from "../../../../utils/isbn";
+import { BOOK_FORMATS } from "../../../../types/book";
 import { Field, ID, InputType } from "type-graphql";
 
 /**
@@ -74,9 +75,8 @@ export class UpdateBookInput {
     publisher?: string;
 
     @Field({ nullable: true })
-    @IsIn(["hardcover", "paperback", "softcover", "pocket"], {
-        message:
-            "Format must be one of: hardcover, paperback, softcover or pocket",
+    @IsIn(BOOK_FORMATS, {
+        message: `Format must be one of: ${BOOK_FORMATS.join(", ")}`,
     })
     @IsOptional()
     format?: string;

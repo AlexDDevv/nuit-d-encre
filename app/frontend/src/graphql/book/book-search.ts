@@ -16,6 +16,7 @@ export const SEARCH_BOOKS = gql`
                 reviewCount
                 isInLibrary
                 isImported
+                isIncomplete
                 isbn13
                 year
                 publisher

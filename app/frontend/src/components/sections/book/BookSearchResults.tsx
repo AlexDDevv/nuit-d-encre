@@ -23,7 +23,7 @@ function toBookCardData(result: BookSearchResult): BookCardData {
             firstname: firstname ?? "",
             lastname: rest.join(" "),
         },
-        isImported: result.isImported,
+        isIncomplete: result.isIncomplete,
         coverUrl: result.coverUrl,
         publishedYear: result.year,
         format: result.format,

@@ -44,7 +44,14 @@ export default function TypeSelect<T extends FieldValues>({
                 return (
                     <Select
                         value={String(field.value ?? "")}
-                        onValueChange={field.onChange}
+                        // Radix recopie la valeur dans un <select> natif caché
+                        // puis la relit : après un `reset` (formulaire de
+                        // modification), si ses <option> ne sont pas encore
+                        // inscrites, il relit "" et effacerait la valeur
+                        // préremplie. Aucune option ne vaut "".
+                        onValueChange={(value) => {
+                            if (value) field.onChange(value);
+                        }}
                         disabled={disabled}
                     >
                         <SelectTrigger

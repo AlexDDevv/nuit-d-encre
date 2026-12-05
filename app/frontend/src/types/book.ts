@@ -7,7 +7,14 @@ import { User } from "./user";
 import { CategoryBook } from "./category";
 import { UserBook, UserBookStatus } from "./user-book";
 
-export type BookFormat = "hardcover" | "paperback" | "softcover" | "pocket";
+export type BookFormat =
+    | "hardcover"
+    | "paperback"
+    | "large"
+    | "semi_pocket"
+    | "pocket"
+    | "ebook"
+    | "audiobook";
 
 export interface Book {
     id: string;
@@ -23,8 +30,10 @@ export interface Book {
     isbn13: string;
     coverUrl?: string;
     isImported?: boolean;
-    /** Fiche importée à compléter : règle du back (isImportedBookIncomplete). */
+    /** Fiche importée à compléter : règle du back (missingImportedBookFields). */
     isIncomplete?: boolean;
+    /** Champs à compléter, nommés par le back (« summary », « pageCount », « category »). */
+    missingFields?: string[];
     user?: User | null;
     averageRating?: number;
     reviewCount?: number;
@@ -56,7 +65,7 @@ export type BookCardData = {
         firstname: string;
         lastname: string;
     };
-    isImported?: boolean;
+    isIncomplete?: boolean;
     coverUrl?: string;
     publishedYear?: number;
     format?: BookFormat;
@@ -80,6 +89,7 @@ export interface BookSearchResult {
     reviewCount?: number;
     isInLibrary?: boolean;
     isImported?: boolean;
+    isIncomplete?: boolean;
     isbn13?: string;
     year?: number;
     publisher?: string;
