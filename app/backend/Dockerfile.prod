@@ -34,4 +34,11 @@ COPY --from=builder /repo/app/backend/dist ./dist
 USER node
 
 EXPOSE 3310
+
+# Santé du conteneur : /health répond 200 si la base répond (503 sinon).
+# Docker Swarm (CapRover) remplace un conteneur qui échoue 3 fois de suite.
+# start-period : temps laissé aux migrations jouées au démarrage.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=90s --retries=3 \
+    CMD node -e "fetch('http://127.0.0.1:'+(process.env.APP_PORT||3310)+'/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+
 CMD ["node", "dist/server.js"]

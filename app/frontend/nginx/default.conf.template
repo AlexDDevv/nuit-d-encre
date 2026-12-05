@@ -58,7 +58,7 @@ server {
     # DNS Docker (127.0.0.11) + proxy_pass via variable => nginx re-résout
     # l'IP du backend à chaque requête. Le front survit ainsi aux redeploys
     # du backend (nouvelle IP overlay) sans redémarrage.
-    # $request_uri conserve le préfixe /api (Apollo standalone répond sur tout
+    # $request_uri conserve le préfixe /api (Apollo, monté sur Express, répond sur tout
     # chemin) : indispensable avec une variable, car proxy_pass n'ajoute alors
     # pas l'URI d'origine automatiquement.
     location /api {

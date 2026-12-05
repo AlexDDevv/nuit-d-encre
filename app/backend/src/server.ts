@@ -1,6 +1,8 @@
 import { ApolloServer } from "@apollo/server";
-import { startStandaloneServer } from "@apollo/server/standalone";
+import { ApolloServerPluginDrainHttpServer } from "@apollo/server/plugin/drainHttpServer";
 import Cookies from "cookies";
+import express from "express";
+import http from "http";
 import dotenv from "dotenv";
 import { buildSchema } from "type-graphql";
 import { dataSource } from "./database/config/datasource";
@@ -46,6 +48,8 @@ import {
     flushErrorReporting,
     reportError,
 } from "./services/monitoring/error-reporting";
+import { mountRoutes } from "./http-app";
+import { logger } from "./utils/logger";
 
 dotenv.config(); // Load environment variables from .env file
 
@@ -111,16 +115,22 @@ for (const name of ["COOKIE_SECRET", "JWT_SECRET", "APP_PORT"]) {
             emitSchemaFile: process.env.NODE_ENV !== "production",
         });
 
+        const app = express();
+        const httpServer = http.createServer(app);
+
         const server = new ApolloServer<Context>({
             schema,
             formatError,
             // Profondeur et largeur bornées : refus avant tout resolver.
             validationRules: [queryLimitsRule(QUERY_LIMITS)],
+            logger: logger.child({ module: "apollo" }),
+            // Arrêt propre : les requêtes en cours finissent avant la fermeture.
+            plugins: [ApolloServerPluginDrainHttpServer({ httpServer })],
         });
+        await server.start();
 
-        // Start the server
-        const { url } = await startStandaloneServer(server, {
-            listen: { port: Number(process.env.APP_PORT) || 4000 },
+        mountRoutes(app, server, {
+            ping: () => dataSource.query("SELECT 1"),
             context: async ({ req, res }) => {
                 // En prod, le TLS est terminé par le reverse proxy et le back
                 // reçoit du HTTP interne. Sans cette option, la lib `cookies`
@@ -148,14 +158,28 @@ for (const name of ["COOKIE_SECRET", "JWT_SECRET", "APP_PORT"]) {
             },
         });
 
+        const port = Number(process.env.APP_PORT) || 4000;
+        await new Promise<void>((resolve) =>
+            httpServer.listen({ port }, resolve),
+        );
+
         // Purge du journal (13 mois) et des comptes inactifs (3 ans).
         startRetentionSchedule();
 
-        console.log(
-            `🚀  Server ready at: ${url} \n 🚀 Backend : http://localhost:5173/api \n 🚀 Frontend : http://localhost:5173`,
-        );
+        // Arrêt demandé par Docker (déploiement, redémarrage) : plus de
+        // nouvelles requêtes, celles en cours finissent, erreurs envoyées.
+        process.once("SIGTERM", () => {
+            void (async () => {
+                await server.stop();
+                await flushErrorReporting();
+                await dataSource.destroy();
+                process.exit(0);
+            })();
+        });
+
+        logger.info({ port }, "Serveur prêt");
     } catch (error) {
-        console.error("🚨 Error during initialization:", error);
+        logger.fatal({ err: error }, "Échec du démarrage");
         reportError(error);
         await flushErrorReporting();
         process.exit(1);
