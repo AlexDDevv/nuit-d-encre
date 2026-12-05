@@ -43,6 +43,9 @@ Le MVP est complet et déployable. Le projet avait été considéré comme termi
       ni capture automatique (✅ 2026-12-04, à la place de Sentry).
 - [x] **Health check HTTP** : `/health` et `/api/health` (base pingée, 200 ou 503),
       HEALTHCHECK Docker, back passé sur Express (✅ 2026-12-05).
+- [x] **Supervision externe** : Upptime (open source, GitHub Actions) sur `/api/health` et
+      la page d'accueil toutes les 5 min, alerte par issue, page de statut publique
+      (✅ 2026-12-05).
 - [ ] Reliquats responsive : autres pages connectées.
 
 ### État des fonctionnalités
@@ -262,6 +265,7 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
   demanderaient un consentement).
 - **2026-12-05** : purge et suivi d'erreurs en prod. Health check HTTP (back passé du serveur
   standalone d'Apollo à Express, HEALTHCHECK Docker) et logs Pino (JSON en prod). Dette
-  ciblée terminée ; prochaine étape : le bilan de l'année.
+  ciblée terminée, en prod le même jour, et supervisée par Upptime (sondes externes, page
+  de statut). Prochaine étape : le bilan de l'année.
 
 Specs et plans détaillés : `docs/superpowers/specs/` et `docs/superpowers/plans/`.
