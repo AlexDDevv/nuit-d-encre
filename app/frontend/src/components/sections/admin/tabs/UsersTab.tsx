@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { useState } from "react";
 import { useAdminUsers } from "@/hooks/admin/useAdminUsers";
 import { useAdminMutations } from "@/hooks/admin/useAdminMutations";
@@ -70,9 +71,11 @@ export function UsersTab() {
                         className="size-9.5 text-sm"
                     />
                     <div className="min-w-0">
-                        <div className="font-body text-foreground truncate text-sm font-bold">
-                            {u.userName}
-                        </div>
+                        <TruncatedTooltip>
+                            <div className="font-body text-foreground truncate text-sm font-bold">
+                                {u.userName}
+                            </div>
+                        </TruncatedTooltip>
                     </div>
                 </div>
             ),

@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { Link } from "react-router-dom";
 import { LuChevronRight } from "react-icons/lu";
 import ListCoverStack from "./ListCoverStack";
@@ -17,9 +18,11 @@ export default function BookListLinkRow({
         >
             <ListCoverStack books={list.previewBooks} />
             <span className="min-w-0 flex-1">
-                <span className="text-foreground group-hover:text-primary font-title block truncate text-base font-medium transition-colors">
-                    {list.name}
-                </span>
+                <TruncatedTooltip>
+                    <span className="text-foreground group-hover:text-primary font-title block truncate text-base font-medium transition-colors">
+                        {list.name}
+                    </span>
+                </TruncatedTooltip>
                 <span className="text-muted-foreground font-body mt-1 flex flex-wrap items-center gap-2 text-xs">
                     {bookCountLabel(list.itemCount)}
                     {showVisibility && list.isPrivate && (

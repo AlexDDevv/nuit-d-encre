@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { SocialLink } from "@/types/types";
 
 /** Social medallion - gilded badge + label + handle. */
@@ -23,9 +24,11 @@ export default function SocialMedallion({
                     {label}
                 </span>
                 {handle && (
-                    <span className="text-muted-foreground group-hover:text-primary/70 truncate font-mono text-xs transition-colors">
-                        {handle}
-                    </span>
+                    <TruncatedTooltip>
+                        <span className="text-muted-foreground group-hover:text-primary/70 truncate font-mono text-xs transition-colors">
+                            {handle}
+                        </span>
+                    </TruncatedTooltip>
                 )}
             </span>
         </a>

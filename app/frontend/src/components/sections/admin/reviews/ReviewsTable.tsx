@@ -62,9 +62,11 @@ export default function ReviewsTable({
                             <div
                                 className={`@4xl:grid hidden items-center gap-4 px-4 py-3 ${GRID}`}
                             >
-                                <span className="font-quote text-foreground truncate text-sm">
-                                    « {r.book.title} »
-                                </span>
+                                <TruncatedTooltip>
+                                    <span className="font-quote text-foreground truncate text-sm">
+                                        « {r.book.title} »
+                                    </span>
+                                </TruncatedTooltip>
                                 <span className="flex min-w-0 items-center gap-2">
                                     <ReaderAvatar
                                         userName={

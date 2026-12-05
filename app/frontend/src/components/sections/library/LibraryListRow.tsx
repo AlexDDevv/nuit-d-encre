@@ -192,9 +192,11 @@ export default function LibraryListRow(card: BookCardLibraryProps) {
                         </div>
                     ) : (
                         /* catégorie (md+) */
-                        <span className="font-quote text-gold-muted hidden shrink-0 truncate text-xs italic md:block">
-                            {book.category?.name}
-                        </span>
+                        <TruncatedTooltip>
+                            <span className="font-quote text-gold-muted hidden shrink-0 truncate text-xs italic md:block">
+                                {book.category?.name}
+                            </span>
+                        </TruncatedTooltip>
                     )}
                     <div className="flex items-center gap-5">
                         {/* note (lg+) */}

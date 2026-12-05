@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { Link } from "react-router-dom";
 import LevelBadge from "@/components/sections/shared/LevelBadge";
 import { cn } from "@/lib/utils";
@@ -43,13 +44,15 @@ export default function LeaderboardRow({
             />
             <div className="gap-0.75 flex min-w-0 flex-1 flex-col">
                 <div className="flex min-w-0 items-center gap-2">
-                    <Link
-                        to={`/profil/${user.id}`}
-                        aria-label={`Voir le profil de ${user.userName}${isViewer ? " (vous)" : ""}, ${formatRank(rank)}${tied ? " ex æquo" : ""}, ${formatXp(xp)} XP`}
-                        className="text-primary font-body bg-size-[0%_2px] hover:bg-size-[100%_2px] focus-visible:bg-size-[100%_2px] min-w-0 truncate bg-[linear-gradient(hsl(43_59%_81%/0.6),hsl(43_59%_81%/0.6))] bg-left-bottom bg-no-repeat pb-0.5 text-sm font-bold transition-[background-size] duration-300 ease-out focus-visible:outline-none sm:text-base"
-                    >
-                        {user.userName}
-                    </Link>
+                    <TruncatedTooltip>
+                        <Link
+                            to={`/profil/${user.id}`}
+                            aria-label={`Voir le profil de ${user.userName}${isViewer ? " (vous)" : ""}, ${formatRank(rank)}${tied ? " ex æquo" : ""}, ${formatXp(xp)} XP`}
+                            className="text-primary font-body bg-size-[0%_2px] hover:bg-size-[100%_2px] focus-visible:bg-size-[100%_2px] min-w-0 truncate bg-[linear-gradient(hsl(43_59%_81%/0.6),hsl(43_59%_81%/0.6))] bg-left-bottom bg-no-repeat pb-0.5 text-sm font-bold transition-[background-size] duration-300 ease-out focus-visible:outline-none sm:text-base"
+                        >
+                            {user.userName}
+                        </Link>
+                    </TruncatedTooltip>
                     <LevelBadge
                         level={user.level}
                         className={LEVEL_PILL_CLASS}
@@ -57,9 +60,11 @@ export default function LeaderboardRow({
                     {isViewer && <span className={YOU_PILL_CLASS}>Vous</span>}
                 </div>
                 {user.title && (
-                    <span className="text-muted-foreground font-quote truncate text-sm italic leading-tight sm:text-base">
-                        {user.title.label}
-                    </span>
+                    <TruncatedTooltip>
+                        <span className="text-muted-foreground font-quote truncate text-sm italic leading-tight sm:text-base">
+                            {user.title.label}
+                        </span>
+                    </TruncatedTooltip>
                 )}
             </div>
             <span className="text-primary font-quote shrink-0 text-right text-base font-medium tabular-nums sm:text-xl">

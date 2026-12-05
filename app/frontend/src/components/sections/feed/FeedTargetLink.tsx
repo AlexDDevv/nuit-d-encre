@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { Link } from "react-router-dom";
 import { LuBookMarked, LuChevronRight, LuList } from "react-icons/lu";
 import { cn } from "@/lib/utils";
@@ -52,9 +53,11 @@ export default function FeedTargetLink({ entry }: FeedTargetLinkProps) {
                 <span className="text-muted-foreground/80 font-title text-xxs tracking-caps block font-bold uppercase">
                     {TARGET_KIND_LABEL[target.kind]}
                 </span>
-                <span className="text-foreground/90 font-quote group-hover/target:text-primary block truncate text-sm italic">
-                    {target.label}
-                </span>
+                <TruncatedTooltip>
+                    <span className="text-foreground/90 font-quote group-hover/target:text-primary block truncate text-sm italic">
+                        {target.label}
+                    </span>
+                </TruncatedTooltip>
             </span>
             <LuChevronRight
                 size={15}

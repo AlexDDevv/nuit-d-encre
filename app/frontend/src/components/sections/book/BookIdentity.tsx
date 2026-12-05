@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import Eyebrow from "@/components/UI/Eyebrow";
 import BookCover from "./BookCover";
 import { BookIdentityProps } from "@/types/types";
@@ -23,12 +24,16 @@ export default function BookIdentity({
             />
             <span className="min-w-0">
                 {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-                <span className="font-quote text-foreground group-hover:text-primary block truncate text-lg italic leading-snug transition-colors">
-                    {title}
-                </span>
-                <span className="text-muted-foreground font-body block truncate text-xs">
-                    {author}
-                </span>
+                <TruncatedTooltip>
+                    <span className="font-quote text-foreground group-hover:text-primary block truncate text-lg italic leading-snug transition-colors">
+                        {title}
+                    </span>
+                </TruncatedTooltip>
+                <TruncatedTooltip>
+                    <span className="text-muted-foreground font-body block truncate text-xs">
+                        {author}
+                    </span>
+                </TruncatedTooltip>
             </span>
         </span>
     );

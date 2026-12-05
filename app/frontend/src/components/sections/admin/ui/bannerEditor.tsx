@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { useRef } from "react";
 import type { IconType } from "react-icons";
 import { LuPencil, LuPower, LuTrash2 } from "react-icons/lu";
@@ -204,13 +205,17 @@ export function SavedBannerRow({
                         {item.date}
                     </span>
                 </div>
-                <p className="font-body text-foreground mt-1.5 truncate text-sm font-bold">
-                    {item.title}
-                </p>
-                {item.content && (
-                    <p className="font-body text-muted-foreground mt-0.5 line-clamp-2 text-xs leading-snug">
-                        {item.content}
+                <TruncatedTooltip>
+                    <p className="font-body text-foreground mt-1.5 truncate text-sm font-bold">
+                        {item.title}
                     </p>
+                </TruncatedTooltip>
+                {item.content && (
+                    <TruncatedTooltip>
+                        <p className="font-body text-muted-foreground mt-0.5 line-clamp-2 text-xs leading-snug">
+                            {item.content}
+                        </p>
+                    </TruncatedTooltip>
                 )}
                 <div className="mt-2.5 flex items-center gap-2">
                     <button

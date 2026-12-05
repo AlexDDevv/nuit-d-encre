@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import type { IconType } from "react-icons";
 import {
     LuBookOpen,
@@ -48,9 +49,11 @@ export function AnalyticsBar({
                                     value.toLocaleString("fr-FR")
                                 )}
                             </div>
-                            <div className="font-body text-xxs text-muted-foreground sm:tracking-label mt-1 truncate font-bold uppercase tracking-widest sm:text-xs">
-                                {stat.label}
-                            </div>
+                            <TruncatedTooltip>
+                                <div className="font-body text-xxs text-muted-foreground sm:tracking-label mt-1 truncate font-bold uppercase tracking-widest sm:text-xs">
+                                    {stat.label}
+                                </div>
+                            </TruncatedTooltip>
                         </div>
                     </div>
                 );

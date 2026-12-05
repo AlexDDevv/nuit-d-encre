@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { LuSquarePen } from "react-icons/lu";
 import type { AdminRecentActivity } from "@/types/types";
 import { NoteBadge } from "@/components/sections/admin/ui/chips";
@@ -23,9 +24,11 @@ export default function RecentReviews({
                     >
                         <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
-                                <span className="font-quote text-foreground block truncate text-base">
-                                    « {r.book.title} »
-                                </span>
+                                <TruncatedTooltip>
+                                    <span className="font-quote text-foreground block truncate text-base">
+                                        « {r.book.title} »
+                                    </span>
+                                </TruncatedTooltip>
                                 <span className="font-body text-muted-foreground text-xs">
                                     par{" "}
                                     <span className="text-foreground/75">

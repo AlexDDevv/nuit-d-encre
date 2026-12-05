@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import SheetDialogActions from "@/components/UI/SheetDialogActions";
 import Eyebrow from "@/components/UI/Eyebrow";
 import { useForm } from "react-hook-form";
@@ -46,9 +47,11 @@ export default function BookListNoteDialog({
             header={
                 <>
                     <Eyebrow className="mb-1">Votre mot</Eyebrow>
-                    <h2 className="font-quote text-foreground truncate text-xl italic">
-                        {item.book.title}
-                    </h2>
+                    <TruncatedTooltip>
+                        <h2 className="font-quote text-foreground truncate text-xl italic">
+                            {item.book.title}
+                        </h2>
+                    </TruncatedTooltip>
                 </>
             }
             footer={

@@ -23,15 +23,19 @@ export default function RecentBooks({
                             ◆
                         </span>
                         <div className="min-w-0 flex-1">
-                            <Link
-                                to={bookPath(b)}
-                                className="font-quote text-foreground hover:text-primary block truncate text-base"
-                            >
-                                {b.title}
-                            </Link>
-                            <span className="font-body text-muted-foreground block truncate text-xs">
-                                {b.author.firstname} {b.author.lastname}
-                            </span>
+                            <TruncatedTooltip>
+                                <Link
+                                    to={bookPath(b)}
+                                    className="font-quote text-foreground hover:text-primary block truncate text-base"
+                                >
+                                    {b.title}
+                                </Link>
+                            </TruncatedTooltip>
+                            <TruncatedTooltip>
+                                <span className="font-body text-muted-foreground block truncate text-xs">
+                                    {b.author.firstname} {b.author.lastname}
+                                </span>
+                            </TruncatedTooltip>
                         </div>
                         <div className="hidden min-w-0 max-w-[45%] flex-col items-end gap-1 sm:flex">
                             {b.category && (

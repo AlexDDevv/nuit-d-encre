@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { LuUserPlus } from "react-icons/lu";
 import type { AdminRecentActivity } from "@/types/types";
 import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
@@ -29,12 +30,16 @@ export default function RecentUsers({
                             className="size-10 text-sm"
                         />
                         <div className="min-w-0 flex-1">
-                            <span className="font-body text-foreground truncate text-sm font-bold">
-                                {u.userName}
-                            </span>
-                            <span className="font-body text-muted-foreground block truncate text-xs">
-                                {u.email}
-                            </span>
+                            <TruncatedTooltip>
+                                <span className="font-body text-foreground truncate text-sm font-bold">
+                                    {u.userName}
+                                </span>
+                            </TruncatedTooltip>
+                            <TruncatedTooltip>
+                                <span className="font-body text-muted-foreground block truncate text-xs">
+                                    {u.email}
+                                </span>
+                            </TruncatedTooltip>
                         </div>
                         <span className="font-body text-muted-foreground/80 shrink-0 text-xs">
                             {formatDate(u.createdAt)}

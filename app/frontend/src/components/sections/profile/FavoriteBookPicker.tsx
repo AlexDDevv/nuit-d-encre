@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { useState } from "react";
 import { useQuery, useMutation } from "@apollo/client";
 import { FaStar } from "react-icons/fa6";
@@ -181,22 +182,28 @@ export default function FavoriteBookPicker({
                                         className="border-border aspect-2/3 w-11 shrink-0 rounded-md border"
                                     />
                                     <div className="min-w-0 flex-1">
-                                        <p className="text-foreground font-quote group-hover:text-primary truncate text-lg leading-tight transition-colors">
-                                            {ub.book.title}
-                                        </p>
-                                        <p className="font-body text-muted-foreground mt-0.5 truncate text-xs">
-                                            {author}
-                                        </p>
+                                        <TruncatedTooltip>
+                                            <p className="text-foreground font-quote group-hover:text-primary truncate text-lg leading-tight transition-colors">
+                                                {ub.book.title}
+                                            </p>
+                                        </TruncatedTooltip>
+                                        <TruncatedTooltip>
+                                            <p className="font-body text-muted-foreground mt-0.5 truncate text-xs">
+                                                {author}
+                                            </p>
+                                        </TruncatedTooltip>
                                         {(ub.book.category?.name ||
                                             ub.book.publishedYear) && (
-                                            <p className="font-quote text-gold-muted mt-0.5 truncate text-xs italic">
-                                                {[
-                                                    ub.book.category?.name,
-                                                    ub.book.publishedYear,
-                                                ]
-                                                    .filter(Boolean)
-                                                    .join(" · ")}
-                                            </p>
+                                            <TruncatedTooltip>
+                                                <p className="font-quote text-gold-muted mt-0.5 truncate text-xs italic">
+                                                    {[
+                                                        ub.book.category?.name,
+                                                        ub.book.publishedYear,
+                                                    ]
+                                                        .filter(Boolean)
+                                                        .join(" · ")}
+                                                </p>
+                                            </TruncatedTooltip>
                                         )}
                                     </div>
                                     {ub.favoriteRank && (

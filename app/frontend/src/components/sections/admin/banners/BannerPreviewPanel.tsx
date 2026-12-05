@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { LuExternalLink, LuHistory, LuRotateCcw } from "react-icons/lu";
 import Banner from "@/components/UI/Banner/Banner";
 import { Ornament } from "@/components/sections/admin/ui/chips";
@@ -77,9 +78,11 @@ export default function BannerPreviewPanel({
                             className="text-primary/65 shrink-0"
                         />
                         <span>Le bouton redirige vers&nbsp;</span>
-                        <code className="bg-background/70 text-foreground/85 truncate rounded-sm px-1.5 py-0.5 font-mono text-xs">
-                            {draft.actionTarget}
-                        </code>
+                        <TruncatedTooltip>
+                            <code className="bg-background/70 text-foreground/85 truncate rounded-sm px-1.5 py-0.5 font-mono text-xs">
+                                {draft.actionTarget}
+                            </code>
+                        </TruncatedTooltip>
                     </div>
                 )}
             </div>

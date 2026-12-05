@@ -78,12 +78,16 @@ export function BooksTab() {
             primary: true,
             cell: (b) => (
                 <div className="min-w-0">
-                    <div className="font-quote text-foreground truncate text-base">
-                        {b.title}
-                    </div>
-                    <div className="font-body text-muted-foreground truncate text-xs lg:hidden">
-                        {b.author.firstname} {b.author.lastname}
-                    </div>
+                    <TruncatedTooltip>
+                        <div className="font-quote text-foreground truncate text-base">
+                            {b.title}
+                        </div>
+                    </TruncatedTooltip>
+                    <TruncatedTooltip>
+                        <div className="font-body text-muted-foreground truncate text-xs lg:hidden">
+                            {b.author.firstname} {b.author.lastname}
+                        </div>
+                    </TruncatedTooltip>
                 </div>
             ),
         },

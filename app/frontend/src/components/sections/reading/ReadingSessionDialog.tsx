@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import SheetDialogActions from "@/components/UI/SheetDialogActions";
 import Eyebrow from "@/components/UI/Eyebrow";
 import { useEffect, useRef, useState } from "react";
@@ -228,9 +229,11 @@ export default function ReadingSessionDialog({
                         <Eyebrow className="mb-1">
                             {isEdit ? "Modifier la séance" : "Noter ma page"}
                         </Eyebrow>
-                        <h2 className="font-quote text-foreground truncate text-xl italic">
-                            {target.title}
-                        </h2>
+                        <TruncatedTooltip>
+                            <h2 className="font-quote text-foreground truncate text-xl italic">
+                                {target.title}
+                            </h2>
+                        </TruncatedTooltip>
                         <p className="text-muted-foreground font-body mt-0.5 text-xs">
                             {target.author}
                         </p>

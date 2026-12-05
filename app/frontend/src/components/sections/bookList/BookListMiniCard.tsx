@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { Link } from "react-router-dom";
 import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import { interactiveCardShell } from "@/components/UI/cardShell";
@@ -15,9 +16,11 @@ export default function BookListMiniCard({ list }: BookListCardProps) {
         >
             <ListCoverStack books={list.previewBooks} />
             <span className="min-w-0">
-                <span className="text-foreground group-hover:text-primary font-title line-clamp-2 text-base font-medium leading-snug transition-colors">
-                    {list.name}
-                </span>
+                <TruncatedTooltip>
+                    <span className="text-foreground group-hover:text-primary font-title line-clamp-2 text-base font-medium leading-snug transition-colors">
+                        {list.name}
+                    </span>
+                </TruncatedTooltip>
                 <span className="text-muted-foreground font-body mt-1.5 flex items-center gap-1.5 text-xs">
                     <ReaderAvatar
                         userName={list.owner.userName}
@@ -25,7 +28,9 @@ export default function BookListMiniCard({ list }: BookListCardProps) {
                         tone="deep"
                         className="text-xxs size-5"
                     />
-                    <span className="truncate">{list.owner.userName}</span>
+                    <TruncatedTooltip>
+                        <span className="truncate">{list.owner.userName}</span>
+                    </TruncatedTooltip>
                     <span aria-hidden="true">·</span>
                     <span className="whitespace-nowrap">
                         {bookCountLabel(list.itemCount)}
