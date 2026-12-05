@@ -81,6 +81,15 @@ server {
         return 301 /terms-of-use;
     }
 
+    # Fichiers du build : un fichier absent répond 404, pas index.html. Sinon
+    # un chunk d'un ancien déploiement arrive en HTML (« Failed to fetch
+    # dynamically imported module ») et PostHog, qui cherche le .map d'une
+    # pile d'erreur, reçoit du HTML au lieu d'un 404. Pas d'add_header ici :
+    # les en-têtes de sécurité du serveur restent hérités.
+    location /assets/ {
+        try_files $uri =404;
+    }
+
     # SPA — fallback history sur index.html
     location / {
         try_files $uri $uri/ /index.html;

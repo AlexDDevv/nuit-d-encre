@@ -96,6 +96,7 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Intention : voir les erreurs de production, jusqu'ici visibles seulement dans les logs du conteneur.
 - Alternative écartée : Sentry, plus mûr sur les seules erreurs (regroupement, fil des événements, performance). PostHog peut aussi porter plus tard des statistiques d'usage, qui exigeront un consentement.
 - Effet : pas de bandeau de cookies, le suivi relevant de l'intérêt légitime. Sans clé (`POSTHOG_KEY`, `VITE_POSTHOG_KEY`), tout est désactivé, en dev comme en tests. La CSP autorise `https://eu.i.posthog.com` en `connect-src`.
+- Source maps : les premières piles remontées de prod étaient illisibles (code minifié). PostHog cherchait le `.map` de chaque fichier et recevait `index.html`, renvoyé par nginx en repli du SPA. Les source maps sont maintenant envoyées à PostHog pendant le build (`@posthog/rollup-plugin`, clé personnelle en argument de build) puis supprimées : elles ne sont jamais servies, et nginx répond 404 pour tout fichier absent de `/assets/`. Coût : une clé refusée fait échouer le build du front.
 - Référence : `services/monitoring/error-reporting.ts`, `middlewares/format-error.ts`, `lib/errorReporting.ts`, `lib/telemetryPrivacy.ts` (testé).
 
 ### Health check HTTP et passage à Express

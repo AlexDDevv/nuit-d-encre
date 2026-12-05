@@ -29,6 +29,11 @@ ENV VITE_APP_ENV=$VITE_APP_ENV
 # Suivi d'erreurs PostHog (clé de projet publique) ; absente : désactivé.
 ARG VITE_POSTHOG_KEY
 ENV VITE_POSTHOG_KEY=$VITE_POSTHOG_KEY
+# Envoi des source maps à PostHog (clé personnelle, scope
+# error_tracking:write) : ARG seul, lu par le RUN du build, absent de l'image
+# servie (étape builder jetée). Absentes : build sans source maps.
+ARG POSTHOG_PERSONAL_API_KEY
+ARG POSTHOG_PROJECT_ID
 RUN pnpm build
 
 # --- Runtime stage ---

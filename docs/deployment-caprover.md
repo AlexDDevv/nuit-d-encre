@@ -121,6 +121,8 @@ App `front` (CapRover) — les deux se saisissent au même endroit (App Configs 
 | `VITE_GOOGLE_CLIENT_ID` | Client ID OAuth Google de prod (identifiant public) | **au build** (inlinée dans le bundle) |
 | `VITE_APP_ENV` | absente en prod ; `staging` en préprod (bandeau « Préprod ») | **au build** |
 | `VITE_POSTHOG_KEY` | clé de projet PostHog, la même que `POSTHOG_KEY` du back | **au build** |
+| `POSTHOG_PERSONAL_API_KEY` | clé **personnelle** PostHog (`phx_…`), scope `error_tracking:write` seul, limitée au projet | **au build** : envoi des source maps (piles d'erreurs lisibles). Absente : pas de source maps. Refusée (révoquée, expirée) : le build échoue |
+| `POSTHOG_PROJECT_ID` | identifiant numérique du projet PostHog | **au build**, avec la clé ci-dessus |
 
 CapRover passe les variables d'environnement de l'app en `--build-arg` au
 `docker build` ; le `Dockerfile.prod` du front les récupère via `ARG`/`ENV`
