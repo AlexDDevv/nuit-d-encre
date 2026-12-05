@@ -12,6 +12,7 @@ import ProfileHero from "@/components/sections/profile/ProfileHero";
 import ProfileProgression from "@/components/sections/profile/ProfileProgression";
 import ProfileStats from "@/components/sections/profile/ProfileStats";
 import ReadingGoalCard from "@/components/sections/profile/readingGoal/ReadingGoalCard";
+import YearInReviewCard from "@/components/sections/profile/YearInReviewCard";
 import FavoriteBooks from "@/components/sections/profile/FavoriteBooks";
 import ProfileQuotes from "@/components/sections/profile/ProfileQuotes";
 import ProfileBookLists from "@/components/sections/profile/ProfileBookLists";
@@ -91,6 +92,14 @@ export default function UserProfile() {
                     userId={profileUser.id}
                     userName={profileUser.userName}
                     isOwner={isOwner}
+                />
+
+                <YearInReviewCard
+                    id={profileUser.id}
+                    userName={profileUser.userName}
+                    isOwner={isOwner}
+                    isLibraryPublic={Boolean(profileUser.isLibraryPublic)}
+                    createdAt={profileUser.createdAt}
                 />
 
                 {stats && <ProfileStats stats={stats} />}

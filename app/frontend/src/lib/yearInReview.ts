@@ -1,4 +1,4 @@
-import { SlideKind, YearInReview } from "@/types/types";
+import { SlideKind, YearInReview, YearInReviewSubject } from "@/types/types";
 import { parisDay } from "./readingSession";
 
 /** Première année pour laquelle un bilan peut être demandé (miroir back). */
@@ -71,4 +71,56 @@ export function buildSlides(review: YearInReview): SlideKind[] {
 export function busiestMonth(byMonth: readonly number[]): number | null {
     const max = Math.max(0, ...byMonth);
     return max > 0 ? byMonth.indexOf(max) : null;
+}
+
+export const MONTH_NAMES = [
+    "janvier",
+    "février",
+    "mars",
+    "avril",
+    "mai",
+    "juin",
+    "juillet",
+    "août",
+    "septembre",
+    "octobre",
+    "novembre",
+    "décembre",
+] as const;
+
+/** « 1 livre », « 3 livres » ; nombre formaté à la française. */
+export function countOf(n: number, singular: string, plural: string): string {
+    return `${n.toLocaleString("fr-FR")} ${n >= 2 ? plural : singular}`;
+}
+
+export type SummaryFigure = { value: number; label: string };
+
+/**
+ * Chiffres du récapitulatif (diapositive et image partagée), dans l'ordre du
+ * récit, sans les zéros ; six au plus pour tenir dans la grille.
+ */
+export function summaryFigures(review: YearInReview): SummaryFigure[] {
+    const figures: [number, string, string][] = [
+        [review.booksRead, "livre lu", "livres lus"],
+        [review.pagesRead, "page tournée", "pages tournées"],
+        [review.readingDays, "jour de lecture", "jours de lecture"],
+        [review.reviewsWritten, "critique", "critiques"],
+        [review.quotesSaved, "citation", "citations"],
+        [review.listsCreated, "liste", "listes"],
+    ];
+    return figures
+        .filter(([value]) => value > 0)
+        .map(([value, singular, plural]) => ({
+            value,
+            label: value >= 2 ? plural : singular,
+        }));
+}
+
+/** Texte au vouvoiement pour soi, à la troisième personne pour un visiteur. */
+export function voice(
+    subject: Pick<YearInReviewSubject, "isOwner">,
+    own: string,
+    other: string,
+): string {
+    return subject.isOwner ? own : other;
 }

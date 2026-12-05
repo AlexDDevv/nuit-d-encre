@@ -71,6 +71,7 @@ async function readingDaysInYear(
 function reviewsInYear(ownerId: string, year: number): Promise<BookReview[]> {
     return BookReview.createQueryBuilder("review")
         .innerJoinAndSelect("review.book", "book")
+        .leftJoinAndSelect("book.author", "author")
         .where("review.userId = :ownerId", { ownerId })
         .andWhere(parisYearSql("review.createdAt", false))
         .setParameters(yearParams(year))
@@ -88,6 +89,7 @@ function quotesInYear(
 ): Promise<[Quote[], number]> {
     const qb = Quote.createQueryBuilder("quote")
         .innerJoinAndSelect("quote.book", "book")
+        .leftJoinAndSelect("book.author", "author")
         .where("quote.userId = :ownerId", { ownerId })
         .andWhere(parisYearSql("quote.createdAt", true))
         .setParameters(yearParams(year));

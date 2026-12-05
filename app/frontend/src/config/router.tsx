@@ -52,6 +52,8 @@ const Contact = lazy(() => import("@/pages/Contact"));
 const Fil = lazy(() => import("@/pages/Fil"));
 const Classement = lazy(() => import("@/pages/Classement"));
 const ReaderCarnet = lazy(() => import("@/pages/ReaderCarnet"));
+const YearInReview = lazy(() => import("@/pages/YearInReview"));
+const MyYearInReview = lazy(() => import("@/pages/MyYearInReview"));
 
 /**
  * Router confirmation
@@ -246,6 +248,21 @@ const router = createBrowserRouter([
                 // son seul propriétaire (introuvable pour les autres).
                 path: "listes/:slug",
                 element: withLoader("livre", <BookListPage />),
+            },
+            {
+                // Bilan de l'année : sans garde, c'est le lien partagé (l'API
+                // ne le sert qu'à qui peut voir la bibliothèque).
+                path: "profil/:id/bilan/:year",
+                element: withLoader("livre", <YearInReview />),
+            },
+            {
+                path: "bilan",
+                element: withLoader(
+                    "livre",
+                    <ProtectedRoute>
+                        <MyYearInReview />
+                    </ProtectedRoute>,
+                ),
             },
             {
                 // Carnet de lecture d'un autre lecteur, en lecture seule.

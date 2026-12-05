@@ -52,3 +52,18 @@ export type SlideKind =
     | "quote"
     | "summary"
     | "empty";
+
+/** Lecteur dont on raconte l'année, et point de vue du texte. */
+export type YearInReviewSubject = {
+    id: string;
+    userName: string;
+    avatar?: string | null;
+    isLibraryPublic: boolean;
+    /** Le visiteur regarde son propre bilan (vouvoiement) ou celui d'un autre. */
+    isOwner: boolean;
+};
+
+export type SlideProps = {
+    review: YearInReview;
+    subject: YearInReviewSubject;
+};
