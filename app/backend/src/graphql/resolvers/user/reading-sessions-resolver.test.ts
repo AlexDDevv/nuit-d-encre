@@ -1,10 +1,10 @@
-import { Book } from "../../../database/entities/book/book";
 import { ReadingSession } from "../../../database/entities/user/reading-session";
 import { User } from "../../../database/entities/user/user";
 import { UserActions } from "../../../database/entities/user/user-actions";
 import { UserBook } from "../../../database/entities/user/user-book";
 import { grantReadingProgressXp } from "../../../services/reading/reading-xp-service";
 import {
+    makeBook,
     makeContext,
     makeUser,
     stubPersistence,
@@ -20,14 +20,10 @@ function makeUserBook(
     status: ReadingStatus,
     pageCount: number,
 ): UserBook {
-    const book = new Book();
-    book.id = "book-1";
-    book.title = "Dune";
-    book.pageCount = pageCount;
     const userBook = new UserBook();
     userBook.id = "ub-1";
     userBook.user = owner;
-    userBook.book = book;
+    userBook.book = makeBook({ pageCount });
     userBook.status = status;
     userBook.readingNumber = 1;
     userBook.startedAt = null;

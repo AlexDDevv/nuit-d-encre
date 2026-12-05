@@ -9,6 +9,7 @@ import { grantXpService } from "../../../services/grind/grant-xp-service";
 import { checkReadingGoal } from "../../../services/gamification/reading-goal-service";
 import { parisToday } from "../../../utils/paris-date";
 import {
+    makeBook,
     makeContext,
     makeUser,
     stubPersistence,
@@ -21,13 +22,6 @@ jest.mock("../../../services/gamification/reading-goal-service");
 
 const grantXp = grantXpService as jest.Mock;
 const checkGoal = checkReadingGoal as jest.Mock;
-
-function makeBook(id: string): Book {
-    const book = new Book();
-    book.id = id;
-    book.title = "Le Petit Prince";
-    return book;
-}
 
 // Risque : l'XP de bibliothèque est accordée deux fois ou liée à une entrée
 // supprimable, une date de lecture fausse le défi, ou une bibliothèque privée
@@ -44,7 +38,7 @@ describe("UserBooksResolver", () => {
 
     describe("createUserBook", () => {
         it("refuse un livre déjà présent dans la bibliothèque", async () => {
-            jest.spyOn(Book, "findOne").mockResolvedValue(makeBook("book-1"));
+            jest.spyOn(Book, "findOne").mockResolvedValue(makeBook());
             jest.spyOn(UserBook, "findOne").mockResolvedValue(new UserBook());
 
             await expect(
@@ -57,7 +51,7 @@ describe("UserBooksResolver", () => {
         });
 
         it("récompense l'ajout avec une clé liée au livre, pas à l'entrée de bibliothèque", async () => {
-            jest.spyOn(Book, "findOne").mockResolvedValue(makeBook("book-1"));
+            jest.spyOn(Book, "findOne").mockResolvedValue(makeBook());
             jest.spyOn(UserBook, "findOne")
                 .mockResolvedValueOnce(null)
                 .mockResolvedValueOnce(new UserBook());
@@ -76,7 +70,7 @@ describe("UserBooksResolver", () => {
         });
 
         it("récompense aussi la lecture terminée quand le livre est ajouté comme lu", async () => {
-            jest.spyOn(Book, "findOne").mockResolvedValue(makeBook("book-1"));
+            jest.spyOn(Book, "findOne").mockResolvedValue(makeBook());
             jest.spyOn(UserBook, "findOne")
                 .mockResolvedValueOnce(null)
                 .mockResolvedValueOnce(new UserBook());
@@ -94,7 +88,7 @@ describe("UserBooksResolver", () => {
         });
 
         it("date du jour un livre ajouté comme lu et vérifie le défi", async () => {
-            jest.spyOn(Book, "findOne").mockResolvedValue(makeBook("book-1"));
+            jest.spyOn(Book, "findOne").mockResolvedValue(makeBook());
             jest.spyOn(UserBook, "findOne")
                 .mockResolvedValueOnce(null)
                 .mockResolvedValueOnce(new UserBook());
@@ -112,7 +106,7 @@ describe("UserBooksResolver", () => {
         });
 
         it("garde la date d'une lecture ancienne fournie à l'ajout", async () => {
-            jest.spyOn(Book, "findOne").mockResolvedValue(makeBook("book-1"));
+            jest.spyOn(Book, "findOne").mockResolvedValue(makeBook());
             jest.spyOn(UserBook, "findOne")
                 .mockResolvedValueOnce(null)
                 .mockResolvedValueOnce(new UserBook());
@@ -139,7 +133,7 @@ describe("UserBooksResolver", () => {
             userBook.id = "ub-1";
             userBook.status = status;
             userBook.user = user;
-            userBook.book = makeBook("book-1");
+            userBook.book = makeBook();
             return userBook;
         }
 
@@ -341,7 +335,7 @@ describe("UserBooksResolver", () => {
                     id: "owner",
                     isLibraryPublic,
                 }),
-                book: makeBook("book-9"),
+                book: makeBook({ id: "book-9" }),
             });
 
         it("refuse l'entrée d'une bibliothèque privée à un autre lecteur", async () => {

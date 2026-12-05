@@ -2,6 +2,7 @@ import { Book } from "../../../database/entities/book/book";
 import { BookReview } from "../../../database/entities/book/bookReview";
 import { grantXpService } from "../../../services/grind/grant-xp-service";
 import {
+    makeBook,
     makeContext,
     makeUser,
     stubPersistence,
@@ -16,10 +17,6 @@ const grantXp = grantXpService as jest.Mock;
 const author = makeUser("author");
 const stranger = makeUser("stranger");
 const admin = makeUser("admin", Roles.Admin);
-
-function makeBook(): Book {
-    return Object.assign(new Book(), { id: "book-1", title: "L'Étranger" });
-}
 
 function makeReview(): BookReview {
     return Object.assign(new BookReview(), {

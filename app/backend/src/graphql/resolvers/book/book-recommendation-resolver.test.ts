@@ -2,6 +2,7 @@ import { Book } from "../../../database/entities/book/book";
 import { BookRecommendation } from "../../../database/entities/book/bookRecommendation";
 import { grantXpService } from "../../../services/grind/grant-xp-service";
 import {
+    makeBook,
     makeContext,
     makeUser,
     stubPersistence,
@@ -23,9 +24,7 @@ describe("BookRecommendationsResolver.toggleBookRecommendation", () => {
     beforeEach(() => {
         jest.restoreAllMocks();
         stubPersistence(BookRecommendation);
-        jest.spyOn(Book, "findOne").mockResolvedValue(
-            Object.assign(new Book(), { id: "book-1", title: "Dune" }),
-        );
+        jest.spyOn(Book, "findOne").mockResolvedValue(makeBook());
     });
 
     it("crée la recommandation et la récompense avec une clé liée au livre", async () => {

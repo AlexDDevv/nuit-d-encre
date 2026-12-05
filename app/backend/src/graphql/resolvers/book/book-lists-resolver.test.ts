@@ -8,6 +8,7 @@ import {
 } from "../../../services/bookLists/book-list-publication";
 import { rateLimiter } from "../../../middlewares/rate-limiter";
 import {
+    makeBook,
     makeContext,
     makeUser,
     stubPersistence,
@@ -261,7 +262,7 @@ function makeItem(list: BookList, bookId: string, position: number) {
 
 describe("BookListsResolver, livres d'une liste", () => {
     const resolver = new BookListsResolver();
-    const book = Object.assign(new Book(), { id: "book-9", title: "Neige" });
+    const book = makeBook({ id: "book-9" });
 
     beforeEach(() => {
         jest.restoreAllMocks();

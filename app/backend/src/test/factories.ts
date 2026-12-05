@@ -1,5 +1,34 @@
+import { Book } from "../database/entities/book/book";
+import { Category } from "../database/entities/category/category";
 import { User } from "../database/entities/user/user";
 import { Context, Roles, UserRole } from "../types/types";
+
+/** Catégorie en mémoire (« Autre » : celle des livres importés à classer). */
+export function makeCategory(name = "Roman"): Category {
+    return Object.assign(new Category(), { name });
+}
+
+/**
+ * Livre en mémoire : fiche complète saisie à la main, sans propriétaire.
+ * `overrides` règle le cas du test (propriétaire, titre, pages…).
+ */
+export function makeBook(overrides: Partial<Book> = {}): Book {
+    return Object.assign(new Book(), {
+        id: "book-1",
+        title: "Le Petit Prince",
+        summary: "Un aviateur rencontre un petit prince.",
+        isbn13: "9782070612758",
+        pageCount: 96,
+        isImported: false,
+        category: makeCategory(),
+        ...overrides,
+    });
+}
+
+/** Variante : livre importé d'une source externe, complet par défaut. */
+export function makeImportedBook(overrides: Partial<Book> = {}): Book {
+    return makeBook({ isImported: true, ...overrides });
+}
 
 /** Utilisateur en mémoire pour les tests unitaires (jamais persisté). */
 export function makeUser(id: string, role: UserRole = Roles.User): User {

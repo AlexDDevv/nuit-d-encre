@@ -8,6 +8,7 @@ import {
 } from "../../../services/quotes/quote-feed-action";
 import { rateLimiter } from "../../../middlewares/rate-limiter";
 import {
+    makeBook,
     makeContext,
     makeUser,
     stubPersistence,
@@ -26,14 +27,6 @@ const author = makeUser("author");
 const stranger = makeUser("stranger");
 const admin = makeUser("admin", Roles.Admin);
 
-function makeBook(pageCount = 300): Book {
-    return Object.assign(new Book(), {
-        id: "book-1",
-        title: "Les Misérables",
-        pageCount,
-    });
-}
-
 function makeQuote(over: Partial<Quote> = {}): Quote {
     return Object.assign(new Quote(), {
         id: "quote-1",
@@ -42,7 +35,7 @@ function makeQuote(over: Partial<Quote> = {}): Quote {
         isPrivate: false,
         hasSpoiler: false,
         user: author,
-        book: makeBook(),
+        book: makeBook({ pageCount: 300 }),
         ...over,
     });
 }
@@ -61,7 +54,9 @@ describe("QuotesResolver", () => {
         jest.clearAllMocks();
         rateLimiter.reset();
         stubPersistence(Quote);
-        jest.spyOn(Book, "findOne").mockResolvedValue(makeBook());
+        jest.spyOn(Book, "findOne").mockResolvedValue(
+            makeBook({ pageCount: 300 }),
+        );
         jest.spyOn(QuoteLike, "delete").mockResolvedValue({
             raw: [],
             affected: 0,
@@ -99,7 +94,9 @@ describe("QuotesResolver", () => {
         });
 
         it("accepte toute page quand le nombre de pages est inconnu", async () => {
-            jest.spyOn(Book, "findOne").mockResolvedValue(makeBook(0));
+            jest.spyOn(Book, "findOne").mockResolvedValue(
+                makeBook({ pageCount: 0 }),
+            );
             const quote = await resolver.addQuote(
                 input({ page: 999 }),
                 makeContext(author),
