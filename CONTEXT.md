@@ -384,6 +384,11 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Problème : le format d'un livre n'était pas prérempli à la modification. Radix Select recopie sa valeur dans un `<select>` natif caché puis la relit ; juste après le `reset` du formulaire, ses options n'étaient pas encore inscrites et il relisait une valeur vide, qui effaçait le champ.
 - Solution : une valeur vide est ignorée (`TypeSelect`), aucune option n'en ayant.
 
+### Page « Erreur inattendue » sur le formulaire de modification
+
+- Problème : en prod, ouvrir le formulaire de modification d'un livre depuis sa fiche affichait parfois la page d'erreur ; un rechargement suffisait. Le suivi d'erreurs a remonté une erreur React #185 (« Maximum update depth exceeded ») levée pendant l'attachement d'une ref. Cause : Radix Select (2.2) composait ses refs avec des fonctions recréées à chaque rendu ; React 19 détache puis rattache une ref dont l'identité change, le `setState` de la ref relance un rendu, qui recrée la ref, et ainsi de suite (bug connu de Radix, corrigé en amont).
+- Solution : mise à jour des paquets Radix (Select 2.4, Tooltip 1.4, `radix-ui` 1.8), dont les refs composées sont stables. Aucun test : il faudrait un DOM et les composants Radix réels, hors de la convention de tests du front.
+
 ### Politique de mot de passe contournable
 
 - Problème : la règle de robustesse ne s'appliquait qu'à l'inscription. Le changement de mot de passe acceptait n'importe quelle valeur.
