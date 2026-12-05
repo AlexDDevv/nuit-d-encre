@@ -85,6 +85,8 @@ export const CREATE_AUTHOR = gql`
 
 export const UPDATE_AUTHOR = gql`
     mutation UpdateAuthor($data: UpdateAuthorInput!) {
+        # Renvoie la complétude avec les champs modifiés : le cache est à jour
+        # avant le retour sur la fiche (sans bandeau périmé).
         updateAuthor(data: $data) {
             id
             firstname
@@ -94,6 +96,8 @@ export const UPDATE_AUTHOR = gql`
             nationality
             wikipediaUrl
             officialWebsite
+            isIncomplete
+            missingFields
             user {
                 id
             }
