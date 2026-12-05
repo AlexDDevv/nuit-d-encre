@@ -2,6 +2,7 @@ import { BookReview } from "../../database/entities/book/bookReview";
 import { BookRecommendation } from "../../database/entities/book/bookRecommendation";
 import { UserBook } from "../../database/entities/user/user-book";
 import { User } from "../../database/entities/user/user";
+import { logger } from "../../utils/logger";
 
 type GetUser = () => Promise<User | null | undefined>;
 
@@ -25,7 +26,10 @@ export function makeUserFlagBatch(
         } catch (error) {
             // Dégradation gracieuse : drapeau à false plutôt qu'une erreur
             // de champ qui casserait la requête catalogue.
-            console.error("Error batching user book flags:", error);
+            logger.error(
+                { err: error },
+                "DataLoader des livres du lecteur en échec",
+            );
             return bookIds.map(() => false);
         }
     };

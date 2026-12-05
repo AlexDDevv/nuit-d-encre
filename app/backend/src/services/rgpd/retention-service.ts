@@ -13,6 +13,7 @@ import {
     scheduledErasure,
 } from "./retention-policy";
 import { reportError } from "../monitoring/error-reporting";
+import { logger } from "../../utils/logger";
 
 /**
  * Comptes traités par passage : les préavis partent par Brevo, dont le quota
@@ -62,9 +63,9 @@ export async function purgeInactiveAccounts(
                     ),
                 );
             } catch (error) {
-                console.error(
-                    `Préavis d'inactivité non envoyé (compte ${user.id}) :`,
-                    error,
+                logger.error(
+                    { err: error, userId: user.id },
+                    "Préavis d'inactivité non envoyé",
                 );
                 reportError(error);
                 continue;
@@ -83,8 +84,5 @@ export async function purgeInactiveAccounts(
 export async function runRetention(now = new Date()): Promise<void> {
     const actions = await purgeOldActivity(now);
     const { notified, erased } = await purgeInactiveAccounts(now);
-    console.log(
-        `🧹 Rétention RGPD : ${actions} action(s) du journal supprimée(s), ` +
-            `${notified} préavis envoyé(s), ${erased} compte(s) effacé(s)`,
-    );
+    logger.info({ actions, notified, erased }, "Rétention RGPD passée");
 }

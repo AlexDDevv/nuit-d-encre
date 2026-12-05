@@ -1,4 +1,5 @@
 import { PostHog } from "posthog-node";
+import { logger } from "../../utils/logger";
 
 const DEFAULT_HOST = "https://eu.i.posthog.com";
 
@@ -44,7 +45,7 @@ export function reportError(error: unknown): void {
             },
         });
     } catch (failure) {
-        console.error("Suivi d'erreurs indisponible :", failure);
+        logger.warn({ err: failure }, "Suivi d'erreurs indisponible");
     }
 }
 

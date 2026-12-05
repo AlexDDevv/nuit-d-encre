@@ -3,6 +3,7 @@ import { User } from "../database/entities/user/user";
 import { AppError } from "../middlewares/error-handler";
 import { whoami } from "../services/auth-service";
 import { Context } from "../types/types";
+import { logger } from "./logger";
 
 const SEEN_REFRESH_MS = 24 * 60 * 60 * 1000;
 
@@ -23,7 +24,7 @@ async function recordVisit(user: User): Promise<void> {
         user.lastSeenAt = now;
         user.inactivityNoticeSentAt = null;
     } catch (error) {
-        console.error("Dernière visite non enregistrée :", error);
+        logger.warn({ err: error }, "Dernière visite non enregistrée");
     }
 }
 

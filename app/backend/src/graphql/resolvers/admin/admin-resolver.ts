@@ -31,6 +31,7 @@ import { eraseUserAccount } from "../../../services/rgpd/erasure-service";
 import { Context, Roles } from "../../../types/types";
 import { requireUser } from "../../../utils/current-user";
 import { reportError } from "../../../services/monitoring/error-reporting";
+import { logger } from "../../../utils/logger";
 
 @Resolver()
 export class AdminResolver {
@@ -176,7 +177,10 @@ export class AdminResolver {
             await this.cloudinaryService.deleteImage(`users/${id}/avatar`);
             await this.cloudinaryService.deleteImage(`users/${id}/banner`);
         } catch (error) {
-            console.error("Cloudinary cleanup failed for erased user:", error);
+            logger.error(
+                { err: error },
+                "Nettoyage Cloudinary en échec après un effacement",
+            );
             reportError(error);
         }
 

@@ -3,6 +3,7 @@ import { dataSource } from "../../database/config/datasource";
 import { BookReview } from "../../database/entities/book/bookReview";
 import { BookRecommendation } from "../../database/entities/book/bookRecommendation";
 import { BookReviewVote } from "../../database/entities/book/bookReviewVote";
+import { logger } from "../../utils/logger";
 
 /**
  * Re-mappe des lignes `{ key, value }` sur la liste de clés demandées,
@@ -41,7 +42,10 @@ export async function batchCountBy(
         const rows = raw.map((r) => ({ key: r.key, value: Number(r.count) }));
         return mapRowsToKeys<string, number>(ids, rows, 0);
     } catch (error) {
-        console.error(`Error batching counts by ${column}:`, error);
+        logger.error(
+            { err: error, column },
+            "DataLoader de compteurs en échec",
+        );
         return ids.map(() => 0);
     }
 }
@@ -68,7 +72,7 @@ export async function batchAverageRating(
     } catch (error) {
         // Dégradation gracieuse : un échec DB ne casse pas la requête
         // catalogue, la carte s'affiche sans note (comportement historique).
-        console.error("Error batching average ratings:", error);
+        logger.error({ err: error }, "DataLoader des notes moyennes en échec");
         return ids.map(() => null);
     }
 }

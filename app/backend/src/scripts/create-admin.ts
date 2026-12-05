@@ -1,6 +1,7 @@
 import { User } from "../database/entities/user/user";
 import { register } from "../services/auth-service";
 import { Roles } from "../types/types";
+import { logger } from "../utils/logger";
 
 async function createAdmin() {
     const email = process.env.ADMIN_EMAIL;
@@ -9,15 +10,15 @@ async function createAdmin() {
 
     // Verify environment variables
     if (!email) {
-        console.error("❌ ADMIN_EMAIL is not defined.");
+        logger.warn("ADMIN_EMAIL absente : admin non créé");
         return;
     }
     if (!password) {
-        console.error("❌ ADMIN_PASSWORD is not defined.");
+        logger.warn("ADMIN_PASSWORD absente : admin non créé");
         return;
     }
     if (!userName) {
-        console.error("❌ ADMIN_USERNAME is not defined.");
+        logger.warn("ADMIN_USERNAME absente : admin non créé");
         return;
     }
 
@@ -50,9 +51,9 @@ async function createAdmin() {
             true,
         );
 
-        console.log(`✅ Admin user created: ${user.email}`);
+        logger.info({ userName: user.userName }, "Admin créé");
     } catch (error) {
-        console.error("❌ Failed to create admin user:", error);
+        logger.error({ err: error }, "Création de l'admin en échec");
     }
 }
 

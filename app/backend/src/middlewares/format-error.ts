@@ -9,6 +9,7 @@ import { ValidationError } from "class-validator";
 import { QueryFailedError } from "typeorm";
 import { AppError } from "./error-handler";
 import { reportError } from "../services/monitoring/error-reporting";
+import { logger } from "../utils/logger";
 
 type ValidationIssue = {
     property: string;
@@ -87,10 +88,9 @@ export function formatError(
 
     if (original instanceof AppError) {
         if (original.statusCode >= 500) {
-            console.error(
-                "AppError",
-                original.message,
-                original.additionalInfo ?? "",
+            logger.error(
+                { err: original, additionalInfo: original.additionalInfo },
+                "AppError serveur",
             );
             reportError(original);
         }
@@ -149,7 +149,7 @@ export function formatError(
         return formattedError;
     }
 
-    console.error("Unexpected GraphQL error:", original);
+    logger.error({ err: original }, "Erreur GraphQL inattendue");
     reportError(original);
     if (!isProduction) return formattedError;
     return {

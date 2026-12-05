@@ -45,6 +45,7 @@ import { getOrCreateAuthorByFullName } from "../../../utils/author-factory";
 import { BookReview } from "../../../database/entities/book/bookReview";
 import { UserBook } from "../../../database/entities/user/user-book";
 import { requireUser } from "../../../utils/current-user";
+import { logger } from "../../../utils/logger";
 
 const IMPORTED_SUMMARY_PLACEHOLDER = "Importé depuis une source externe.";
 
@@ -633,7 +634,10 @@ export class BooksResolver {
 
             return reviews;
         } catch (error) {
-            console.error("Error fetching top reviews:", error);
+            logger.error(
+                { err: error },
+                "Lecture des meilleures critiques en échec",
+            );
             return [];
         }
     }

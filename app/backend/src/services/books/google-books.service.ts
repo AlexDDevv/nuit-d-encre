@@ -1,5 +1,6 @@
 import { BookSearchResult } from "../../graphql/types/book-search-result";
 import { GoogleBooksResponse, GoogleBooksVolume } from "../../types/types";
+import { logger } from "../../utils/logger";
 
 const BASE_URL = "https://www.googleapis.com/books/v1/volumes";
 const FIELDS =
@@ -108,8 +109,9 @@ export class GoogleBooksService {
             const res = await fetch(url, { signal });
             if (res.status === 429) this.pauseAfterQuotaError();
             if (!res.ok) {
-                console.error(
-                    `[GoogleBooks] search "${query}" → HTTP ${res.status}`,
+                logger.warn(
+                    { query, status: res.status },
+                    "Google Books : recherche refusée",
                 );
                 return [];
             }
@@ -119,13 +121,11 @@ export class GoogleBooksService {
                 .filter((r): r is BookSearchResult => r !== null);
         } catch (error) {
             if (signal.aborted) {
-                console.error(
-                    `[GoogleBooks] search "${query}" avortée (timeout)`,
-                );
+                logger.warn({ query }, "Google Books : recherche expirée");
             } else {
-                console.error(
-                    `[GoogleBooks] search "${query}" échouée:`,
-                    error,
+                logger.warn(
+                    { err: error, query },
+                    "Google Books : recherche en échec",
                 );
             }
             return [];
@@ -145,7 +145,10 @@ export class GoogleBooksService {
             if (!volume) return null;
             return normalize(volume);
         } catch (error) {
-            console.error(`[GoogleBooks] findByIsbn ${isbn13} échouée:`, error);
+            logger.warn(
+                { err: error, isbn13 },
+                "Google Books : recherche par ISBN en échec",
+            );
             return null;
         }
     }

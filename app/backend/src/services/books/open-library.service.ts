@@ -1,6 +1,7 @@
 import { BookSearchResult } from "../../graphql/types/book-search-result";
 import { OpenLibrarySearchResponse, OpenLibraryWork } from "../../types/types";
 import { isFrenchIsbn13, pickPreferredIsbn13 } from "../../utils/isbn";
+import { logger } from "../../utils/logger";
 
 const BASE_URL = "https://openlibrary.org";
 const FIELDS =
@@ -64,8 +65,9 @@ export class OpenLibraryService {
             const url = `${BASE_URL}/search.json?q=${encodeURIComponent(query)}&limit=${limit}&fields=${FIELDS}`;
             const res = await fetch(url, { signal });
             if (!res.ok) {
-                console.error(
-                    `[OpenLibrary] search "${query}" → HTTP ${res.status}`,
+                logger.warn(
+                    { query, status: res.status },
+                    "Open Library : recherche refusée",
                 );
                 return [];
             }
@@ -75,13 +77,11 @@ export class OpenLibraryService {
                 .filter((r): r is BookSearchResult => r !== null);
         } catch (error) {
             if (signal.aborted) {
-                console.error(
-                    `[OpenLibrary] search "${query}" avortée (timeout)`,
-                );
+                logger.warn({ query }, "Open Library : recherche expirée");
             } else {
-                console.error(
-                    `[OpenLibrary] search "${query}" échouée:`,
-                    error,
+                logger.warn(
+                    { err: error, query },
+                    "Open Library : recherche en échec",
                 );
             }
             return [];
@@ -98,7 +98,10 @@ export class OpenLibraryService {
             if (!work) return null;
             return normalizeOpenLibraryWork(work);
         } catch (error) {
-            console.error(`[OpenLibrary] findByIsbn ${isbn13} échouée:`, error);
+            logger.warn(
+                { err: error, isbn13 },
+                "Open Library : recherche par ISBN en échec",
+            );
             return null;
         }
     }

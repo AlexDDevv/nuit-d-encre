@@ -3,6 +3,10 @@ import "dotenv/config";
 import { join } from "path";
 import { DataSource } from "typeorm";
 import { shouldRunMigrations } from "./should-run-migrations";
+import { PinoTypeOrmLogger } from "./typeorm-logger";
+import { logger } from "../../utils/logger";
+
+const isProduction = process.env.NODE_ENV === "production";
 
 export const dataSource = new DataSource({
     type: "postgres",
@@ -19,7 +23,11 @@ export const dataSource = new DataSource({
     // CapRover : pas de course multi-instances. Désactivable via
     // DB_MIGRATIONS_RUN="false". Voir should-run-migrations.ts.
     migrationsRun: shouldRunMigrations(process.env.DB_MIGRATIONS_RUN),
-    // En production, ne journalise que les erreurs/avertissements pour éviter
-    // d'écrire des données personnelles (emails, etc.) en clair dans les logs.
-    logging: process.env.NODE_ENV === "production" ? ["error", "warn"] : true,
+    // En production, seulement les erreurs et avertissements, sans les
+    // paramètres des requêtes (données personnelles) : voir typeorm-logger.ts.
+    logging: isProduction ? ["error", "warn"] : true,
+    logger: new PinoTypeOrmLogger(
+        logger.child({ module: "typeorm" }),
+        isProduction,
+    ),
 });

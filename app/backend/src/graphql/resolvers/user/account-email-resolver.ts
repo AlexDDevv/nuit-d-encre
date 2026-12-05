@@ -13,6 +13,7 @@ import {
     ResetPasswordInput,
 } from "../../inputs/create/user/account-email-input";
 import { reportError } from "../../../services/monitoring/error-reporting";
+import { logger } from "../../../utils/logger";
 
 /**
  * Lancé sans attendre : la réponse part avant l'envoi, que le compte existe
@@ -20,7 +21,7 @@ import { reportError } from "../../../services/monitoring/error-reporting";
  */
 const inBackground = (label: string, task: Promise<void>): void => {
     task.catch((error) => {
-        console.error(`${label} failed:`, error);
+        logger.error({ err: error }, `${label} en échec`);
         reportError(error);
     });
 };
@@ -40,7 +41,7 @@ export class AccountEmailResolver {
     ): Promise<boolean> {
         enforceRateLimit("emailRequest", context.ip);
         inBackground(
-            "Verification email",
+            "Renvoi de l'email de vérification",
             requestVerificationEmail(data.email),
         );
         return true;
@@ -63,7 +64,10 @@ export class AccountEmailResolver {
         @Ctx() context: Context,
     ): Promise<boolean> {
         enforceRateLimit("emailRequest", context.ip);
-        inBackground("Password reset email", requestPasswordReset(data.email));
+        inBackground(
+            "Email de réinitialisation",
+            requestPasswordReset(data.email),
+        );
         return true;
     }
 

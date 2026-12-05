@@ -1,4 +1,5 @@
 import { Title } from "../../database/entities/gamification/title";
+import { logger } from "../../utils/logger";
 
 /** Titre au minLevel le plus haut tel que minLevel <= level, sinon null. */
 export function resolveTitleForLevel(
@@ -22,7 +23,7 @@ export async function batchTitles(
         return levels.map((level) => resolveTitleForLevel(level, titles));
     } catch (error) {
         // Dégradation gracieuse : pas de titre plutôt qu'une erreur de champ.
-        console.error("Error batching titles:", error);
+        logger.error({ err: error }, "DataLoader des titres en échec");
         return levels.map(() => null);
     }
 }

@@ -1,4 +1,5 @@
 import { Title } from "../database/entities/gamification/title";
+import { logger } from "../utils/logger";
 
 const TITLES_DATA = [
     {
@@ -71,7 +72,7 @@ export async function seedTitles(): Promise<void> {
             const title = Title.create(data);
             await title.save();
         }
-        console.log(`✅ ${TITLES_DATA.length} titres insérés en base`);
+        logger.info(`${TITLES_DATA.length} titres insérés en base`);
         return;
     }
 

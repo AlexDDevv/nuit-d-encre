@@ -2,6 +2,7 @@ import { In } from "typeorm";
 import { UserFollow } from "../../database/entities/user/user-follow";
 import { User } from "../../database/entities/user/user";
 import { batchCountBy } from "./book-aggregate-loaders";
+import { logger } from "../../utils/logger";
 
 type GetUser = () => Promise<User | null | undefined>;
 
@@ -34,7 +35,7 @@ export function makeIsFollowedByMeBatch(getUser: GetUser) {
             const followed = new Set(rows.map((r) => r.following.id));
             return ids.map((id) => followed.has(id));
         } catch (error) {
-            console.error("Error batching isFollowedByMe:", error);
+            logger.error({ err: error }, "DataLoader isFollowedByMe en échec");
             return ids.map(() => false);
         }
     };

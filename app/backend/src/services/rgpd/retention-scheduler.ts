@@ -1,5 +1,6 @@
 import { runRetention } from "./retention-service";
 import { reportError } from "../monitoring/error-reporting";
+import { logger } from "../../utils/logger";
 
 const FIRST_RUN_DELAY_MS = 5 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -8,7 +9,7 @@ async function safeRun(): Promise<void> {
     try {
         await runRetention();
     } catch (error) {
-        console.error("🚨 Rétention RGPD en échec :", error);
+        logger.error({ err: error }, "Rétention RGPD en échec");
         reportError(error);
     }
 }

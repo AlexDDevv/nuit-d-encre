@@ -21,6 +21,7 @@ import { requireUser } from "../../../utils/current-user";
 import { isDisposableEmail } from "../../../utils/disposable-email";
 import { sendVerificationEmail } from "../../../services/account-email-service";
 import { reportError } from "../../../services/monitoring/error-reporting";
+import { logger } from "../../../utils/logger";
 
 // Même plafond que le front (lib/image.ts : 8 Mo), exprimé en longueur de
 // data URI : le base64 grossit de 4/3, plus l'en-tête "data:image/...".
@@ -72,7 +73,7 @@ export class AuthResolver {
         try {
             await sendVerificationEmail(user);
         } catch (error) {
-            console.error("Verification email failed:", error);
+            logger.error({ err: error }, "Email de vérification non envoyé");
             reportError(error);
         }
 
@@ -135,7 +136,7 @@ export class AuthResolver {
             }
             // Logger la cause réelle (identifiants invalides, indispo BDD…)
             // sans l'exposer au client : le message reste générique (401).
-            console.error("Login failed:", error);
+            logger.warn({ err: error }, "Connexion refusée");
             throw new AppError("Login failed", 401, "UnauthorizedError");
         }
     }
@@ -167,7 +168,7 @@ export class AuthResolver {
             return await googleAuth(code, cookies);
         } catch (error) {
             // Logger la cause réelle sans l'exposer (message générique 401).
-            console.error("Google auth failed:", error);
+            logger.warn({ err: error }, "Connexion Google refusée");
             throw new AppError("Login failed", 401, "UnauthorizedError");
         }
     }

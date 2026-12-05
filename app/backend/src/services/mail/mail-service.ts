@@ -1,4 +1,5 @@
 import { AppError } from "../../middlewares/error-handler";
+import { logger } from "../../utils/logger";
 
 export interface MailMessage {
     to: string;
@@ -53,7 +54,7 @@ export class BrevoMailSender implements MailSender {
 /** Développement sans clé Brevo : le mail (et son lien) s'affiche dans les logs. */
 export class ConsoleMailSender implements MailSender {
     async send(message: MailMessage): Promise<void> {
-        console.log(
+        logger.info(
             `📧 [mail non envoyé, BREVO_API_KEY absente] à ${message.to}\n` +
                 `   ${message.subject}\n${message.text}`,
         );

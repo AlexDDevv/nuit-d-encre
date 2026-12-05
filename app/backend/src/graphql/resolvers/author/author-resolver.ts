@@ -32,6 +32,7 @@ import { AuthorsResult } from "../../../database/filteredResults/authors/authors
 import { AuthorsQueryInput } from "../../queries/authors/authors-query-input";
 import { Book } from "../../../database/entities/book/book";
 import { requireUser } from "../../../utils/current-user";
+import { logger } from "../../../utils/logger";
 
 function isAuthorIncomplete(author: Author): boolean {
     return (
@@ -108,7 +109,10 @@ export class AuthorsResolver {
                 where: { author: { id: author.id } },
             });
         } catch (error) {
-            console.error("Error counting author books:", error);
+            logger.error(
+                { err: error },
+                "Comptage des livres de l'auteur en échec",
+            );
             return 0;
         }
     }
