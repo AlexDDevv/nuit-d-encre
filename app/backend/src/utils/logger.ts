@@ -45,6 +45,10 @@ export const logger = pino({
                   options: {
                       colorize: true,
                       translateTime: "SYS:HH:MM:ss",
+                      // Module (typeorm, apollo) en préfixe plutôt qu'en ligne
+                      // à part : une requête SQL tient sur une ligne.
+                      messageFormat: "{if module}[{module}] {end}{msg}",
+                      ignore: "module",
                   },
               },
 });

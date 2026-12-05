@@ -20,8 +20,13 @@ export class PinoTypeOrmLogger implements TypeOrmLogger {
             : { query, parameters };
     }
 
+    // Une ligne par requête (dev uniquement : la prod ne journalise pas les
+    // requêtes réussies), comme le journal d'origine de TypeORM.
     logQuery(query: string, parameters?: unknown[]): void {
-        this.out.debug(this.details(query, parameters), "Requête SQL");
+        const { parameters: shown } = this.details(query, parameters) as {
+            parameters?: unknown[];
+        };
+        this.out.debug(shown ? `${query} -- ${JSON.stringify(shown)}` : query);
     }
 
     logQueryError(
