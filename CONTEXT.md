@@ -320,6 +320,8 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Intention : l'auteur jugeait l'attribut `title` insuffisant pour l'accessibilité. Il n'apparaît ni au clavier ni au toucher, s'affiche tard et sans le style du site.
 - Alternative écartée : un observateur de redimensionnement sur chaque texte coupé, pour savoir en continu s'il l'est. Mesurer au survol ou au focus suffit et ne coûte rien sur les longues listes de cartes. Sur écran tactile, aucune bulle : les textes coupés sont presque tous des liens vers une page où ils sont entiers.
 - Même passe : focus retenu dans les modales et rendu au déclencheur (seule la modale du dessus réagit à Échap, une citation ouverte depuis une séance ne ferme plus les deux), lien « Aller au contenu », focus sur le contenu à chaque nouvelle page, cartes livre et auteur en vrais liens (le lien de l'auteur était imbriqué dans celui de la carte), erreurs de champ reliées par `aria-describedby`, un titre d'onglet par page, `eslint-plugin-jsx-a11y` en mode strict dans la CI.
+- Titres d'onglet : un seul format, « Sujet | Nuit d'Encre », le sujet en premier parce qu'un onglet étroit et un lecteur d'écran donnent d'abord le début (avant : trois formats, dont « Livres disponibles sur Nuit d'Encre »). Livres et Auteurs étant en `noindex`, le changement est sans effet sur le référencement.
+- Un cadre unique pour toutes les modales (`DialogFrame`) : confirmations, saisies rapides et édition du profil prennent le voile, la bordure dorée et l'arrondi des modales de favoris. La modale d'édition du profil garde son grain ; ses voile et bordure propres disparaissent.
 - Référence : branche `a11y`, `components/UI/Tooltip/`, `hooks/modal/useModalLock.ts`.
 
 ## Difficultés rencontrées

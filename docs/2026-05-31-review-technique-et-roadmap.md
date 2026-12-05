@@ -279,6 +279,7 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
   du palier 3 (notifications, recommandations, modération).
 - **2026-12-05** : passe d'accessibilité (branche `a11y`) : bulles Radix à la place des
   `title` (seulement sur un texte réellement coupé), focus des modales, lien d'évitement,
-  cartes en vrais liens, titres de page, `eslint-plugin-jsx-a11y` strict.
+  cartes en vrais liens, titres de page (format unique « Sujet | Nuit d'Encre »), cadre
+  unique des modales (`DialogFrame`), `eslint-plugin-jsx-a11y` strict.
 
 Specs et plans détaillés : `docs/superpowers/specs/` et `docs/superpowers/plans/`.
