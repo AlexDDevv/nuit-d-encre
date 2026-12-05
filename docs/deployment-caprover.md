@@ -68,9 +68,16 @@ Circuit : push sur `test`, CI verte, `deploy:staging` et essais en ligne, puis
   `docker ps` sur le VPS (`healthy` / `unhealthy`).
 - Surveillance externe : `https://nuitdencre.fr/api/health` (et
   `https://staging.nuitdencre.fr/api/health`, derrière le mot de passe HTTP)
-  répond `{"status":"ok"}` (200) ou `{"status":"unavailable"}` (503). Une sonde
-  gratuite (UptimeRobot, Better Stack…) sur l'URL de prod suffit pour être
-  prévenu d'une panne.
+  répond `{"status":"ok"}` (200) ou `{"status":"unavailable"}` (503).
+- Sondes externes : [Upptime](https://github.com/upptime/upptime) (open source,
+  GitHub Actions), dépôt
+  [`AlexDDevv/nuit-d-encre-status`](https://github.com/AlexDDevv/nuit-d-encre-status),
+  page de statut <https://alexddevv.github.io/nuit-d-encre-status/>. Toutes les
+  5 min : `/api/health` (200 et `"status":"ok"` exigés, 5 s maximum) et la page
+  d'accueil. Une panne ouvre une issue assignée (email de GitHub), fermée au
+  retour. Le secret `GH_PAT` du dépôt est un jeton fine-grained limité à ce
+  dépôt (Actions, Contents, Issues, Workflows en écriture) : le renouveler avant
+  son expiration, sinon les sondes s'arrêtent sans prévenir.
 - Logs du back : une ligne JSON par événement (`level`, `time`, `msg`, champs).
   `LOG_LEVEL=debug` dans les variables de l'app pour un diagnostic ponctuel
   (défaut `info`).
