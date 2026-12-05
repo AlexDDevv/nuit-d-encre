@@ -1,3 +1,4 @@
+import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import { FaGlobe } from "react-icons/fa6";
 import { AuthorCardLinksProps } from "@/types/types";
 
@@ -23,12 +24,15 @@ export default function AuthorCardLinks({
             aria-label="Ressources disponibles"
         >
             {officialWebsite && (
-                <span className={pillClass} title="Site officiel">
-                    <FaGlobe size={10} aria-hidden="true" /> Site
-                </span>
+                <Tooltip content="Site officiel">
+                    <span className={pillClass}>
+                        <FaGlobe size={10} aria-hidden="true" /> Site
+                        <span className="sr-only"> officiel</span>
+                    </span>
+                </Tooltip>
             )}
             {wikipediaUrl && (
-                <span className={pillClass} title="Notice Wikipédia">
+                <span className={pillClass}>
                     <span
                         className="font-quote text-xxs font-medium leading-none"
                         aria-hidden="true"

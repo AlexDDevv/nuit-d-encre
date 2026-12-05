@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { FaStar, FaCrown, FaCheck } from "react-icons/fa6";
 import { cn } from "@/lib/utils";
 import { pressFeedback } from "@/components/UI/cardShell";
@@ -49,16 +50,15 @@ export default function Socle({
                         <FaCheck size={10} aria-hidden="true" /> Ce livre
                     </span>
                 ) : occName ? (
-                    <span
-                        className="max-w-32.5 font-quote text-subtle-foreground truncate text-xs italic leading-tight"
-                        title={`Occupée par « ${occName} »`}
-                    >
-                        occupée par
-                        <br />
-                        <span className="font-body text-xxs text-gold-muted not-italic">
-                            « {occName} »
+                    <TruncatedTooltip content={`Occupée par « ${occName} »`}>
+                        <span className="max-w-32.5 font-quote text-subtle-foreground truncate text-xs italic leading-tight">
+                            occupée par
+                            <br />
+                            <span className="font-body text-xxs text-gold-muted not-italic">
+                                « {occName} »
+                            </span>
                         </span>
-                    </span>
+                    </TruncatedTooltip>
                 ) : (
                     <span className="font-quote text-subtle-foreground text-xs italic">
                         libre

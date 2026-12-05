@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { useLocation } from "react-router-dom";
 import { useQuery } from "@apollo/client";
 import { LuBookOpenCheck, LuAward } from "react-icons/lu";
@@ -82,22 +83,27 @@ export default function SidebarFavorites({ collapsed }: SidebarFavoritesProps) {
             <ol className="flex flex-col gap-1">
                 {sortedFavorites.map((fav) => (
                     <li key={fav.id}>
-                        <Button
-                            variant="nav"
-                            to={bookPath(fav.book)}
-                            fullWidth
-                            ariaLabel={`Voir le livre ${fav.book.title}`}
-                            title={fav.book.title}
-                            leftIcon={<LuAward />}
-                            className={cn(
-                                collapsed &&
-                                    "justify-center rounded-md [&>span:first-child]:mr-0",
-                            )}
+                        <TruncatedTooltip
+                            force={collapsed}
+                            content={fav.book.title}
+                            position="right"
                         >
-                            <span className={cn(labelClasses, "truncate")}>
-                                {fav.book.title}
-                            </span>
-                        </Button>
+                            <Button
+                                variant="nav"
+                                to={bookPath(fav.book)}
+                                fullWidth
+                                ariaLabel={`Voir le livre ${fav.book.title}`}
+                                leftIcon={<LuAward />}
+                                className={cn(
+                                    collapsed &&
+                                        "justify-center rounded-md [&>span:first-child]:mr-0",
+                                )}
+                            >
+                                <span className={cn(labelClasses, "truncate")}>
+                                    {fav.book.title}
+                                </span>
+                            </Button>
+                        </TruncatedTooltip>
                     </li>
                 ))}
             </ol>

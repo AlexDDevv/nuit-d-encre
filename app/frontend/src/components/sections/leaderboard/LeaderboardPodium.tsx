@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { Link } from "react-router-dom";
 import LevelBadge from "@/components/sections/shared/LevelBadge";
 import { cn } from "@/lib/utils";
@@ -59,12 +60,11 @@ function PodiumStep({ entry, isViewer, place }: PodiumStepProps) {
                         : "h-10 w-10 text-sm sm:h-20 sm:w-20 sm:text-3xl",
                 )}
             />
-            <span
-                title={user.userName}
-                className="font-body max-w-full truncate text-sm font-bold sm:text-base"
-            >
-                {user.userName}
-            </span>
+            <TruncatedTooltip>
+                <span className="font-body max-w-full truncate text-sm font-bold sm:text-base">
+                    {user.userName}
+                </span>
+            </TruncatedTooltip>
         </>
     );
 

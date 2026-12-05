@@ -1,3 +1,4 @@
+import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import Passage from "@/components/sections/shared/Passage";
 import { Link } from "react-router-dom";
 import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
@@ -59,7 +60,6 @@ export default function FeedRow({ entry, discovery }: FeedRowProps) {
                 <div className="mt-1.5 flex items-start gap-2.5">
                     <span
                         aria-hidden="true"
-                        title={tagLabel}
                         className={cn(
                             "grid h-7 w-7 shrink-0 place-items-center rounded-md border",
                             tag?.reward
@@ -131,16 +131,19 @@ export default function FeedRow({ entry, discovery }: FeedRowProps) {
                             >
                                 ·
                             </span>
-                            <time
-                                dateTime={created.toISOString()}
-                                title={created.toLocaleString("fr-FR", {
+                            <Tooltip
+                                content={created.toLocaleString("fr-FR", {
                                     dateStyle: "long",
                                     timeStyle: "short",
                                 })}
-                                className="text-muted-foreground font-body text-xs"
                             >
-                                {formatRelativeDate(entry.createdAt)}
-                            </time>
+                                <time
+                                    dateTime={created.toISOString()}
+                                    className="text-muted-foreground font-body text-xs"
+                                >
+                                    {formatRelativeDate(entry.createdAt)}
+                                </time>
+                            </Tooltip>
                         </p>
                     </div>
                 </div>

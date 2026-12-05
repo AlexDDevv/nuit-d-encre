@@ -115,6 +115,8 @@ export type LayoutOptionsValue = "grid" | "list" | "shelf";
 export type LayoutOptions = {
     icon: IconType;
     label: string;
+    /** Bulle courte au survol ; `label` reste le nom accessible. */
+    tip: string;
     value: LayoutOptionsValue;
 };
 

@@ -1,3 +1,4 @@
+import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import { useLocation } from "react-router-dom";
 import { FiPlus } from "react-icons/fi";
 import Button from "@/components/UI/Button";
@@ -16,26 +17,27 @@ export default function SidebarActionButton({
 
     return (
         <div className="border-border border-b p-4">
-            <Button
-                to={href}
-                title={collapsed ? label : undefined}
-                fullWidth
-                leftIcon={<FiPlus />}
-                className={cn(
-                    collapsed && "rounded-md [&>span:first-child]:mr-0",
-                )}
-            >
-                <span
+            <Tooltip content={collapsed ? label : null} position="right">
+                <Button
+                    to={href}
+                    fullWidth
+                    leftIcon={<FiPlus />}
                     className={cn(
-                        "whitespace-nowrap transition-opacity",
-                        collapsed
-                            ? "opacity-0 duration-150"
-                            : "opacity-100 delay-150 duration-200",
+                        collapsed && "rounded-md [&>span:first-child]:mr-0",
                     )}
                 >
-                    {label}
-                </span>
-            </Button>
+                    <span
+                        className={cn(
+                            "whitespace-nowrap transition-opacity",
+                            collapsed
+                                ? "opacity-0 duration-150"
+                                : "opacity-100 delay-150 duration-200",
+                        )}
+                    >
+                        {label}
+                    </span>
+                </Button>
+            </Tooltip>
         </div>
     );
 }

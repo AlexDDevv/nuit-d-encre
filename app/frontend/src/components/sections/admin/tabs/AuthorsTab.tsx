@@ -163,6 +163,7 @@ export function AuthorsTab() {
                         rows={slice}
                         viewLabel="Voir l'auteur"
                         viewHref={(a) => authorPath(a)}
+                        rowName={(a) => authorFullName(a)}
                         onDelete={setPending}
                     />
                     <Pagination

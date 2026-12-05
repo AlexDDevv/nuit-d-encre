@@ -29,6 +29,12 @@ export default function BookShelf({
                 {book.title}
             </h3>
             <p className="text-muted-foreground font-body text-xs">{author}</p>
+            {isFavorite && (
+                <p className="text-primary font-body inline-flex items-center gap-1.5 text-xs">
+                    <FaStar size={11} aria-hidden="true" />
+                    Favori · rang {favoriteRank}
+                </p>
+            )}
             <p className="font-quote text-gold-muted text-xs italic">
                 {book.category?.name} · {book.publishedYear}
             </p>
@@ -75,12 +81,11 @@ export default function BookShelf({
                 position="top"
                 delay={200}
                 gap={20}
-                fullWidth={false}
                 className="border-primary/40 bg-popover text-popover-foreground w-60 border-2 p-3.5"
             >
                 <Link
                     to={bookHref}
-                    aria-label={`${book.title}, ${author} - ${statusConfig?.label ?? ""}`}
+                    aria-label={`${book.title}, ${author} - ${statusConfig?.label ?? ""}${isFavorite ? `, favori rang ${favoriteRank}` : ""}`}
                     className="focus-visible:ring-ring group relative block w-28 rounded-md focus-visible:outline-none focus-visible:ring-2"
                 >
                     <div className="bg-background border-border group-hover:border-primary/55 aspect-4/5 group-hover:shadow-lift relative overflow-hidden rounded-md border-2 shadow-lg transition-all duration-200 group-hover:-translate-y-1.5">
@@ -109,10 +114,7 @@ export default function BookShelf({
                         </div>
                         {/* favori */}
                         {isFavorite && (
-                            <span
-                                className="bg-primary text-primary-foreground py-0.75 text-xxs absolute right-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full px-1.5 font-mono font-medium shadow-sm"
-                                title={`Favori · rang ${favoriteRank}`}
-                            >
+                            <span className="bg-primary text-primary-foreground py-0.75 text-xxs absolute right-1.5 top-1.5 inline-flex items-center gap-0.5 rounded-full px-1.5 font-mono font-medium shadow-sm">
                                 <FaStar size={10} aria-hidden="true" />{" "}
                                 {favoriteRank}
                             </span>

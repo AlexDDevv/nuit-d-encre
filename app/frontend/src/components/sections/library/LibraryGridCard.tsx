@@ -1,5 +1,7 @@
 import { useLibraryCardDialogs } from "@/hooks/userBook/useLibraryCardDialogs";
 import { Link } from "react-router-dom";
+import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { FaStar, FaTrashCan } from "react-icons/fa6";
 import { LuBookmark } from "react-icons/lu";
 import BookCover from "@/components/sections/book/BookCover";
@@ -70,44 +72,47 @@ export default function LibraryGridCard(card: BookCardLibraryProps) {
                 {/* favori (haut-gauche) */}
                 {readOnly ? (
                     isFavorite && (
-                        <span
-                            title={`Favori · rang ${favoriteRank}`}
-                            className="text-primary-foreground border-primary/40 bg-primary/90 py-1.25 absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full border px-2 backdrop-blur-sm"
-                        >
-                            <FaStar size={12} aria-hidden="true" />
-                            <span className="text-xxs font-mono font-medium leading-none">
-                                {favoriteRank}
+                        <Tooltip content={`Favori · rang ${favoriteRank}`}>
+                            <span className="text-primary-foreground border-primary/40 bg-primary/90 py-1.25 absolute left-2 top-2 z-10 inline-flex items-center gap-1 rounded-full border px-2 backdrop-blur-sm">
+                                <FaStar size={12} aria-hidden="true" />
+                                <span className="sr-only">Favori, rang</span>
+                                <span className="text-xxs font-mono font-medium leading-none">
+                                    {favoriteRank}
+                                </span>
                             </span>
-                        </span>
+                        </Tooltip>
                     )
                 ) : (
-                    <button
-                        type="button"
-                        onClick={openFavorites}
-                        aria-label={
-                            isFavorite
-                                ? `Favori, rang ${favoriteRank}. Gérer les favoris`
-                                : "Ajouter aux favoris"
-                        }
-                        title={
+                    <Tooltip
+                        content={
                             isFavorite
                                 ? `Favori · rang ${favoriteRank}`
                                 : "Ajouter aux favoris"
                         }
-                        className={cn(
-                            "focus-visible:ring-ring py-1.25 absolute left-2 top-2 z-10 inline-flex cursor-pointer items-center gap-1 rounded-full border px-2 backdrop-blur-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2",
-                            isFavorite
-                                ? "text-primary-foreground border-primary/40 bg-primary/90"
-                                : "text-primary border-primary/35 bg-ink/72",
-                        )}
                     >
-                        <FaStar size={12} aria-hidden="true" />
-                        {isFavorite && (
-                            <span className="text-xxs font-mono font-medium leading-none">
-                                {favoriteRank}
-                            </span>
-                        )}
-                    </button>
+                        <button
+                            type="button"
+                            onClick={openFavorites}
+                            aria-label={
+                                isFavorite
+                                    ? `Favori, rang ${favoriteRank}. Gérer les favoris`
+                                    : "Ajouter aux favoris"
+                            }
+                            className={cn(
+                                "focus-visible:ring-ring py-1.25 absolute left-2 top-2 z-10 inline-flex cursor-pointer items-center gap-1 rounded-full border px-2 backdrop-blur-sm transition-all duration-200 focus-visible:outline-none focus-visible:ring-2",
+                                isFavorite
+                                    ? "text-primary-foreground border-primary/40 bg-primary/90"
+                                    : "text-primary border-primary/35 bg-ink/72",
+                            )}
+                        >
+                            <FaStar size={12} aria-hidden="true" />
+                            {isFavorite && (
+                                <span className="text-xxs font-mono font-medium leading-none">
+                                    {favoriteRank}
+                                </span>
+                            )}
+                        </button>
+                    </Tooltip>
                 )}
 
                 {/* retrait (haut-droite, mobile) : en grille à deux colonnes,
@@ -136,13 +141,14 @@ export default function LibraryGridCard(card: BookCardLibraryProps) {
 
             {/* corps */}
             <div className="flex flex-1 flex-col gap-1.5 p-3">
-                <Link
-                    to={bookHref}
-                    className="text-foreground hover:text-primary focus-visible:ring-ring font-title line-clamp-2 min-h-[2.6em] rounded-sm text-base font-medium leading-snug transition-colors focus-visible:outline-none focus-visible:ring-2"
-                    title={book.title}
-                >
-                    {book.title}
-                </Link>
+                <TruncatedTooltip>
+                    <Link
+                        to={bookHref}
+                        className="text-foreground hover:text-primary focus-visible:ring-ring font-title line-clamp-2 min-h-[2.6em] rounded-sm text-base font-medium leading-snug transition-colors focus-visible:outline-none focus-visible:ring-2"
+                    >
+                        {book.title}
+                    </Link>
+                </TruncatedTooltip>
                 <Link
                     to={authorHref}
                     className="text-muted-foreground hover:text-primary focus-visible:ring-ring font-body -mx-1 w-fit rounded-sm px-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2"

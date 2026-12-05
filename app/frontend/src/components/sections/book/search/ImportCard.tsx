@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { Link } from "react-router-dom";
 import { FaArrowUpRightFromSquare } from "react-icons/fa6";
 import { cn } from "@/lib/utils";
@@ -63,12 +64,11 @@ export default function ImportCard({ result }: ImportCardProps) {
 
             {/* contenu en bas */}
             <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-3.5">
-                <h3
-                    className="text-foreground font-title text-shadow-legible line-clamp-2 font-medium leading-snug"
-                    title={result.title}
-                >
-                    {result.title}
-                </h3>
+                <TruncatedTooltip>
+                    <h3 className="text-foreground font-title text-shadow-legible line-clamp-2 font-medium leading-snug">
+                        {result.title}
+                    </h3>
+                </TruncatedTooltip>
                 {author && (
                     <p className="text-foreground/70 font-body text-xs">
                         {author}

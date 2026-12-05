@@ -1,3 +1,4 @@
+import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { LuEye, LuTrash2 } from "react-icons/lu";
@@ -18,17 +19,28 @@ type DataTableProps<T extends { id: string }> = {
     rows: T[];
     viewLabel: string;
     viewHref: (row: T) => string;
+    /** Nom de la ligne, ajouté aux actions pour qu'un lecteur d'écran les distingue. */
+    rowName: (row: T) => string;
     onDelete: (row: T) => void;
 };
 
 /** Lien « voir » d'une ligne (profil, livre, auteur…). */
-function ViewLink({ label, href }: { label: string; href: string }) {
+function ViewLink({
+    label,
+    href,
+    name,
+}: {
+    label: string;
+    href: string;
+    name: string;
+}) {
     return (
         <Link
             to={href}
+            aria-label={`${label} ${name}`}
             className="font-body text-muted-foreground hover:text-primary focus-visible:ring-primary/40 inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-1 text-xs font-bold transition-colors duration-200 focus:outline-none focus-visible:ring-2"
         >
-            <LuEye /> {label}
+            <LuEye aria-hidden="true" /> {label}
         </Link>
     );
 }
@@ -42,14 +54,16 @@ export function DeleteBtn({
     label?: string;
 }) {
     return (
-        <button
-            onClick={onClick}
-            aria-label={label}
-            title={label}
-            className="border-border text-muted-foreground hover:border-destructive hover:bg-destructive/12 hover:text-error focus-visible:ring-destructive/50 grid h-8 w-8 place-items-center rounded-md border-2 transition-all duration-200 focus:outline-none focus-visible:ring-2"
-        >
-            <LuTrash2 size={15} />
-        </button>
+        <Tooltip content={label}>
+            <button
+                type="button"
+                onClick={onClick}
+                aria-label={label}
+                className="border-border text-muted-foreground hover:border-destructive hover:bg-destructive/12 hover:text-error focus-visible:ring-destructive/50 grid h-8 w-8 place-items-center rounded-md border-2 transition-all duration-200 focus:outline-none focus-visible:ring-2"
+            >
+                <LuTrash2 size={15} aria-hidden="true" />
+            </button>
+        </Tooltip>
     );
 }
 
@@ -63,6 +77,7 @@ export function DataTable<T extends { id: string }>({
     rows,
     viewLabel,
     viewHref,
+    rowName,
     onDelete,
 }: DataTableProps<T>) {
     const primary = columns.find((c) => c.primary);
@@ -115,9 +130,11 @@ export function DataTable<T extends { id: string }>({
                                             <ViewLink
                                                 label={viewLabel}
                                                 href={viewHref(row)}
+                                                name={rowName(row)}
                                             />
                                             <DeleteBtn
                                                 onClick={() => onDelete(row)}
+                                                label={`Supprimer ${rowName(row)}`}
                                             />
                                         </div>
                                     </td>
@@ -153,8 +170,15 @@ export function DataTable<T extends { id: string }>({
                             ))}
                         </dl>
                         <div className="border-border/50 mt-4 flex items-center justify-end gap-2 border-t-2 pt-3">
-                            <ViewLink label={viewLabel} href={viewHref(row)} />
-                            <DeleteBtn onClick={() => onDelete(row)} />
+                            <ViewLink
+                                label={viewLabel}
+                                href={viewHref(row)}
+                                name={rowName(row)}
+                            />
+                            <DeleteBtn
+                                onClick={() => onDelete(row)}
+                                label={`Supprimer ${rowName(row)}`}
+                            />
                         </div>
                     </div>
                 ))}

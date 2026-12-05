@@ -154,6 +154,7 @@ export function UsersTab() {
                         rows={slice}
                         viewLabel="Voir le profil"
                         viewHref={(u) => `/profil/${u.id}`}
+                        rowName={(u) => u.userName}
                         onDelete={setPending}
                     />
                     <Pagination

@@ -1,3 +1,4 @@
+import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import { cn } from "@/lib/utils";
 import { LuPanelsLeftBottom } from "react-icons/lu";
 import Logo from "@/components/UI/Logo";
@@ -32,20 +33,25 @@ export default function SidebarHeader({
                     <Logo to="/books" />
                 </div>
             </div>
-            <Button
-                variant="icon"
-                onClick={onToggle}
-                ariaLabel={
-                    collapsed
-                        ? "Étendre la navigation"
-                        : "Réduire la navigation"
-                }
-                aria-expanded={!collapsed}
-                icon={
-                    <LuPanelsLeftBottom className="text-popover-foreground stroke-1 transition-all duration-200 ease-in-out hover:stroke-2" />
-                }
-                className="p-0"
-            />
+            <Tooltip
+                content={collapsed ? "Étendre" : "Réduire"}
+                position="right"
+            >
+                <Button
+                    variant="icon"
+                    onClick={onToggle}
+                    ariaLabel={
+                        collapsed
+                            ? "Étendre la navigation"
+                            : "Réduire la navigation"
+                    }
+                    aria-expanded={!collapsed}
+                    icon={
+                        <LuPanelsLeftBottom className="text-popover-foreground stroke-1 transition-all duration-200 ease-in-out hover:stroke-2" />
+                    }
+                    className="p-0"
+                />
+            </Tooltip>
         </div>
     );
 }

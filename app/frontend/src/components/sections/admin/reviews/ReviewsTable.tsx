@@ -3,6 +3,13 @@ import type { AdminReviewRow } from "@/types/types";
 import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import { NoteBadge, StatusChip } from "@/components/sections/admin/ui/chips";
 import { DeleteBtn } from "@/components/sections/admin/ui/DataTable";
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
+
+const readToggleClass =
+    "font-body text-muted-foreground hover:text-primary focus-visible:ring-ring inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2";
+
+const deleteLabel = (r: AdminReviewRow) =>
+    `Supprimer la critique de ${r.user?.userName ?? "Lecteur supprimé"}`;
 
 const GRID = "@4xl:grid-cols-[1.4fr_1fr_auto_2fr_auto_auto_auto]";
 
@@ -69,9 +76,12 @@ export default function ReviewsTable({
                                         spin="hover"
                                         className="size-6.5 text-xxs"
                                     />
-                                    <span className="font-body text-muted-foreground truncate text-xs">
-                                        {r.user?.userName ?? "Lecteur supprimé"}
-                                    </span>
+                                    <TruncatedTooltip>
+                                        <span className="font-body text-muted-foreground truncate text-xs">
+                                            {r.user?.userName ??
+                                                "Lecteur supprimé"}
+                                        </span>
+                                    </TruncatedTooltip>
                                 </span>
                                 <NoteBadge note={r.rating} />
                                 <span className="font-body text-muted-foreground/90 truncate text-xs italic">
@@ -85,15 +95,20 @@ export default function ReviewsTable({
                                 </span>
                                 <div className="flex items-center justify-end gap-1.5 opacity-75 transition-opacity group-hover:opacity-100">
                                     <button
+                                        type="button"
                                         onClick={() =>
                                             setExpanded(open ? null : r.id)
                                         }
-                                        aria-label="Voir la critique complète"
-                                        className="font-body text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-bold transition-colors"
+                                        aria-expanded={open}
+                                        className={readToggleClass}
                                     >
-                                        <LuEye /> {open ? "Réduire" : "Lire"}
+                                        <LuEye aria-hidden="true" />{" "}
+                                        {open ? "Réduire" : "Lire"}
                                     </button>
-                                    <DeleteBtn onClick={() => onDelete(r)} />
+                                    <DeleteBtn
+                                        onClick={() => onDelete(r)}
+                                        label={deleteLabel(r)}
+                                    />
                                 </div>
                             </div>
 
@@ -139,16 +154,19 @@ export default function ReviewsTable({
                                     </span>
                                     <div className="flex items-center gap-2">
                                         <button
+                                            type="button"
                                             onClick={() =>
                                                 setExpanded(open ? null : r.id)
                                             }
-                                            className="font-body text-muted-foreground hover:text-primary inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-bold"
+                                            aria-expanded={open}
+                                            className={readToggleClass}
                                         >
-                                            <LuEye />{" "}
+                                            <LuEye aria-hidden="true" />{" "}
                                             {open ? "Réduire" : "Lire"}
                                         </button>
                                         <DeleteBtn
                                             onClick={() => onDelete(r)}
+                                            label={deleteLabel(r)}
                                         />
                                     </div>
                                 </div>

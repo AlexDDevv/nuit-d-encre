@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { memo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -111,12 +112,11 @@ function BookCard({ book, className, isInAuthorPage = false }: BookCardProps) {
 
             {/* contenu en bas */}
             <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1 p-3.5">
-                <h2
-                    className="text-foreground font-title text-shadow-legible line-clamp-2 font-medium leading-snug"
-                    title={book.title}
-                >
-                    {book.title}
-                </h2>
+                <TruncatedTooltip>
+                    <h2 className="text-foreground font-title text-shadow-legible line-clamp-2 font-medium leading-snug">
+                        {book.title}
+                    </h2>
+                </TruncatedTooltip>
 
                 {!isInAuthorPage && (
                     <span

@@ -1,3 +1,4 @@
+import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import { LuCalendarCheck } from "react-icons/lu";
 import { cn } from "@/lib/utils";
 import { formatReadingDate, todayInputValue } from "@/lib/readingDate";
@@ -32,6 +33,8 @@ export default function FinishedAtField({
     }
 
     const inputId = `finished-at-${userBookId}`;
+    const hintId = `${inputId}-hint`;
+    const hint = "Datez la lecture pour qu'elle compte dans votre défi";
 
     return (
         <div
@@ -41,27 +44,30 @@ export default function FinishedAtField({
                 className,
             )}
         >
-            <label
-                htmlFor={inputId}
-                className={cn(
-                    "inline-flex shrink-0 items-center gap-1",
-                    finishedAt ? "text-muted-foreground" : "text-primary",
-                )}
-                title={
-                    finishedAt
-                        ? undefined
-                        : "Datez la lecture pour qu'elle compte dans votre défi"
-                }
-            >
-                <LuCalendarCheck size={12} aria-hidden="true" />
-                Lu le
-            </label>
+            <Tooltip content={finishedAt ? null : hint}>
+                <label
+                    htmlFor={inputId}
+                    className={cn(
+                        "inline-flex shrink-0 items-center gap-1",
+                        finishedAt ? "text-muted-foreground" : "text-primary",
+                    )}
+                >
+                    <LuCalendarCheck size={12} aria-hidden="true" />
+                    Lu le
+                </label>
+            </Tooltip>
+            {!finishedAt && (
+                <span id={hintId} className="sr-only">
+                    {hint}
+                </span>
+            )}
             <input
                 id={inputId}
                 type="date"
                 value={finishedAt ?? ""}
                 max={todayInputValue()}
                 disabled={disabled}
+                aria-describedby={finishedAt ? undefined : hintId}
                 onChange={(event) =>
                     onChange?.(userBookId, event.target.value || null)
                 }

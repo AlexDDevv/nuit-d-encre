@@ -1,3 +1,4 @@
+import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import { useLocation } from "react-router-dom";
 import { cn } from "@/lib/utils";
 import Button from "@/components/UI/Button";
@@ -47,22 +48,26 @@ export default function SidebarNav({ collapsed }: SidebarNavProps) {
 
         return (
             <li key={link.href}>
-                <Button
-                    variant="nav"
-                    to={link.href}
-                    fullWidth
-                    isNavBtnSelected={active}
-                    ariaLabel={link.ariaLabel}
-                    title={collapsed ? link.label : undefined}
-                    aria-current={active ? "page" : undefined}
-                    leftIcon={<Icon className="shrink-0" />}
-                    className={cn(
-                        collapsed &&
-                            "justify-center rounded-md [&>span:first-child]:mr-0",
-                    )}
+                <Tooltip
+                    content={collapsed ? link.label : null}
+                    position="right"
                 >
-                    <span className={labelClasses}>{link.label}</span>
-                </Button>
+                    <Button
+                        variant="nav"
+                        to={link.href}
+                        fullWidth
+                        isNavBtnSelected={active}
+                        ariaLabel={link.ariaLabel}
+                        aria-current={active ? "page" : undefined}
+                        leftIcon={<Icon className="shrink-0" />}
+                        className={cn(
+                            collapsed &&
+                                "justify-center rounded-md [&>span:first-child]:mr-0",
+                        )}
+                    >
+                        <span className={labelClasses}>{link.label}</span>
+                    </Button>
+                </Tooltip>
             </li>
         );
     };
@@ -81,20 +86,26 @@ export default function SidebarNav({ collapsed }: SidebarNavProps) {
                 {guestLinks.map(renderLink)}
                 {user && (
                     <li>
-                        <Button
-                            variant="nav"
-                            fullWidth
-                            onClick={onSignOut}
-                            ariaLabel="Se déconnecter de Nuit d'Encre"
-                            title={collapsed ? "Se déconnecter" : undefined}
-                            leftIcon={<LuLogOut className="shrink-0" />}
-                            className={cn(
-                                collapsed &&
-                                    "justify-center rounded-md [&>span:first-child]:mr-0",
-                            )}
+                        <Tooltip
+                            content={collapsed ? "Se déconnecter" : null}
+                            position="right"
                         >
-                            <span className={labelClasses}>Se déconnecter</span>
-                        </Button>
+                            <Button
+                                variant="nav"
+                                fullWidth
+                                onClick={onSignOut}
+                                ariaLabel="Se déconnecter de Nuit d'Encre"
+                                leftIcon={<LuLogOut className="shrink-0" />}
+                                className={cn(
+                                    collapsed &&
+                                        "justify-center rounded-md [&>span:first-child]:mr-0",
+                                )}
+                            >
+                                <span className={labelClasses}>
+                                    Se déconnecter
+                                </span>
+                            </Button>
+                        </Tooltip>
                     </li>
                 )}
             </ul>

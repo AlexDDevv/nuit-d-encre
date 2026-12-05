@@ -1,3 +1,5 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
+import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import { IconType } from "react-icons";
 import {
     FaBookOpen,
@@ -38,24 +40,29 @@ export default function ProfileStats({ stats }: ProfileStatsProps) {
                             </span>
                             <div className="min-w-0 leading-none">
                                 {value === null ? (
-                                    <div
-                                        className="text-muted-foreground font-title flex items-center gap-1.5 text-base font-bold sm:text-xl"
-                                        title="Ce lecteur ne partage pas sa bibliothèque"
-                                    >
-                                        <FaLock
-                                            className="size-3.5 sm:size-4"
-                                            aria-hidden="true"
-                                        />
-                                        Privé
-                                    </div>
+                                    <Tooltip content="Ce lecteur ne partage pas sa bibliothèque">
+                                        <div className="text-muted-foreground font-title flex items-center gap-1.5 text-base font-bold sm:text-xl">
+                                            <FaLock
+                                                className="size-3.5 sm:size-4"
+                                                aria-hidden="true"
+                                            />
+                                            Privé
+                                            <span className="sr-only">
+                                                : ce lecteur ne partage pas sa
+                                                bibliothèque
+                                            </span>
+                                        </div>
+                                    </Tooltip>
                                 ) : (
                                     <div className="text-foreground font-title text-xl font-black tracking-tight sm:text-3xl">
                                         {value.toLocaleString("fr-FR")}
                                     </div>
                                 )}
-                                <div className="text-muted-foreground font-body text-xxs sm:tracking-label mt-1 overflow-hidden text-ellipsis font-bold uppercase leading-tight tracking-widest sm:text-xs">
-                                    {label}
-                                </div>
+                                <TruncatedTooltip>
+                                    <div className="text-muted-foreground font-body text-xxs sm:tracking-label mt-1 overflow-hidden text-ellipsis font-bold uppercase leading-tight tracking-widest sm:text-xs">
+                                        {label}
+                                    </div>
+                                </TruncatedTooltip>
                             </div>
                         </Card>
                     );

@@ -3,12 +3,9 @@ import { FaFire, FaQuoteLeft } from "react-icons/fa6";
 import RatingStars from "@/components/sections/library/UI/RatingStars";
 import { Book } from "@/types/types";
 
-function StatChip({ children, title }: { children: ReactNode; title: string }) {
+function StatChip({ children }: { children: ReactNode }) {
     return (
-        <span
-            className="border-border font-body bg-sunken/60 inline-flex items-center gap-2 rounded-full border-2 px-3.5 py-2 text-xs"
-            title={title}
-        >
+        <span className="border-border font-body bg-sunken/60 inline-flex items-center gap-2 rounded-full border-2 px-3.5 py-2 text-xs">
             {children}
         </span>
     );
@@ -25,13 +22,7 @@ export default function BookStatChips({ book }: { book: Book }) {
 
     return (
         <div className="flex flex-wrap items-center gap-3">
-            <StatChip
-                title={
-                    hasRating
-                        ? `Noté ${book.averageRating} sur 5`
-                        : "Pas encore noté"
-                }
-            >
+            <StatChip>
                 {hasRating ? (
                     <>
                         <RatingStars
@@ -53,7 +44,7 @@ export default function BookStatChips({ book }: { book: Book }) {
                 )}
             </StatChip>
 
-            <StatChip title={`${reviewCount} critiques`}>
+            <StatChip>
                 <FaQuoteLeft
                     size={12}
                     className="text-primary/70"
@@ -67,7 +58,7 @@ export default function BookStatChips({ book }: { book: Book }) {
                 </span>
             </StatChip>
 
-            <StatChip title={`${recCount} recommandations`}>
+            <StatChip>
                 <FaFire size={13} className="text-ember" aria-hidden="true" />
                 <span className="text-foreground font-body font-bold">
                     {recCount}

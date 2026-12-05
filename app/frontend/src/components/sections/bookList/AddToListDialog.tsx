@@ -5,6 +5,8 @@ import { LuLock, LuLogIn, LuPlus } from "react-icons/lu";
 import SheetDialog from "@/components/UI/SheetDialog";
 import Button from "@/components/UI/Button/Button";
 import { Checkbox } from "@/components/UI/Checkbox";
+import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { Input } from "@/components/UI/form/Input";
 import BookIdentity from "@/components/sections/book/BookIdentity";
 import MoonMedallion from "@/components/sections/shared/MoonMedallion";
@@ -191,20 +193,24 @@ export default function AddToListDialog({
                                         disabled={busy}
                                         onCheckedChange={() => toggle(list.id)}
                                     />
-                                    <span className="text-foreground font-body min-w-0 flex-1 truncate text-sm">
-                                        {list.name}
-                                    </span>
-                                    {list.isPrivate && (
-                                        <span title="Pour moi seul">
-                                            <LuLock
-                                                size={12}
-                                                className="text-muted-foreground"
-                                                aria-hidden="true"
-                                            />
-                                            <span className="sr-only">
-                                                Pour moi seul
-                                            </span>
+                                    <TruncatedTooltip>
+                                        <span className="text-foreground font-body min-w-0 flex-1 truncate text-sm">
+                                            {list.name}
                                         </span>
+                                    </TruncatedTooltip>
+                                    {list.isPrivate && (
+                                        <Tooltip content="Pour moi seul">
+                                            <span>
+                                                <LuLock
+                                                    size={12}
+                                                    className="text-muted-foreground"
+                                                    aria-hidden="true"
+                                                />
+                                                <span className="sr-only">
+                                                    Pour moi seul
+                                                </span>
+                                            </span>
+                                        </Tooltip>
                                     )}
                                     <span className="text-muted-foreground font-mono text-xs">
                                         {bookCountLabel(list.itemCount)}

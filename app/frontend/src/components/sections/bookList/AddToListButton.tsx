@@ -1,3 +1,4 @@
+import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import { useState } from "react";
 import { LuListPlus } from "react-icons/lu";
 import Button from "@/components/UI/Button/Button";
@@ -20,16 +21,17 @@ export default function AddToListButton({
     return (
         <>
             {variant === "icon" ? (
-                <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={open}
-                    ariaLabel={label}
-                    title="Ajouter à une liste"
-                    className={className}
-                >
-                    <LuListPlus aria-hidden="true" />
-                </Button>
+                <Tooltip content="Ajouter à une liste">
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={open}
+                        ariaLabel={label}
+                        className={className}
+                    >
+                        <LuListPlus aria-hidden="true" />
+                    </Button>
+                </Tooltip>
             ) : (
                 <Button
                     variant="outline"

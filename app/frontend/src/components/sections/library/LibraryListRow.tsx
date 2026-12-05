@@ -1,5 +1,7 @@
 import { useLibraryCardDialogs } from "@/hooks/userBook/useLibraryCardDialogs";
 import { Link } from "react-router-dom";
+import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { FaStar, FaTrashCan } from "react-icons/fa6";
 import { LuBookmark } from "react-icons/lu";
 import BookCover from "@/components/sections/book/BookCover";
@@ -111,7 +113,7 @@ export default function LibraryListRow(card: BookCardLibraryProps) {
                 {/* couverture */}
                 <Link
                     to={bookHref}
-                    aria-label={`Voir ${book.title}`}
+                    aria-label={`Voir ${book.title}${isFavorite ? `, favori rang ${favoriteRank}` : ""}`}
                     className="bg-background h-16.5 sm:h-19.5 sm:w-13 relative w-11 shrink-0 overflow-hidden rounded-md"
                 >
                     <BookCover
@@ -122,32 +124,34 @@ export default function LibraryListRow(card: BookCardLibraryProps) {
                         className="absolute inset-0"
                     />
                     {isFavorite && (
-                        <span
-                            className="bg-primary text-primary-foreground py-0.75 text-xxs absolute -right-1 -top-1 inline-flex items-center gap-0.5 rounded-full px-1.5 font-mono font-medium shadow-sm"
-                            title={`Favori · rang ${favoriteRank}`}
-                        >
-                            <FaStar size={9} aria-hidden="true" />{" "}
-                            {favoriteRank}
-                        </span>
+                        <Tooltip content={`Favori · rang ${favoriteRank}`}>
+                            <span className="bg-primary text-primary-foreground py-0.75 text-xxs absolute -right-1 -top-1 inline-flex items-center gap-0.5 rounded-full px-1.5 font-mono font-medium shadow-sm">
+                                <FaStar size={9} aria-hidden="true" />{" "}
+                                {favoriteRank}
+                            </span>
+                        </Tooltip>
                     )}
                 </Link>
 
                 {/* titre + auteur */}
                 <div className="min-w-0 flex-1">
-                    <Link
-                        to={bookHref}
-                        className="text-foreground hover:text-primary font-title block truncate text-sm font-medium transition-colors"
-                        title={book.title}
-                    >
-                        {book.title}
-                    </Link>
-                    <Link
-                        to={authorHref}
-                        className="text-muted-foreground hover:text-primary font-body -mx-1 block max-w-full truncate rounded-sm px-1 text-xs transition-colors"
-                        aria-label={`Voir l'auteur ${author}`}
-                    >
-                        {author}
-                    </Link>
+                    <TruncatedTooltip>
+                        <Link
+                            to={bookHref}
+                            className="text-foreground hover:text-primary font-title block truncate text-sm font-medium transition-colors"
+                        >
+                            {book.title}
+                        </Link>
+                    </TruncatedTooltip>
+                    <TruncatedTooltip>
+                        <Link
+                            to={authorHref}
+                            className="text-muted-foreground hover:text-primary font-body -mx-1 block max-w-full truncate rounded-sm px-1 text-xs transition-colors"
+                            aria-label={`Voir l'auteur ${author}`}
+                        >
+                            {author}
+                        </Link>
+                    </TruncatedTooltip>
                     {isReading ? (
                         <div className="mt-1 flex flex-col gap-1.5">
                             <ReadingNumberMark readingNumber={readingNumber} />
@@ -227,15 +231,20 @@ export default function LibraryListRow(card: BookCardLibraryProps) {
                         {/* actions */}
                         {readOnly ? (
                             isFavorite && (
-                                <span
-                                    title={`Favori · rang ${favoriteRank}`}
-                                    className="border-primary/50 text-primary bg-primary/14 grid h-8 w-8 shrink-0 place-items-center rounded-md border"
+                                <Tooltip
+                                    content={`Favori · rang ${favoriteRank}`}
                                 >
-                                    <FaStar
-                                        className="h-3 w-3"
-                                        aria-hidden="true"
-                                    />
-                                </span>
+                                    <span
+                                        role="img"
+                                        aria-label={`Favori, rang ${favoriteRank}`}
+                                        className="border-primary/50 text-primary bg-primary/14 grid h-8 w-8 shrink-0 place-items-center rounded-md border"
+                                    >
+                                        <FaStar
+                                            className="h-3 w-3"
+                                            aria-hidden="true"
+                                        />
+                                    </span>
+                                </Tooltip>
                             )
                         ) : (
                             <div

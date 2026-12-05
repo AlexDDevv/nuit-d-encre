@@ -1,6 +1,10 @@
 import { LuStar } from "react-icons/lu";
 import { cn } from "@/lib/utils";
 
+/** 4.333… → « 4,3 » : une moyenne lue telle quelle serait interminable. */
+const formatRating = (value: number) =>
+    (Math.round(value * 10) / 10).toString().replace(".", ",");
+
 interface RatingStarsProps {
     value: number;
     onChange?: (rating: number) => void;
@@ -31,7 +35,7 @@ export default function RatingStars({
             className={cn("flex items-center gap-1", className)}
             {...(readOnly && {
                 role: "img",
-                "aria-label": `Note : ${value} sur ${max}`,
+                "aria-label": `Note : ${formatRating(value)} sur ${max}`,
             })}
         >
             {Array.from({ length: max }, (_, index) => {

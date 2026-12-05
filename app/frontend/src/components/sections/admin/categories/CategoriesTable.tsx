@@ -1,3 +1,4 @@
+import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import { LuBookOpen, LuCheck, LuHash, LuPencil, LuX } from "react-icons/lu";
 import type { AdminCategoryRow } from "@/types/types";
 import { fieldVariants } from "@/components/UI/form/field.styles";
@@ -112,20 +113,25 @@ export default function CategoriesTable({
                             </td>
                             <td className="px-4 py-3">
                                 <div className="flex items-center justify-end gap-1.5 opacity-75 transition-opacity group-hover:opacity-100">
-                                    <button
-                                        onClick={() =>
-                                            setEditing({
-                                                id: c.id,
-                                                value: c.name,
-                                            })
-                                        }
-                                        aria-label="Renommer"
-                                        title="Renommer"
-                                        className="border-border text-muted-foreground hover:border-primary hover:text-primary grid h-8 w-8 place-items-center rounded-md border-2 transition-all"
-                                    >
-                                        <LuPencil />
-                                    </button>
-                                    <DeleteBtn onClick={() => onDelete(c)} />
+                                    <Tooltip content="Renommer">
+                                        <button
+                                            type="button"
+                                            onClick={() =>
+                                                setEditing({
+                                                    id: c.id,
+                                                    value: c.name,
+                                                })
+                                            }
+                                            aria-label={`Renommer ${c.name}`}
+                                            className="border-border text-muted-foreground hover:border-primary hover:text-primary focus-visible:ring-ring grid h-8 w-8 place-items-center rounded-md border-2 transition-all focus:outline-none focus-visible:ring-2"
+                                        >
+                                            <LuPencil aria-hidden="true" />
+                                        </button>
+                                    </Tooltip>
+                                    <DeleteBtn
+                                        onClick={() => onDelete(c)}
+                                        label={`Supprimer ${c.name}`}
+                                    />
                                 </div>
                             </td>
                         </tr>
@@ -182,15 +188,19 @@ export default function CategoriesTable({
                         </div>
                         <div className="flex shrink-0 items-center gap-1.5">
                             <button
+                                type="button"
                                 onClick={() =>
                                     setEditing({ id: c.id, value: c.name })
                                 }
-                                aria-label="Renommer"
-                                className="border-border text-muted-foreground hover:border-primary hover:text-primary grid h-8 w-8 place-items-center rounded-md border-2"
+                                aria-label={`Renommer ${c.name}`}
+                                className="border-border text-muted-foreground hover:border-primary hover:text-primary focus-visible:ring-ring grid h-8 w-8 place-items-center rounded-md border-2 focus:outline-none focus-visible:ring-2"
                             >
-                                <LuPencil />
+                                <LuPencil aria-hidden="true" />
                             </button>
-                            <DeleteBtn onClick={() => onDelete(c)} />
+                            <DeleteBtn
+                                onClick={() => onDelete(c)}
+                                label={`Supprimer ${c.name}`}
+                            />
                         </div>
                     </li>
                 ))}

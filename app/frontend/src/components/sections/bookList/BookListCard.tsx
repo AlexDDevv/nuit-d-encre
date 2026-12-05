@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { interactiveCardShell } from "@/components/UI/cardShell";
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import ListMosaic from "./ListMosaic";
 import ListVisibilityBadge from "./ListVisibilityBadge";
 import { bookCountLabel, bookListPath } from "@/lib/bookList";
@@ -23,12 +24,11 @@ export default function BookListCard({ list }: BookListCardProps) {
                 </span>
             </div>
             <div className="flex flex-1 flex-col gap-1.5 p-3">
-                <span
-                    title={list.name}
-                    className="text-foreground group-hover:text-primary font-title line-clamp-2 text-base font-medium leading-snug transition-colors"
-                >
-                    {list.name}
-                </span>
+                <TruncatedTooltip>
+                    <span className="text-foreground group-hover:text-primary font-title line-clamp-2 text-base font-medium leading-snug transition-colors">
+                        {list.name}
+                    </span>
+                </TruncatedTooltip>
                 <span className="text-muted-foreground font-body mt-auto flex flex-wrap gap-x-2 text-xs">
                     <b className="text-foreground/85 font-bold">
                         {bookCountLabel(list.itemCount)}

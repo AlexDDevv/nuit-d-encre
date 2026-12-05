@@ -1,3 +1,4 @@
+import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import { SOCIAL_LINKS } from "@/data/socials";
 import Button from "@/components/UI/Button";
 import { cn } from "@/lib/utils";
@@ -11,15 +12,16 @@ export function SocialLinks({ className }: { className?: string }) {
         >
             {SOCIAL_LINKS.map(({ icon: Icon, url, label }) => (
                 <li key={label}>
-                    <Button
-                        variant="social"
-                        size="icon"
-                        to={url}
-                        ariaLabel={`Profil ${label}`}
-                        title={label}
-                    >
-                        <Icon />
-                    </Button>
+                    <Tooltip content={label}>
+                        <Button
+                            variant="social"
+                            size="icon"
+                            to={url}
+                            ariaLabel={`Profil ${label}`}
+                        >
+                            <Icon aria-hidden="true" />
+                        </Button>
+                    </Tooltip>
                 </li>
             ))}
         </ul>

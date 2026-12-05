@@ -1,3 +1,4 @@
+import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import { useMemo, useState } from "react";
 import { parseSpoilers } from "@/lib/spoiler";
 import { SpoilerPassageProps, SpoilerTextProps } from "@/types/types";
@@ -13,15 +14,16 @@ export function HiddenPassage({ value }: SpoilerPassageProps) {
     }
 
     return (
-        <button
-            type="button"
-            onClick={() => setRevealed(true)}
-            aria-label="Spoiler masqué, activer pour l'afficher"
-            title="Afficher le spoiler"
-            className="focus-visible:ring-ring bg-foreground/10 hover:bg-foreground/15 inline cursor-pointer select-none rounded-sm px-0.5 text-left text-transparent transition-colors [text-shadow:0_0_7px_hsl(20_12%_78%/0.75)] focus-visible:outline-none focus-visible:ring-2"
-        >
-            {value}
-        </button>
+        <Tooltip content="Afficher le spoiler">
+            <button
+                type="button"
+                onClick={() => setRevealed(true)}
+                aria-label="Spoiler masqué, activer pour l'afficher"
+                className="focus-visible:ring-ring bg-foreground/10 hover:bg-foreground/15 inline cursor-pointer select-none rounded-sm px-0.5 text-left text-transparent transition-colors [text-shadow:0_0_7px_hsl(20_12%_78%/0.75)] focus-visible:outline-none focus-visible:ring-2"
+            >
+                {value}
+            </button>
+        </Tooltip>
     );
 }
 

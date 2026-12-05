@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { memo } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaBook, FaCalendar, FaGlobe } from "react-icons/fa6";
@@ -82,12 +83,11 @@ function AuthorCard({
                     <Diamond className="text-primary/50 text-xxs" />
                 </div>
 
-                <h2
-                    className="text-foreground font-title text-shadow-legible line-clamp-2 text-base font-medium leading-snug"
-                    title={name}
-                >
-                    {name}
-                </h2>
+                <TruncatedTooltip>
+                    <h2 className="text-foreground font-title text-shadow-legible line-clamp-2 text-base font-medium leading-snug">
+                        {name}
+                    </h2>
+                </TruncatedTooltip>
 
                 {/* nationalité - information clé toujours visible */}
                 {country && (

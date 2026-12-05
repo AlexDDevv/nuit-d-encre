@@ -202,10 +202,9 @@ const SelectItem = forwardRef<
         <SelectItemBase
             ref={ref}
             className={cn(
-                "focus:bg-ring focus:text-primary-foreground data-disabled:pointer-events-none data-disabled:opacity-50 relative flex w-full cursor-pointer select-none items-center rounded-md py-1.5 pl-2 pr-8 text-sm outline-none [&>span:last-child]:min-w-0 [&>span:last-child]:truncate",
+                "focus:bg-ring focus:text-primary-foreground data-disabled:pointer-events-none data-disabled:opacity-50 relative flex w-full cursor-pointer select-none items-center rounded-md py-1.5 pl-2 pr-8 text-sm outline-none [&>span:last-child]:min-w-0 [&>span:last-child]:break-words",
                 className,
             )}
-            title={typeof children === "string" ? children : undefined}
             {...props}
             asChild
         >

@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { useMemo, useState } from "react";
 import { useAdminBooks } from "@/hooks/admin/useAdminBooks";
 import { useAdminMutations } from "@/hooks/admin/useAdminMutations";
@@ -109,12 +110,11 @@ export function BooksTab() {
             header: "Catégorie",
             cell: (b) =>
                 b.category ? (
-                    <span
-                        title={b.category.name}
-                        className="border-border bg-muted/70 text-muted-foreground tracking-label inline-block max-w-48 truncate rounded-full border px-2.5 py-0.5 align-middle text-xs font-bold uppercase"
-                    >
-                        {b.category.name}
-                    </span>
+                    <TruncatedTooltip>
+                        <span className="border-border bg-muted/70 text-muted-foreground tracking-label inline-block max-w-48 truncate rounded-full border px-2.5 py-0.5 align-middle text-xs font-bold uppercase">
+                            {b.category.name}
+                        </span>
+                    </TruncatedTooltip>
                 ) : (
                     <span className="text-muted-foreground/75">-</span>
                 ),
@@ -197,6 +197,7 @@ export function BooksTab() {
                         rows={slice}
                         viewLabel="Voir le livre"
                         viewHref={(b) => bookPath(b)}
+                        rowName={(b) => b.title}
                         onDelete={setPending}
                     />
                     <Pagination

@@ -2,6 +2,7 @@ import { client } from "@/config/client";
 import Router from "@/config/router";
 import { ErrorBoundary } from "@/components/UI/error/ErrorBoundary";
 import { AuthProvider } from "@/contexts/AuthContextProvider";
+import { TooltipProvider } from "@/components/UI/Tooltip/Tooltip";
 import { startErrorReporting } from "@/lib/errorReporting";
 import "@/styles/index.css";
 import { ApolloProvider } from "@apollo/client";
@@ -17,7 +18,9 @@ createRoot(document.getElementById("root")!).render(
             <HelmetProvider>
                 <ApolloProvider client={client}>
                     <AuthProvider>
-                        <Router />
+                        <TooltipProvider>
+                            <Router />
+                        </TooltipProvider>
                     </AuthProvider>
                 </ApolloProvider>
             </HelmetProvider>
