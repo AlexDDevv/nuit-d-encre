@@ -233,11 +233,7 @@ const TabsTriggerComponent: React.FC<TabsTriggerProps> = ({
         );
 
     if (tooltip) {
-        return (
-            <Tooltip content={tooltip} delay={200}>
-                {trigger}
-            </Tooltip>
-        );
+        return <Tooltip content={tooltip}>{trigger}</Tooltip>;
     }
 
     return trigger;

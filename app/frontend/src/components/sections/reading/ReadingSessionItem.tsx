@@ -88,7 +88,7 @@ export default function ReadingSessionItem({
                         <DropdownMenu.Content
                             align="end"
                             sideOffset={4}
-                            className="border-border bg-popover shadow-lift z-50 flex min-w-44 flex-col rounded-lg border p-1.5"
+                            className="border-border bg-popover shadow-lift z-80 flex min-w-44 flex-col rounded-lg border p-1.5"
                         >
                             {onEdit && (
                                 <DropdownMenu.Item

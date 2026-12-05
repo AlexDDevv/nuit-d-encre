@@ -79,7 +79,6 @@ export default function BookShelf({
             <Tooltip
                 content={tooltipContent}
                 position="top"
-                delay={200}
                 gap={20}
                 className="border-primary/40 bg-popover text-popover-foreground w-60 border-2 p-3.5"
             >

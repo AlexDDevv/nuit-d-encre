@@ -69,7 +69,7 @@ Tooltip.displayName = "Tooltip";
 /** Fournisseur unique (main.tsx) : délai commun, et passage d'une bulle à la voisine sans délai. */
 export function TooltipProvider({ children }: { children: React.ReactNode }) {
     return (
-        <TooltipPrimitive.Provider delayDuration={300} skipDelayDuration={300}>
+        <TooltipPrimitive.Provider delayDuration={200} skipDelayDuration={300}>
             {children}
         </TooltipPrimitive.Provider>
     );
