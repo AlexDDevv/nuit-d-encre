@@ -21,3 +21,14 @@ describe("leaderboardFooter", () => {
         );
     });
 });
+
+// Risque : le pied de page suit le fuseau du navigateur alors que le back
+// remet le classement à zéro à minuit, heure de Paris.
+describe("leaderboardFooter à l'heure de Paris", () => {
+    it("compte depuis le mois de Paris, pas celui du navigateur", () => {
+        // 30 novembre 23 h 30 UTC = 1er décembre 0 h 30 à Paris.
+        expect(
+            leaderboardFooter("MONTH", new Date("2026-11-30T23:30:00Z")),
+        ).toBe("Nouvelle joute le 1er janvier, dans 31 jours.");
+    });
+});

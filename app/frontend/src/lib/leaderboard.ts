@@ -1,3 +1,4 @@
+import { parisDay } from "./readingSession";
 import { LeaderboardEntry, LeaderboardPeriod } from "@/types/types";
 
 /** Nombre de lignes affichées après le podium avant « Afficher les suivantes ». */
@@ -49,8 +50,13 @@ export function leaderboardFooter(
     if (period === "ALL_TIME") {
         return "Le classement de toujours ne repart jamais de zéro.";
     }
-    const next = new Date(now.getFullYear(), now.getMonth() + 1, 1);
-    const days = Math.ceil((next.getTime() - now.getTime()) / 86_400_000);
-    const month = next.toLocaleDateString("fr-FR", { month: "long" });
+    // Le back remet le mois à zéro à minuit, heure de Paris.
+    const [year, monthIndex, day] = parisDay(now).split("-").map(Number);
+    const daysInMonth = new Date(Date.UTC(year, monthIndex, 0)).getUTCDate();
+    const days = daysInMonth - day + 1;
+    const month = new Date(Date.UTC(year, monthIndex, 1)).toLocaleDateString(
+        "fr-FR",
+        { month: "long", timeZone: "UTC" },
+    );
     return `Nouvelle joute le 1er ${month}${days <= 1 ? ", demain." : `, dans ${days} jours.`}`;
 }
