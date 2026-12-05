@@ -1,5 +1,5 @@
+import PageTitle from "@/components/UI/PageTitle";
 import { useState } from "react";
-import { Helmet } from "react-helmet-async";
 import type { IconType } from "react-icons";
 import {
     LuBookOpen,
@@ -73,9 +73,7 @@ export default function Admin() {
 
     return (
         <div className="min-h-dvh">
-            <Helmet>
-                <title>Administration - Nuit d'Encre</title>
-            </Helmet>
+            <PageTitle>Administration</PageTitle>
 
             {/* En-tête */}
             <header className="border-border border-b-2">

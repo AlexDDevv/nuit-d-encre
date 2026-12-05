@@ -1,3 +1,4 @@
+import PageTitle from "@/components/UI/PageTitle";
 import BookForm from "@/components/sections/book/BookForm";
 import { Helmet } from "react-helmet-async";
 
@@ -5,8 +6,8 @@ export default function BookScribe() {
     return (
         <>
             {/* Update of the metadata */}
+            <PageTitle>Ajouter un livre</PageTitle>
             <Helmet>
-                <title>Enregistrer un livre sur Nuit d'Encre</title>
                 <meta
                     name="description"
                     content="Page pour enregistrer un livre sur le site Nuit d'Encre."

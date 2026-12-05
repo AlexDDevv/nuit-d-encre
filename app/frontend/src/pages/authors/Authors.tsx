@@ -1,3 +1,4 @@
+import PageTitle from "@/components/UI/PageTitle";
 import AuthorCard from "@/components/sections/author/AuthorCard/AuthorCard";
 import SearchAuthor from "@/components/sections/author/SearchAuthor";
 import Pagination from "@/components/UI/Pagination";
@@ -19,8 +20,8 @@ export default function Authors() {
     return (
         <>
             {/* Update of the metadata */}
+            <PageTitle>Auteurs</PageTitle>
             <Helmet>
-                <title>Auteurs enregistrés sur Nuit d'Encre</title>
                 <meta
                     name="description"
                     content="Page des auteurs enregistrés sur le site Nuit d'Encre."

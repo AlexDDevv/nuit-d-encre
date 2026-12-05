@@ -1,3 +1,4 @@
+import PageTitle from "@/components/UI/PageTitle";
 import { ApolloError, useQuery } from "@apollo/client";
 import { Helmet } from "react-helmet-async";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
@@ -74,8 +75,8 @@ export default function BookPreview() {
 
     return (
         <>
+            <PageTitle>{`${book.title} (aperçu)`}</PageTitle>
             <Helmet>
-                <title>{book.title} - Aperçu sur Nuit d'Encre</title>
                 <meta name="robots" content="noindex, nofollow" />
             </Helmet>
 

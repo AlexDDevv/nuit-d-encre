@@ -1,3 +1,4 @@
+import PageTitle from "@/components/UI/PageTitle";
 import { useSearchParams } from "react-router-dom";
 import { Helmet } from "react-helmet-async";
 import BookCard from "@/components/sections/book/BookCard/BookCard";
@@ -42,8 +43,8 @@ export default function Books() {
 
     return (
         <>
+            <PageTitle>Livres</PageTitle>
             <Helmet>
-                <title>Livres disponibles sur Nuit d'Encre</title>
                 <meta
                     name="description"
                     content="Page des livres disponibles sur le site Nuit d'Encre."

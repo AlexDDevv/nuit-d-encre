@@ -1,3 +1,4 @@
+import PageTitle from "@/components/UI/PageTitle";
 import AuthorForm from "@/components/sections/author/AuthorForm";
 import { Helmet } from "react-helmet-async";
 
@@ -5,8 +6,8 @@ export default function AuthorUpdate() {
     return (
         <>
             {/* Update of the metadata */}
+            <PageTitle>Modifier un auteur</PageTitle>
             <Helmet>
-                <title>Modifier un auteur sur Nuit d'Encre</title>
                 <meta
                     name="description"
                     content="Page pour modifier un auteur sur le site Nuit d'Encre."

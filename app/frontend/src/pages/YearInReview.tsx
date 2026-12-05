@@ -1,5 +1,5 @@
+import PageTitle from "@/components/UI/PageTitle";
 import { ReactNode } from "react";
-import { Helmet } from "react-helmet-async";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@apollo/client";
 import Button from "@/components/UI/Button/Button";
@@ -135,13 +135,11 @@ export default function YearInReview() {
 
     return (
         <>
-            <Helmet>
-                <title>
-                    {owner
-                        ? `L'année de lecture ${yearParam} de ${owner.userName} | Nuit d'Encre`
-                        : `Bilan ${yearParam} | Nuit d'Encre`}
-                </title>
-            </Helmet>
+            <PageTitle>
+                {owner
+                    ? `L'année de lecture ${yearParam} de ${owner.userName}`
+                    : `Bilan ${yearParam}`}
+            </PageTitle>
             {content}
         </>
     );

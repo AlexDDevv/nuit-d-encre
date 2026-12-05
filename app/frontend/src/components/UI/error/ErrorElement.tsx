@@ -1,10 +1,10 @@
+import PageTitle from "@/components/UI/PageTitle";
 import {
     useRouteError,
     isRouteErrorResponse,
     useNavigate,
 } from "react-router-dom";
 import { useEffect } from "react";
-import { Helmet } from "react-helmet-async";
 import { LuLibrary, LuKeyRound, LuArrowLeft } from "react-icons/lu";
 import Button from "@/components/UI/Button/Button";
 import ErrorScreen from "@/components/UI/error/ErrorScreen";
@@ -115,12 +115,11 @@ export default function ErrorElement() {
 
     return (
         <>
-            <Helmet>
-                <title>
-                    {content.code ? `${content.code} - ` : ""}
-                    {content.label} · Nuit d'Encre
-                </title>
-            </Helmet>
+            <PageTitle>
+                {content.code
+                    ? `${content.label} (${content.code})`
+                    : content.label}
+            </PageTitle>
             <ErrorScreen
                 content={content}
                 tech={tech}

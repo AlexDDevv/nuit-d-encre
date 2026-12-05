@@ -1,3 +1,4 @@
+import PageTitle from "@/components/UI/PageTitle";
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import { LuBookHeart, LuCircleHelp, LuSend } from "react-icons/lu";
@@ -32,8 +33,8 @@ export default function Contact() {
 
     return (
         <>
+            <PageTitle>Contact</PageTitle>
             <Helmet>
-                <title>Contact | Nuit d'Encre</title>
                 <meta
                     name="description"
                     content="Contacter l'équipe de Nuit d'Encre, en savoir plus sur la bibliothèque et consulter la foire aux questions."

@@ -1,3 +1,4 @@
+import PageTitle from "@/components/UI/PageTitle";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import LegalHeader from "@/components/sections/legal/LegalHeader";
@@ -53,10 +54,8 @@ export default function TermsOfUse() {
 
     return (
         <>
+            <PageTitle>Mentions légales et confidentialité</PageTitle>
             <Helmet>
-                <title>
-                    Mentions légales et confidentialité | Nuit d'Encre
-                </title>
                 <meta
                     name="description"
                     content="Mentions légales, politique de confidentialité et informations juridiques concernant Nuit d'Encre, application de bibliothèque en ligne."
