@@ -35,6 +35,7 @@ import { ReadingGoalResolver } from "./graphql/resolvers/gamification/reading-go
 import { YearInReviewResolver } from "./graphql/resolvers/user/year-in-review-resolver";
 import { LeaderboardResolver } from "./graphql/resolvers/gamification/leaderboard-resolver";
 import { TitleResolver } from "./graphql/resolvers/gamification/title-resolver";
+import { XpRewardsResolver } from "./graphql/resolvers/gamification/xp-rewards-resolver";
 import { BookSearchResolver } from "./graphql/resolvers/book/book-search-resolver";
 import { AdminResolver } from "./graphql/resolvers/admin/admin-resolver";
 import { SiteBannersResolver } from "./graphql/resolvers/banner/site-banner-resolver";
@@ -101,6 +102,7 @@ for (const name of ["COOKIE_SECRET", "JWT_SECRET", "APP_PORT"]) {
                 FollowResolver,
                 FeedResolver,
                 TitleResolver,
+                XpRewardsResolver,
                 LeaderboardResolver,
                 ReadingGoalResolver,
                 YearInReviewResolver,

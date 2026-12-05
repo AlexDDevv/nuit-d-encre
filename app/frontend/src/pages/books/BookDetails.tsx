@@ -167,7 +167,7 @@ export default function BookDetails() {
                     missingFields={book.missingFields ?? []}
                     to={`/books/update/${book.id}`}
                     ariaLabel={`Modifier le livre ${book.title} pour compléter ses informations`}
-                    xp={50}
+                    rewardType="BOOK_COMPLETED"
                     reward="et faire entrer cet ouvrage dans la collection."
                 />
             )}

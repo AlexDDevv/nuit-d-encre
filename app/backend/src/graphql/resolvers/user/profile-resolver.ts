@@ -19,6 +19,10 @@ import { ProfileStats } from "../../../database/entities/user/profile-stats";
 import { User } from "../../../database/entities/user/user";
 import { UserBook } from "../../../database/entities/user/user-book";
 import { Title } from "../../../database/entities/gamification/title";
+import {
+    getXpNeededForLevel,
+    MAX_LEVEL,
+} from "../../../services/grind/user-xp-service";
 import { AppError } from "../../../middlewares/error-handler";
 import { Context, Roles } from "../../../types/types";
 import { getCurrentUser, requireUser } from "../../../utils/current-user";
@@ -43,6 +47,12 @@ export class ProfileResolver {
         @Ctx() context: Context,
     ): Promise<Title | null> {
         return context.loaders.title.load(user.level);
+    }
+
+    /** XP qui manque pour passer au niveau suivant ; null au niveau maximal. */
+    @FieldResolver(() => Int, { nullable: true })
+    xpForNextLevel(@Root() user: User): number | null {
+        return user.level >= MAX_LEVEL ? null : getXpNeededForLevel(user.level);
     }
 
     @Query(() => User, { nullable: true })

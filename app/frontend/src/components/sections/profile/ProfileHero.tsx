@@ -19,7 +19,7 @@ import {
 import { WHOAMI } from "@/graphql/user/auth";
 import { fileToDataUrl, MAX_IMAGE_BYTES } from "@/lib/image";
 import { useToast } from "@/hooks/toast/useToast";
-import { titleAt } from "@/constants/titles";
+
 import { User } from "@/types/types";
 import { Card } from "./ProfileUI";
 import UploadVeil from "./hero/UploadVeil";
@@ -97,7 +97,7 @@ export default function ProfileHero({
         }
     };
 
-    const title = user.title?.label ?? titleAt(user.level);
+    const title = user.title?.label ?? "";
     const since = memberSince(user.createdAt);
 
     return (

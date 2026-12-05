@@ -36,3 +36,21 @@ describe("addUserXP", () => {
         });
     });
 });
+
+// Risque : un lecteur dépasse le dernier titre (niveau 10) et la frise du
+// profil n'a plus de palier à montrer ; son XP doit continuer à compter pour
+// le classement.
+describe("addUserXP au niveau maximal", () => {
+    it("s'arrête au niveau 10 et garde toute l'XP gagnée", () => {
+        expect(addUserXP(800, 9, 5000)).toEqual({
+            newXP: 4900,
+            newLevel: 10,
+            levelUp: true,
+        });
+        expect(addUserXP(4900, 10, 2000)).toEqual({
+            newXP: 6900,
+            newLevel: 10,
+            levelUp: false,
+        });
+    });
+});

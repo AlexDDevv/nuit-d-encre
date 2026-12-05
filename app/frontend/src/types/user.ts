@@ -19,6 +19,8 @@ export interface User {
     createdAt?: string;
     level: number;
     xp: number;
+    /** XP qui manque pour le niveau suivant (back) ; null au niveau maximal. */
+    xpForNextLevel?: number | null;
     avatar: string | null;
     banner: string | null;
     bio: string | null;

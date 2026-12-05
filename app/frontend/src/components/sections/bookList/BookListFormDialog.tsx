@@ -16,6 +16,7 @@ import {
 } from "@/lib/bookList";
 import { parseGraphQLError } from "@/utils/graphql-error";
 import { BookListFormDialogProps, BookListFormValues } from "@/types/types";
+import { useXpReward } from "@/hooks/gamification/useXpReward";
 
 function defaults(list: BookListFormDialogProps["list"]): BookListFormValues {
     return {
@@ -31,6 +32,7 @@ export default function BookListFormDialog({
     onClose,
     list,
 }: BookListFormDialogProps) {
+    const firstListXp = useXpReward("BOOK_LIST_PUBLISHED");
     const isEdit = !!list;
     const navigate = useNavigate();
     const { showToast } = useToast();
@@ -172,8 +174,9 @@ export default function BookListFormDialog({
                     />
                     <span>
                         Votre première liste publique d'au moins 3 livres vous
-                        vaut <b className="text-reward">+20 XP</b>, une seule
-                        fois.
+                        vaut{" "}
+                        <b className="text-reward">+{firstListXp ?? "…"} XP</b>,
+                        une seule fois.
                     </span>
                 </p>
             )}

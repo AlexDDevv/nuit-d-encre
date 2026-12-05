@@ -11,6 +11,7 @@ export const GET_USER_PROFILE = gql`
             isLibraryPublic
             level
             xp
+            xpForNextLevel
             followerCount
             followingCount
             isFollowedByMe
@@ -142,6 +143,17 @@ export const REMOVE_FAVORITE_BOOK = gql`
             id
             isFavorite
             favoriteRank
+        }
+    }
+`;
+
+/** Paliers de la frise de progression (niveau 1 au niveau maximal). */
+export const GET_TITLE_LADDER = gql`
+    query TitleLadder {
+        titleLadder {
+            id
+            label
+            minLevel
         }
     }
 `;

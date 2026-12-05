@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { FaAward, FaChevronRight } from "react-icons/fa6";
-import { TITLES, MAX_LEVEL, xpForLevel, titleAt } from "@/constants/titles";
+import { useQuery } from "@apollo/client";
+import { GET_TITLE_LADDER } from "@/graphql/user/profile";
 import { User } from "@/types/types";
 import ProgressGauge from "@/components/UI/ProgressGauge";
 import { Card, SectionHeading } from "./ProfileUI";
@@ -64,11 +65,19 @@ function LevelMedallion({ level, pct }: { level: number; pct: number }) {
     );
 }
 
-function TitleFrieze({ level }: { level: number }) {
+type LadderStep = { level: number; label: string };
+
+function TitleFrieze({
+    level,
+    ladder,
+}: {
+    level: number;
+    ladder: LadderStep[];
+}) {
     return (
         <div className="no-scrollbar -mx-1 overflow-x-auto px-1 pb-7 pt-9">
             <div className="min-w-140 flex w-full items-start">
-                {TITLES.map((t, i) => {
+                {ladder.map((t, i) => {
                     const status =
                         t.level < level
                             ? "past"
@@ -130,12 +139,21 @@ function TitleFrieze({ level }: { level: number }) {
 }
 
 export default function ProfileProgression({ user }: { user: User }) {
-    const need = xpForLevel(user.level);
-    const pct = Math.min(user.xp / need, 1);
-    const remaining = Math.max(need - user.xp, 0);
-    const isMax = user.level >= MAX_LEVEL;
-    const title = user.title?.label ?? titleAt(user.level);
-    const nextTitle = titleAt(user.level + 1);
+    // Paliers et barème servis par le back (titres en base, plafond).
+    const { data } = useQuery<{
+        titleLadder: { label: string; minLevel: number }[];
+    }>(GET_TITLE_LADDER);
+    const ladder: LadderStep[] = (data?.titleLadder ?? []).map((t) => ({
+        level: t.minLevel,
+        label: t.label,
+    }));
+    const need = user.xpForNextLevel ?? null;
+    const isMax = need === null;
+    const pct = isMax ? 1 : Math.min(user.xp / need, 1);
+    const remaining = isMax ? 0 : Math.max(need - user.xp, 0);
+    const title = user.title?.label ?? "";
+    const nextTitle =
+        ladder.find((t) => t.level === user.level + 1)?.label ?? "";
 
     return (
         <Card
@@ -172,16 +190,22 @@ export default function ProfileProgression({ user }: { user: User }) {
                     <ProgressGauge
                         ratio={pct}
                         valueNow={user.xp}
-                        valueMax={need}
+                        valueMax={need ?? user.xp}
                         label={`Expérience du niveau ${user.level}`}
-                        valueText={`${user.xp} XP sur ${need}`}
+                        valueText={
+                            isMax
+                                ? `${user.xp} XP`
+                                : `${user.xp} XP sur ${need}`
+                        }
                     />
 
                     <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
                         <span className="text-foreground/90 font-body whitespace-nowrap font-bold">
                             {user.xp.toLocaleString("fr-FR")}{" "}
                             <span className="text-muted-foreground">
-                                / {need.toLocaleString("fr-FR")} XP
+                                {isMax
+                                    ? "XP"
+                                    : `/ ${need.toLocaleString("fr-FR")} XP`}
                             </span>
                         </span>
                         {!isMax ? (
@@ -221,7 +245,7 @@ export default function ProfileProgression({ user }: { user: User }) {
                 <div className="text-muted-foreground font-quote tracking-caps mb-3 flex items-center gap-2 text-xs uppercase">
                     L'échelle des dix titres
                 </div>
-                <TitleFrieze level={user.level} />
+                <TitleFrieze level={user.level} ladder={ladder} />
             </div>
         </Card>
     );

@@ -158,7 +158,7 @@ export default function AuthorDetails() {
                     missingFields={author.missingFields ?? []}
                     to={`/authors/update/${author.id}`}
                     ariaLabel={`Modifier les informations de l'auteur ${name} pour compléter son profil`}
-                    xp={50}
+                    rewardType="AUTHOR_COMPLETED"
                     reward="et enrichir la fiche de cet auteur."
                 />
             )}

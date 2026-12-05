@@ -1,5 +1,6 @@
 import Banner from "@/components/UI/Banner/Banner";
 import XpPill from "@/components/UI/Banner/XpPill";
+import { useXpReward } from "@/hooks/gamification/useXpReward";
 
 /** Libellé de chaque champ que le back peut nommer (`missingFields`). */
 const FIELD_LABELS: Record<string, string> = {
@@ -20,7 +21,8 @@ interface CompletionBannerProps {
     missingFields: string[];
     to: string;
     ariaLabel: string;
-    xp: number;
+    /** Action dont le barème du back donne l'XP de la complétion. */
+    rewardType: "BOOK_COMPLETED" | "AUTHOR_COMPLETED";
     /** Fin de phrase après « pour gagner +N XP ». */
     reward: string;
 }
@@ -34,9 +36,10 @@ export default function CompletionBanner({
     missingFields,
     to,
     ariaLabel,
-    xp,
+    rewardType,
     reward,
 }: CompletionBannerProps) {
+    const xp = useXpReward(rewardType);
     const labels = missingFields.map((field) => FIELD_LABELS[field] ?? field);
 
     return (
@@ -48,7 +51,13 @@ export default function CompletionBanner({
             {labels.length > 0 && (
                 <>À compléter : {listFormat.format(labels)}. </>
             )}
-            Complète-les pour gagner <XpPill amount={xp} /> {reward}
+            {xp !== undefined ? (
+                <>
+                    Complète-les pour gagner <XpPill amount={xp} /> {reward}
+                </>
+            ) : (
+                <>Complète-les {reward}</>
+            )}
         </Banner>
     );
 }
