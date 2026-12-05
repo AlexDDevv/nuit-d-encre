@@ -126,6 +126,9 @@ for (const name of ["COOKIE_SECRET", "JWT_SECRET", "APP_PORT"]) {
             logger: logger.child({ module: "apollo" }),
             // Arrêt propre : les requêtes en cours finissent avant la fermeture.
             plugins: [ApolloServerPluginDrainHttpServer({ httpServer })],
+            // SIGTERM géré plus bas (Apollo, logs, base) : pas de second
+            // gestionnaire d'Apollo qui relancerait le signal.
+            stopOnTerminationSignals: false,
         });
         await server.start();
 
@@ -169,6 +172,7 @@ for (const name of ["COOKIE_SECRET", "JWT_SECRET", "APP_PORT"]) {
         // Arrêt demandé par Docker (déploiement, redémarrage) : plus de
         // nouvelles requêtes, celles en cours finissent, erreurs envoyées.
         process.once("SIGTERM", () => {
+            logger.info("Arrêt demandé (SIGTERM)");
             void (async () => {
                 await server.stop();
                 await flushErrorReporting();
