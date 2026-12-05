@@ -277,5 +277,8 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
   qu'une page qui défile, visibilité de la bibliothèque, partage par lien et par image (canvas),
   ouverture le 1er décembre et mise en avant jusqu'à fin janvier. Prochaine étape : la suite
   du palier 3 (notifications, recommandations, modération).
+- **2026-12-05** : passe d'accessibilité (branche `a11y`) : bulles Radix à la place des
+  `title` (seulement sur un texte réellement coupé), focus des modales, lien d'évitement,
+  cartes en vrais liens, titres de page, `eslint-plugin-jsx-a11y` strict.
 
 Specs et plans détaillés : `docs/superpowers/specs/` et `docs/superpowers/plans/`.

@@ -314,6 +314,14 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Effet : deux toasts qui ne se déclenchaient jamais (message attendu différent de celui du backend) fonctionnent ; renommer un message côté backend ne casse plus l'affichage.
 - Référence : `c78d4b0`.
 
+### Accessibilité : des bulles à la place de l'attribut title
+
+- Décision : l'attribut `title` disparaît de l'interface. Un texte coupé (`truncate`, `line-clamp`) reçoit une bulle `TruncatedTooltip` qui ne s'ouvre que s'il est réellement coupé, mesuré à l'ouverture. Un bouton à icône garde son `aria-label` et gagne une bulle. Une information portée par un `title` passe en texte masqué lu par les lecteurs d'écran. Le composant `Tooltip` maison est remplacé par Radix, déjà installé.
+- Intention : l'auteur jugeait l'attribut `title` insuffisant pour l'accessibilité. Il n'apparaît ni au clavier ni au toucher, s'affiche tard et sans le style du site.
+- Alternative écartée : un observateur de redimensionnement sur chaque texte coupé, pour savoir en continu s'il l'est. Mesurer au survol ou au focus suffit et ne coûte rien sur les longues listes de cartes. Sur écran tactile, aucune bulle : les textes coupés sont presque tous des liens vers une page où ils sont entiers.
+- Même passe : focus retenu dans les modales et rendu au déclencheur (seule la modale du dessus réagit à Échap, une citation ouverte depuis une séance ne ferme plus les deux), lien « Aller au contenu », focus sur le contenu à chaque nouvelle page, cartes livre et auteur en vrais liens (le lien de l'auteur était imbriqué dans celui de la carte), erreurs de champ reliées par `aria-describedby`, un titre d'onglet par page, `eslint-plugin-jsx-a11y` en mode strict dans la CI.
+- Référence : branche `a11y`, `components/UI/Tooltip/`, `hooks/modal/useModalLock.ts`.
+
 ## Difficultés rencontrées
 
 ### XP gagnée en boucle

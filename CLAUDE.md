@@ -95,7 +95,8 @@ Nuit-d-Encre/
 │   │       │   ├── category/             # useCategoryData
 │   │       │   ├── auth/                 # useAuthContext
 │   │       │   ├── responsive/           # useMediaQuery (+ useIsBelow/useIsAbove)
-│   │       │   ├── modal/                # useModalTransition, useModalLock (défilement bloqué + Échap)
+│   │       │   ├── modal/                # useModalTransition, useModalLock (défilement bloqué, Échap, focus retenu puis rendu)
+│   │       │   ├── navigation/           # useFocusMainOnNavigate (focus sur <main> à chaque nouvelle page)
 │   │       │   ├── storage/              # useLocalStorage
 │   │       │   ├── toast/                # useToast
 │   │       │   └── search/               # useDebounce
@@ -254,6 +255,19 @@ Nuit-d-Encre/
 - **Toasts** : `useToast` (Sonner, `richColors`) ; leur habillage vit dans `styles/toast.css`, pas dans des classes `!important` au site d'appel. Types `reward` (or des récompenses d'XP) et `normal` (sans couleur d'état) en plus des états.
 - **Navigation mobile** : sous `md`, `Sidebar` rend `MobileNav`. Les pages (libellé, icône, aria-label, sous-titre) viennent de `data/navigation.ts`, partagé avec la sidebar : une page s'ajoute là. Ce qui flotte au-dessus de la barre d'onglets se décale avec les tokens `--spacing-tab-bar` / `--spacing-safe-bottom` (`bottom-tab-bar`, `pb-tab-bar`, `pb-safe-bottom`), jamais un `calc` arbitraire. Voile : `UI/Scrim` ; panneau ou modale maison : `useModalLock(open, onEscape)`.
 - **Saisie rapide** : `UI/SheetDialog` = feuille du bas sous `md` (pouce à portée), modale centrée au-delà ; en-tête et pied fixes, corps qui défile.
+
+### Accessibilité
+
+- **Jamais d'attribut `title`** (ni au clavier ni au toucher, affiché tard et sans style). Texte coupé (`truncate`, `line-clamp-*`, `text-ellipsis`) : l'envelopper dans `UI/Tooltip/TruncatedTooltip`, qui n'ouvre sa bulle que si le texte est réellement coupé (mesure à l'ouverture, sur l'élément ou ses descendants tronqués ; `content` par défaut : le texte). Si un lien ou une carte contient le texte coupé, envelopper le lien : la bulle s'ouvre aussi au focus. Un texte long (critique, résumé) n'a pas de bulle mais un « Lire la suite ».
+- **Bouton à icône** : `aria-label` (le nom) + `UI/Tooltip/Tooltip` (la bulle, plus courte si besoin). Une information visuelle (cadenas, rang de favori) a aussi un équivalent lu (`sr-only` ou `role="img"` + `aria-label`).
+- **Tooltip** : Radix, un seul `TooltipProvider` (`main.tsx`). L'enfant est le déclencheur (pas de `div` autour) : un seul élément qui transmet sa ref. Pas sur un élément Radix qui pose son propre `data-state` (item de `Select`). `content` vide : la bulle ne s'ouvre pas, l'arbre ne change pas. Rien au toucher.
+- **Modales** : `useModalLock(active, onEscape, panelRef)`, le panneau porte `role="dialog"`, `aria-modal`, un nom (`aria-labelledby` du titre) et `tabIndex={-1}`. Focus entré à l'ouverture, retenu par Tab, rendu au déclencheur ; seule la modale du dessus réagit à Échap. Le voile ferme au clic sur lui-même (`e.target === e.currentTarget`).
+- **Option désactivée qui s'explique** (bulle) : `aria-disabled`, pas `disabled`, qui retire l'élément du focus et des événements.
+- **Cartes avec plusieurs liens** : `linkedCardShell` + `stretchedLink` sur le lien principal (pseudo-élément sur toute la carte), autres liens en `relative z-10`. Jamais de `role="link"` sur un `div`, jamais de lien dans un lien. Navigation par code au clic : `isPlainClick(e)` d'abord, pour laisser Ctrl/Cmd+clic ouvrir un onglet.
+- **Pages** : un `<h1>` et un `UI/PageTitle` (titre de l'onglet) par page ; « Aller au contenu » et le focus sur `<main id="contenu">` au changement de chemin sont dans `App.tsx`.
+- **Champs** : message relié par `aria-describedby={fieldMessageId(id)}` (`lib/fieldIds`, posé par `FieldShell`, `Input`, `Field` du profil). Pas de `aria-live` qui parle à chaque frappe.
+- **Nom accessible** : il contient le texte visible (WCAG 2.5.3) ; pas d'`aria-label` qui change avec l'état d'un bouton à `aria-pressed`.
+- **Lint** : `eslint-plugin-jsx-a11y` (strict). Une exception se justifie en commentaire au-dessus du `eslint-disable-next-line`.
 - **`cn()`** depuis `@/lib/utils` (clsx + tailwind-merge) — utilisé dans chaque composant
 - **CVA (class-variance-authority)** pour les variantes de composants UI (Button, inputs)
 - **4 espaces** d'indentation — configuré dans Prettier (tabWidth: 4)
@@ -265,20 +279,21 @@ Nuit-d-Encre/
 - **Avatars de lecteurs** : toujours via `UI/ReaderAvatar/ReaderAvatar` (photo, sinon initiales de `lib/monogram`, en Garamond), qui pose l'anneau de verre de `UI/GlassAvatar` (teinté par la photo, épaisseur proportionnelle à la taille), sans bordure ajoutée par l'appelant. Taille et corps des initiales en `className`. Ton du repli (`ReaderAvatar.styles.ts`) : `gold` pour soi-même et les lecteurs suivis (profil, nav mobile, abonnements, `UserLink`), `deep` pour les autres (découverte, classement), `tinted` (teinte par compte, `hueFor`) en admin. `alt` seulement si aucun nom n'est affiché à côté. `spin="hover"` dans une liste : le reflet ne tourne qu'au survol de la ligne (`li`, `tr`) ou du lien.
 - **Skeletons dédiés** : un squelette par page (`BookDetailsSkeleton`, `AuthorDetailsSkeleton`, etc.) utilisé dans les `<Suspense>`
 - **Guards HOC** : `ProtectedRoute`, `PublicRoute`, `AdminRoute` dans `components/hoc/`
-- **Aria labels** : générés via `buildBookAriaLabel()` et `buildAuthorAriaLabel()` depuis `@/lib/utils`
+- **Aria labels** : générés via `buildBookAriaLabel()` et `buildAuthorAriaLabel()` depuis `@/lib/utils` ; règles d'ensemble dans « Accessibilité »
 
 ### Briques à réutiliser
 
 Avant d'écrire un composant, un helper ou une chaîne de classes, chercher ici, puis dans `components/UI` et `components/sections/shared`, puis dans le code (`grep` sur les classes qu'on s'apprête à écrire). Ce qui existe s'utilise ou s'étend (prop, variante) ; ce qui se répète deux fois s'extrait. Toute nouvelle brique partagée s'ajoute à cette liste.
 
 - **Chemins et noms** (`lib/utils`) : `bookPath(book)`, `authorPath(author)`, `authorFullName(author)`, `bookListPath(list)` (`lib/bookList`). Jamais de `` `/books/${id}-${slugify(…)}` `` à la main.
-- **Dialogues** : `UI/SheetDialog` (saisie : feuille du bas sous `md`, modale au-delà) + `UI/SheetDialogActions` (pied : action seule sur mobile, « Annuler » + action en modale) ; `UI/Modal` (contenu libre) ; `UI/ConfirmDialog`, **seule** confirmation (question en en-tête, boutons à parts égales, `tone` `danger` / `default`, `warning`).
+- **Dialogues** : `UI/SheetDialog` (saisie : feuille du bas sous `md`, modale au-delà) + `UI/SheetDialogActions` (pied : action seule sur mobile, « Annuler » + action en modale) ; `UI/Modal` (contenu libre) ; `UI/DialogFrame` (cadre orné des favoris et abonnés : voile, panneau, croix, focus) ; `UI/ConfirmDialog`, **seule** confirmation (question en en-tête, boutons à parts égales, `tone` `danger` / `default`, `warning`).
+- **Bulles et titres** : `UI/Tooltip/Tooltip`, `UI/Tooltip/TruncatedTooltip`, `UI/PageTitle` (voir Accessibilité).
 - **États** : `UI/EmptyStateCard` (vide), `UI/Banner/Banner` (information), `UI/Banner/LoadErrorBanner` (échec de chargement + « Réessayer »), un squelette par page (`UI/skeleton/`), `UI/loader/NocturneLoader`.
 - **Typographie et blocs** : `UI/Eyebrow` (surtitre doré en petites capitales), `book/detail/SectionLead` (filet + surtitre + titre de section de page détail), `profile/ProfileUI` (`Card`, `SectionHeading`, `Pill`), `shared/Passage` (texte à filet doré : citation, mot), `shared/Ornament`, `shared/SectionHairline`.
 - **Livres** : `book/BookCover` (image ou repli, remplit son cadre), `book/BookIdentity` (petite couverture + titre + auteur), `library/UI/StatusPill`, `book/SelectBookStatus`.
 - **Filtres et compteurs** : `UI/SegmentedTabs` (bascule), `UI/FilterSegments` (segments avec compteur et pastille), `UI/StatChip` (compteur d'en-tête), `library/UI/LibraryControlBar` (barre collante).
 - **Formulaires** : `shared/fields/TextField` (compteur via `length`), `shared/fields/TextareaField`, `shared/fields/SwitchRow` (interrupteur + libellé + précision), `fieldVariants`.
-- **Cartes** : `UI/cardShell` (`interactiveCardShell`, `pressFeedback`), `hooks/userBook/useLibraryCardDialogs` (retrait et favoris des cartes de bibliothèque, grille comme liste).
+- **Cartes** : `UI/cardShell` (`interactiveCardShell`, `pressFeedback` ; `linkedCardShell` + `stretchedLink` + `isPlainClick` pour une carte qui contient plusieurs liens), `hooks/userBook/useLibraryCardDialogs` (retrait et favoris des cartes de bibliothèque, grille comme liste).
 - **Données front** : `hooks/book/useCatalogFilters` (page, recherche, catégorie, formats, langue du catalogue et de la bibliothèque), `useUserBookMutations().changeFinishedAt` (date « Lu le » avec toast d'erreur), `withLoader(concept, page)` dans `config/router.tsx` (page paresseuse derrière son loader).
 - **Back** : `batchCountBy(entity, column, ids)` (compteur de DataLoader par clé étrangère), `andWhereBookFilters` (`utils/book-filters.ts`), classes d'input de base pour les champs communs à la création et à la modification (`QuoteFieldsInput`, `SiteBannerFieldsInput`).
 
@@ -546,7 +561,7 @@ Avant de rendre le prompt, le confronter à `CONTEXT.md` et au code : un écran 
 
 ## Code Style
 
-- **ESLint** : `typescript-eslint` + `eslint-plugin-react-hooks` + `eslint-plugin-react-refresh`
+- **ESLint** : `typescript-eslint` + `eslint-plugin-react-hooks` + `eslint-plugin-react-refresh` + `eslint-plugin-jsx-a11y` (strict, front)
 - **Prettier** : 4 espaces, `prettier-plugin-tailwindcss` pour le tri des classes
 - **TypeScript strict** : mode strict activé sur frontend et backend, `noUnusedLocals`, `noUnusedParameters`
 - **Alias** : `@/*` → `src/*` (frontend uniquement, configuré dans `vite.config.ts` et `tsconfig.json`)
