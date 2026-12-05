@@ -1,4 +1,5 @@
 import ProgressGauge from "@/components/UI/ProgressGauge";
+import { goalRatio } from "@/lib/readingGoal";
 import { busiestMonth, countOf, MONTH_NAMES, voice } from "@/lib/yearInReview";
 import { cn } from "@/lib/utils";
 import { SlideProps } from "@/types/types";
@@ -38,7 +39,7 @@ export function BooksSlide({ review, subject }: SlideProps) {
                             : `Défi : ${goal.booksRead} sur ${goal.target}.`}
                     </p>
                     <ProgressGauge
-                        ratio={Math.min(goal.booksRead / goal.target, 1)}
+                        ratio={goalRatio(goal)}
                         label={`Défi de lecture ${review.year}`}
                         valueNow={goal.booksRead}
                         valueMax={goal.target}

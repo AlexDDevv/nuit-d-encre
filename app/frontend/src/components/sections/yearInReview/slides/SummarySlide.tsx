@@ -1,5 +1,10 @@
 import { Link } from "react-router-dom";
-import { summaryFigures, voice, yearInReviewPath } from "@/lib/yearInReview";
+import {
+    isReviewYearOpen,
+    summaryFigures,
+    voice,
+    yearInReviewPath,
+} from "@/lib/yearInReview";
 import { authorFullName } from "@/lib/utils";
 import { SlideProps } from "@/types/types";
 import ShareActions from "../ShareActions";
@@ -61,7 +66,7 @@ export function SummarySlide({ review, subject }: SlideProps) {
 
             <ShareActions review={review} subject={subject} />
 
-            {previousYear >= 2000 && (
+            {isReviewYearOpen(previousYear) && (
                 <Link
                     to={yearInReviewPath(subject.id, previousYear)}
                     className="text-gold-muted font-quote self-start text-lg italic underline-offset-4 hover:underline"

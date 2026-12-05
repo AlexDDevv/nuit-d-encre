@@ -122,13 +122,14 @@ function listsCreatedInYear(
 
 /** Livre le plus long (pages connues), le premier par titre à égalité. */
 function longest(books: Book[]): Book | null {
-    return books.reduce<Book | null>(
-        (best, book) =>
-            book.pageCount > 0 && (!best || book.pageCount > best.pageCount)
-                ? book
-                : best,
-        null,
-    );
+    return books.reduce<Book | null>((best, book) => {
+        if (book.pageCount <= 0) return best;
+        if (!best || book.pageCount > best.pageCount) return book;
+        return book.pageCount === best.pageCount &&
+            book.title.localeCompare(best.title, "fr") < 0
+            ? book
+            : best;
+    }, null);
 }
 
 /**
@@ -151,11 +152,7 @@ export async function buildYearInReview(
             listsCreatedInYear(ownerId, year, viewer),
         ]);
 
-    // Triés par titre : le premier à égalité de pages ou de date est stable.
     const books = finished.map((userBook) => userBook.book);
-    const byTitle = [...books].sort((a, b) =>
-        a.title.localeCompare(b.title, "fr"),
-    );
 
     return {
         year,
@@ -169,7 +166,7 @@ export async function buildYearInReview(
         ),
         firstBook: books[0] ?? null,
         lastBook: books[books.length - 1] ?? null,
-        longestBook: longest(byTitle),
+        longestBook: longest(books),
         topCategories: topByCount(
             books.filter((book) => book.category),
             (book) => book.category.id,
