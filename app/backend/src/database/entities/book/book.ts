@@ -24,7 +24,7 @@ import { Author } from "../author/author";
 import { UserBook } from "../user/user-book";
 import { BookReview } from "./bookReview";
 import { BookRecommendation } from "./bookRecommendation";
-import { BOOK_FORMATS } from "../../../types/book";
+import { BOOK_FORMATS, BookFormatEnum } from "../../../types/book";
 
 /**
  * Book Entity
@@ -169,7 +169,7 @@ export class Book extends BaseEntity {
      * Format du livre, parmi `BOOK_FORMATS`. Null pour un livre importé :
      * les sources ne le donnent pas de façon fiable, il est à compléter.
      */
-    @Field(() => String, { nullable: true })
+    @Field(() => BookFormatEnum, { nullable: true })
     @Column({
         type: "enum",
         enum: [...BOOK_FORMATS],

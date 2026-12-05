@@ -55,6 +55,10 @@ export const GET_AUTHOR = gql`
                 id
             }
         }
+        xpRewards {
+            type
+            xp
+        }
     }
 `;
 

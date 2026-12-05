@@ -1,3 +1,4 @@
+import { registerEnumType } from "type-graphql";
 import { Book } from "../../database/entities/book/book";
 
 /** Résumé posé par l'import quand aucune source n'en fournit. */
@@ -5,7 +6,20 @@ export const IMPORTED_SUMMARY_PLACEHOLDER =
     "Importé depuis une source externe.";
 
 /** Champ d'une fiche importée qui reste à compléter. */
-export type MissingBookField = "summary" | "pageCount" | "format" | "category";
+const MISSING_BOOK_FIELDS = [
+    "summary",
+    "pageCount",
+    "format",
+    "category",
+] as const;
+
+export type MissingBookField = (typeof MISSING_BOOK_FIELDS)[number];
+
+export const MissingBookFieldEnum = Object.fromEntries(
+    MISSING_BOOK_FIELDS.map((field) => [field, field]),
+) as { [K in MissingBookField]: K };
+
+registerEnumType(MissingBookFieldEnum, { name: "MissingBookField" });
 
 /**
  * Champs d'une fiche importée encore à compléter, dans l'ordre du formulaire :

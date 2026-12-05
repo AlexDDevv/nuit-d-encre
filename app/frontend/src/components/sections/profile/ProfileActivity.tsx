@@ -32,8 +32,8 @@ export default function ProfileActivity({
                         <span className="bg-border absolute bottom-1 left-5 top-1 w-px" />
                         <ul className="flex flex-col gap-5">
                             {events.map((ev, i) => {
-                                const { label, kind } = describeAction(ev);
-                                const Icon = CATEGORY_ICON[kind];
+                                const { label } = describeAction(ev);
+                                const Icon = CATEGORY_ICON[ev.category];
                                 return (
                                     <li
                                         key={i}

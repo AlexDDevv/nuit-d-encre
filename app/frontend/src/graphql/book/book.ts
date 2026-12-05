@@ -92,6 +92,10 @@ export const GET_BOOK = gql`
                 noteCount
             }
         }
+        xpRewards {
+            type
+            xp
+        }
     }
 `;
 

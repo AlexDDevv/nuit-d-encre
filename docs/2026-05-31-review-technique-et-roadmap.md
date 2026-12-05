@@ -55,6 +55,7 @@ Le MVP est complet et déployable. Le projet avait été considéré comme termi
 - [x] **Formats d'édition** : grand format, semi-poche, numérique, livre audio ; « couverture
       souple » fusionné dans « broché ».
 - [x] Import : plus de « broché » d'office, le format est un champ à compléter.
+- [x] Date de naissance saisie sans barres (masque JJ/MM/AAAA), icônes des champs centrées.
 - [x] **Règles servies par le back** : champs à compléter nommés dans le bandeau, titres et
       barème d'XP, niveau plafonné à 10, filtre du fil en SQL avec pagination.
 

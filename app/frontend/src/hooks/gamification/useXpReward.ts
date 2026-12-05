@@ -8,7 +8,9 @@ import { UserActionType } from "@/types/types";
  */
 export function useXpReward(type: UserActionType): number | undefined {
     const { data } = useQuery<{ xpRewards: { type: string; xp: number }[] }>(
+        // Barème fixe, déjà servi avec la fiche livre ou auteur.
         GET_XP_REWARDS,
+        { fetchPolicy: "cache-first" },
     );
     return data?.xpRewards.find((reward) => reward.type === type)?.xp;
 }

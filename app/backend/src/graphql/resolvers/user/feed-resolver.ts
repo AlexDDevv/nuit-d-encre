@@ -8,11 +8,11 @@ import { FeedEntry } from "./feed-entry";
 import { onlyVisibleActions } from "../../../utils/visibility";
 import { requireUser } from "../../../utils/current-user";
 import { User } from "../../../database/entities/user/user";
-import { AppError } from "../../../middlewares/error-handler";
 import {
     ACTION_CATEGORY,
+    ActivityCategory,
+    ActivityCategoryEnum,
     actionTypesIn,
-    isActivityCategory,
 } from "../../../services/feed/activity-category";
 
 /** Projette une action (avec sa relation `user`) vers un FeedEntry. */
@@ -20,7 +20,7 @@ export function toFeedEntry(action: UserActions): FeedEntry {
     return {
         id: action.id,
         type: action.type,
-        category: ACTION_CATEGORY[action.type as UserActionType] ?? "added",
+        category: ACTION_CATEGORY[action.type as UserActionType],
         metadata: action.metadata ?? null,
         targetId: action.targetId ?? null,
         createdAt: action.createdAt,
@@ -80,8 +80,8 @@ export class FeedResolver {
         @Arg("limit", () => Int, { defaultValue: 20 }) limit: number,
         @Arg("offset", () => Int, { defaultValue: 0 }) offset: number,
         @Ctx() context: Context,
-        @Arg("category", () => String, { nullable: true })
-        category?: string | null,
+        @Arg("category", () => ActivityCategoryEnum, { nullable: true })
+        category?: ActivityCategory | null,
     ): Promise<FeedEntry[]> {
         const me = await requireUser(context);
 
@@ -103,8 +103,8 @@ export class FeedResolver {
         @Arg("limit", () => Int, { defaultValue: 20 }) limit: number,
         @Ctx() context: Context,
         @Arg("offset", () => Int, { defaultValue: 0 }) offset = 0,
-        @Arg("category", () => String, { nullable: true })
-        category?: string | null,
+        @Arg("category", () => ActivityCategoryEnum, { nullable: true })
+        category?: ActivityCategory | null,
     ): Promise<FeedEntry[]> {
         const me = await requireUser(context);
 
@@ -123,15 +123,16 @@ export class FeedResolver {
 async function readFeedPage(
     qb: SelectQueryBuilder<UserActions>,
     me: User,
-    page: { limit: number; offset: number; category?: string | null },
+    page: {
+        limit: number;
+        offset: number;
+        category?: ActivityCategory | null;
+    },
 ): Promise<FeedEntry[]> {
     qb.orderBy({ "action.createdAt": "DESC", "action.id": "DESC" })
         .take(Math.min(Math.max(page.limit, 1), 50))
         .skip(Math.max(page.offset, 0));
     if (page.category) {
-        if (!isActivityCategory(page.category)) {
-            throw new AppError("Catégorie d'activité inconnue", 400);
-        }
         qb.andWhere("action.type IN (:...categoryTypes)", {
             categoryTypes: actionTypesIn(page.category),
         });

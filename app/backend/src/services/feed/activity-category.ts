@@ -1,3 +1,4 @@
+import { registerEnumType } from "type-graphql";
 import { UserActionType } from "../../types/types";
 
 /** Familles d'action du fil, dans l'ordre des filtres. */
@@ -11,6 +12,13 @@ export const ACTIVITY_CATEGORIES = [
 ] as const;
 
 export type ActivityCategory = (typeof ACTIVITY_CATEGORIES)[number];
+
+/** Familles en enum GraphQL : une valeur inconnue est refusée par l'API. */
+export const ActivityCategoryEnum = Object.fromEntries(
+    ACTIVITY_CATEGORIES.map((category) => [category, category]),
+) as { [K in ActivityCategory]: K };
+
+registerEnumType(ActivityCategoryEnum, { name: "ActivityCategory" });
 
 /**
  * Famille de chaque action : icône d'une entrée du fil et filtre par
@@ -44,8 +52,4 @@ export function actionTypesIn(category: ActivityCategory): UserActionType[] {
     return (Object.keys(ACTION_CATEGORY) as UserActionType[]).filter(
         (type) => ACTION_CATEGORY[type] === category,
     );
-}
-
-export function isActivityCategory(value: string): value is ActivityCategory {
-    return (ACTIVITY_CATEGORIES as readonly string[]).includes(value);
 }

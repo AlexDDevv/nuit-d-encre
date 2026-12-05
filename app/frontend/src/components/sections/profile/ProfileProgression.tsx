@@ -140,7 +140,11 @@ function TitleFrieze({
 
 export default function ProfileProgression({ user }: { user: User }) {
     // Paliers et barème servis par le back (titres en base, plafond).
-    const { data } = useQuery<{ titleLadder: LadderStep[] }>(GET_TITLE_LADDER);
+    const { data } = useQuery<{ titleLadder: LadderStep[] }>(
+        GET_TITLE_LADDER,
+        // Déjà servi avec le profil (GET_USER_PROFILE).
+        { fetchPolicy: "cache-first" },
+    );
     const ladder = data?.titleLadder ?? [];
     const need = user.xpForNextLevel;
     const isMax = need == null;

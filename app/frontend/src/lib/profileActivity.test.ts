@@ -19,7 +19,7 @@ const action = (
     type: UserActionType,
     metadata: string | null = null,
     createdAt = ago(0),
-): UserAction => ({ type, xp: 0, createdAt, metadata });
+): UserAction => ({ type, xp: 0, createdAt, metadata, category: "added" });
 
 // Risque : un type d'action nouveau ou des métadonnées corrompues font planter
 // le journal du profil et le fil.
@@ -39,7 +39,7 @@ describe("describeAction", () => {
         // journal : il s'affiche en « a gagné de l'expérience ».
         expect(
             describeAction(action("BOOK_UNSHELVED" as UserActionType)),
-        ).toEqual({ label: "A gagné de l'expérience", kind: "added" });
+        ).toEqual({ label: "A gagné de l'expérience" });
     });
 });
 

@@ -22,6 +22,12 @@ export const GET_USER_PROFILE = gql`
                 iconKey
             }
         }
+        # Servi avec le profil : la frise lit ensuite le cache.
+        titleLadder {
+            id
+            label
+            minLevel
+        }
     }
 `;
 
@@ -29,6 +35,7 @@ export const GET_USER_ACTIONS = gql`
     query UserActionsByUser($id: ID!) {
         userActionsByUser(id: $id) {
             type
+            category
             xp
             createdAt
             metadata

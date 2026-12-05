@@ -1,3 +1,4 @@
+import { registerEnumType } from "type-graphql";
 import { Author } from "../../database/entities/author/author";
 
 /**
@@ -12,6 +13,12 @@ const AUTHOR_COMPLETION_FIELDS = [
 ] as const;
 
 export type MissingAuthorField = (typeof AUTHOR_COMPLETION_FIELDS)[number];
+
+export const MissingAuthorFieldEnum = Object.fromEntries(
+    AUTHOR_COMPLETION_FIELDS.map((field) => [field, field]),
+) as { [K in MissingAuthorField]: K };
+
+registerEnumType(MissingAuthorFieldEnum, { name: "MissingAuthorField" });
 
 /**
  * Champs d'une fiche auteur encore vides. Seule source de la règle : elle

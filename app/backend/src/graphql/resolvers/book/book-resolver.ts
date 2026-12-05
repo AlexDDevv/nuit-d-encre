@@ -50,6 +50,7 @@ import {
     isImportedBookIncomplete,
     missingImportedBookFields,
     MissingBookField,
+    MissingBookFieldEnum,
 } from "../../../services/books/imported-book";
 
 /**
@@ -403,7 +404,7 @@ export class BooksResolver {
     }
 
     /** Champs que le bandeau de complétion nomme (« summary », « pageCount », « category »). */
-    @FieldResolver(() => [String])
+    @FieldResolver(() => [MissingBookFieldEnum])
     async missingFields(@Root() book: Book): Promise<MissingBookField[]> {
         if (!book.isImported) return [];
         // Une query qui n'a pas joint la catégorie la fait lire ici, pour les

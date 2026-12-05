@@ -1,3 +1,4 @@
+import { BookFormatEnum } from "../../types/book";
 import { Field, Float, ID, Int, ObjectType } from "type-graphql";
 
 @ObjectType()
@@ -24,7 +25,7 @@ export class BookSearchResult {
     @Field({ nullable: true })
     category?: string;
 
-    @Field(() => String, { nullable: true })
+    @Field(() => BookFormatEnum, { nullable: true })
     format?: string | null;
 
     @Field(() => Float, { nullable: true })

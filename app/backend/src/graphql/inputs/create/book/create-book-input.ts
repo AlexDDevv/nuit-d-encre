@@ -1,6 +1,6 @@
-import { Length, Matches, IsIn, IsInt, Min, Max } from "class-validator";
+import { Length, Matches, IsInt, Min, Max } from "class-validator";
 import { ISBN13_PATTERN } from "../../../../utils/isbn";
-import { BOOK_FORMATS } from "../../../../types/book";
+import { BookFormatEnum } from "../../../../types/book";
 import { Field, ID, InputType, Int } from "type-graphql";
 
 /**
@@ -70,10 +70,7 @@ export class CreateBookInput {
     })
     publisher!: string;
 
-    @Field()
-    @IsIn(BOOK_FORMATS, {
-        message: `Format must be one of: ${BOOK_FORMATS.join(", ")}`,
-    })
+    @Field(() => BookFormatEnum)
     format!: string;
 
     @Field(() => ID)

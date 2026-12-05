@@ -37,6 +37,7 @@ import {
     isAuthorIncomplete,
     missingAuthorFields,
     MissingAuthorField,
+    MissingAuthorFieldEnum,
 } from "../../../services/authors/author-completion";
 
 /**
@@ -76,7 +77,7 @@ export class AuthorsResolver {
     }
 
     /** Champs que le bandeau de complétion nomme, dans l'ordre du formulaire. */
-    @FieldResolver(() => [String])
+    @FieldResolver(() => [MissingAuthorFieldEnum])
     missingFields(@Root() author: Author): MissingAuthorField[] {
         return missingAuthorFields(author);
     }

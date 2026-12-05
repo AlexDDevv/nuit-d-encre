@@ -59,6 +59,8 @@ export interface UserAction {
     xp: number;
     createdAt: string;
     metadata: string | null;
+    /** Famille de l'action, classée par le back (icône du journal). */
+    category: ActivityKind;
 }
 
 /**
@@ -79,7 +81,7 @@ export interface FeedEntry {
     id: string;
     type: UserActionType;
     /** Famille de l'action, classée par le back (icône et filtre). */
-    category?: ActivityKind;
+    category: ActivityKind;
     metadata: string | null;
     targetId: string | null;
     /** Texte d'une note de lecture partagée (READING_NOTE_SHARED). */

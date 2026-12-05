@@ -1,4 +1,4 @@
-import { ActivityKind, FeedEntry, UserAction } from "@/types/types";
+import { FeedEntry, UserAction } from "@/types/types";
 
 type ActionMeta = {
     title?: string;
@@ -33,52 +33,48 @@ const authorName = (m: ActionMeta) => {
     return full || "un auteur";
 };
 
-/** Libellé + catégorie d'une action, pour le journal d'activité. */
-export function describeAction(action: UserAction): {
+/**
+ * Libellé d'une action, pour le journal d'activité. Sa famille (icône) vient
+ * du back (`category`, même classement que le filtre du fil).
+ */
+export function describeAction(action: Pick<UserAction, "type" | "metadata">): {
     label: string;
-    kind: ActivityKind;
 } {
     const m = parseMeta(action.metadata);
     switch (action.type) {
         case "BOOK_ADDED":
-            return { label: `A ajouté ${bookTitle(m)}`, kind: "added" };
+            return { label: `A ajouté ${bookTitle(m)}` };
         case "BOOK_ADDED_TO_LIBRARY":
             return {
                 label: `A ajouté ${bookTitle(m)} à sa bibliothèque`,
-                kind: "added",
             };
         case "BOOK_IMPORTED":
-            return { label: `A importé ${bookTitle(m)}`, kind: "added" };
+            return { label: `A importé ${bookTitle(m)}` };
         case "BOOK_FINISHED":
-            return { label: `A terminé ${bookTitle(m)}`, kind: "finished" };
+            return { label: `A terminé ${bookTitle(m)}` };
         case "BOOK_COMPLETED":
             return {
                 label: `A complété la fiche de ${bookTitle(m)}`,
-                kind: "complete",
             };
         case "REVIEW_CREATED":
             return {
                 label: `A écrit une critique de ${bookTitle(m)}`,
-                kind: "review",
             };
         case "DETAILED_REVIEW_BONUS":
             return {
                 label: "A rédigé une critique détaillée",
-                kind: "review",
             };
         case "REVIEW_VOTED_HELPFUL":
-            return { label: "A jugé une critique utile", kind: "reco" };
+            return { label: "A jugé une critique utile" };
         case "BOOK_RECOMMENDED":
-            return { label: `A recommandé ${bookTitle(m)}`, kind: "reco" };
+            return { label: `A recommandé ${bookTitle(m)}` };
         case "AUTHOR_ADDED":
             return {
                 label: `A ajouté l'auteur ${authorName(m)}`,
-                kind: "author",
             };
         case "AUTHOR_COMPLETED":
             return {
                 label: `A complété la fiche de ${authorName(m)}`,
-                kind: "complete",
             };
         case "READING_GOAL_REACHED": {
             const year = m.year ? ` ${m.year}` : "";
@@ -87,7 +83,6 @@ export function describeAction(action: UserAction): {
                 : "";
             return {
                 label: `A atteint son défi de lecture${year}${target}`,
-                kind: "finished",
             };
         }
         case "READING_STREAK": {
@@ -96,21 +91,18 @@ export function describeAction(action: UserAction): {
                 : "";
             return {
                 label: `A tenu une série de lecture${days}`,
-                kind: "finished",
             };
         }
         case "READING_NOTE_SHARED": {
             const page = m.page ? ` (page ${m.page})` : "";
             return {
                 label: `A partagé une note sur ${bookTitle(m)}${page}`,
-                kind: "review",
             };
         }
         case "QUOTE_SHARED": {
             const page = m.page ? ` (page ${m.page})` : "";
             return {
                 label: `A relevé une citation de ${bookTitle(m)}${page}`,
-                kind: "review",
             };
         }
         case "BOOK_LIST_SHARED":
@@ -118,12 +110,11 @@ export function describeAction(action: UserAction): {
                 label: m.name
                     ? `A partagé la liste « ${m.name} »`
                     : "A partagé une liste",
-                kind: "added",
             };
         case "BOOK_LIST_PUBLISHED":
-            return { label: "A publié sa première liste", kind: "added" };
+            return { label: "A publié sa première liste" };
         default:
-            return { label: "A gagné de l'expérience", kind: "added" };
+            return { label: "A gagné de l'expérience" };
     }
 }
 
@@ -168,13 +159,8 @@ export function streakDaysOf(
  */
 export function describeFeedEntry(
     entry: Pick<FeedEntry, "type" | "metadata">,
-): { label: string; kind: ActivityKind } {
-    return describeAction({
-        type: entry.type,
-        xp: 0,
-        createdAt: "",
-        metadata: entry.metadata,
-    });
+): { label: string } {
+    return describeAction(entry);
 }
 
 const DIVISIONS: [number, Intl.RelativeTimeFormatUnit][] = [

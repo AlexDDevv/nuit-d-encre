@@ -1,4 +1,8 @@
 import { Field, ID, Int, ObjectType } from "type-graphql";
+import {
+    ActivityCategory,
+    ActivityCategoryEnum,
+} from "../../../services/feed/activity-category";
 
 @ObjectType()
 export class FeedActor {
@@ -24,8 +28,8 @@ export class FeedEntry {
     type!: string;
 
     /** Famille de l'action (`ACTION_CATEGORY`) : icône et filtre du fil. */
-    @Field()
-    category!: string;
+    @Field(() => ActivityCategoryEnum)
+    category!: ActivityCategory;
 
     @Field(() => String, { nullable: true })
     metadata?: string | null;

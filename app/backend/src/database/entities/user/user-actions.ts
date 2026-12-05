@@ -38,6 +38,7 @@ import { User } from "./user";
 @Entity()
 @Index("IDX_user_actions_user_created", ["user", "createdAt"])
 @Index("IDX_user_actions_created", ["createdAt"])
+@Index("IDX_user_actions_type_created", ["type", "createdAt"])
 export class UserActions extends BaseEntity {
     @PrimaryGeneratedColumn("uuid")
     id!: string;

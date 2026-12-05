@@ -17,7 +17,7 @@ const FEED_FIELDS = `
 `;
 
 export const GET_ACTIVITY_FEED = gql`
-    query ActivityFeed($limit: Int, $offset: Int, $category: String) {
+    query ActivityFeed($limit: Int, $offset: Int, $category: ActivityCategory) {
         activityFeed(limit: $limit, offset: $offset, category: $category) {
             ${FEED_FIELDS}
         }
@@ -25,7 +25,7 @@ export const GET_ACTIVITY_FEED = gql`
 `;
 
 export const GET_GLOBAL_ACTIVITY_FEED = gql`
-    query GlobalActivityFeed($limit: Int, $offset: Int, $category: String) {
+    query GlobalActivityFeed($limit: Int, $offset: Int, $category: ActivityCategory) {
         globalActivityFeed(
             limit: $limit
             offset: $offset

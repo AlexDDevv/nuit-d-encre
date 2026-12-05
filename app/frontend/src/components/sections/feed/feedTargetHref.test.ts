@@ -9,6 +9,7 @@ const entry = (
 ): FeedEntry => ({
     id: "entry-1",
     type,
+    category: "added",
     metadata,
     targetId,
     createdAt: "2026-06-15T12:00:00.000Z",
