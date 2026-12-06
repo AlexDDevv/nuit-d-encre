@@ -64,7 +64,7 @@ export default function SearchBook({ isInLibrary }: { isInLibrary?: boolean }) {
             <SearchField
                 id="search"
                 type="search"
-                placeholder="Titre, auteur, ISBN…"
+                placeholder="Titre, auteur, ISBN / EAN…"
                 submit
                 submitLabel="Rechercher un livre"
                 {...register("search")}
