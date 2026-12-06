@@ -16,6 +16,7 @@ export default function Books() {
     const [searchParams] = useSearchParams();
     const query = (searchParams.get("search") ?? "").trim();
     const isSearchMode = query.length >= 3;
+    const isFiltered = Boolean(searchParams.get("categoryId"));
 
     const {
         books,
@@ -73,7 +74,7 @@ export default function Books() {
             {!isSearchMode && isLoadingBooks ? (
                 <BookPageSkeleton />
             ) : (
-                <section className="flex flex-1 flex-col items-center justify-center gap-20">
+                <section className="flex flex-1 flex-col items-center gap-20">
                     <div className="flex w-full flex-col items-center justify-center gap-6">
                         <h1 className="text-foreground font-quote text-center text-3xl font-medium sm:text-4xl">
                             Rechercher un livre
@@ -107,7 +108,9 @@ export default function Books() {
                             {totalCount === 0 ? (
                                 <div className="flex w-full items-center justify-center">
                                     <p className="text-foreground text-center text-xl font-medium">
-                                        Aucun livre n'a encore été enregistré...
+                                        {isFiltered
+                                            ? "Aucun livre dans cette catégorie pour l'instant."
+                                            : "Aucun livre n'a encore été enregistré..."}
                                     </p>
                                 </div>
                             ) : (

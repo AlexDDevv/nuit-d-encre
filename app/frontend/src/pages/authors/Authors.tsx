@@ -6,6 +6,7 @@ import AuthorCardSkeleton from "@/components/UI/skeleton/AuthorCardSkeleton";
 import { useAuthorsData } from "@/hooks/author/useAuthorsData";
 import { AuthorCardProps } from "@/types/types";
 import { Helmet } from "react-helmet-async";
+import { useSearchParams } from "react-router-dom";
 
 export default function Authors() {
     const {
@@ -16,6 +17,8 @@ export default function Authors() {
         setCurrentPage,
         PER_PAGE,
     } = useAuthorsData({ mode: "home" });
+    const [searchParams] = useSearchParams();
+    const isSearching = Boolean(searchParams.get("search"));
 
     return (
         <>
@@ -48,7 +51,7 @@ export default function Authors() {
                     content="Page des auteurs enregistrés sur le site Nuit d'Encre."
                 />
             </Helmet>
-            <section className="flex flex-1 flex-col items-center justify-center gap-20">
+            <section className="flex flex-1 flex-col items-center gap-20">
                 <div className="flex w-full flex-col items-center justify-center gap-6">
                     <h1 className="text-foreground font-quote text-center text-3xl font-medium sm:text-4xl">
                         Rechercher un auteur
@@ -66,7 +69,9 @@ export default function Authors() {
                 ) : totalCount === 0 ? (
                     <div className="flex w-full items-center justify-center">
                         <p className="text-foreground text-center text-xl font-medium">
-                            Aucun auteur n'a encore été enregistré...
+                            {isSearching
+                                ? "Aucun auteur ne correspond à cette recherche."
+                                : "Aucun auteur n'a encore été enregistré..."}
                         </p>
                     </div>
                 ) : (

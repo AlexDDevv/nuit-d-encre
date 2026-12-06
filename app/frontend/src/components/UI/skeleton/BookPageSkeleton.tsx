@@ -3,7 +3,7 @@ import { Skeleton } from "./Skeleton";
 
 export default function BookPageSkeleton() {
     return (
-        <section className="flex flex-1 flex-col items-center justify-center gap-20">
+        <section className="flex flex-1 flex-col items-center gap-20">
             <div className="flex w-full flex-col items-center justify-center gap-10">
                 <Skeleton className="h-10 w-full max-w-xs rounded-lg" />
                 <div className="flex w-full flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center sm:gap-5">
