@@ -5,6 +5,7 @@ import UserLink from "@/components/sections/profile/UserLink";
 import DialogFrame from "@/components/UI/DialogFrame";
 import { useModalTransition } from "@/hooks/modal/useModalTransition";
 import { Skeleton } from "@/components/UI/skeleton/Skeleton";
+import SkeletonRegion from "@/components/UI/skeleton/SkeletonRegion";
 import { FollowListModalProps, User } from "@/types/types";
 
 /** Modale listant les abonnés ou abonnements d'un profil. */
@@ -68,11 +69,14 @@ export default function FollowListModal({
             {/* liste défilable */}
             <div className="border-hairline min-h-0 flex-1 overflow-y-auto border-t border-dashed px-5 pb-7 pt-5 sm:px-8 sm:pb-8">
                 {loading ? (
-                    <div className="flex flex-col gap-2">
+                    <SkeletonRegion
+                        label="Chargement des lecteurs"
+                        className="flex flex-col gap-2"
+                    >
                         {[0, 1, 2].map((i) => (
                             <Skeleton key={i} className="h-16 rounded-xl" />
                         ))}
-                    </div>
+                    </SkeletonRegion>
                 ) : users.length === 0 ? (
                     <p className="text-muted-foreground font-quote text-center text-base italic">
                         {isFollowers

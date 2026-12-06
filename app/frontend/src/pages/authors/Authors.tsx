@@ -7,6 +7,12 @@ import { useAuthorsData } from "@/hooks/author/useAuthorsData";
 import { AuthorCardProps } from "@/types/types";
 import { Helmet } from "react-helmet-async";
 import { useSearchParams } from "react-router-dom";
+import CatalogPage from "@/components/sections/shared/CatalogPage";
+import {
+    AUTHORS_INTRO,
+    CATALOG_GRID,
+} from "@/components/sections/shared/catalog";
+import { cn } from "@/lib/utils";
 
 export default function Authors() {
     const {
@@ -51,19 +57,7 @@ export default function Authors() {
                     content="Page des auteurs enregistrés sur le site Nuit d'Encre."
                 />
             </Helmet>
-            <section className="flex flex-1 flex-col items-center gap-20">
-                <div className="flex w-full flex-col items-center justify-center gap-6">
-                    <h1 className="text-foreground font-quote text-center text-3xl font-medium sm:text-4xl">
-                        Rechercher un auteur
-                    </h1>
-                    <p className="font-quote text-muted-foreground max-w-xl text-center text-base italic">
-                        Derrière chaque ouvrage veille une plume. Partez à la
-                        rencontre de celles et ceux qui habitent la maison.
-                    </p>
-                    <div className="mt-4 flex w-full items-center justify-center gap-5">
-                        <SearchAuthor />
-                    </div>
-                </div>
+            <CatalogPage {...AUTHORS_INTRO} controls={<SearchAuthor />}>
                 {isLoadingAuthors ? (
                     <AuthorCardSkeleton />
                 ) : totalCount === 0 ? (
@@ -75,7 +69,7 @@ export default function Authors() {
                         </p>
                     </div>
                 ) : (
-                    <div className="stagger-in grid w-full grid-cols-[repeat(auto-fit,14rem)] justify-center gap-10">
+                    <div className={cn("stagger-in", CATALOG_GRID)}>
                         {authors.map((author: AuthorCardProps) => (
                             <AuthorCard
                                 key={author.id}
@@ -100,7 +94,7 @@ export default function Authors() {
                     perPage={PER_PAGE.home}
                     onPageChange={setCurrentPage}
                 />
-            </section>
+            </CatalogPage>
         </>
     );
 }

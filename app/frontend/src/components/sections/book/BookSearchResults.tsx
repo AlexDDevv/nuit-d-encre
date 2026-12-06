@@ -8,9 +8,12 @@ import BookCard from "@/components/sections/book/BookCard/BookCard";
 import ImportCard from "@/components/sections/book/search/ImportCard";
 import SearchSectionHeading from "@/components/sections/book/search/SearchSectionHeading";
 import { Button } from "@/components/UI/Button";
+import { COVER_GRID } from "@/components/sections/shared/catalog";
+import { cn } from "@/lib/utils";
+import { Skeleton } from "@/components/UI/skeleton/Skeleton";
+import SkeletonRegion from "@/components/UI/skeleton/SkeletonRegion";
 
-const GRID =
-    "stagger-in grid grid-cols-2 gap-5 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 xl:grid-cols-5";
+const GRID = cn("stagger-in", COVER_GRID);
 
 /** Adapte un résultat DB (plat) vers la forme attendue par la carte d'accueil. */
 function toBookCardData(result: BookSearchResult): BookCardData {
@@ -36,16 +39,13 @@ function toBookCardData(result: BookSearchResult): BookCardData {
     };
 }
 
-function SkeletonGrid({ count }: { count: number }) {
+function SkeletonGrid({ count, label }: { count: number; label: string }) {
     return (
-        <div className={GRID}>
+        <SkeletonRegion label={label} className={COVER_GRID}>
             {Array.from({ length: count }).map((_, i) => (
-                <div
-                    key={i}
-                    className="bg-card border-border aspect-2/3 animate-pulse rounded-xl border-2"
-                />
+                <Skeleton key={i} className="aspect-2/3 rounded-xl" />
             ))}
-        </div>
+        </SkeletonRegion>
     );
 }
 
@@ -64,7 +64,7 @@ export default function BookSearchResults({
     if (isSearchingDb) {
         return (
             <div className="w-full">
-                <SkeletonGrid count={10} />
+                <SkeletonGrid count={10} label="Recherche dans la maison…" />
             </div>
         );
     }
@@ -137,13 +137,16 @@ export default function BookSearchResults({
             )}
 
             {isSearchingExternal ? (
-                <section aria-busy="true">
+                <section>
                     <SearchSectionHeading
                         kicker="Trouvés au-dehors"
                         title="Résultats externes"
                         note="Recherche en cours dans nos sources partenaires…"
                     />
-                    <SkeletonGrid count={5} />
+                    <SkeletonGrid
+                        count={5}
+                        label="Recherche dans nos sources partenaires…"
+                    />
                 </section>
             ) : (
                 externalResults.length > 0 && (

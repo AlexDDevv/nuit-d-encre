@@ -1,10 +1,16 @@
+import { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
+/**
+ * Bloc de chargement : fond `muted` et reflet doré qui le balaie (`motion.css`).
+ * Masqué aux lecteurs d'écran : c'est la `SkeletonRegion` autour qui annonce le
+ * chargement. Forme et taille par `className` (`rounded-full`, `aspect-2/3`…).
+ */
+function Skeleton({ className, ...props }: ComponentProps<"div">) {
     return (
         <div
-            data-slot="skeleton"
-            className={cn("bg-border animate-pulse rounded-md", className)}
+            aria-hidden="true"
+            className={cn("skeleton rounded-md", className)}
             {...props}
         />
     );

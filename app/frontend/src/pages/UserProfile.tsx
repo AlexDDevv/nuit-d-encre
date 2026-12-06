@@ -1,4 +1,5 @@
 import PageTitle from "@/components/UI/PageTitle";
+import ProfileSkeleton from "@/components/UI/skeleton/ProfileSkeleton";
 import { useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery } from "@apollo/client";
@@ -61,11 +62,7 @@ export default function UserProfile() {
     const stats = statsData?.userProfileStats;
 
     if (loading && !profileUser) {
-        return (
-            <div className="text-muted-foreground p-8 text-center">
-                Chargement…
-            </div>
-        );
+        return <ProfileSkeleton />;
     }
     if (!profileUser) {
         return (

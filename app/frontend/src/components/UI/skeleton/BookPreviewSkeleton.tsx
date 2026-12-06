@@ -1,3 +1,4 @@
+import SkeletonRegion from "./SkeletonRegion";
 import { Skeleton } from "@/components/UI/skeleton/Skeleton";
 
 function NoticeRowSkeleton() {
@@ -11,7 +12,10 @@ function NoticeRowSkeleton() {
 
 export default function BookPreviewSkeleton() {
     return (
-        <div className="mx-auto w-full max-w-5xl px-5 pb-24 pt-7 sm:px-8">
+        <SkeletonRegion
+            label="Chargement de l'aperçu"
+            className="mx-auto w-full max-w-5xl px-5 pb-24 pt-7 sm:px-8"
+        >
             {/* retour */}
             <Skeleton className="h-4 w-24 rounded-sm" />
 
@@ -67,6 +71,6 @@ export default function BookPreviewSkeleton() {
                     </div>
                 </div>
             </section>
-        </div>
+        </SkeletonRegion>
     );
 }

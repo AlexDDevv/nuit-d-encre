@@ -1,5 +1,6 @@
 import { Skeleton } from "@/components/UI/skeleton/Skeleton";
 import { LuBookOpenCheck } from "react-icons/lu";
+import SkeletonRegion from "./SkeletonRegion";
 
 interface SidebarFavoritesSkeletonProps {
     collapsed: boolean;
@@ -19,11 +20,14 @@ export default function SidebarFavoritesSkeleton({
                     <span>Vos livres favoris</span>
                 </h2>
             )}
-            <div className="flex flex-col gap-1">
+            <SkeletonRegion
+                label="Chargement des favoris"
+                className="flex flex-col gap-1"
+            >
                 {[1, 2, 3].map((i) => (
                     <Skeleton key={i} className="h-10 w-full rounded-md" />
                 ))}
-            </div>
+            </SkeletonRegion>
         </section>
     );
 }

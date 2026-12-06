@@ -1,34 +1,14 @@
-import { Skeleton } from "@/components/UI/skeleton/Skeleton";
-import { cn } from "@/lib/utils";
+import { CATALOG_GRID } from "@/components/sections/shared/catalog";
+import { Skeleton } from "./Skeleton";
+import SkeletonRegion from "./SkeletonRegion";
 
-/**
- * Squelette des cartes livre, calqué sur la carte overlay : un cadre couverture
- * 2:3 qui scintille. Grille du catalogue par défaut, ou rangée flex-wrap pour la
- * bibliographie d'une page auteur.
- */
-export default function BookCardSkeleton({
-    isInAuthor,
-}: {
-    isInAuthor?: boolean;
-}) {
+/** Grille du catalogue en chargement : couvertures 2:3 dans la grille réelle. */
+export default function BookCardSkeleton() {
     return (
-        <div
-            className={cn(
-                "w-full",
-                isInAuthor
-                    ? "flex flex-wrap items-center justify-start gap-10"
-                    : "grid grid-cols-[repeat(auto-fit,14rem)] justify-center gap-10",
-            )}
-        >
-            {Array.from({ length: isInAuthor ? 4 : 12 }, (_, index) => (
-                <Skeleton
-                    key={index}
-                    className={cn(
-                        "aspect-2/3 rounded-xl",
-                        isInAuthor ? "w-52" : "w-56",
-                    )}
-                />
+        <SkeletonRegion label="Chargement des livres" className={CATALOG_GRID}>
+            {Array.from({ length: 12 }, (_, index) => (
+                <Skeleton key={index} className="aspect-2/3 w-56 rounded-xl" />
             ))}
-        </div>
+        </SkeletonRegion>
     );
 }

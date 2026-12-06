@@ -187,3 +187,28 @@
         animation: caretBlink 1.1s steps(1) infinite;
     }
 }
+
+/* Reflet des squelettes (`@utility skeleton`, utilities.css). */
+@keyframes skeletonSheen {
+    from {
+        background-position: 150% 0;
+    }
+    to {
+        background-position: -50% 0;
+    }
+}
+
+/* Une zone en chargement n'apparaît qu'après 200 ms : une réponse rapide ne
+   fait pas clignoter de squelette. La place reste réservée pendant l'attente
+   (simple opacité, pas un mouvement : appliquée à tous). */
+@keyframes skeletonIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+.skeleton-region {
+    animation: skeletonIn 0.25s ease-out 0.2s backwards;
+}

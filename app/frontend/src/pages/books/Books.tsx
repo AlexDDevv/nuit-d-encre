@@ -9,7 +9,13 @@ import SelectCategory from "@/components/sections/book/SelectCategory";
 import { useBooksData } from "@/hooks/book/useBooksData";
 import { useBookSearch } from "@/hooks/book/useBookSearch";
 import { BookCardData } from "@/types/types";
-import BookPageSkeleton from "@/components/UI/skeleton/BookPageSkeleton";
+import BookCardSkeleton from "@/components/UI/skeleton/BookCardSkeleton";
+import CatalogPage from "@/components/sections/shared/CatalogPage";
+import {
+    BOOKS_INTRO,
+    CATALOG_GRID,
+} from "@/components/sections/shared/catalog";
+import { cn } from "@/lib/utils";
 import { isNotFoundError } from "@/lib/graphqlErrors";
 
 export default function Books() {
@@ -71,70 +77,61 @@ export default function Books() {
                 />
             </Helmet>
 
-            {!isSearchMode && isLoadingBooks ? (
-                <BookPageSkeleton />
-            ) : (
-                <section className="flex flex-1 flex-col items-center gap-20">
-                    <div className="flex w-full flex-col items-center justify-center gap-6">
-                        <h1 className="text-foreground font-quote text-center text-3xl font-medium sm:text-4xl">
-                            Rechercher un livre
-                        </h1>
-                        <p className="font-quote text-muted-foreground max-w-md text-center text-base italic">
-                            Fouillez d'abord la maison, puis le vaste monde, et
-                            faites entrer de nouveaux ouvrages dans votre
-                            bibliothèque.
-                        </p>
-                        <div className="mt-4 flex w-full flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center sm:gap-5">
-                            <SearchBook />
-                            {!isSearchMode && <SelectCategory />}
-                        </div>
-                    </div>
-
-                    {isSearchMode ? (
-                        <BookSearchResults
-                            dbResults={search.dbResults}
-                            dbTotal={search.dbTotal}
-                            hasMore={search.hasMore}
-                            onLoadMore={search.loadMore}
-                            isLoadingMore={search.isLoadingMore}
-                            externalResults={search.externalResults}
-                            isSearchingDb={search.isSearchingDb}
-                            isSearchingExternal={search.isSearchingExternal}
-                            hasError={Boolean(search.searchError)}
-                            query={query}
+            <CatalogPage
+                {...BOOKS_INTRO}
+                controls={
+                    <>
+                        <SearchBook />
+                        {!isSearchMode && <SelectCategory />}
+                    </>
+                }
+            >
+                {isSearchMode ? (
+                    <BookSearchResults
+                        dbResults={search.dbResults}
+                        dbTotal={search.dbTotal}
+                        hasMore={search.hasMore}
+                        onLoadMore={search.loadMore}
+                        isLoadingMore={search.isLoadingMore}
+                        externalResults={search.externalResults}
+                        isSearchingDb={search.isSearchingDb}
+                        isSearchingExternal={search.isSearchingExternal}
+                        hasError={Boolean(search.searchError)}
+                        query={query}
+                    />
+                ) : isLoadingBooks ? (
+                    <BookCardSkeleton />
+                ) : (
+                    <>
+                        {totalCount === 0 ? (
+                            <div className="flex w-full items-center justify-center">
+                                <p className="text-foreground text-center text-xl font-medium">
+                                    {isFiltered
+                                        ? "Aucun livre dans cette catégorie pour l'instant."
+                                        : "Aucun livre n'a encore été enregistré..."}
+                                </p>
+                            </div>
+                        ) : (
+                            <div className={cn("stagger-in", CATALOG_GRID)}>
+                                {books.map((book: BookCardData) => (
+                                    <BookCard
+                                        key={book.id}
+                                        book={book}
+                                        className="w-56"
+                                    />
+                                ))}
+                            </div>
+                        )}
+                        <Pagination
+                            className="mx-auto my-0 w-max"
+                            currentPage={currentPage}
+                            totalCount={totalCount}
+                            perPage={PER_PAGE.home}
+                            onPageChange={setCurrentPage}
                         />
-                    ) : (
-                        <>
-                            {totalCount === 0 ? (
-                                <div className="flex w-full items-center justify-center">
-                                    <p className="text-foreground text-center text-xl font-medium">
-                                        {isFiltered
-                                            ? "Aucun livre dans cette catégorie pour l'instant."
-                                            : "Aucun livre n'a encore été enregistré..."}
-                                    </p>
-                                </div>
-                            ) : (
-                                <div className="stagger-in grid w-full grid-cols-[repeat(auto-fit,14rem)] justify-center gap-10">
-                                    {books.map((book: BookCardData) => (
-                                        <BookCard
-                                            key={book.id}
-                                            book={book}
-                                            className="w-56"
-                                        />
-                                    ))}
-                                </div>
-                            )}
-                            <Pagination
-                                className="mx-auto my-0 w-max"
-                                currentPage={currentPage}
-                                totalCount={totalCount}
-                                perPage={PER_PAGE.home}
-                                onPageChange={setCurrentPage}
-                            />
-                        </>
-                    )}
-                </section>
-            )}
+                    </>
+                )}
+            </CatalogPage>
         </>
     );
 }

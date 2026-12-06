@@ -1,3 +1,4 @@
+import SkeletonRegion from "./SkeletonRegion";
 import { useLocation } from "react-router-dom";
 import { Skeleton } from "@/components/UI/skeleton/Skeleton";
 import BookCover from "@/components/sections/book/BookCover";
@@ -23,7 +24,11 @@ export default function BookDetailsSkeleton() {
     const cover = readCoverTransition(useLocation().state);
 
     return (
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-16">
+        <SkeletonRegion
+            label="Chargement du livre"
+            immediate
+            className="mx-auto flex w-full max-w-5xl flex-col gap-16"
+        >
             {/* retour */}
             <Skeleton className="h-5 w-24 rounded-md" />
 
@@ -126,6 +131,6 @@ export default function BookDetailsSkeleton() {
                     ))}
                 </div>
             </div>
-        </div>
+        </SkeletonRegion>
     );
 }

@@ -1,10 +1,14 @@
+import SkeletonRegion from "./SkeletonRegion";
 import { Skeleton } from "@/components/UI/skeleton/Skeleton";
 
 const NOTICE_ROWS = ["w-1/3", "w-1/5", "w-1/4", "w-1/5", "w-1/4", "w-1/6"];
 
 export default function AuthorDetailsSkeleton() {
     return (
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-16">
+        <SkeletonRegion
+            label="Chargement de l'auteur"
+            className="mx-auto flex w-full max-w-5xl flex-col gap-16"
+        >
             {/* retour */}
             <Skeleton className="h-5 w-24 rounded-md" />
 
@@ -74,6 +78,6 @@ export default function AuthorDetailsSkeleton() {
                     ))}
                 </div>
             </div>
-        </div>
+        </SkeletonRegion>
     );
 }

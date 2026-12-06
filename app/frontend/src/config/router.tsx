@@ -18,12 +18,15 @@ import {
     Navigate,
 } from "react-router-dom";
 import BookDetailsSkeleton from "@/components/UI/skeleton/BookDetailsSkeleton";
-import BookPageSkeleton from "@/components/UI/skeleton/BookPageSkeleton";
+import BookCardSkeleton from "@/components/UI/skeleton/BookCardSkeleton";
 import BookPreviewSkeleton from "@/components/UI/skeleton/BookPreviewSkeleton";
 import AuthorDetailsSkeleton from "@/components/UI/skeleton/AuthorDetailsSkeleton";
-import AuthorCardSkeleton from "@/components/UI/skeleton/AuthorCardSkeleton";
+import AuthorPageSkeleton from "@/components/UI/skeleton/AuthorPageSkeleton";
 import FeedSkeleton from "@/components/UI/skeleton/FeedSkeleton";
 import LeaderboardSkeleton from "@/components/UI/skeleton/LeaderboardSkeleton";
+import BookListSkeleton from "@/components/UI/skeleton/BookListSkeleton";
+import LibrarySkeleton from "@/components/UI/skeleton/LibrarySkeleton";
+import ProfileSkeleton from "@/components/UI/skeleton/ProfileSkeleton";
 
 /**
  *  Using lazy loading for pages
@@ -62,12 +65,14 @@ const MyYearInReview = lazy(() => import("@/pages/MyYearInReview"));
  * Defines all routes in the application with their respective components
  * and protection levels
  */
-/** Page chargée à la demande, derrière le loader de son domaine. */
-const withLoader = (concept: LoaderConcept, page: ReactNode) => (
-    <Suspense fallback={<NocturneLoader concept={concept} fullscreen label />}>
-        {page}
-    </Suspense>
+/** Page chargée à la demande, derrière le squelette de sa mise en page. */
+const withSkeleton = (skeleton: ReactNode, page: ReactNode) => (
+    <Suspense fallback={skeleton}>{page}</Suspense>
 );
+
+/** Page chargée à la demande, derrière le loader de son domaine. */
+const withLoader = (concept: LoaderConcept, page: ReactNode) =>
+    withSkeleton(<NocturneLoader concept={concept} fullscreen label />, page);
 
 const router = createBrowserRouter([
     {
@@ -117,27 +122,15 @@ const router = createBrowserRouter([
             {
                 index: true,
                 path: "books",
-                element: (
-                    <Suspense fallback={<BookPageSkeleton />}>
-                        <Books />
-                    </Suspense>
-                ),
+                element: withSkeleton(<BookCardSkeleton />, <Books />),
             },
             {
                 path: "books/preview/:isbn13",
-                element: (
-                    <Suspense fallback={<BookPreviewSkeleton />}>
-                        <BookPreview />
-                    </Suspense>
-                ),
+                element: withSkeleton(<BookPreviewSkeleton />, <BookPreview />),
             },
             {
                 path: "books/:slug",
-                element: (
-                    <Suspense fallback={<BookDetailsSkeleton />}>
-                        <BookDetails />
-                    </Suspense>
-                ),
+                element: withSkeleton(<BookDetailsSkeleton />, <BookDetails />),
             },
             {
                 path: "books/scribe",
@@ -159,11 +152,7 @@ const router = createBrowserRouter([
             },
             {
                 path: "authors",
-                element: (
-                    <Suspense fallback={<AuthorCardSkeleton />}>
-                        <Authors />
-                    </Suspense>
-                ),
+                element: withSkeleton(<AuthorPageSkeleton />, <Authors />),
             },
             {
                 path: "authors/scribe",
@@ -185,16 +174,15 @@ const router = createBrowserRouter([
             },
             {
                 path: "authors/:slug",
-                element: (
-                    <Suspense fallback={<AuthorDetailsSkeleton />}>
-                        <AuthorDetails />
-                    </Suspense>
+                element: withSkeleton(
+                    <AuthorDetailsSkeleton />,
+                    <AuthorDetails />,
                 ),
             },
             {
                 path: "library",
-                element: withLoader(
-                    "livre",
+                element: withSkeleton(
+                    <LibrarySkeleton />,
                     <ProtectedRoute>
                         <UserLibrary />
                     </ProtectedRoute>,
@@ -202,28 +190,26 @@ const router = createBrowserRouter([
             },
             {
                 path: "fil",
-                element: (
-                    <Suspense fallback={<FeedSkeleton />}>
-                        <ProtectedRoute>
-                            <Fil />
-                        </ProtectedRoute>
-                    </Suspense>
+                element: withSkeleton(
+                    <FeedSkeleton />,
+                    <ProtectedRoute>
+                        <Fil />
+                    </ProtectedRoute>,
                 ),
             },
             {
                 path: "classement",
-                element: (
-                    <Suspense fallback={<LeaderboardSkeleton />}>
-                        <ProtectedRoute>
-                            <Classement />
-                        </ProtectedRoute>
-                    </Suspense>
+                element: withSkeleton(
+                    <LeaderboardSkeleton />,
+                    <ProtectedRoute>
+                        <Classement />
+                    </ProtectedRoute>,
                 ),
             },
             {
                 path: "profil",
-                element: withLoader(
-                    "medaillon",
+                element: withSkeleton(
+                    <ProfileSkeleton />,
                     <ProtectedRoute>
                         <UserProfile />
                     </ProtectedRoute>,
@@ -231,13 +217,13 @@ const router = createBrowserRouter([
             },
             {
                 path: "profil/:id",
-                element: withLoader("medaillon", <UserProfile />),
+                element: withSkeleton(<ProfileSkeleton />, <UserProfile />),
             },
             {
                 // Bibliothèque partagée d'un autre lecteur, en lecture seule.
                 path: "profil/:id/bibliotheque",
-                element: withLoader(
-                    "livre",
+                element: withSkeleton(
+                    <LibrarySkeleton />,
                     <ProtectedRoute>
                         <UserLibrary />
                     </ProtectedRoute>,
@@ -247,7 +233,7 @@ const router = createBrowserRouter([
                 // Une liste de lecture : publique sans compte, privée pour
                 // son seul propriétaire (introuvable pour les autres).
                 path: "listes/:slug",
-                element: withLoader("livre", <BookListPage />),
+                element: withSkeleton(<BookListSkeleton />, <BookListPage />),
             },
             {
                 // Bilan de l'année : sans garde, c'est le lien partagé (l'API

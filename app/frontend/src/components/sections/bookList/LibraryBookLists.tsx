@@ -4,7 +4,7 @@ import { LuGlobe, LuLock, LuPlus, LuScrollText } from "react-icons/lu";
 import Button from "@/components/UI/Button/Button";
 import EmptyStateCard from "@/components/UI/EmptyStateCard";
 import FilterSegments from "@/components/UI/FilterSegments";
-import NocturneLoader from "@/components/UI/loader/NocturneLoader";
+import SkeletonRegion from "@/components/UI/skeleton/SkeletonRegion";
 import { Skeleton } from "@/components/UI/skeleton/Skeleton";
 import LibraryControlBar from "@/components/sections/library/UI/LibraryControlBar";
 import BookListCard from "./BookListCard";
@@ -56,28 +56,21 @@ export default function LibraryBookLists({
     let content;
     if (loading && lists.length === 0) {
         content = (
-            <>
-                <NocturneLoader
-                    concept="livre"
-                    dense
-                    label="On feuillette les rayons…"
-                />
-                <div className={GRID} aria-hidden="true">
-                    {Array.from({ length: 4 }, (_, i) => (
-                        <div
-                            key={i}
-                            className="border-border bg-card/60 flex flex-col overflow-hidden rounded-xl border-2"
-                        >
-                            <Skeleton className="aspect-5/4 rounded-none" />
-                            <div className="flex flex-col gap-2 p-3">
-                                <Skeleton className="h-3.5 w-11/12" />
-                                <Skeleton className="h-3.5 w-3/5" />
-                                <Skeleton className="mt-1.5 h-2.5 w-2/5" />
-                            </div>
+            <SkeletonRegion label="On feuillette vos listes…" className={GRID}>
+                {Array.from({ length: 4 }, (_, i) => (
+                    <div
+                        key={i}
+                        className="border-border bg-card/60 flex flex-col overflow-hidden rounded-xl border-2"
+                    >
+                        <Skeleton className="aspect-5/4 rounded-none" />
+                        <div className="flex flex-col gap-2 p-3">
+                            <Skeleton className="h-3.5 w-11/12" />
+                            <Skeleton className="h-3.5 w-3/5" />
+                            <Skeleton className="mt-1.5 h-2.5 w-2/5" />
                         </div>
-                    ))}
-                </div>
-            </>
+                    </div>
+                ))}
+            </SkeletonRegion>
         );
     } else if (error) {
         content = (

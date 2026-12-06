@@ -343,6 +343,14 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Un cadre unique pour toutes les modales (`DialogFrame`) : confirmations, saisies rapides et édition du profil prennent le voile, la bordure dorée et l'arrondi des modales de favoris. La modale d'édition du profil garde son grain ; ses voile et bordure propres disparaissent.
 - Référence : branche `a11y`, `components/UI/Tooltip/`, `hooks/modal/useModalLock.ts`.
 
+### Des squelettes de chargement unifiés
+
+- Décision : toute page qui affiche des données attend derrière un squelette de sa propre mise en page, en fallback de route comme pendant sa requête. Une seule brique : `Skeleton` (fond chaud et reflet doré qui balaie le bloc, comme une lueur de chandelle sur du papier, figé sous mouvement réduit) dans une `SkeletonRegion`, qui annonce le chargement aux lecteurs d'écran et n'apparaît qu'après 200 ms. Ce qui ne dépend d'aucune donnée (titre, sous-titre, recherche du catalogue) reste affiché ; seule la grille s'esquisse, sur la même constante de grille que la page. Le loader plein écran reste aux gardes de route, aux formulaires et au bilan.
+- Intention : améliorer la gestion des squelettes et leur design. Trois façons d'attendre cohabitaient (squelettes, loader plein écran, texte « Chargement… », parfois enchaînés sur une même page, comme le profil), avec des gris et des pulsations différents d'un écran à l'autre, et des squelettes recopiés à la main qui divergeaient de leur page (celui de la page Livres a dû être corrigé à part quand la page a été calée en haut).
+- Alternatives écartées : garder la pulsation grise, neutre mais étrangère à la direction artistique ; masquer le squelette tant que la réponse n'est pas arrivée sans réserver sa place, qui fait sauter la page.
+- Effet : le profil, la bibliothèque et les listes ont leur squelette ; les squelettes écrits à la main (admin, recherche, modales) passent par la brique commune. Le design pourra être repris dans Claude Design sans toucher aux pages.
+- Référence : `app/frontend/src/components/UI/skeleton/`, `app/frontend/src/components/sections/shared/CatalogPage.tsx`, `app/frontend/src/styles/utilities.css` (`@utility skeleton`).
+
 ## Difficultés rencontrées
 
 ### XP gagnée en boucle

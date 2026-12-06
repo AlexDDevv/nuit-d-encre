@@ -1,5 +1,6 @@
 import { LuInbox } from "react-icons/lu";
 import { Skeleton } from "@/components/UI/skeleton/Skeleton";
+import SkeletonRegion from "@/components/UI/skeleton/SkeletonRegion";
 import { Ornament } from "@/components/sections/admin/ui/chips";
 
 /** État vide d'un tableau ou d'une liste. */
@@ -40,7 +41,10 @@ export function SkeletonRows({
 }) {
     const widths = [28, 20, 14, 18];
     return (
-        <div className="divide-border/60 flex flex-col divide-y-2">
+        <SkeletonRegion
+            label="Chargement du tableau"
+            className="divide-border/60 flex flex-col divide-y-2"
+        >
             {Array.from({ length: rows }).map((_, r) => (
                 <div key={r} className="flex items-center gap-4 px-4 py-3.5">
                     <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
@@ -53,6 +57,6 @@ export function SkeletonRows({
                     ))}
                 </div>
             ))}
-        </div>
+        </SkeletonRegion>
     );
 }

@@ -1,4 +1,5 @@
 import { LuList } from "react-icons/lu";
+import SectionSkeleton from "@/components/UI/skeleton/SectionSkeleton";
 import Button from "@/components/UI/Button/Button";
 import BookListLinkRow from "@/components/sections/bookList/BookListLinkRow";
 import { useUserBookLists } from "@/hooks/bookList/useBookLists";
@@ -41,16 +42,16 @@ export default function ProfileBookLists({
             >
                 {total > 0 ? `Listes (${total})` : "Listes"}
             </SectionHeading>
-            {lists.length === 0 ? (
+            {loading && lists.length === 0 ? (
+                <SectionSkeleton label="Chargement des listes" />
+            ) : lists.length === 0 ? (
                 <Card glow={false} className="p-5 md:p-6">
                     <p className="text-muted-foreground/75 font-quote py-6 text-center text-base italic">
-                        {loading
-                            ? "Chargement…"
-                            : isOwnProfile
-                              ? "Aucune liste pour l'instant."
-                              : `${userName} n'a encore partagé aucune liste : ses sélections publiques apparaîtront ici.`}
+                        {isOwnProfile
+                            ? "Aucune liste pour l'instant."
+                            : `${userName} n'a encore partagé aucune liste : ses sélections publiques apparaîtront ici.`}
                     </p>
-                    {!loading && isOwnProfile && (
+                    {isOwnProfile && (
                         <div className="flex justify-center">
                             <Button
                                 variant="underlineText"

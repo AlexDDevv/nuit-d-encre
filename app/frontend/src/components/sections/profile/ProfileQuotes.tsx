@@ -1,4 +1,5 @@
 import { useState } from "react";
+import SectionSkeleton from "@/components/UI/skeleton/SectionSkeleton";
 import { LuQuote } from "react-icons/lu";
 import Button from "@/components/UI/Button/Button";
 import QuoteCard from "@/components/sections/quote/QuoteCard";
@@ -23,14 +24,14 @@ export default function ProfileQuotes({
             <SectionHeading icon={LuQuote}>
                 {total > 0 ? `Citations (${total})` : "Citations"}
             </SectionHeading>
-            {quotes.length === 0 ? (
+            {loading && quotes.length === 0 ? (
+                <SectionSkeleton label="Chargement des citations" />
+            ) : quotes.length === 0 ? (
                 <Card glow={false} className="p-5 md:p-6">
                     <p className="text-muted-foreground/75 font-quote py-6 text-center text-base italic">
-                        {loading
-                            ? "Chargement…"
-                            : isOwnProfile
-                              ? "Aucune citation relevée : depuis la fiche d'un livre ou votre carnet, gardez un passage qui vous a marqué."
-                              : "Aucune citation relevée pour le moment."}
+                        {isOwnProfile
+                            ? "Aucune citation relevée : depuis la fiche d'un livre ou votre carnet, gardez un passage qui vous a marqué."
+                            : "Aucune citation relevée pour le moment."}
                     </p>
                 </Card>
             ) : (

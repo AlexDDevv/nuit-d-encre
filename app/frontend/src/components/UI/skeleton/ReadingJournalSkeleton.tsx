@@ -1,11 +1,12 @@
+import SkeletonRegion from "./SkeletonRegion";
 import { Skeleton } from "./Skeleton";
 
 /** Journal de lecture en chargement : trois séances sur leur fil de losanges. */
 export default function ReadingJournalSkeleton() {
     return (
-        <div
+        <SkeletonRegion
+            label="Chargement du carnet"
             className="border-border bg-card/60 rounded-xl border-2 px-4 py-1"
-            aria-hidden="true"
         >
             {Array.from({ length: 3 }, (_, i) => (
                 <div
@@ -20,6 +21,6 @@ export default function ReadingJournalSkeleton() {
                     </div>
                 </div>
             ))}
-        </div>
+        </SkeletonRegion>
     );
 }

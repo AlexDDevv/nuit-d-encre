@@ -1,9 +1,13 @@
+import SkeletonRegion from "./SkeletonRegion";
 import { Skeleton } from "./Skeleton";
 
 /** Page d'une liste en chargement : en-tête puis trois livres. */
 export default function BookListSkeleton() {
     return (
-        <div className="flex flex-col gap-5" aria-hidden="true">
+        <SkeletonRegion
+            label="Chargement de la liste"
+            className="mx-auto flex w-full max-w-5xl flex-col gap-5"
+        >
             <div className="flex items-center gap-3">
                 <Skeleton className="size-9 rounded-full" />
                 <Skeleton className="h-3.5 w-32" />
@@ -28,6 +32,6 @@ export default function BookListSkeleton() {
                     </div>
                 ))}
             </div>
-        </div>
+        </SkeletonRegion>
     );
 }

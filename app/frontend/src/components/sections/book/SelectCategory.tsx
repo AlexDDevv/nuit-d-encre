@@ -24,7 +24,7 @@ export default function SelectCategory() {
 
     if (isLoadingCategories) {
         return (
-            <Skeleton className="bg-popover/70 border-border flex h-10 w-full min-w-0 rounded-lg border-2 sm:w-60 sm:shrink-0" />
+            <Skeleton className="h-10 w-full min-w-0 rounded-lg sm:w-60 sm:shrink-0" />
         );
     }
 

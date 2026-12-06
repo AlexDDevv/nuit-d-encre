@@ -1,5 +1,11 @@
 import PageTitle from "@/components/UI/PageTitle";
-import { authorFullName } from "@/lib/utils";
+import { authorFullName, cn } from "@/lib/utils";
+import {
+    COVER_GRID,
+    LIST_STACK,
+    SHELF_GRID,
+} from "@/components/sections/shared/catalog";
+import { LibraryBooksSkeleton } from "@/components/UI/skeleton/LibrarySkeleton";
 import { useEffect, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import {
@@ -116,6 +122,7 @@ export default function UserLibrary() {
         setCurrentPage,
         PER_PAGE,
         userBooksError,
+        isLoadingUserBooks,
     } = useUserBooksData({ mode: "library", userId: libraryUserId });
 
     const { counts, countByStatus } = useUserBookStatusCounts(libraryUserId);
@@ -364,8 +371,10 @@ export default function UserLibrary() {
                             />
                         )}
 
-                    {layout === "shelf" ? (
-                        <div className="max-w-180 grid w-full auto-rows-min grid-cols-[repeat(auto-fill,7rem)] items-start justify-start gap-10">
+                    {isLoadingUserBooks && userBooks.length === 0 ? (
+                        <LibraryBooksSkeleton layout={layout} />
+                    ) : layout === "shelf" ? (
+                        <div className={SHELF_GRID}>
                             {userBooks.map((userBook: BookCardLibraryProps) => (
                                 <BookShelf
                                     key={userBook.id}
@@ -381,8 +390,8 @@ export default function UserLibrary() {
                         <div
                             className={
                                 layout === "grid"
-                                    ? "stagger-in grid grid-cols-2 gap-5 sm:grid-cols-3 sm:gap-6 lg:grid-cols-4 xl:grid-cols-5"
-                                    : "stagger-in flex flex-col gap-3"
+                                    ? cn("stagger-in", COVER_GRID)
+                                    : cn("stagger-in", LIST_STACK)
                             }
                         >
                             {userBooks.map((userBook: BookCardLibraryProps) => {
