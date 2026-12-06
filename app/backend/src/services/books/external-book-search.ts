@@ -1,11 +1,34 @@
 import { BookSearchResult } from "../../graphql/types/book-search-result";
 import { tryRateLimit } from "../../middlewares/rate-limiter";
+import { isbnQuery } from "../../utils/search-terms";
 
 export type ExternalSource = (
     query: string,
     limit: number,
     signal: AbortSignal,
 ) => Promise<BookSearchResult[]>;
+
+/** Catalogue externe interrogeable en plein texte et par ISBN exact. */
+export interface IsbnSearchableCatalogue {
+    search: ExternalSource;
+    findByIsbn: (isbn13: string) => Promise<BookSearchResult | null>;
+}
+
+/**
+ * Source qui cherche un ISBN complet (10 ou 13, séparateurs tolérés) par
+ * recherche exacte : la recherche plein texte des catalogues ne retrouve pas
+ * un numéro de façon fiable. Tout le reste part en plein texte.
+ */
+export function isbnAwareSource(
+    catalogue: IsbnSearchableCatalogue,
+): ExternalSource {
+    return async (query, limit, signal) => {
+        const isbn13 = isbnQuery(query);
+        if (!isbn13) return catalogue.search(query, limit, signal);
+        const found = await catalogue.findByIsbn(isbn13);
+        return found ? [found] : [];
+    };
+}
 
 /** Résultats demandés à chaque source (une partie est écartée faute d'ISBN-13). */
 const PER_SOURCE_LIMIT = 10;

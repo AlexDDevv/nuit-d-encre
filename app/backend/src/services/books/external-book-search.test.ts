@@ -3,6 +3,7 @@ import {
     ExternalBookSearch,
     ExternalSource,
     excludeKnownBooks,
+    isbnAwareSource,
     mergeExternalResults,
 } from "./external-book-search";
 
@@ -136,5 +137,43 @@ describe("ExternalBookSearch", () => {
         await search.search("trois", "ip");
         await search.search("un", "ip");
         expect(calls).toEqual(["un", "deux", "trois", "un"]);
+    });
+});
+
+// Risque : un livre cherché par son ISBN (EAN) n'est pas trouvé, la recherche
+// plein texte des catalogues ne retrouvant pas un numéro de façon fiable.
+describe("isbnAwareSource", () => {
+    const signal = new AbortController().signal;
+    const catalogue = (found: BookSearchResult | null) => ({
+        search: jest.fn(async () => [] as BookSearchResult[]),
+        findByIsbn: jest.fn(async () => found),
+    });
+
+    it("cherche un ISBN-13 complet par recherche exacte sur l'ISBN", async () => {
+        const target = book("9782290364307", "L'empire du vampire");
+        const source = isbnAwareSource(catalogue(target));
+
+        expect(await source("978-2-290-36430-7", 10, signal)).toEqual([target]);
+    });
+
+    it("convertit un ISBN-10 avant la recherche exacte", async () => {
+        const target = book("9782070368228");
+        const cat = catalogue(target);
+
+        await isbnAwareSource(cat)("2070368223", 10, signal);
+
+        expect(cat.findByIsbn).toHaveBeenCalledWith("9782070368228");
+    });
+
+    it("garde la recherche plein texte pour un titre", async () => {
+        const target = book("9782290364307", "L'empire du vampire");
+        const cat = {
+            search: jest.fn(async () => [target]),
+            findByIsbn: jest.fn(async () => null),
+        };
+
+        expect(
+            await isbnAwareSource(cat)("empire du vampire", 10, signal),
+        ).toEqual([target]);
     });
 });

@@ -37,6 +37,7 @@ import {
     allowExternalBookSearch,
     excludeKnownBooks,
     ExternalBookSearch,
+    isbnAwareSource,
 } from "../../../services/books/external-book-search";
 import {
     andWhereSearchMatches,
@@ -61,10 +62,7 @@ const gbService = new GoogleBooksService();
 
 /** Partagé entre les requêtes : le cache sert à tous les visiteurs. */
 const externalBookSearch = new ExternalBookSearch({
-    sources: [
-        (q, limit, signal) => olService.search(q, limit, signal),
-        (q, limit, signal) => gbService.search(q, limit, signal),
-    ],
+    sources: [isbnAwareSource(olService), isbnAwareSource(gbService)],
     allow: allowExternalBookSearch,
 });
 

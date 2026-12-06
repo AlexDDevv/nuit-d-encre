@@ -381,6 +381,11 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Problème : après le passage des cartes livre et auteur à un lien étendu (pour y loger le lien de l'auteur sans imbriquer de liens), seul le titre ouvrait la fiche. Le pseudo-élément du lien couvre son ancêtre positionné le plus proche : le bloc du bas, en `absolute`, et non la carte.
 - Solution : le contenu reste dans le flux (la coque est une colonne flex calée en bas), les fonds passent dessous (`cardLayer`).
 
+### Livre introuvable par son ISBN
+
+- Problème : chercher « 9782290364307 » ne trouvait rien, alors que le même livre apparaissait en cherchant son titre, avec cet ISBN. La recherche externe envoyait le numéro en plein texte aux catalogues, qui ne retrouvent pas un ISBN de façon fiable ainsi. L'aperçu, lui, passait déjà par la recherche exacte.
+- Solution : un ISBN complet (10 ou 13 chiffres, tirets tolérés) part en recherche exacte vers chaque catalogue (`isbnAwareSource`, `services/books/external-book-search.ts`, testé), le reste en plein texte.
+
 ### Bannière de profil refusée en prod
 
 - Problème : l'envoi d'une bannière de 0,84 Mo échouait en prod et en préprod, pas en dev. Le front envoie l'image en data URL base64 dans la requête GraphQL (+33 %), soit 1,12 Mo, et le nginx du front refuse par défaut tout corps de plus de 1 Mo. Le proxy de Vite, en dev, n'a pas cette limite.
