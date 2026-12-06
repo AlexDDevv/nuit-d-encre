@@ -17,7 +17,12 @@ import {
     REMOVE_BANNER,
 } from "@/graphql/user/profile";
 import { WHOAMI } from "@/graphql/user/auth";
-import { fileToDataUrl, MAX_IMAGE_BYTES } from "@/lib/image";
+import {
+    AVATAR_LIMITS,
+    BANNER_LIMITS,
+    MAX_IMAGE_BYTES,
+    prepareImageForUpload,
+} from "@/lib/image";
 import { useToast } from "@/hooks/toast/useToast";
 import { User } from "@/types/types";
 import { Card } from "./ProfileUI";
@@ -82,7 +87,10 @@ export default function ProfileHero({
         }
         setBusy(kind);
         try {
-            const data = await fileToDataUrl(file);
+            const data = await prepareImageForUpload(
+                file,
+                kind === "avatar" ? AVATAR_LIMITS : BANNER_LIMITS,
+            );
             if (kind === "avatar") await updateAvatar({ variables: { data } });
             else await updateBanner({ variables: { data } });
         } catch {

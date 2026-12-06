@@ -380,6 +380,12 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Problème : après le passage des cartes livre et auteur à un lien étendu (pour y loger le lien de l'auteur sans imbriquer de liens), seul le titre ouvrait la fiche. Le pseudo-élément du lien couvre son ancêtre positionné le plus proche : le bloc du bas, en `absolute`, et non la carte.
 - Solution : le contenu reste dans le flux (la coque est une colonne flex calée en bas), les fonds passent dessous (`cardLayer`).
 
+### Bannière de profil refusée en prod
+
+- Problème : l'envoi d'une bannière de 0,84 Mo échouait en prod et en préprod, pas en dev. Le front envoie l'image en data URL base64 dans la requête GraphQL (+33 %), soit 1,12 Mo, et le nginx du front refuse par défaut tout corps de plus de 1 Mo. Le proxy de Vite, en dev, n'a pas cette limite.
+- Choix revu : l'image passe par le back depuis l'abandon de l'upload direct non signé vers Cloudinary (`2724c24`), dont le preset public laissait n'importe qui écrire sur le compte, sans session ni limite. Un upload direct signé (le back signe, le navigateur envoie à Cloudinary) a été écarté : trois étapes à maintenir, un plafond de taille plus difficile à imposer, et un second chemin d'envoi à côté des couvertures et de l'avatar Google, qui passent de toute façon par le back. À l'échelle du site, le gain en charge serveur est négligeable.
+- Solution : l'image est réduite et ré-encodée en WebP dans le navigateur avant l'envoi (`prepareImageForUpload`, règle pure `planImageResize` testée : bannière 2400 × 1200, avatar 512 × 512, sans jamais agrandir), ce qui ramène une photo de plusieurs Mo à quelques centaines de Ko. nginx accepte 12 Mo sur `/api`, la borne du back une fois encodée.
+
 ### Format effacé dans le formulaire de modification
 
 - Problème : le format d'un livre n'était pas prérempli à la modification. Radix Select recopie sa valeur dans un `<select>` natif caché puis la relit ; juste après le `reset` du formulaire, ses options n'étaient pas encore inscrites et il relisait une valeur vide, qui effaçait le champ.
