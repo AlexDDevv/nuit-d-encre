@@ -1,5 +1,5 @@
 import { LuCheck } from "react-icons/lu";
-import { Pill } from "@/components/sections/profile/ProfileUI";
+import Pill from "@/components/UI/Pill";
 import ProgressGauge from "@/components/UI/ProgressGauge";
 import { goalRatio } from "@/lib/readingGoal";
 import {
@@ -125,7 +125,10 @@ export function RhythmSlide({ review, subject }: SlideProps) {
                 className="h-65 flex items-end gap-1.5 sm:gap-2"
                 role="img"
                 aria-label={review.booksByMonth
-                    .map((n, i) => `${MONTH_NAMES[i]} ${n}`)
+                    .map(
+                        (n, i) =>
+                            `${MONTH_NAMES[i]} : ${countOf(n, "livre", "livres")}`,
+                    )
                     .join(", ")}
             >
                 {review.booksByMonth.map((count, i) => (

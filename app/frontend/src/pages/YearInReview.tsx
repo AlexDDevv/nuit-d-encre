@@ -6,7 +6,9 @@ import {
     LuLock,
     LuSearchX,
 } from "react-icons/lu";
-import ReviewNotice from "@/components/sections/yearInReview/ReviewNotice";
+import ReviewNotice, {
+    ReviewNoticeProps,
+} from "@/components/sections/yearInReview/ReviewNotice";
 import YearInReviewPlayer from "@/components/sections/yearInReview/YearInReviewPlayer";
 import YearInReviewShell from "@/components/sections/yearInReview/YearInReviewShell";
 import Button from "@/components/UI/Button/Button";
@@ -68,7 +70,7 @@ export default function YearInReview() {
         </Button>
     );
 
-    const notice = (props: Parameters<typeof ReviewNotice>[0]) => (
+    const notice = (props: ReviewNoticeProps) => (
         <YearInReviewShell
             label={props.title}
             eyebrow={eyebrow}

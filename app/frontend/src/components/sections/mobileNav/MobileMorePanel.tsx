@@ -4,7 +4,7 @@ import { LuChevronRight, LuLogIn, LuLogOut, LuUserPlus } from "react-icons/lu";
 import Button from "@/components/UI/Button";
 import Diamond from "@/components/UI/Diamond";
 import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
-import { Pill } from "@/components/sections/profile/ProfileUI";
+import Pill from "@/components/UI/Pill";
 import { MonoEyebrow } from "@/components/sections/shared/ornaments";
 import {
     Copyright,

@@ -1,6 +1,6 @@
 import { ReactNode, useState } from "react";
 import { LuEye } from "react-icons/lu";
-import { Pill } from "@/components/sections/profile/ProfileUI";
+import Pill from "@/components/UI/Pill";
 import Button from "@/components/UI/Button/Button";
 
 /**

@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { LuLock } from "react-icons/lu";
 import { NoticeRow } from "@/components/sections/shared/Notice";
+import StateNote from "@/components/UI/StateNote";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
 import { registerHref } from "@/lib/navigation";
 import {
@@ -72,15 +73,10 @@ export function SummarySlide({ review, subject }: SlideProps) {
             )}
 
             {subject.isOwner && !subject.isLibraryPublic && (
-                <p className="border-info-border bg-info-subtle text-muted-foreground flex gap-2.5 rounded-xl border px-3 py-2.5 text-sm">
-                    <LuLock
-                        size={18}
-                        className="text-info mt-px shrink-0"
-                        aria-hidden="true"
-                    />
+                <StateNote tone="info" icon={LuLock}>
                     Vos rayons sont privés : le lien ne s'ouvrira que pour vous.
                     L'image, elle, se partage partout.
-                </p>
+                </StateNote>
             )}
 
             <ShareActions review={review} subject={subject} />

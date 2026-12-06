@@ -223,6 +223,7 @@ export async function drawSummaryImage(
     const brandWidth = ctx.measureText(brand).width;
     const groupLeft = CENTER - (64 + 20 + brandWidth) / 2;
     moonMedallion(ctx, groupLeft + 32, footer - 108, gold);
+    // Même teinte que le nom du site dans `UI/Logo`.
     ctx.fillStyle = token("popover-foreground");
     ctx.textAlign = "left";
     ctx.fillText(brand, groupLeft + 84, footer - 94);

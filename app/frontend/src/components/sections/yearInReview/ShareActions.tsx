@@ -4,6 +4,7 @@ import Button from "@/components/UI/Button/Button";
 import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import { useToast } from "@/hooks/toast/useToast";
 import {
+    ofReader,
     summaryFavorites,
     summaryFigures,
     yearInReviewPath,
@@ -40,7 +41,7 @@ const SHARES_FILES = Boolean(
 export default function ShareActions({ review, subject }: SlideProps) {
     const { showToast } = useToast();
     const [drawing, setDrawing] = useState(false);
-    const title = `L'année de lecture ${review.year} de ${subject.userName}`;
+    const title = `L'année de lecture ${review.year} ${ofReader(subject.userName)}`;
 
     const shareLink = async () => {
         const url = `${window.location.origin}${yearInReviewPath(subject.id, review.year)}`;
@@ -61,8 +62,10 @@ export default function ShareActions({ review, subject }: SlideProps) {
         }
     };
 
-    /** Dessine l'image du récapitulatif, puis la partage ou la télécharge. */
-    const withImage = async (share: boolean) => {
+    /** Dessine l'image du récapitulatif puis la confie à `deliver`. */
+    const withImage = async (
+        deliver: (blob: Blob, fileName: string) => Promise<void> | void,
+    ) => {
         setDrawing(true);
         try {
             const blob = await drawSummaryImage({
@@ -71,13 +74,7 @@ export default function ShareActions({ review, subject }: SlideProps) {
                 figures: summaryFigures(review),
                 favorites: summaryFavorites(review),
             });
-            const fileName = `bilan-${review.year}.png`;
-            if (share) {
-                const file = new File([blob], fileName, { type: "image/png" });
-                await navigator.share({ files: [file], title });
-            } else {
-                download(blob, fileName);
-            }
+            await deliver(blob, `bilan-${review.year}.png`);
         } catch (error) {
             if (isAbort(error)) return;
             showToast({
@@ -89,7 +86,14 @@ export default function ShareActions({ review, subject }: SlideProps) {
             setDrawing(false);
         }
     };
-    const downloadImage = () => void withImage(false);
+    const downloadImage = () => void withImage(download);
+    const shareImage = () =>
+        void withImage((blob, fileName) =>
+            navigator.share({
+                files: [new File([blob], fileName, { type: "image/png" })],
+                title,
+            }),
+        );
 
     const linkButton = (
         <Button
@@ -129,7 +133,7 @@ export default function ShareActions({ review, subject }: SlideProps) {
                     size="lg"
                     leftIcon={<LuShare size={18} />}
                     loading={drawing}
-                    onClick={() => void withImage(true)}
+                    onClick={shareImage}
                     className="flex-1"
                 >
                     Partager l'image

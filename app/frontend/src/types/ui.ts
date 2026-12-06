@@ -1,4 +1,4 @@
-import { CSSProperties, ReactNode, Ref } from "react";
+import { ComponentPropsWithRef, CSSProperties, ReactNode, Ref } from "react";
 import { IconType } from "react-icons";
 
 import { BookReviewComment } from "./book-review";
@@ -267,10 +267,12 @@ export interface ConfirmDialogProps {
     tone?: "danger" | "default";
 }
 
-/** Surtitre en petites capitales dorées (« Relever une citation »). */
-export interface EyebrowProps {
+/**
+ * Surtitre en petites capitales dorées (« Relever une citation »). Props du
+ * `<p>` transmises (ref, gestionnaires) : déclencheur de bulle possible.
+ */
+export interface EyebrowProps extends ComponentPropsWithRef<"p"> {
     children: ReactNode;
-    className?: string;
 }
 
 /** Pied d'une `SheetDialog` : action principale, « Annuler » en modale. */

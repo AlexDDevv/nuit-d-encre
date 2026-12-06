@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Pill, Ornament, MoonMedallion } from "../ProfileUI";
+import Pill from "@/components/UI/Pill";
+import { Ornament, MoonMedallion } from "../ProfileUI";
 
 /**
  * Emblème du titre : SVG dédié servi depuis `public/titles/<iconKey>.svg`,

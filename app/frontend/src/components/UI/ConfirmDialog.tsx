@@ -1,6 +1,7 @@
-import { LuTrash2, LuTriangleAlert } from "react-icons/lu";
+import { LuTrash2 } from "react-icons/lu";
 import Modal from "@/components/UI/Modal";
 import Button from "@/components/UI/Button/Button";
+import StateNote from "@/components/UI/StateNote";
 import { ConfirmDialogProps } from "@/types/types";
 
 /**
@@ -29,16 +30,9 @@ export function ConfirmDialog({
                 </div>
             )}
             {warning && (
-                <div className="border-warning-border bg-warning-surface mt-4 flex items-start gap-2.5 rounded-lg border px-3 py-2.5">
-                    <LuTriangleAlert
-                        size={16}
-                        className="text-warning mt-0.5 shrink-0"
-                        aria-hidden="true"
-                    />
-                    <p className="font-body text-warning text-sm leading-snug">
-                        {warning}
-                    </p>
-                </div>
+                <StateNote tone="warning" className="mt-4">
+                    {warning}
+                </StateNote>
             )}
             <div className="mt-6 grid grid-cols-2 gap-3">
                 <Button

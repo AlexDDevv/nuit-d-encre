@@ -8,14 +8,24 @@ const medalVariants = cva(
         variants: {
             tone: {
                 info: "border-info-border bg-info-subtle text-info",
-                reward: "border-reward-border bg-secondary/30 text-reward shadow-glow-gold",
+                reward: "border-reward-border bg-reward-subtle text-reward shadow-glow-gold",
                 error: "border-error-border bg-error-subtle text-error",
             },
         },
     },
 );
 
-export type ReviewNoticeTone = "info" | "reward" | "error";
+export type ReviewNoticeProps = {
+    /** Icône du médaillon, teinté par `tone`. */
+    medal?: ReactNode;
+    tone?: "info" | "reward" | "error";
+    /** À la place du médaillon : amorce italique et filet. */
+    eyebrow?: ReactNode;
+    title: string;
+    lead: ReactNode;
+    children?: ReactNode;
+    actions?: ReactNode;
+};
 
 /**
  * Écran sans diapositive du bilan (année vide, bilan fermé, privé, erreur) :
@@ -29,17 +39,7 @@ export default function ReviewNotice({
     lead,
     children,
     actions,
-}: {
-    /** Icône du médaillon, teinté par `tone`. */
-    medal?: ReactNode;
-    tone?: ReviewNoticeTone;
-    /** À la place du médaillon : amorce italique et filet. */
-    eyebrow?: ReactNode;
-    title: string;
-    lead: ReactNode;
-    children?: ReactNode;
-    actions?: ReactNode;
-}) {
+}: ReviewNoticeProps) {
     return (
         <SlideFrame>
             {medal && <span className={medalVariants({ tone })}>{medal}</span>}

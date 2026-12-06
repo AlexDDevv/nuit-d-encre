@@ -4,6 +4,7 @@ import Button from "@/components/UI/Button/Button";
 import Eyebrow from "@/components/UI/Eyebrow";
 import Logo from "@/components/UI/Logo";
 import ModalCloseButton from "@/components/UI/ModalCloseButton";
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
 import { useModalLock } from "@/hooks/modal/useModalLock";
 import { loginHref, registerHref } from "@/lib/navigation";
@@ -74,7 +75,11 @@ export default function YearInReviewShell({
                 className="bg-background candle-vignette grain md:border-primary/40 md:shadow-modal md:aspect-9/16 md:max-h-225 md:h-11/12 relative h-full w-full overflow-hidden md:w-auto md:rounded-xl md:border"
             >
                 <div className="absolute inset-x-5 right-2 top-6 z-20 flex items-center justify-between gap-3">
-                    <Eyebrow className="tracking-ornament">{eyebrow}</Eyebrow>
+                    <TruncatedTooltip>
+                        <Eyebrow className="tracking-ornament min-w-0 truncate">
+                            {eyebrow}
+                        </Eyebrow>
+                    </TruncatedTooltip>
                     <ModalCloseButton onClick={onClose} className="size-11" />
                 </div>
                 {children}
