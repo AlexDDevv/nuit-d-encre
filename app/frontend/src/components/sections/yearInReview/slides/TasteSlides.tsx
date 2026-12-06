@@ -1,161 +1,292 @@
-import { HiddenPassage } from "@/components/sections/shared/spoiler/SpoilerText";
+import { LuHeart } from "react-icons/lu";
+import RatingStars from "@/components/sections/library/UI/RatingStars";
 import Passage from "@/components/sections/shared/Passage";
-import { countOf, voice } from "@/lib/yearInReview";
-import { authorFullName } from "@/lib/utils";
+import SpoilerBlock from "@/components/sections/shared/spoiler/SpoilerBlock";
+import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
+import { countOf, ofReader, shareInTen, voice } from "@/lib/yearInReview";
+import { authorFullName, cn } from "@/lib/utils";
 import { SlideProps } from "@/types/types";
-import { BigFigure, BookCaption, SlideCover, SlideFrame } from "../SlideParts";
+import {
+    BigFigure,
+    BookCaption,
+    SlideCover,
+    SlideFrame,
+    SlideNote,
+    SlideRankRow,
+    SlideRule,
+    SlideSection,
+    SlideStatement,
+} from "../SlideParts";
 
-/** Les trois rayons les plus fréquentés, en rubans proportionnels. */
+const RANKS = ["I", "II", "III"];
+
+/** Au-delà, la citation passe en petit corps, filet à gauche, sans guillemet. */
+const QUOTE_LONG = 400;
+const QUOTE_MEDIUM = 140;
+
+/** Le rayon le plus fréquenté, puis le classement des trois premiers. */
 export function GenresSlide({ review, subject }: SlideProps) {
     const [first] = review.topCategories;
+    const share = shareInTen(first.count, review.booksRead);
     return (
         <SlideFrame
             kicker={voice(
                 subject,
-                "Vos rayons de prédilection",
-                `Les rayons de prédilection de ${subject.userName}`,
+                "Le rayon que vous avez le plus fréquenté",
+                `Le rayon que ${subject.userName} a le plus fréquenté`,
             )}
-        >
-            <ul className="flex flex-col gap-5">
-                {review.topCategories.map((category, i) => (
-                    <li key={category.name} className="flex flex-col gap-2">
-                        <div className="flex items-baseline justify-between gap-4">
-                            <span
-                                className={
-                                    i === 0
-                                        ? "font-quote text-foreground text-4xl leading-tight"
-                                        : "font-quote text-secondary-foreground text-2xl"
-                                }
-                            >
-                                {category.name}
-                            </span>
-                            <span className="text-muted-foreground shrink-0 text-sm tabular-nums">
-                                {countOf(category.count, "livre", "livres")}
-                            </span>
-                        </div>
-                        <div
-                            className={
-                                i === 0
-                                    ? "bg-primary h-1.5 rounded-full"
-                                    : "bg-secondary h-1 rounded-full"
-                            }
-                            style={{
-                                width: `${(category.count / first.count) * 100}%`,
-                            }}
-                        />
-                    </li>
-                ))}
-            </ul>
-        </SlideFrame>
-    );
-}
-
-/** L'auteur le plus lu, puis les deux suivants. */
-export function AuthorsSlide({ review, subject }: SlideProps) {
-    const [first, ...others] = review.topAuthors;
-    return (
-        <SlideFrame
-            kicker={voice(
-                subject,
-                "La plume que vous avez le plus suivie",
-                `La plume que ${subject.userName} a le plus suivie`,
-            )}
+            className="gap-8"
         >
             <div>
-                <p className="font-quote text-foreground text-5xl leading-tight">
-                    {authorFullName(first.author)}
-                </p>
-                <p className="text-muted-foreground mt-2 text-lg">
-                    {countOf(first.count, "livre lu", "livres lus")}
-                </p>
+                <BigFigure value={first.name} size="md" />
+                <SlideNote className="mt-2.5">
+                    {countOf(first.count, "livre", "livres")}
+                    {share !== null && `, soit ${share} sur 10`}.
+                </SlideNote>
             </div>
-            {others.length > 0 && (
-                <ul className="border-hairline flex flex-col gap-2 border-t pt-5">
-                    {others.map(({ author, count }) => (
-                        <li
-                            key={author.id}
-                            className="flex items-baseline justify-between gap-4"
-                        >
-                            <span className="font-quote text-secondary-foreground text-xl">
-                                {authorFullName(author)}
-                            </span>
-                            <span className="text-muted-foreground text-sm tabular-nums">
-                                {countOf(count, "livre", "livres")}
-                            </span>
-                        </li>
-                    ))}
-                </ul>
+            {review.topCategories.length >= 2 && (
+                <SlideSection>
+                    <ol className="flex flex-col gap-3">
+                        {review.topCategories.map((category, i) => (
+                            <li
+                                key={category.name}
+                                className="flex flex-col gap-2"
+                            >
+                                <SlideRankRow
+                                    className="items-baseline"
+                                    marker={
+                                        <span
+                                            className="text-gold-muted w-7 font-mono text-xs"
+                                            aria-hidden="true"
+                                        >
+                                            {RANKS[i]}
+                                        </span>
+                                    }
+                                    name={category.name}
+                                    count={countOf(
+                                        category.count,
+                                        "livre",
+                                        "livres",
+                                    )}
+                                />
+                                <div
+                                    className="bg-muted ml-10 h-1 overflow-hidden rounded-full"
+                                    aria-hidden="true"
+                                >
+                                    <div
+                                        className={cn(
+                                            "h-full rounded-full",
+                                            i === 0
+                                                ? "bg-primary"
+                                                : "bg-gold-muted/70",
+                                        )}
+                                        style={{
+                                            width: `${(category.count / first.count) * 100}%`,
+                                        }}
+                                    />
+                                </div>
+                            </li>
+                        ))}
+                    </ol>
+                </SlideSection>
             )}
         </SlideFrame>
     );
 }
 
-/** Le livre le plus long de l'année. */
-export function LongestSlide({ review }: SlideProps) {
+/** L'auteur le plus lu en monogramme, puis les deux suivants. */
+export function AuthorsSlide({ review, subject }: SlideProps) {
+    const [first, ...others] = review.topAuthors;
+    const firstName = authorFullName(first.author);
+    return (
+        <SlideFrame
+            kicker={voice(
+                subject,
+                "Les plumes qui vous ont tenu compagnie",
+                `Les plumes qui ont tenu compagnie à ${subject.userName}`,
+            )}
+            className="gap-7"
+        >
+            <div className="flex flex-col items-center gap-3.5 text-center">
+                <ReaderAvatar
+                    userName={firstName}
+                    className="size-28 text-5xl"
+                />
+                <SlideStatement size="xl">{firstName}</SlideStatement>
+                <SlideNote className="-mt-2">
+                    {countOf(first.count, "livre refermé", "livres refermés")}
+                </SlideNote>
+            </div>
+            {others.length > 0 && (
+                <SlideSection>
+                    <ul className="flex flex-col gap-3">
+                        {others.map(({ author, count }) => {
+                            const name = authorFullName(author);
+                            return (
+                                <li key={author.id}>
+                                    <SlideRankRow
+                                        className="items-center gap-3.5"
+                                        marker={
+                                            <ReaderAvatar
+                                                userName={name}
+                                                className="size-11 text-lg"
+                                            />
+                                        }
+                                        name={name}
+                                        count={countOf(
+                                            count,
+                                            "livre",
+                                            "livres",
+                                        )}
+                                    />
+                                </li>
+                            );
+                        })}
+                    </ul>
+                </SlideSection>
+            )}
+        </SlideFrame>
+    );
+}
+
+/** Le livre le plus long de l'année : le nombre de pages en vedette. */
+export function LongestSlide({ review, subject }: SlideProps) {
     const book = review.longestBook;
     if (!book) return null;
     return (
-        <SlideFrame kicker="Le plus long voyage">
-            <div className="flex items-end gap-6">
-                <SlideCover book={book} className="w-32 shrink-0 sm:w-36" />
-                <BigFigure value={book.pageCount} label="pages" />
+        <SlideFrame
+            kicker={voice(
+                subject,
+                "Votre plus long voyage",
+                "Son plus long voyage",
+            )}
+            className="gap-5.5"
+        >
+            <div className="flex items-end gap-5">
+                <SlideCover book={book} className="w-35 shrink-0" />
+                <BigFigure
+                    value={book.pageCount}
+                    label="pages"
+                    size="md"
+                    className="pb-1.5"
+                />
             </div>
-            <BookCaption book={book} />
+            <BookCaption book={book} size="lg" />
+            <SlideNote>
+                Le plus épais des {review.booksRead} livres{" "}
+                {voice(subject, "de votre année", "de son année")}.
+            </SlideNote>
         </SlideFrame>
     );
 }
 
-/** La critique la mieux notée de l'année. */
+/** La critique la mieux notée : le livre et ses étoiles, jamais le texte. */
 export function FavoriteSlide({ review, subject }: SlideProps) {
     const favorite = review.favoriteReview;
     if (!favorite) return null;
     return (
         <SlideFrame
-            kicker={voice(subject, "Votre coup de cœur", "Son coup de cœur")}
-            className="items-center text-center"
+            kicker={voice(
+                subject,
+                "Votre coup de cœur de l'année",
+                `Le coup de cœur ${ofReader(subject.userName)}`,
+            )}
+            className="gap-5.5 items-center text-center"
         >
-            <SlideCover book={favorite.book} className="w-40 sm:w-44" />
-            <p
-                className="text-primary text-3xl tracking-widest"
-                aria-label={`Noté ${favorite.rating} sur 5`}
-            >
-                {"★".repeat(favorite.rating)}
-                <span className="text-muted/80">
-                    {"★".repeat(5 - favorite.rating)}
-                </span>
-            </p>
-            <BookCaption book={favorite.book} />
+            <SlideCover book={favorite.book} className="w-44" />
+            <RatingStars
+                value={favorite.rating}
+                size="lg"
+                readOnly
+                className="gap-1.5"
+            />
+            <BookCaption book={favorite.book} size="lg" />
+            {review.reviewsWritten >= 2 && (
+                <SlideNote className="text-base">
+                    La plus belle note parmi {voice(subject, "vos", "ses")}{" "}
+                    {review.reviewsWritten} critiques.
+                </SlideNote>
+            )}
         </SlideFrame>
     );
 }
 
-/** La citation la plus aimée de l'année (floutée si elle dévoile l'intrigue). */
-export function QuoteSlide({ review }: SlideProps) {
+/** La citation la plus aimée, floutée si elle dévoile l'intrigue. */
+export function QuoteSlide({ review, subject }: SlideProps) {
     const quote = review.topQuote;
     if (!quote) return null;
+
+    const long = quote.text.length > QUOTE_LONG;
+    const text = long ? (
+        <Passage className="text-foreground text-base leading-normal">
+            {quote.text}
+        </Passage>
+    ) : (
+        <blockquote
+            className={cn(
+                "font-quote text-foreground italic leading-snug",
+                quote.text.length > QUOTE_MEDIUM ? "text-2xl" : "text-3xl",
+            )}
+        >
+            <span
+                className="text-primary/50 block h-10 text-8xl leading-none"
+                aria-hidden="true"
+            >
+                «
+            </span>
+            {quote.text}
+        </blockquote>
+    );
+
     return (
-        <SlideFrame kicker="La citation de l'année">
-            {/* Révéler un passage masqué ne doit pas faire avancer le bilan. */}
-            <div data-no-advance>
-                <Passage className="text-foreground pl-5 text-2xl leading-relaxed sm:text-3xl">
-                    «&nbsp;
-                    {quote.hasSpoiler ? (
-                        <HiddenPassage value={quote.text} />
-                    ) : (
-                        quote.text
-                    )}
-                    &nbsp;»
-                </Passage>
-            </div>
-            <p className="text-muted-foreground">
-                <span className="font-quote text-gold-muted text-lg italic">
-                    {quote.book.title}
-                </span>
-                {quote.page != null && <>, p. {quote.page}</>}
-            </p>
+        <SlideFrame
+            kicker={
+                quote.likeCount > 0
+                    ? voice(
+                          subject,
+                          "La citation que vos lecteurs ont préférée",
+                          `La citation ${ofReader(subject.userName)} la plus aimée`,
+                      )
+                    : "La citation de l'année"
+            }
+            compact={long}
+        >
+            {/* Révéler la citation ne doit pas faire avancer le bilan. */}
+            <figure className="flex flex-col gap-4" data-no-advance>
+                {quote.hasSpoiler ? (
+                    <SpoilerBlock
+                        label="Révéler la citation"
+                        notice="Cette citation dévoile un pan de l'intrigue."
+                    >
+                        {text}
+                    </SpoilerBlock>
+                ) : (
+                    text
+                )}
+                <SlideRule className="w-30" />
+                <figcaption>
+                    <BookCaption
+                        book={quote.book}
+                        size="sm"
+                        detail={
+                            quote.page != null ? `p. ${quote.page}` : undefined
+                        }
+                    />
+                </figcaption>
+            </figure>
             {quote.likeCount > 0 && (
-                <p className="text-muted-foreground text-sm">
-                    Aimée par {countOf(quote.likeCount, "lecteur", "lecteurs")}.
+                <p className="text-muted-foreground flex items-center gap-2.5 text-sm">
+                    <LuHeart
+                        size={20}
+                        className="text-ember fill-current"
+                        aria-hidden="true"
+                    />
+                    <span>
+                        <strong className="text-foreground">
+                            {countOf(quote.likeCount, "lecteur", "lecteurs")}
+                        </strong>{" "}
+                        {quote.likeCount >= 2 ? "l'ont aimée" : "l'a aimée"}
+                    </span>
                 </p>
             )}
         </SlideFrame>

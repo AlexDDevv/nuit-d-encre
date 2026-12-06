@@ -133,6 +133,8 @@ export const sizeClasses: Record<ButtonSize, string> = {
     lg: "h-11 px-6 text-lg",
     xl: "h-12 px-8 text-xl",
     icon: "size-10 p-0",
+    // Cible tactile de 44 px (bouton icône posé à côté d'un bouton `lg`)
+    iconLg: "size-11 p-0",
     card: "p-4",
     bookCard: "p-5",
     searchResultCard: "p-4",

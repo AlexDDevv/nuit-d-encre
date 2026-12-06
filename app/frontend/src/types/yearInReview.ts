@@ -57,7 +57,6 @@ export type SlideKind =
 export type YearInReviewSubject = {
     id: string;
     userName: string;
-    avatar?: string | null;
     isLibraryPublic: boolean;
     /** Le visiteur regarde son propre bilan (vouvoiement) ou celui d'un autre. */
     isOwner: boolean;

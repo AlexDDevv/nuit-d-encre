@@ -32,7 +32,7 @@ export function Card({
     );
 }
 
-type PillTone = "deep" | "gold" | "muted";
+type PillTone = "deep" | "gold" | "muted" | "warning";
 
 /** Étiquette pilule en petites capitales (titre, palier…). */
 export function Pill({
@@ -48,6 +48,7 @@ export function Pill({
         deep: "bg-secondary/55 text-secondary-foreground border-secondary/60",
         gold: "bg-primary/15 text-primary border-primary/40",
         muted: "bg-muted/70 text-muted-foreground border-border",
+        warning: "bg-warning-subtle text-warning border-warning-border",
     };
     return (
         <span
@@ -67,16 +68,22 @@ export function SectionHeading({
     icon: Icon,
     children,
     right,
+    headingId,
 }: {
     icon?: IconType;
     children: ReactNode;
     right?: ReactNode;
+    /** Pour un `aria-labelledby` sur la section. */
+    headingId?: string;
 }) {
     return (
         <div className="mb-4 flex items-end justify-between gap-3">
             <div className="flex items-center gap-2.5">
                 {Icon && <Icon className="text-primary/80" size={18} />}
-                <h2 className="text-foreground/90 font-quote tracking-caps text-xl font-medium uppercase">
+                <h2
+                    id={headingId}
+                    className="text-foreground/90 font-quote tracking-caps text-xl font-medium uppercase"
+                >
                     {children}
                 </h2>
             </div>

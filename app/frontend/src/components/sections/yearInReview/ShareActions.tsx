@@ -1,9 +1,13 @@
 import { useState } from "react";
-import { LuImageDown, LuLink } from "react-icons/lu";
+import { LuDownload, LuLink, LuShare } from "react-icons/lu";
 import Button from "@/components/UI/Button/Button";
+import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import { useToast } from "@/hooks/toast/useToast";
-import { summaryFigures, yearInReviewPath } from "@/lib/yearInReview";
-import { authorFullName } from "@/lib/utils";
+import {
+    summaryFavorites,
+    summaryFigures,
+    yearInReviewPath,
+} from "@/lib/yearInReview";
 import { SlideProps } from "@/types/types";
 import { drawSummaryImage } from "./drawSummaryImage";
 
@@ -21,10 +25,17 @@ function download(blob: Blob, fileName: string) {
     URL.revokeObjectURL(url);
 }
 
+/** Le navigateur sait partager un fichier (feuille de partage mobile). */
+const SHARES_FILES = Boolean(
+    navigator.canShare?.({
+        files: [new File([], "bilan.png", { type: "image/png" })],
+    }),
+);
+
 /**
  * Partage du bilan : le lien (feuille de partage du téléphone, sinon copie) et
- * l'image du récapitulatif (partagée comme fichier quand le navigateur le
- * permet, téléchargée sinon).
+ * l'image du récapitulatif, partagée comme fichier quand le navigateur le
+ * permet (avec un bouton pour la télécharger à côté), téléchargée sinon.
  */
 export default function ShareActions({ review, subject }: SlideProps) {
     const { showToast } = useToast();
@@ -50,21 +61,19 @@ export default function ShareActions({ review, subject }: SlideProps) {
         }
     };
 
-    const shareImage = async () => {
+    /** Dessine l'image du récapitulatif, puis la partage ou la télécharge. */
+    const withImage = async (share: boolean) => {
         setDrawing(true);
         try {
-            const [category] = review.topCategories;
-            const [author] = review.topAuthors;
             const blob = await drawSummaryImage({
                 userName: subject.userName,
                 year: review.year,
                 figures: summaryFigures(review),
-                topGenre: category?.name ?? null,
-                topAuthor: author ? authorFullName(author.author) : null,
+                favorites: summaryFavorites(review),
             });
             const fileName = `bilan-${review.year}.png`;
-            const file = new File([blob], fileName, { type: "image/png" });
-            if (navigator.canShare?.({ files: [file] })) {
+            if (share) {
+                const file = new File([blob], fileName, { type: "image/png" });
                 await navigator.share({ files: [file], title });
             } else {
                 download(blob, fileName);
@@ -80,34 +89,64 @@ export default function ShareActions({ review, subject }: SlideProps) {
             setDrawing(false);
         }
     };
+    const downloadImage = () => void withImage(false);
 
-    return (
-        <div className="flex flex-col gap-3">
-            <div className="flex flex-col gap-3">
+    const linkButton = (
+        <Button
+            variant="outline"
+            size="lg"
+            leftIcon={<LuLink size={18} />}
+            onClick={shareLink}
+            fullWidth
+        >
+            Partager le lien
+        </Button>
+    );
+
+    if (!SHARES_FILES) {
+        return (
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 <Button
                     variant="primary"
                     size="lg"
-                    leftIcon={<LuImageDown size={18} />}
+                    leftIcon={<LuDownload size={18} />}
                     loading={drawing}
-                    onClick={shareImage}
+                    onClick={downloadImage}
+                    fullWidth
+                >
+                    Télécharger l'image
+                </Button>
+                {linkButton}
+            </div>
+        );
+    }
+
+    return (
+        <div className="flex flex-col gap-2.5">
+            <div className="flex gap-2.5">
+                <Button
+                    variant="primary"
+                    size="lg"
+                    leftIcon={<LuShare size={18} />}
+                    loading={drawing}
+                    onClick={() => void withImage(true)}
+                    className="flex-1"
                 >
                     Partager l'image
                 </Button>
-                <Button
-                    variant="outline"
-                    size="lg"
-                    leftIcon={<LuLink size={18} />}
-                    onClick={shareLink}
-                >
-                    Partager le lien
-                </Button>
+                <Tooltip content="Télécharger l'image">
+                    <Button
+                        variant="secondary"
+                        size="iconLg"
+                        ariaLabel="Télécharger l'image"
+                        icon={<LuDownload size={20} />}
+                        disabled={drawing}
+                        onClick={downloadImage}
+                        className="shrink-0"
+                    />
+                </Tooltip>
             </div>
-            {subject.isOwner && !subject.isLibraryPublic && (
-                <p className="text-muted-foreground text-sm">
-                    Votre bibliothèque est privée : le lien ne s'ouvrira que
-                    pour vous. L'image, elle, se partage partout.
-                </p>
-            )}
+            {linkButton}
         </div>
     );
 }

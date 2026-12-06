@@ -7,11 +7,14 @@ export function NoticeRow({
     value,
     icon,
     last,
+    tone = "mono",
 }: {
     label: string;
     value: ReactNode;
     icon?: ReactNode;
     last?: boolean;
+    /** Valeur en chasse fixe (notice technique) ou en Garamond (récapitulatif). */
+    tone?: "mono" | "serif";
 }) {
     return (
         <div
@@ -24,7 +27,14 @@ export function NoticeRow({
                 {icon}
                 {label}
             </span>
-            <span className="text-foreground/90 text-right font-mono text-xs">
+            <span
+                className={cn(
+                    "text-right",
+                    tone === "mono"
+                        ? "text-foreground/90 font-mono text-xs"
+                        : "font-quote text-foreground text-lg",
+                )}
+            >
                 {value}
             </span>
         </div>

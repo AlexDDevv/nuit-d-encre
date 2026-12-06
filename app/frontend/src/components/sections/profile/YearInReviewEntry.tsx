@@ -1,11 +1,15 @@
 import { Link } from "react-router-dom";
+import { LuChevronRight, LuSparkles } from "react-icons/lu";
 import Banner from "@/components/UI/Banner/Banner";
 import {
+    archivedReviewYears,
     featuredReviewYear,
-    latestReviewYear,
+    ofReader,
+    reviewLinkLabel,
     voice,
     yearInReviewPath,
 } from "@/lib/yearInReview";
+import { SectionHeading } from "./ProfileUI";
 import { YearInReviewSubject } from "@/types/types";
 
 type YearInReviewEntryProps = Pick<
@@ -16,49 +20,29 @@ type YearInReviewEntryProps = Pick<
     createdAt?: string;
 };
 
-/**
- * Bilan à proposer sur le profil, pour qui peut voir la bibliothèque :
- * `featured` en décembre et en janvier, `null` si le lecteur n'en a pas.
- */
-function reviewEntry({
-    id,
-    isOwner,
-    isLibraryPublic,
-    createdAt,
-}: YearInReviewEntryProps) {
-    if (!isOwner && !isLibraryPublic) return null;
-
-    const featured = featuredReviewYear();
-    const year = featured ?? latestReviewYear();
-    const joined = createdAt ? new Date(createdAt).getFullYear() : null;
-    if (joined !== null && joined > year) return null;
-
-    return {
-        year,
-        featured: featured !== null,
-        path: yearInReviewPath(id, year),
-    };
-}
+/** Le bilan se voit comme la bibliothèque : le lecteur, ou tous si partagée. */
+const canSeeReview = ({ isOwner, isLibraryPublic }: YearInReviewEntryProps) =>
+    isOwner || isLibraryPublic;
 
 /** Bandeau du bilan, en haut du profil, en décembre et en janvier. */
 export function YearInReviewBanner(props: YearInReviewEntryProps) {
-    const entry = reviewEntry(props);
-    if (!entry?.featured) return null;
+    const year = featuredReviewYear();
+    if (year === null || !canSeeReview(props)) return null;
+    if (!archivedReviewYears(props.createdAt).includes(year)) return null;
 
-    const subject = { isOwner: props.isOwner };
     return (
         <Banner
             variant="celebration"
-            eyebrow={`Bilan ${entry.year}`}
+            eyebrow={`Bilan ${year}`}
             title={voice(
-                subject,
-                `Votre année de lecture ${entry.year} vous attend`,
-                `L'année de lecture ${entry.year} de ${props.userName}`,
+                props,
+                `Votre année de lecture ${year} vous attend`,
+                `L'année de lecture ${year} ${ofReader(props.userName)}`,
             )}
             action={{
-                label: "Ouvrir le bilan",
-                to: entry.path,
-                ariaLabel: `Ouvrir le bilan de lecture ${entry.year}`,
+                label: voice(props, "Ouvrir mon bilan", "Ouvrir le bilan"),
+                to: yearInReviewPath(props.id, year),
+                ariaLabel: `Ouvrir le bilan de lecture ${year}`,
             }}
         >
             Livres refermés, mois les plus fournis, rayons et plumes de
@@ -67,21 +51,34 @@ export function YearInReviewBanner(props: YearInReviewEntryProps) {
     );
 }
 
-/** Lien discret vers le dernier bilan, le reste de l'année. */
+/** Section des bilans archivés, le reste de l'année : un lien par année. */
 export function YearInReviewLink(props: YearInReviewEntryProps) {
-    const entry = reviewEntry(props);
-    if (!entry || entry.featured) return null;
+    if (featuredReviewYear() !== null || !canSeeReview(props)) return null;
+    const years = archivedReviewYears(props.createdAt);
+    if (years.length === 0) return null;
 
     return (
-        <Link
-            to={entry.path}
-            className="font-quote text-gold-muted self-center text-lg italic underline-offset-4 hover:underline"
-        >
-            {voice(
-                { isOwner: props.isOwner },
-                `Revoir votre bilan de lecture ${entry.year}`,
-                `Voir le bilan de lecture ${entry.year} de ${props.userName}`,
-            )}
-        </Link>
+        <section aria-labelledby="bilans-de-lecture">
+            <SectionHeading icon={LuSparkles} headingId="bilans-de-lecture">
+                Bilans de lecture
+            </SectionHeading>
+            <ul>
+                {years.map((year) => (
+                    <li key={year}>
+                        <Link
+                            to={yearInReviewPath(props.id, year)}
+                            className="border-hairline font-quote text-foreground hover:text-primary flex min-h-11 items-center justify-between gap-3 border-t border-dashed text-xl transition-colors"
+                        >
+                            {reviewLinkLabel(props, year)}
+                            <LuChevronRight
+                                size={18}
+                                className="text-gold-muted"
+                                aria-hidden="true"
+                            />
+                        </Link>
+                    </li>
+                ))}
+            </ul>
+        </section>
     );
 }

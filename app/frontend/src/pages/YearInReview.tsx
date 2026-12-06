@@ -1,12 +1,17 @@
-import PageTitle from "@/components/UI/PageTitle";
-import { ReactNode } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@apollo/client";
-import Button from "@/components/UI/Button/Button";
-import LoadErrorBanner from "@/components/UI/Banner/LoadErrorBanner";
-import NocturneLoader from "@/components/UI/loader/NocturneLoader";
+import {
+    LuCalendarClock,
+    LuFlameKindling,
+    LuLock,
+    LuSearchX,
+} from "react-icons/lu";
+import ReviewNotice from "@/components/sections/yearInReview/ReviewNotice";
 import YearInReviewPlayer from "@/components/sections/yearInReview/YearInReviewPlayer";
 import YearInReviewShell from "@/components/sections/yearInReview/YearInReviewShell";
+import Button from "@/components/UI/Button/Button";
+import PageTitle from "@/components/UI/PageTitle";
+import YearInReviewSkeleton from "@/components/UI/skeleton/YearInReviewSkeleton";
 import { GET_USER_PROFILE } from "@/graphql/user/profile";
 import { GET_YEAR_IN_REVIEW } from "@/graphql/user/yearInReview";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
@@ -15,38 +20,16 @@ import {
     hasGraphQLErrorCode,
     isNotFoundError,
 } from "@/lib/graphqlErrors";
-import { isReviewYearOpen } from "@/lib/yearInReview";
+import {
+    isReviewYearOpen,
+    latestReviewYear,
+    ofReader,
+    reviewLinkLabel,
+    yearInReviewPath,
+} from "@/lib/yearInReview";
 import { User, YearInReview as YearInReviewData } from "@/types/types";
 
-/** Message plein écran (bilan fermé, privé ou introuvable). */
-function Notice({
-    title,
-    children,
-    onClose,
-}: {
-    title: string;
-    children?: ReactNode;
-    onClose: () => void;
-}) {
-    return (
-        <YearInReviewShell label={title} onClose={onClose}>
-            <div className="flex h-full flex-col justify-center gap-5 px-7 sm:px-10">
-                <h1 className="font-quote text-foreground text-4xl leading-tight">
-                    {title}
-                </h1>
-                {children}
-                <Button
-                    variant="outline"
-                    size="lg"
-                    onClick={onClose}
-                    className="self-start"
-                >
-                    Retour au profil
-                </Button>
-            </div>
-        </YearInReviewShell>
-    );
-}
+const ICON_SIZE = 30;
 
 /**
  * Bilan de l'année d'un lecteur, `/profil/:id/bilan/:year`. Sans garde : c'est
@@ -58,6 +41,7 @@ export default function YearInReview() {
     const { user: currentUser } = useAuthContext();
     const year = Number(yearParam);
     const open = isReviewYearOpen(year);
+    const latest = latestReviewYear();
     const isOwner = currentUser?.id === id;
 
     const profile = useQuery<{ getUserProfile: User | null }>(
@@ -69,23 +53,58 @@ export default function YearInReview() {
         { variables: { userId: id, year }, skip: !open },
     );
 
-    const close = () => navigate(isOwner ? "/profil" : `/profil/${id}`);
+    const profilePath = isOwner ? "/profil" : `/profil/${id}`;
+    const close = () => navigate(profilePath);
     const owner = profile.data?.getUserProfile;
     const data = review.data?.yearInReview;
     const error = review.error ?? profile.error;
+    const eyebrow = `Bilan ${yearParam}`;
+
+    const backToProfile = (
+        <Button variant="outline" size="lg" to={profilePath} fullWidth>
+            {owner && !isOwner
+                ? `Voir le profil ${ofReader(owner.userName)}`
+                : "Retour au profil"}
+        </Button>
+    );
+
+    const notice = (props: Parameters<typeof ReviewNotice>[0]) => (
+        <YearInReviewShell
+            label={props.title}
+            eyebrow={eyebrow}
+            onClose={close}
+        >
+            <ReviewNotice {...props} />
+        </YearInReviewShell>
+    );
 
     const content = (() => {
-        if (!open) {
-            return (
-                <Notice
-                    title={`Le bilan ${yearParam} n'est pas encore ouvert`}
-                    onClose={close}
-                >
-                    <p className="text-muted-foreground text-lg">
-                        Le bilan d'une année ouvre le 1er décembre.
-                    </p>
-                </Notice>
-            );
+        if (!open && Number.isInteger(year) && year > latest) {
+            return notice({
+                medal: <LuCalendarClock size={ICON_SIZE} />,
+                tone: "info",
+                title: "Ce bilan n'est pas encore écrit",
+                lead: `L'année ${year} se lit encore au jour le jour. Son bilan ouvrira le 1er décembre ${year}.`,
+                actions: (
+                    <>
+                        <Button
+                            variant="primary"
+                            size="lg"
+                            to={yearInReviewPath(id, latest)}
+                            fullWidth
+                        >
+                            {reviewLinkLabel(
+                                {
+                                    isOwner,
+                                    userName: owner?.userName ?? "ce lecteur",
+                                },
+                                latest,
+                            )}
+                        </Button>
+                        {backToProfile}
+                    </>
+                ),
+            });
         }
         if (data && owner) {
             return (
@@ -94,7 +113,6 @@ export default function YearInReview() {
                     subject={{
                         id: owner.id,
                         userName: owner.userName,
-                        avatar: owner.avatar,
                         isLibraryPublic: Boolean(owner.isLibraryPublic),
                         isOwner,
                     }}
@@ -103,41 +121,87 @@ export default function YearInReview() {
             );
         }
         if (hasGraphQLErrorCode(error, GRAPHQL_ERROR_CODES.forbidden)) {
-            return (
-                <Notice title="Ce bilan est privé" onClose={close}>
-                    <p className="text-muted-foreground text-lg">
-                        {owner?.userName ?? "Ce lecteur"} ne partage pas sa
-                        bibliothèque, ni donc son bilan de l'année.
-                    </p>
-                </Notice>
-            );
+            return notice({
+                medal: <LuLock size={ICON_SIZE} />,
+                tone: "reward",
+                title: "Ce grimoire reste sous clé",
+                lead: `${owner?.userName ?? "Ce lecteur"} garde ses rayons privés : son bilan ${year} ne s'ouvre que de son côté.`,
+                actions: (
+                    <>
+                        {!currentUser && (
+                            <Button
+                                variant="primary"
+                                size="lg"
+                                to="/"
+                                fullWidth
+                            >
+                                Découvrir Nuit d'Encre
+                            </Button>
+                        )}
+                        {backToProfile}
+                    </>
+                ),
+            });
         }
-        if (isNotFoundError(error)) {
-            return <Notice title="Bilan introuvable" onClose={close} />;
+        if (!open || isNotFoundError(error)) {
+            return notice({
+                medal: <LuSearchX size={ICON_SIZE} />,
+                tone: "info",
+                title: "Bilan introuvable",
+                lead: "Ce lien ne mène à aucun bilan de lecture.",
+                actions: backToProfile,
+            });
         }
         if (error) {
-            return (
-                <Notice title={`Bilan ${year}`} onClose={close}>
-                    <LoadErrorBanner
-                        onRetry={() => {
-                            void profile.refetch();
-                            void review.refetch();
-                        }}
-                        retryAriaLabel="Recharger le bilan"
-                    >
-                        Le bilan n'a pas pu être chargé.
-                    </LoadErrorBanner>
-                </Notice>
-            );
+            return notice({
+                medal: <LuFlameKindling size={ICON_SIZE} />,
+                tone: "error",
+                title: "La chandelle de l'atelier s'est éteinte",
+                lead: isOwner
+                    ? "Votre bilan n'a pas pu être rassemblé. Vos lectures, elles, sont bien rangées."
+                    : "Ce bilan n'a pas pu être rassemblé.",
+                actions: (
+                    <>
+                        <Button
+                            variant="primary"
+                            size="lg"
+                            onClick={() => {
+                                void profile.refetch();
+                                void review.refetch();
+                            }}
+                            fullWidth
+                        >
+                            Réessayer
+                        </Button>
+                        <Button
+                            variant="outline"
+                            size="lg"
+                            onClick={close}
+                            fullWidth
+                        >
+                            Fermer
+                        </Button>
+                    </>
+                ),
+            });
         }
-        return <NocturneLoader concept="livre" fullscreen label />;
+        return (
+            <YearInReviewShell
+                label="Chargement du bilan"
+                eyebrow={eyebrow}
+                onClose={close}
+                busy
+            >
+                <YearInReviewSkeleton />
+            </YearInReviewShell>
+        );
     })();
 
     return (
         <>
             <PageTitle>
                 {owner
-                    ? `L'année de lecture ${yearParam} de ${owner.userName}`
+                    ? `L'année de lecture ${yearParam} ${ofReader(owner.userName)}`
                     : `Bilan ${yearParam}`}
             </PageTitle>
             {content}

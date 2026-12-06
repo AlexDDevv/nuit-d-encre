@@ -48,10 +48,19 @@ const INTERACTIVE = "a, button, input, [data-no-advance]";
 const sideButton =
     "border-border bg-card/80 text-foreground hover:border-primary/55 focus-visible:shadow-focus-halo hidden size-12 shrink-0 items-center justify-center rounded-full border transition-colors disabled:invisible md:flex";
 
+/** Touche du clavier dans l'indice de navigation. */
+function Key({ children }: { children: string }) {
+    return (
+        <kbd className="border-border text-muted-foreground rounded border px-1.5">
+            {children}
+        </kbd>
+    );
+}
+
 /**
- * Lecteur plein écran du bilan : une diapositive à la fois. Tiers gauche ou
- * flèche gauche : précédente ; ailleurs ou flèche droite : suivante. Pas de
- * défilement automatique : chacun lit à son rythme.
+ * Lecteur plein écran du bilan : une diapositive à la fois. Moitié gauche ou
+ * flèche gauche : précédente ; moitié droite ou flèche droite : suivante. Pas
+ * de défilement automatique : chacun lit à son rythme.
  */
 export default function YearInReviewPlayer({
     review,
@@ -94,15 +103,21 @@ export default function YearInReviewPlayer({
     const onStageClick = (event: MouseEvent<HTMLDivElement>) => {
         if ((event.target as HTMLElement).closest(INTERACTIVE)) return;
         const rect = event.currentTarget.getBoundingClientRect();
-        go(event.clientX - rect.left < rect.width / 3 ? -1 : 1);
+        go(event.clientX - rect.left < rect.width / 2 ? -1 : 1);
     };
 
-    const Slide = SLIDES[slides[index]];
+    const kind = slides[index];
+    const Slide = SLIDES[kind];
+    const eyebrow =
+        kind === "opening"
+            ? "Bilan de lecture"
+            : `Bilan ${review.year}${subject.isOwner ? "" : ` · ${subject.userName}`}`;
 
     return (
         <MotionConfig reducedMotion="user">
             <YearInReviewShell
                 label={`Bilan de lecture ${review.year}`}
+                eyebrow={eyebrow}
                 onClose={onClose}
                 before={
                     <button
@@ -118,7 +133,7 @@ export default function YearInReviewPlayer({
                 after={
                     <button
                         type="button"
-                        className={sideButton}
+                        className={cn(sideButton, "border-primary/55")}
                         onClick={() => go(1)}
                         disabled={index === last}
                         aria-label="Diapositive suivante"
@@ -127,20 +142,22 @@ export default function YearInReviewPlayer({
                     </button>
                 }
             >
-                <div
-                    className="absolute inset-x-5 top-4 z-10 flex gap-1.5"
-                    aria-hidden="true"
-                >
-                    {slides.map((kind, i) => (
-                        <span
-                            key={kind}
-                            className={cn(
-                                "h-0.5 flex-1 rounded-full transition-colors duration-300",
-                                i <= index ? "bg-primary" : "bg-foreground/20",
-                            )}
-                        />
-                    ))}
-                </div>
+                {slides.length > 1 && (
+                    <div
+                        className="absolute inset-x-5 top-3.5 z-10 flex gap-1"
+                        aria-hidden="true"
+                    >
+                        {slides.map((slide, i) => (
+                            <span
+                                key={slide}
+                                className={cn(
+                                    "h-0.75 flex-1 rounded-full transition-colors duration-300",
+                                    i <= index ? "bg-primary" : "bg-primary/20",
+                                )}
+                            />
+                        ))}
+                    </div>
+                )}
                 <p className="sr-only" aria-live="polite">
                     Diapositive {index + 1} sur {slides.length}
                 </p>
@@ -154,7 +171,7 @@ export default function YearInReviewPlayer({
                 >
                     <AnimatePresence mode="wait" initial={false}>
                         <motion.div
-                            key={slides[index]}
+                            key={kind}
                             className="h-full"
                             initial={{ opacity: 0, y: 14 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -165,6 +182,15 @@ export default function YearInReviewPlayer({
                         </motion.div>
                     </AnimatePresence>
                 </div>
+                {index < last && (
+                    <p
+                        className="text-xxs tracking-caps text-subtle-foreground touch:hidden pointer-events-none absolute inset-x-0 bottom-5 hidden text-center font-mono uppercase md:block"
+                        aria-hidden="true"
+                    >
+                        <Key>←</Key> <Key>→</Key> pour feuilleter ·{" "}
+                        <Key>Échap</Key> pour fermer
+                    </p>
+                )}
             </YearInReviewShell>
         </MotionConfig>
     );

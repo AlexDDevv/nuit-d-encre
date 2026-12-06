@@ -1,73 +1,94 @@
-import { LuLibrary } from "react-icons/lu";
+import { Link } from "react-router-dom";
+import { LuBookPlus } from "react-icons/lu";
+import MoonMedallion from "@/components/sections/shared/MoonMedallion";
 import Button from "@/components/UI/Button/Button";
-import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
-import { voice } from "@/lib/yearInReview";
+import {
+    isReviewYearOpen,
+    isYearUnderway,
+    ofReader,
+    reviewLinkLabel,
+    voice,
+    yearInReviewPath,
+} from "@/lib/yearInReview";
 import { SlideProps } from "@/types/types";
-import { SlideFrame } from "../SlideParts";
+import ReviewNotice from "../ReviewNotice";
+import { SlideFrame, SlideKicker, SlideRule } from "../SlideParts";
 
-/** Ouverture : le lecteur et l'année, et la manière d'avancer. */
+/** Ouverture : l'année, le lecteur s'il s'agit d'un autre, et comment avancer. */
 export function OpeningSlide({ review, subject }: SlideProps) {
     return (
-        <SlideFrame className="items-center text-center">
-            <ReaderAvatar
-                userName={subject.userName}
-                avatar={subject.avatar}
-                tone={subject.isOwner ? "gold" : "deep"}
-                className="size-24 text-4xl"
-            />
-            <div>
-                <p className="font-quote text-gold-muted text-xl italic">
-                    {voice(
-                        subject,
-                        "Votre année de lecture",
-                        `L'année de lecture de ${subject.userName}`,
-                    )}
+        <SlideFrame className="relative items-center gap-5 text-center">
+            <MoonMedallion size={72} />
+            <SlideKicker className="text-2xl">
+                {voice(subject, "Votre année", "L'année de lecture")}
+            </SlideKicker>
+            <h1 className="font-quote digit-emboss fade-up text-9xl tabular-nums leading-none tracking-tight">
+                {review.year}
+            </h1>
+            {!subject.isOwner && (
+                <p className="font-quote text-foreground text-4xl italic">
+                    {ofReader(subject.userName)}
                 </p>
-                <h1 className="font-quote digit-emboss mt-1 text-[7rem] tabular-nums leading-none sm:text-[8.5rem]">
-                    {review.year}
-                </h1>
-            </div>
-            <p className="text-muted-foreground mt-6 text-sm">
-                <span className="touch:hidden">
-                    Cliquez ou utilisez les flèches pour avancer
-                </span>
-                <span className="touch:inline hidden">
-                    Touchez l'écran pour avancer
-                </span>
+            )}
+            <SlideRule className="w-50" />
+            {subject.isOwner && (
+                <p className="font-quote text-muted-foreground max-w-70 text-lg italic">
+                    Douze mois de veillées, rejoués page après page.
+                </p>
+            )}
+            <p className="touch:block text-xxs tracking-spaced text-subtle-foreground absolute inset-x-0 bottom-6 hidden font-mono uppercase">
+                Touchez à droite pour avancer
             </p>
         </SlideFrame>
     );
 }
 
-/** Année sans lecture datée ni séance au carnet. */
-export function EmptySlide({ review, subject }: SlideProps) {
+/** Lien vers le bilan de l'année précédente, s'il est ouvert. */
+export function PreviousReviewLink({ review, subject }: SlideProps) {
+    const previousYear = review.year - 1;
+    if (!isReviewYearOpen(previousYear)) return null;
     return (
-        <SlideFrame kicker={`${review.year}, une page encore blanche`}>
-            <p className="font-quote text-foreground text-3xl leading-snug">
-                {voice(
-                    subject,
-                    `Aucune lecture datée en ${review.year} pour l'instant.`,
-                    `${subject.userName} n'a daté aucune lecture en ${review.year}.`,
-                )}
-            </p>
-            {subject.isOwner && (
-                <>
-                    <p className="text-muted-foreground">
-                        Renseignez la date « Lu le » de vos livres terminés, ou
-                        notez votre page du jour au carnet : votre bilan se
-                        remplira.
-                    </p>
-                    <Button
-                        to="/library"
-                        variant="primary"
-                        size="lg"
-                        leftIcon={<LuLibrary size={18} />}
-                        className="self-start"
-                    >
-                        Ouvrir ma bibliothèque
-                    </Button>
-                </>
+        <Link
+            to={yearInReviewPath(subject.id, previousYear)}
+            className="font-quote text-primary inline-flex min-h-11 items-center self-center text-lg italic underline underline-offset-4 hover:no-underline"
+        >
+            {reviewLinkLabel(subject, previousYear)}
+        </Link>
+    );
+}
+
+/** Année sans livre refermé ni séance au carnet : une seule diapositive. */
+export function EmptySlide({ review, subject }: SlideProps) {
+    const underway = isYearUnderway(review.year);
+    return (
+        <ReviewNotice
+            eyebrow={voice(
+                subject,
+                `Votre année ${review.year}`,
+                `L'année ${review.year} ${ofReader(subject.userName)}`,
             )}
-        </SlideFrame>
+            title="Des pages encore blanches"
+            lead={voice(
+                subject,
+                `Aucun livre refermé cette année, aucune veillée au carnet.${underway ? " Il reste quelques soirs de décembre pour en ouvrir un." : ""}`,
+                `${subject.userName} n'a refermé aucun livre cette année, ni tenu son carnet.`,
+            )}
+            actions={
+                <>
+                    {subject.isOwner && underway && (
+                        <Button
+                            to="/books/scribe"
+                            variant="primary"
+                            size="xl"
+                            leftIcon={<LuBookPlus size={18} />}
+                            fullWidth
+                        >
+                            Enregistrer un livre
+                        </Button>
+                    )}
+                    <PreviousReviewLink review={review} subject={subject} />
+                </>
+            }
+        />
     );
 }

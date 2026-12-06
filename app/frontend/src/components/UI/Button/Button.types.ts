@@ -29,6 +29,7 @@ export type ButtonSize =
     | "lg"
     | "xl"
     | "icon"
+    | "iconLg"
     | "card"
     | "bookCard"
     | "authorCard"
