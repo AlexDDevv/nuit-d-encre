@@ -13,7 +13,10 @@ import ProfileHero from "@/components/sections/profile/ProfileHero";
 import ProfileProgression from "@/components/sections/profile/ProfileProgression";
 import ProfileStats from "@/components/sections/profile/ProfileStats";
 import ReadingGoalCard from "@/components/sections/profile/readingGoal/ReadingGoalCard";
-import YearInReviewCard from "@/components/sections/profile/YearInReviewCard";
+import {
+    YearInReviewBanner,
+    YearInReviewLink,
+} from "@/components/sections/profile/YearInReviewEntry";
 import FavoriteBooks from "@/components/sections/profile/FavoriteBooks";
 import ProfileQuotes from "@/components/sections/profile/ProfileQuotes";
 import ProfileBookLists from "@/components/sections/profile/ProfileBookLists";
@@ -70,6 +73,14 @@ export default function UserProfile() {
         );
     }
 
+    const reviewSubject = {
+        id: profileUser.id,
+        userName: profileUser.userName,
+        isOwner,
+        isLibraryPublic: Boolean(profileUser.isLibraryPublic),
+        createdAt: profileUser.createdAt,
+    };
+
     return (
         <section className="mx-auto w-full max-w-5xl">
             <PageTitle>
@@ -84,6 +95,8 @@ export default function UserProfile() {
             )}
 
             <div className="flex flex-col gap-6 md:gap-7">
+                <YearInReviewBanner {...reviewSubject} />
+
                 <ProfileHero
                     user={profileUser}
                     isOwner={isOwner}
@@ -98,13 +111,7 @@ export default function UserProfile() {
                     isOwner={isOwner}
                 />
 
-                <YearInReviewCard
-                    id={profileUser.id}
-                    userName={profileUser.userName}
-                    isOwner={isOwner}
-                    isLibraryPublic={Boolean(profileUser.isLibraryPublic)}
-                    createdAt={profileUser.createdAt}
-                />
+                <YearInReviewLink {...reviewSubject} />
 
                 {stats && <ProfileStats stats={stats} />}
 

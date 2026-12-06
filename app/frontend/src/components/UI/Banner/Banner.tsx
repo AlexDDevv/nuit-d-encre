@@ -24,7 +24,7 @@ function BannerActionButton({
     action: BannerAction;
     config: BannerVariantConfig;
 }) {
-    const { accent, onAccent, gold } = config;
+    const { accent, onAccent, gold, actionIcon } = config;
 
     const base: React.CSSProperties = {
         background: accent,
@@ -46,7 +46,7 @@ function BannerActionButton({
 
     const content = (
         <>
-            {gold && <Icon name="pencil" />}
+            {actionIcon && <Icon name={actionIcon} />}
             {action.label}
             {action.xp != null && (
                 <span
@@ -113,6 +113,7 @@ const Banner = ({
     children,
     action,
     icon,
+    eyebrow,
     dismissible = false,
     onDismiss,
     className,
@@ -123,6 +124,7 @@ const Banner = ({
 
     const v = variantConfig[variant];
     const glyph = icon ?? v.icon;
+    const surtitle = eyebrow ?? v.eyebrow;
 
     const handleDismiss = () => {
         setDismissed(true);
@@ -220,9 +222,9 @@ const Banner = ({
                     />
                 </span>
                 <div className="min-w-0">
-                    {v.gold && (
+                    {surtitle && (
                         <span className="text-xxs text-gold-muted tracking-caps mb-1 inline-flex items-center gap-1.5 font-mono uppercase">
-                            <Icon name="sparkles" size={10} /> Récompense
+                            <Icon name="sparkles" size={10} /> {surtitle}
                         </span>
                     )}
                     <p

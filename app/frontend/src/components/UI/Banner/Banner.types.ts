@@ -1,7 +1,7 @@
 import type { GlyphName } from "@/components/UI/Icon/Icon";
 
 export type BannerVariant =
-    "success" | "error" | "warning" | "info" | "completion";
+    "success" | "error" | "warning" | "info" | "completion" | "celebration";
 
 export interface BannerAction {
     label: string;
@@ -37,8 +37,12 @@ export interface BannerVariantConfig {
     tint: string;
     /** Fond de la pastille d'icône */
     iconBg: string;
-    /** Variante dorée « complétion · XP » (ornements supplémentaires) */
+    /** Variante dorée (scintillements, reflet, halo) : complétion, célébration */
     gold?: boolean;
+    /** Surtitre par défaut, au-dessus du titre (« Récompense ») */
+    eyebrow?: string;
+    /** Icône du bouton d'action, à gauche du libellé */
+    actionIcon?: GlyphName;
 }
 
 export interface BannerProps {
@@ -67,6 +71,11 @@ export interface BannerProps {
      * Icône affichée à gauche du titre - surcharge l'icône par défaut de la variante
      */
     icon?: GlyphName;
+
+    /**
+     * Surtitre au-dessus du titre - surcharge celui de la variante
+     */
+    eyebrow?: string;
 
     /**
      * Affiche un bouton de fermeture - la bannière gère son propre état dismissed

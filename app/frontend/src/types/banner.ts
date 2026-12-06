@@ -6,7 +6,7 @@
 export type SiteBannerVariant = "INFO" | "SUCCESS" | "WARNING" | "ERROR";
 export type SiteBannerAudience = "ALL" | "AUTHENTICATED";
 
-/** Variantes éditables d'une bannière de site (hors `completion`, réservée à la gamification). */
+/** Variantes éditables d'une bannière de site (hors `completion` et `celebration`, réservées à l'application). */
 export type BannerEditorVariant = "info" | "success" | "warning" | "error";
 
 /** Bannière enregistrée, projetée pour la liste d'historique. */

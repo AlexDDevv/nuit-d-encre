@@ -32,6 +32,16 @@ export const variantConfig: Record<BannerVariant, BannerVariantConfig> = {
         icon: "sparkles",
         role: "status",
         gold: true,
+        eyebrow: "Récompense",
+        actionIcon: "pencil",
+        ...stateColors("reward"),
+    },
+    // Rendez-vous ponctuel (bilan de l'année) : l'or des récompenses, sans XP.
+    celebration: {
+        icon: "moon",
+        role: "status",
+        gold: true,
+        actionIcon: "sparkles",
         ...stateColors("reward"),
     },
 };
