@@ -109,7 +109,7 @@ export default function ShareActions({ review, subject }: SlideProps) {
 
     if (!SHARES_FILES) {
         return (
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            <div className="flex flex-col gap-2.5">
                 <Button
                     variant="primary"
                     size="lg"
