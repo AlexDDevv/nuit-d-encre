@@ -21,6 +21,7 @@ export const GET_BOOK_REVIEWS = gql`
                 user {
                     id
                     userName
+                    avatar
                 }
                 helpfulCount
                 notHelpfulCount
