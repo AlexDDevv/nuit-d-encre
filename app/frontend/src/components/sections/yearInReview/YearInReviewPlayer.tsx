@@ -184,11 +184,15 @@ export default function YearInReviewPlayer({
                 </div>
                 {index < last && (
                     <p
-                        className="text-xxs tracking-caps text-subtle-foreground touch:hidden pointer-events-none absolute inset-x-0 bottom-5 hidden text-center font-mono uppercase md:block"
+                        className="text-xxs tracking-caps text-subtle-foreground touch:hidden pointer-events-none absolute inset-x-5 bottom-5 hidden flex-col items-center gap-1.5 font-mono uppercase md:flex"
                         aria-hidden="true"
                     >
-                        <Key>←</Key> <Key>→</Key> pour feuilleter ·{" "}
-                        <Key>Échap</Key> pour fermer
+                        <span>
+                            <Key>←</Key> <Key>→</Key> pour feuilleter
+                        </span>
+                        <span>
+                            <Key>Échap</Key> pour fermer
+                        </span>
                     </p>
                 )}
             </YearInReviewShell>

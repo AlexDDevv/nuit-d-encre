@@ -17,7 +17,13 @@ import ShareActions from "../ShareActions";
 import { SlideFrame, SlideLabel, SlideStatement } from "../SlideParts";
 import { PreviousReviewLink } from "./FrameSlides";
 
-const COLUMNS = ["grid-cols-1", "grid-cols-2", "grid-cols-3"];
+// `1fr` et non `grid-cols-N` (minmax(0, 1fr)) : une colonne s'élargit pour un
+// grand nombre (dizaines de milliers de pages) au lieu de déborder sur la voisine.
+const COLUMNS = [
+    "grid-cols-1",
+    "grid-cols-[repeat(2,1fr)]",
+    "grid-cols-[repeat(3,1fr)]",
+];
 
 /** Récapitulatif de l'année (chiffres non nuls, rayon, plume) et partage. */
 export function SummarySlide({ review, subject }: SlideProps) {
@@ -29,7 +35,7 @@ export function SummarySlide({ review, subject }: SlideProps) {
 
     return (
         <SlideFrame compact>
-            <SlideStatement as="h2" className="font-medium">
+            <SlideStatement as="h2" size="md" className="font-medium">
                 {voice(
                     subject,
                     `Votre année ${review.year} en un regard`,

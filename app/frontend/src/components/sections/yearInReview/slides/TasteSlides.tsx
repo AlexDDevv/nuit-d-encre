@@ -228,8 +228,10 @@ export function QuoteSlide({ review, subject }: SlideProps) {
                 quote.text.length > QUOTE_MEDIUM ? "text-2xl" : "text-3xl",
             )}
         >
+            {/* Interligne serré : le guillemet, posé bas sur sa ligne, reste
+                dans sa boîte au lieu de déborder sur la première ligne. */}
             <span
-                className="text-primary/50 block h-10 text-8xl leading-none"
+                className="text-primary/50 block text-7xl leading-[0.75]"
                 aria-hidden="true"
             >
                 «

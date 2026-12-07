@@ -104,8 +104,9 @@ export type SummaryFigure = { value: number; label: string };
 export function summaryFigures(review: YearInReview): SummaryFigure[] {
     const figures: [number, string, string][] = [
         [review.booksRead, "livre", "livres"],
-        [review.pagesRead, "page", "pages"],
         [review.readingDays, "jour", "jours"],
+        // En dernier de sa rangée : le nombre le plus long a la marge pour lui.
+        [review.pagesRead, "page", "pages"],
         [review.reviewsWritten, "critique", "critiques"],
         [review.quotesSaved, "citation", "citations"],
         [review.listsCreated, "liste", "listes"],

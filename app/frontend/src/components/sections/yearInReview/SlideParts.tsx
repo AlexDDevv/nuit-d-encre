@@ -27,7 +27,7 @@ export function SlideFrame({
                 "flex h-full flex-col gap-6 px-7 sm:px-10",
                 compact
                     ? "pt-19 justify-start gap-4 overflow-y-auto pb-6"
-                    : "pt-21 justify-center pb-16",
+                    : "pt-21 justify-center pb-20",
                 className,
             )}
         >
