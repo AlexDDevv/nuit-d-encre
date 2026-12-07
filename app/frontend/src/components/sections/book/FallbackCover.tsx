@@ -32,10 +32,12 @@ export default function FallbackCover({
                     gradient,
                 )}
             >
-                <div className="border-foreground/20 pointer-events-none absolute inset-1.5 rounded-md border" />
+                {/* Cadre et plume proportionnels à la vignette, plafonnés à
+                    leur taille d'origine : une miniature de 40 px garde sa
+                    plume entière dans son cadre. */}
+                <div className="border-foreground/20 pointer-events-none absolute inset-[min(0.375rem,8%)] rounded-[min(0.375rem,12%)] border" />
                 <FaFeatherPointed
-                    className="text-primary opacity-60"
-                    size={26}
+                    className="text-primary max-w-6.5 h-auto w-2/5 opacity-60"
                     aria-hidden="true"
                 />
             </div>
