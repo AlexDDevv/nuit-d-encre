@@ -74,3 +74,4 @@ docs/*
 !/README.md
 # Contexte du projet (le « pourquoi »), public : toujours versionné.
 !/CONTEXT.md
+.envrc
