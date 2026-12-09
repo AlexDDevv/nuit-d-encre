@@ -33,28 +33,20 @@ export default function NotificationBell({
           ? "Notifications, plus de 9 nouvelles"
           : `Notifications, ${count} ${count > 1 ? "nouvelles" : "nouvelle"}`;
 
+    // La pastille vit hors du `Button`, dont le contenu est rogné
+    // (`overflow-hidden`) : posée dans l'icône, elle disparaissait.
     const icon = (
-        <span className="relative inline-flex">
-            <LuBell
-                aria-hidden="true"
-                className={cn(
-                    "size-5 stroke-[1.5]",
-                    badge || open ? "text-primary" : "text-popover-foreground",
-                )}
-            />
-            {badge && (
-                <span
-                    aria-hidden="true"
-                    className="bg-primary text-primary-foreground font-title text-xxs absolute -right-2 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full px-1 font-bold leading-none"
-                >
-                    {badge}
-                </span>
+        <LuBell
+            aria-hidden="true"
+            className={cn(
+                "size-4 stroke-[1.5]",
+                badge || open ? "text-primary" : "text-popover-foreground",
             )}
-        </span>
+        />
     );
 
     return (
-        <>
+        <span className="relative inline-flex">
             <Tooltip
                 content="Notifications"
                 position={collapsed ? "right" : "bottom"}
@@ -75,9 +67,17 @@ export default function NotificationBell({
                           })}
                 />
             </Tooltip>
+            {badge && (
+                <span
+                    aria-hidden="true"
+                    className="bg-primary text-primary-foreground font-title text-xxs pointer-events-none absolute right-1 top-1.5 grid h-3.5 min-w-3.5 place-items-center rounded-full px-0.5 font-bold leading-none"
+                >
+                    {badge}
+                </span>
+            )}
             {open && bellRef.current && (
                 <NotificationPanel anchor={bellRef.current} onClose={close} />
             )}
-        </>
+        </span>
     );
 }
