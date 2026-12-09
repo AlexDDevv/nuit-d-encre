@@ -70,13 +70,17 @@ export default function Sidebar() {
                 collapsed={isEffectivelyCollapsed}
                 onToggle={handleToggle}
             />
-            <SidebarFavorites collapsed={isEffectivelyCollapsed} />
-            <SidebarActionButton collapsed={isEffectivelyCollapsed} />
-            <SidebarNav collapsed={isEffectivelyCollapsed} />
-            <SidebarFooter
-                collapsed={isEffectivelyCollapsed}
-                isAuthenticated={!!user}
-            />
+            {/* Sur un écran bas (trois favoris), le reste défile sous l'en-tête
+                pour garder « Se déconnecter » accessible, sans barre visible. */}
+            <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
+                <SidebarFavorites collapsed={isEffectivelyCollapsed} />
+                <SidebarActionButton collapsed={isEffectivelyCollapsed} />
+                <SidebarNav collapsed={isEffectivelyCollapsed} />
+                <SidebarFooter
+                    collapsed={isEffectivelyCollapsed}
+                    isAuthenticated={!!user}
+                />
+            </div>
         </>
     );
 
