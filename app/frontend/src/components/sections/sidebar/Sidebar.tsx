@@ -1,5 +1,6 @@
 import { useState, useCallback, useRef } from "react";
 import { useModalLock } from "@/hooks/modal/useModalLock";
+import { useScrollFade } from "@/hooks/scroll/useScrollFade";
 import { useLocation } from "react-router-dom";
 import { useLocalStorage } from "@/hooks/storage/useLocalStorage";
 import { useIsAbove } from "@/hooks/responsive/useMediaQuery";
@@ -59,6 +60,7 @@ export default function Sidebar() {
     // Tablette, panneau déplié par-dessus la page : Échap le referme, Tab y
     // reste, le focus revient au bouton qui l'a ouvert.
     const asideRef = useRef<HTMLElement>(null);
+    const scrollRef = useScrollFade<HTMLDivElement>();
     useModalLock(isTablet && overlayOpen, handleOverlayClose, asideRef);
 
     // Mobile : barre d'onglets en bas et panneau « Plus » (MobileNav).
@@ -71,8 +73,12 @@ export default function Sidebar() {
                 onToggle={handleToggle}
             />
             {/* Sur un écran bas (trois favoris), le reste défile sous l'en-tête
-                pour garder « Se déconnecter » accessible, sans barre visible. */}
-            <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
+                pour garder « Se déconnecter » accessible : pas de barre, un
+                fondu sur le bord qui cache encore du contenu. */}
+            <div
+                ref={scrollRef}
+                className="no-scrollbar scroll-fade flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden"
+            >
                 <SidebarFavorites collapsed={isEffectivelyCollapsed} />
                 <SidebarActionButton collapsed={isEffectivelyCollapsed} />
                 <SidebarNav collapsed={isEffectivelyCollapsed} />

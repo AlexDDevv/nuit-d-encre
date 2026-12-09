@@ -29,6 +29,28 @@
     }
 }
 
+/* Fondu sur le bord d'une zone qui défile, posé par useScrollFade seulement
+   du côté où du contenu est caché : masque de la zone elle-même, qui ne
+   recouvre ni ne décale rien. */
+@utility scroll-fade {
+    --fade-size: 2.5rem;
+    mask-image: linear-gradient(
+        to bottom,
+        transparent 0,
+        #000 var(--fade-top, 0px),
+        #000 calc(100% - var(--fade-bottom, 0px)),
+        transparent 100%
+    );
+
+    &[data-fade-top] {
+        --fade-top: var(--fade-size);
+    }
+
+    &[data-fade-bottom] {
+        --fade-bottom: var(--fade-size);
+    }
+}
+
 /* Filet doré (ornement signature : séparateur et liseré latéral) */
 @utility filet {
     background: linear-gradient(

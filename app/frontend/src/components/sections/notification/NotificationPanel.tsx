@@ -4,6 +4,7 @@ import { Link, useLocation } from "react-router-dom";
 import { LuArrowRight } from "react-icons/lu";
 import { useModalLock } from "@/hooks/modal/useModalLock";
 import { useNotifications } from "@/hooks/notification/useNotifications";
+import { useScrollFade } from "@/hooks/scroll/useScrollFade";
 import { NotificationPanelProps } from "@/types/types";
 import NotificationList from "./NotificationList";
 
@@ -20,6 +21,7 @@ export default function NotificationPanel({
     onClose,
 }: NotificationPanelProps) {
     const panelRef = useRef<HTMLElement>(null);
+    const listRef = useScrollFade<HTMLDivElement>();
     const { items, loading, error, refetch } = useNotifications(PANEL_SIZE);
     const fresh = items.filter((item) => item.isNew).length;
 
@@ -78,7 +80,10 @@ export default function NotificationPanel({
                     </span>
                 )}
             </header>
-            <div className="min-h-0 flex-1 overflow-y-auto">
+            <div
+                ref={listRef}
+                className="scroll-fade min-h-0 flex-1 overflow-y-auto"
+            >
                 <NotificationList
                     variant="panel"
                     items={items}
