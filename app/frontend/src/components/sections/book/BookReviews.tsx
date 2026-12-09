@@ -13,6 +13,7 @@ import Pagination from "@/components/UI/Pagination";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
 import { useToast } from "@/hooks/toast/useToast";
 import { useBookReviewsData } from "@/hooks/book/review/useBookReviewsData";
+import { useScrollToHash } from "@/hooks/scroll/useScrollToHash";
 import { useBookReviewMutations } from "@/hooks/book/review/useBookReviewMutations";
 import { useBookRecommendationMutations } from "@/hooks/book/recommendation/useBookRecommendationMutations";
 import { parseGraphQLError } from "@/utils/graphql-error";
@@ -87,8 +88,13 @@ export default function BookReviews({ book, pageLimit = 6 }: BookReviewsProps) {
     const handleEdit = (review: BookReview) => setEditingReview(review);
     const handleCancelEdit = () => setEditingReview(undefined);
 
+    const sectionRef = useScrollToHash<HTMLElement>(
+        "critiques",
+        !isLoadingReviews,
+    );
+
     return (
-        <section id="critiques" className="scroll-mt-20">
+        <section id="critiques" ref={sectionRef} className="scroll-mt-20">
             <SectionLead
                 kicker="La veillée des lecteurs"
                 title="Critiques"

@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useLocation } from "react-router-dom";
+import { useScrollToHash } from "@/hooks/scroll/useScrollToHash";
 import { FaQuoteLeft } from "react-icons/fa6";
 import { LuPlus } from "react-icons/lu";
 import Button from "@/components/UI/Button/Button";
@@ -44,16 +45,7 @@ export default function BookQuotes({ book }: BookQuotesProps) {
     const quotes = showingMine ? myQuotes : bookQuotes;
     const tabOptions = hasMine ? [...SORT_OPTIONS, MINE_OPTION] : SORT_OPTIONS;
 
-    // Lien « #citations » (fil, profil) : la section n'existe qu'après le
-    // chargement de la fiche, le navigateur ne peut pas y défiler seul.
-    const sectionRef = useRef<HTMLElement>(null);
-    const scrolledFor = useRef<string | null>(null);
-    useEffect(() => {
-        if (location.hash !== "#citations" || loading) return;
-        if (scrolledFor.current === location.key) return;
-        scrolledFor.current = location.key;
-        sectionRef.current?.scrollIntoView({ block: "start" });
-    }, [location.hash, location.key, loading]);
+    const sectionRef = useScrollToHash<HTMLElement>("citations", !loading);
 
     const openCreate = () => {
         setEditing(undefined);
