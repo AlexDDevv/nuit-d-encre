@@ -1,0 +1,39 @@
+import { gql } from "@apollo/client";
+
+export const GET_NOTIFICATIONS = gql`
+    query Notifications($limit: Int, $offset: Int) {
+        notifications(limit: $limit, offset: $offset) {
+            id
+            type
+            occurredAt
+            isNew
+            actor {
+                id
+                userName
+                avatar
+            }
+            actorCount
+            book {
+                id
+                title
+            }
+            reviewId
+            quoteId
+            commentExcerpt
+            quoteExcerpt
+            quoteHasSpoiler
+        }
+    }
+`;
+
+export const GET_UNREAD_NOTIFICATION_COUNT = gql`
+    query UnreadNotificationCount {
+        unreadNotificationCount
+    }
+`;
+
+export const MARK_NOTIFICATIONS_SEEN = gql`
+    mutation MarkNotificationsSeen($seenAt: DateTimeISO!) {
+        markNotificationsSeen(seenAt: $seenAt)
+    }
+`;

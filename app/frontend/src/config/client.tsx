@@ -2,6 +2,7 @@ import { VITE_GRAPHQL_ENDPOINT } from "@/config/config";
 import { ApolloClient, InMemoryCache, Reference } from "@apollo/client";
 import { offsetLimitPagination } from "@apollo/client/utilities";
 import { mergeSearchPages } from "@/lib/bookSearch";
+import { mergeNotificationPages } from "@/lib/notification";
 import { SearchPage } from "@/types/types";
 
 export const client = new ApolloClient({
@@ -14,6 +15,23 @@ export const client = new ApolloClient({
                     // ajoute la page suivante (offset).
                     activityFeed: offsetLimitPagination(["category"]),
                     globalActivityFeed: offsetLimitPagination(["category"]),
+                    // Notifications : « Voir plus » ajoute la page suivante,
+                    // sans répéter un groupe remonté en tête entre deux pages.
+                    notifications: {
+                        keyArgs: false,
+                        merge(
+                            existing: readonly Reference[] | undefined,
+                            incoming: readonly Reference[],
+                            { args },
+                        ) {
+                            return mergeNotificationPages(
+                                existing,
+                                incoming,
+                                args?.offset ?? 0,
+                                (ref) => ref.__ref,
+                            );
+                        },
+                    },
                     // « Voir plus » : une entrée par recherche, les pages
                     // suivantes s'ajoutent à la première.
                     searchBooks: {

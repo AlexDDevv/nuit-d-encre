@@ -1,0 +1,25 @@
+export type NotificationType =
+    "NEW_FOLLOWER" | "REVIEW_COMMENT" | "REVIEW_HELPFUL" | "QUOTE_LIKED";
+
+/** Abonné ou auteur d'un commentaire ; jamais un votant ni un likeur. */
+export interface NotificationActor {
+    id: string;
+    userName: string;
+    avatar: string | null;
+}
+
+/** Nommée ainsi pour ne pas masquer l'API `Notification` du navigateur. */
+export interface ReaderNotification {
+    id: string;
+    type: NotificationType;
+    occurredAt: string;
+    isNew: boolean;
+    actor: NotificationActor | null;
+    actorCount: number;
+    book: { id: string; title: string } | null;
+    reviewId: string | null;
+    quoteId: string | null;
+    commentExcerpt: string | null;
+    quoteExcerpt: string | null;
+    quoteHasSpoiler: boolean;
+}

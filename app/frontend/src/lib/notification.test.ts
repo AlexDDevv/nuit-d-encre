@@ -1,0 +1,117 @@
+import { describe, expect, it } from "vitest";
+import {
+    badgeLabel,
+    latestOccurredAt,
+    mergeNotificationPages,
+    notificationHref,
+} from "./notification";
+import { ReaderNotification } from "@/types/types";
+
+function notification(
+    overrides: Partial<ReaderNotification> = {},
+): ReaderNotification {
+    return {
+        id: "follow:1",
+        type: "NEW_FOLLOWER",
+        occurredAt: "2026-12-08T10:00:00.000Z",
+        isNew: true,
+        actor: { id: "u-ines", userName: "Inès", avatar: null },
+        actorCount: 1,
+        book: null,
+        reviewId: null,
+        quoteId: null,
+        commentExcerpt: null,
+        quoteExcerpt: null,
+        quoteHasSpoiler: false,
+        ...overrides,
+    };
+}
+
+const dune = { id: "b1", title: "Dune" };
+
+// Risque : une notification mène à la mauvaise cible.
+describe("notificationHref", () => {
+    it("mène au profil du nouvel abonné", () => {
+        expect(notificationHref(notification())).toBe("/profil/u-ines");
+    });
+
+    it("mène aux critiques du livre pour un commentaire ou un vote", () => {
+        for (const type of ["REVIEW_COMMENT", "REVIEW_HELPFUL"] as const) {
+            expect(
+                notificationHref(
+                    notification({ type, book: dune, reviewId: "r1" }),
+                ),
+            ).toBe("/books/b1-dune#critiques");
+        }
+    });
+
+    it("mène aux citations du livre pour un like", () => {
+        expect(
+            notificationHref(
+                notification({ type: "QUOTE_LIKED", actor: null, book: dune }),
+            ),
+        ).toBe("/books/b1-dune#citations");
+    });
+});
+
+// Risque : « Voir plus » montre deux fois un groupe remonté en tête entre deux pages.
+describe("mergeNotificationPages", () => {
+    const idOf = (item: { id: string }) => item.id;
+
+    it("ajoute la page suivante à la suite", () => {
+        const merged = mergeNotificationPages(
+            [{ id: "a" }, { id: "b" }],
+            [{ id: "c" }],
+            2,
+            idOf,
+        );
+        expect(merged.map(idOf)).toEqual(["a", "b", "c"]);
+    });
+
+    it("ne répète pas un élément déjà chargé", () => {
+        const merged = mergeNotificationPages(
+            [{ id: "a" }, { id: "b" }],
+            [{ id: "a" }, { id: "c" }],
+            2,
+            idOf,
+        );
+        expect(merged.map(idOf)).toEqual(["a", "b", "c"]);
+    });
+
+    it("remplace la première page au rechargement", () => {
+        const merged = mergeNotificationPages(
+            [{ id: "a" }, { id: "b" }, { id: "c" }],
+            [{ id: "z" }, { id: "a" }],
+            0,
+            idOf,
+        );
+        expect(merged.map(idOf)).toEqual(["z", "a", "c"]);
+    });
+});
+
+// Risque : le « vu » est posé sur une notification plus ancienne que la plus
+// récente affichée (elle resterait « nouvelle ») ou appelé sur une liste vide.
+describe("latestOccurredAt", () => {
+    it("renvoie la date la plus récente, même dans une liste non triée", () => {
+        expect(
+            latestOccurredAt([
+                notification({ occurredAt: "2026-12-01T10:00:00.000Z" }),
+                notification({ occurredAt: "2026-12-08T10:00:00.000Z" }),
+                notification({ occurredAt: "2026-12-05T10:00:00.000Z" }),
+            ]),
+        ).toBe("2026-12-08T10:00:00.000Z");
+    });
+
+    it("ne renvoie rien pour une liste vide", () => {
+        expect(latestOccurredAt([])).toBeNull();
+    });
+});
+
+// Risque : une pastille vide affichée à zéro, ou un nombre illisible.
+describe("badgeLabel", () => {
+    it("n'affiche rien à zéro et plafonne à 9+", () => {
+        expect(badgeLabel(0)).toBeNull();
+        expect(badgeLabel(9)).toBe("9");
+        expect(badgeLabel(10)).toBe("9+");
+    });
+});
