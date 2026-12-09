@@ -184,8 +184,9 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 
 ### Palier 3 — Rétention et social
 
-- [ ] **Notifications in-app** : nouveau follower, commentaire sur une critique, vote utile.
-      Polling d'abord, subscription GraphQL ensuite.
+- [x] **Notifications in-app** : nouveau follower, commentaire sur une critique, vote utile,
+      like de citation. Calculées à la lecture (aucune table), polling, votes et likes groupés
+      et anonymes. *Livré sur la branche `feat/notifications` le 2026-12-09.*
 - [x] **Bilan de l'année** façon « Wrapped » : diapositives plein écran, partage par lien
       et par image, ouvert le 1er décembre. *Livré sur test le 2026-12-05.*
 - [ ] **Recommandations « pour toi »** : SQL sur catégories et auteurs lus, plus « les
@@ -215,7 +216,7 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 3. ~~**Bilan de l'année**~~ (sur test le 2026-12-05) : seul point du palier 3 à faire tout de suite,
    pertinent en décembre, montrable, et il met en valeur le carnet, le défi, les citations
    et les listes. Suppose des lectures datées dans l'année sur les comptes de démo.
-4. Le reste du palier 3 (notifications, recommandations, modération) ensuite.
+4. Le reste du palier 3 : ~~notifications~~ (2026-12-09), puis recommandations et modération.
 
 ---
 
@@ -287,5 +288,13 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
   `title` (seulement sur un texte réellement coupé), focus des modales, lien d'évitement,
   cartes en vrais liens, titres de page (format unique « Sujet | Nuit d'Encre »), cadre
   unique des modales (`DialogFrame`), `eslint-plugin-jsx-a11y` strict.
+
+- **2026-12-08** : palier 3, ordre fixé pour une vitrine sans lecteurs réels (captures pour
+  le portfolio) : notifications, recommandations, puis modération. Notifications calculées à
+  la lecture dans les tables sources plutôt qu'une table `Notification` ; votes et likes
+  groupés et anonymes (promesse existante) ; commentaires sur les séances du carnet laissés à
+  un chantier ultérieur, après la modération. Maquette faite dans Claude Design.
+- **2026-12-09** : notifications livrées sur `feat/notifications` (cloche, panneau, page,
+  seed de démonstration sur le compte d'Élise).
 
 Specs et plans détaillés : `docs/superpowers/specs/` et `docs/superpowers/plans/`.
