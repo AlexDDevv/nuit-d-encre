@@ -186,4 +186,34 @@ describe("NotificationsResolver", () => {
         expect(params[0]).toBe("me");
         expect(seen).toEqual(new Date(at));
     });
+
+    it("garde pour les pages suivantes la borne de « nouveau » de la première", async () => {
+        const seenNow = Object.assign(makeUser("me"), {
+            notificationsSeenAt: new Date("2026-12-09T00:00:00.000Z"),
+        });
+        const items = await resolver.notifications(
+            20,
+            0,
+            makeContext(seenNow),
+            new Date("2026-12-01T00:00:00.000Z"),
+        );
+        expect(items.length).toBeGreaterThan(0);
+        expect(items.every((n) => n.isNew)).toBe(true);
+    });
+
+    it("donne la dernière ouverture au lecteur courant seulement", async () => {
+        await expect(
+            resolver.notificationsSeenAt(makeContext(null)),
+        ).rejects.toMatchObject({ statusCode: 401 });
+        const seenAt = new Date("2026-12-09T00:00:00.000Z");
+        expect(
+            await resolver.notificationsSeenAt(
+                makeContext(
+                    Object.assign(makeUser("me"), {
+                        notificationsSeenAt: seenAt,
+                    }),
+                ),
+            ),
+        ).toEqual(seenAt);
+    });
 });

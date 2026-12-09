@@ -8,6 +8,8 @@ import {
 import { latestOccurredAt } from "@/lib/notification";
 import { ReaderNotification } from "@/types/types";
 
+const EPOCH = new Date(0).toISOString();
+
 /**
  * Notifications du lecteur, chargées à chaque ouverture (panneau ou page).
  * Une fois la première page reçue, tout ce qui est affiché est marqué comme
@@ -34,10 +36,15 @@ export function useNotifications(limit: number) {
             });
         },
     });
+    // Borne de « nouveau » lue avec la première page, avant le marquage :
+    // les pages suivantes et un rechargement la reprennent, sinon ce qui n'a
+    // pas encore été affiché perdrait son point. Jamais ouvert : tout est nouveau.
+    const newSince = useRef<string | null>(null);
     const marked = useRef(false);
     useEffect(() => {
         if (marked.current || !data) return;
         marked.current = true;
+        newSince.current = data.notificationsSeenAt ?? EPOCH;
         const seenAt = latestOccurredAt(data.notifications);
         if (seenAt) void markSeen({ variables: { seenAt } });
     }, [data, markSeen]);
@@ -46,7 +53,11 @@ export function useNotifications(limit: number) {
     const [exhausted, setExhausted] = useState(false);
     const loadMore = async () => {
         const { data: next } = await fetchMore({
-            variables: { limit, offset: items.length },
+            variables: {
+                limit,
+                offset: items.length,
+                newSince: newSince.current,
+            },
         });
         if ((next?.notifications?.length ?? 0) < limit) setExhausted(true);
     };
@@ -55,7 +66,8 @@ export function useNotifications(limit: number) {
         items,
         loading,
         error,
-        refetch,
+        refetch: () =>
+            refetch({ limit, offset: 0, newSince: newSince.current }),
         loadMore,
         hasMore: !exhausted && items.length >= limit,
     };

@@ -31,6 +31,13 @@ export class NotificationsResolver {
         @Arg("limit", () => Int, { defaultValue: 20 }) limit: number,
         @Arg("offset", () => Int, { defaultValue: 0 }) offset: number,
         @Ctx() context: Context,
+        /**
+         * Borne de « nouveau » des pages suivantes : la dernière ouverture lue
+         * avec la première page, avant qu'elle ne soit marquée comme vue.
+         * Ne touche que l'affichage des notifications du lecteur lui-même.
+         */
+        @Arg("newSince", () => Date, { nullable: true })
+        newSince?: Date | null,
     ): Promise<Notification[]> {
         const me = await requireUser(context);
         const page = Math.min(
@@ -42,7 +49,7 @@ export class NotificationsResolver {
         return mergeNotifications(sources, {
             offset: start,
             limit: page,
-            seenAt: me.notificationsSeenAt ?? null,
+            seenAt: newSince ?? me.notificationsSeenAt ?? null,
         });
     }
 
@@ -51,6 +58,13 @@ export class NotificationsResolver {
     async unreadNotificationCount(@Ctx() context: Context): Promise<number> {
         const me = await requireUser(context);
         return countUnreadNotifications(me.id, me.notificationsSeenAt ?? null);
+    }
+
+    @Authorized()
+    @Query(() => Date, { nullable: true })
+    async notificationsSeenAt(@Ctx() context: Context): Promise<Date | null> {
+        const me = await requireUser(context);
+        return me.notificationsSeenAt ?? null;
     }
 
     /** `seenAt` : date de la notification la plus récente affichée. */

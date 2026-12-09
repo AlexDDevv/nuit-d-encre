@@ -1,8 +1,9 @@
 import { gql } from "@apollo/client";
 
 export const GET_NOTIFICATIONS = gql`
-    query Notifications($limit: Int, $offset: Int) {
-        notifications(limit: $limit, offset: $offset) {
+    query Notifications($limit: Int, $offset: Int, $newSince: DateTimeISO) {
+        notificationsSeenAt
+        notifications(limit: $limit, offset: $offset, newSince: $newSince) {
             id
             type
             occurredAt
