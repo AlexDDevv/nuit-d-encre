@@ -218,10 +218,28 @@ TaskTemplate:
     Command: ["sh", "-c", "node dist/scripts/seed-database.js && exec node dist/server.js"]
 ```
 
-**Save & Update**, attendre « ✅ Seed terminé. » puis `🚀 Server ready at:` dans
-les logs, puis **vider aussitôt le champ** et refaire **Save & Update** : sinon
-chaque redémarrage reseede la préprod. Vérifier qu'aucun « Seed terminé »
-n'apparaît au redémarrage suivant.
+**Save & Update**, attendre « ✅ Seed terminé. » puis « Serveur prêt » dans les
+logs, puis **remplacer aussitôt l'override** par la commande de l'image et
+refaire **Save & Update** :
+
+```yaml
+TaskTemplate:
+  ContainerSpec:
+    Command: ["node", "dist/server.js"]
+```
+
+⚠️ **Ne pas vider le champ.** CapRover fusionne l'override dans la définition du
+service Swarm : un champ vidé n'envoie plus rien mais ne rétablit pas la
+commande d'origine. Le seed reste alors la commande de démarrage, et chaque
+conteneur suivant revide les tables avant de démarrer. Vécu le 2026-12-09 :
+les nouveaux conteneurs redémarraient en boucle pendant le seed, l'ancien
+conteneur continuait de servir un schéma périmé contre la base migrée (erreurs
+`isbn10 does not exist`, `Cannot query field "isIncomplete"`), alors que
+CapRover affichait le déploiement comme réussi. L'override de la commande du
+serveur peut rester en place : il ne fait que répéter le `CMD` du
+`Dockerfile.prod`.
+
+Vérifier qu'aucun « Tables métier vidées » n'apparaît au redémarrage suivant.
 
 **En SSH sur le VPS** :
 

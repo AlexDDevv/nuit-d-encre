@@ -281,7 +281,7 @@ et seed les titres de gamification. Tout est idempotent : les redéploiements ne
 recréent rien.
 
 ✅ *Vérification* : dashboard → app → onglet **Deployment** → *View Logs*. Tu
-dois lire `🚀 Server ready at:` sans trace d'erreur au-dessus, et l'app doit
+dois lire « Serveur prêt » sans trace d'erreur au-dessus, et l'app doit
 rester verte (pas de redémarrage en boucle).
 
 ---
