@@ -8,6 +8,10 @@ import { NotificationDraft } from "./notification-types";
  * (date puis id décroissants, `COLLATE "C"` pour le même ordre qu'en
  * TypeScript) et limitée à `$2` lignes.
  *
+ * Les dates sont tronquées à la milliseconde, la précision d'une `Date` JS :
+ * le « vu » renvoyé par le navigateur se compare ainsi à la même valeur que
+ * celle qu'il a reçue (sinon la pastille se rallume sur la dernière vue).
+ *
  * Votes utiles et likes sont groupés par cible et restent anonymes : aucune
  * colonne de votant ni de likeur n'est lue.
  */
@@ -18,14 +22,14 @@ const sorted = (inner: string) => `
     LIMIT $2`;
 
 const FOLLOWS_SQL = sorted(`
-    SELECT 'follow:' || f.id AS id, f."createdAt" AS "occurredAt",
+    SELECT 'follow:' || f.id AS id, date_trunc('milliseconds', f."createdAt") AS "occurredAt",
            u.id AS "actorId", u."userName" AS "actorName", u.avatar AS "actorAvatar"
     FROM "user_follow" f
     JOIN "user" u ON u.id = f."followerId"
     WHERE f."followingId" = $1 AND f."followerId" <> $1`);
 
 const COMMENTS_SQL = sorted(`
-    SELECT 'comment:' || c.id AS id, c."createdAt" AS "occurredAt",
+    SELECT 'comment:' || c.id AS id, date_trunc('milliseconds', c."createdAt") AS "occurredAt",
            u.id AS "actorId", u."userName" AS "actorName", u.avatar AS "actorAvatar",
            b.id AS "bookId", b.title AS "bookTitle", r.id AS "reviewId",
            c.content AS "commentExcerpt"
@@ -36,7 +40,7 @@ const COMMENTS_SQL = sorted(`
     WHERE r."userId" = $1 AND c."userId" IS DISTINCT FROM $1`);
 
 const HELPFUL_SQL = sorted(`
-    SELECT 'helpful:' || r.id AS id, MAX(v."createdAt") AS "occurredAt",
+    SELECT 'helpful:' || r.id AS id, date_trunc('milliseconds', MAX(v."createdAt")) AS "occurredAt",
            COUNT(*) AS "actorCount",
            b.id AS "bookId", b.title AS "bookTitle", r.id AS "reviewId"
     FROM "book_review_vote" v
@@ -46,7 +50,7 @@ const HELPFUL_SQL = sorted(`
     GROUP BY r.id, b.id`);
 
 const LIKES_SQL = sorted(`
-    SELECT 'like:' || q.id AS id, MAX(l."createdAt") AS "occurredAt",
+    SELECT 'like:' || q.id AS id, date_trunc('milliseconds', MAX(l."createdAt")) AS "occurredAt",
            COUNT(*) AS "actorCount",
            b.id AS "bookId", b.title AS "bookTitle", q.id AS "quoteId",
            CASE WHEN q."hasSpoiler" THEN NULL ELSE LEFT(q.text, 200) END AS "quoteExcerpt",
@@ -118,23 +122,23 @@ const UNREAD_SQL = `
     SELECT
       (SELECT COUNT(*) FROM "user_follow" f
         WHERE f."followingId" = $1 AND f."followerId" <> $1
-          AND ($2::timestamptz IS NULL OR f."createdAt" > $2))
+          AND ($2::timestamptz IS NULL OR date_trunc('milliseconds', f."createdAt") > $2))
     + (SELECT COUNT(*) FROM "book_review_comment" c
         JOIN "book_review" r ON r.id = c."reviewId"
         WHERE r."userId" = $1 AND c."userId" IS DISTINCT FROM $1
-          AND ($2::timestamptz IS NULL OR c."createdAt" > $2))
+          AND ($2::timestamptz IS NULL OR date_trunc('milliseconds', c."createdAt") > $2))
     + (SELECT COUNT(*) FROM (
         SELECT 1 FROM "book_review_vote" v
         JOIN "book_review" r ON r.id = v."reviewId"
         WHERE v."isHelpful" = true AND r."userId" = $1 AND v."userId" <> $1
         GROUP BY r.id
-        HAVING $2::timestamptz IS NULL OR MAX(v."createdAt") > $2) helpful)
+        HAVING $2::timestamptz IS NULL OR date_trunc('milliseconds', MAX(v."createdAt")) > $2) helpful)
     + (SELECT COUNT(*) FROM (
         SELECT 1 FROM "quote_like" l
         JOIN "quote" q ON q.id = l."quoteId"
         WHERE q."userId" = $1 AND l."userId" <> $1
         GROUP BY q.id
-        HAVING $2::timestamptz IS NULL OR MAX(l."createdAt") > $2) likes)
+        HAVING $2::timestamptz IS NULL OR date_trunc('milliseconds', MAX(l."createdAt")) > $2) likes)
     AS count`;
 
 /** Notifications nouvelles, après regroupement : ce que montrent les points. */

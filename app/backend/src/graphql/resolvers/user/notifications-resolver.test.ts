@@ -153,6 +153,19 @@ describe("NotificationsResolver", () => {
         });
     });
 
+    it("date et compare à la milliseconde, la précision que le navigateur renvoie", async () => {
+        await resolver.notifications(20, 0, makeContext(me));
+        await resolver.unreadNotificationCount(makeContext(me));
+        const [list, count] = [
+            query.mock.calls.slice(0, 4),
+            query.mock.calls[4],
+        ];
+        for (const [sql] of list) {
+            expect(sql).toMatch(/date_trunc\('milliseconds', /);
+        }
+        expect(count[0].match(/date_trunc\('milliseconds', /g)).toHaveLength(4);
+    });
+
     it("borne la page à 50 notifications", async () => {
         await resolver.notifications(500, 0, makeContext(me));
         expect(query).toHaveBeenCalledTimes(4);
