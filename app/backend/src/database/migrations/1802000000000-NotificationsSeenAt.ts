@@ -13,7 +13,9 @@ export class NotificationsSeenAt1802000000000 implements MigrationInterface {
         await queryRunner.query(
             `ALTER TABLE "user" ADD "notificationsSeenAt" TIMESTAMP WITH TIME ZONE`,
         );
-        await queryRunner.query(`UPDATE "user" SET "notificationsSeenAt" = now()`);
+        await queryRunner.query(
+            `UPDATE "user" SET "notificationsSeenAt" = now()`,
+        );
         await queryRunner.query(
             `CREATE INDEX "IDX_user_follow_following_created" ON "user_follow" ("followingId", "createdAt")`,
         );
@@ -32,7 +34,9 @@ export class NotificationsSeenAt1802000000000 implements MigrationInterface {
         await queryRunner.query(`DROP INDEX "IDX_quote_like_quote"`);
         await queryRunner.query(`DROP INDEX "IDX_book_review_vote_review"`);
         await queryRunner.query(`DROP INDEX "IDX_book_review_comment_review"`);
-        await queryRunner.query(`DROP INDEX "IDX_user_follow_following_created"`);
+        await queryRunner.query(
+            `DROP INDEX "IDX_user_follow_following_created"`,
+        );
         await queryRunner.query(
             `ALTER TABLE "user" DROP COLUMN "notificationsSeenAt"`,
         );
