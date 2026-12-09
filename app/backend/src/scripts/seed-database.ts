@@ -3164,6 +3164,125 @@ async function seed() {
         "🕳️  Compte « LecteurParti » effacé (critiques, livre, auteur et commentaire anonymisés)",
     );
 
+    // --- Notifications de démonstration --------------------------------------
+    // Compte des captures : chaque type de notification, réparti sur toutes les
+    // périodes (aujourd'hui, hier, cette semaine, plus tôt), nouvelles et vues
+    // mêlées. Les lignes reçues par Élise sont d'abord vieillies (créées « à
+    // l'instant » par le seed), puis quelques-unes ramenées à des dates récentes.
+    const elise = usersByKey.get("elise")!;
+    const eliseDune = reviewsByKey.get("elise|dune")!;
+    const elise1984 = reviewsByKey.get("elise|1984")!;
+    for (const key of ["marc", "nora", "insomniaque", "gaspard"]) {
+        await dataSource.query(
+            `INSERT INTO "book_review_vote" ("isHelpful", "userId", "reviewId")
+             VALUES (true, $1, $2)
+             ON CONFLICT ("userId", "reviewId") DO UPDATE SET "isHelpful" = true`,
+            [usersByKey.get(key)!.id, eliseDune.id],
+        );
+    }
+    const spoilerComment = await BookReviewComment.create({
+        content:
+            "Je ne suis pas d'accord sur le début, il faut tenir cent pages. Mais ensuite ||la mort du duc Leto|| m'a laissé sans voix.",
+        user: usersByKey.get("nora")!,
+        review: eliseDune,
+    }).save();
+    const ago = (ms: number) => new Date(now - ms);
+    const HOUR = 60 * 60 * 1000;
+    // Tout ce qu'Élise a reçu part entre 10 et 70 jours en arrière.
+    const spread = `${DAY_MS} * (10 + (row_number() OVER (ORDER BY t.id)) * 3 % 60) * interval '1 millisecond'`;
+    await dataSource.query(
+        `UPDATE "user_follow" f SET "createdAt" = now() - x.age
+         FROM (SELECT t.id, ${spread} AS age FROM "user_follow" t WHERE t."followingId" = $1) x
+         WHERE f.id = x.id`,
+        [elise.id],
+    );
+    for (const table of ["book_review_comment", "book_review_vote"]) {
+        await dataSource.query(
+            `UPDATE "${table}" c SET "createdAt" = now() - x.age
+             FROM (SELECT t.id, ${spread} AS age FROM "${table}" t
+                   JOIN "book_review" r ON r.id = t."reviewId" WHERE r."userId" = $1) x
+             WHERE c.id = x.id`,
+            [elise.id],
+        );
+    }
+    await dataSource.query(
+        `UPDATE "quote_like" l SET "createdAt" = now() - x.age
+         FROM (SELECT t.id, ${spread} AS age FROM "quote_like" t
+               JOIN "quote" q ON q.id = t."quoteId" WHERE q."userId" = $1) x
+         WHERE l.id = x.id`,
+        [elise.id],
+    );
+    // Puis les plus récentes, une par type et par période.
+    const setDate = (
+        table: string,
+        where: string,
+        params: unknown[],
+        date: Date,
+    ) =>
+        dataSource.query(
+            `UPDATE "${table}" SET "createdAt" = $1 WHERE ${where}`,
+            [date, ...params],
+        );
+    const id = (key: string) => usersByKey.get(key)!.id;
+    const eliseQuote = `"quoteId" = (SELECT id FROM "quote" WHERE "userId" = $2 AND text LIKE $3)`;
+    // Aujourd'hui (nouvelles).
+    await setDate(
+        "book_review_vote",
+        `"reviewId" = $2 AND "userId" = $3`,
+        [eliseDune.id, id("gaspard")],
+        ago(6 * 60 * 1000),
+    );
+    await setDate(
+        "book_review_comment",
+        `id = $2`,
+        [spoilerComment.id],
+        ago(38 * 60 * 1000),
+    );
+    await setDate(
+        "user_follow",
+        `"followingId" = $2 AND "followerId" = $3`,
+        [elise.id, id("nora")],
+        ago(2 * HOUR),
+    );
+    await setDate(
+        "quote_like",
+        `${eliseQuote} AND "userId" = $4`,
+        [elise.id, "Rien n'est plus imminent%", id("gaspard")],
+        ago(5 * HOUR),
+    );
+    // Hier (vues).
+    await setDate(
+        "book_review_comment",
+        `"reviewId" = $2 AND "userId" IS NULL`,
+        [eliseDune.id],
+        ago(30 * HOUR),
+    );
+    await setDate(
+        "quote_like",
+        `${eliseQuote} AND "userId" = $4`,
+        [elise.id, "Il dort.%", id("marc")],
+        ago(33 * HOUR),
+    );
+    // Cette semaine.
+    await setDate(
+        "book_review_vote",
+        `"reviewId" = $2`,
+        [elise1984.id],
+        ago(3 * DAY_MS),
+    );
+    await setDate(
+        "user_follow",
+        `"followingId" = $2 AND "followerId" = $3`,
+        [elise.id, id("marc")],
+        ago(4 * DAY_MS),
+    );
+    // Requête directe : l'entité en mémoire n'a pas l'XP accordée depuis.
+    await dataSource.query(
+        `UPDATE "user" SET "notificationsSeenAt" = $1 WHERE id = $2`,
+        [ago(24 * HOUR), elise.id],
+    );
+    console.log("🔔 Notifications de démonstration posées pour Élise");
+
     // --- Admin .env ----------------------------------------------------------
     // Le TRUNCATE a supprimé l'admin créé au boot : on le restaure.
     await createAdmin();
