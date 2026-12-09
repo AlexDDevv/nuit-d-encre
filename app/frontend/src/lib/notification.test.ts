@@ -78,14 +78,16 @@ describe("mergeNotificationPages", () => {
         expect(merged.map(idOf)).toEqual(["a", "b", "c"]);
     });
 
-    it("remplace la première page au rechargement", () => {
+    // Une vieille fin de liste gardée après la nouvelle première page sauterait
+    // les notifications arrivées entre-temps au « Voir plus » suivant.
+    it("remplace toute la liste au rechargement de la première page", () => {
         const merged = mergeNotificationPages(
             [{ id: "a" }, { id: "b" }, { id: "c" }],
             [{ id: "z" }, { id: "a" }],
             0,
             idOf,
         );
-        expect(merged.map(idOf)).toEqual(["z", "a", "c"]);
+        expect(merged.map(idOf)).toEqual(["z", "a"]);
     });
 });
 

@@ -30,7 +30,8 @@ export function latestOccurredAt(items: ReaderNotification[]): string | null {
 /**
  * Fusion des pages du cache : la page reçue prend sa place à `offset`, et un
  * élément déjà présent (groupe remonté en tête entre deux pages) n'est gardé
- * qu'une fois, à sa première position.
+ * qu'une fois, à sa première position. Une première page (offset 0) remplace
+ * toute la liste.
  */
 export function mergeNotificationPages<T>(
     existing: readonly T[] | undefined,
@@ -38,6 +39,7 @@ export function mergeNotificationPages<T>(
     offset: number,
     idOf: (item: T) => string,
 ): T[] {
+    if (offset === 0) return [...incoming];
     const before = (existing ?? []).slice(0, offset);
     const after = (existing ?? []).slice(offset + incoming.length);
     const seen = new Set<string>();
