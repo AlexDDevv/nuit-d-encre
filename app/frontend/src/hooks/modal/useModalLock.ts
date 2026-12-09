@@ -31,6 +31,11 @@ export function useModalLock(
     active: boolean,
     onEscape: () => void,
     containerRef?: RefObject<HTMLElement | null>,
+    /**
+     * À faux au moment de fermer, le focus n'est pas rendu au déclencheur :
+     * fermeture par une navigation, où il va au contenu de la nouvelle page.
+     */
+    restoreFocusRef?: RefObject<boolean>,
 ) {
     const onEscapeRef = useRef(onEscape);
     useEffect(() => {
@@ -51,6 +56,8 @@ export function useModalLock(
                 ? document.activeElement
                 : null;
         const container = containerRef?.current;
+        // Lu à la fermeture, volontairement : c'est la raison de fermer qui compte.
+        const restoreFocus = restoreFocusRef;
         if (container && !container.contains(document.activeElement)) {
             container.focus({ preventScroll: true });
         }
@@ -90,7 +97,9 @@ export function useModalLock(
             openModals.splice(openModals.indexOf(id), 1);
             document.body.style.overflow = previousOverflow;
             document.removeEventListener("keydown", handleKeyDown);
-            if (opener?.isConnected) opener.focus({ preventScroll: true });
+            if (restoreFocus?.current !== false && opener?.isConnected) {
+                opener.focus({ preventScroll: true });
+            }
         };
-    }, [active, containerRef]);
+    }, [active, containerRef, restoreFocusRef]);
 }

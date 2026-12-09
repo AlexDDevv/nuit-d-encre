@@ -23,7 +23,10 @@ export default function NotificationPanel({
     const { items, loading, error, refetch } = useNotifications(PANEL_SIZE);
     const fresh = items.filter((item) => item.isNew).length;
 
-    useModalLock(true, onClose, panelRef);
+    // Fermé par une navigation : le focus va à la nouvelle page
+    // (`FocusMainOnNavigate`), pas à la cloche.
+    const restoreFocus = useRef(true);
+    useModalLock(true, onClose, panelRef, restoreFocus);
 
     const [position, setPosition] = useState({ top: 0, left: 0 });
     useLayoutEffect(() => {
@@ -48,7 +51,9 @@ export default function NotificationPanel({
     const { pathname } = useLocation();
     const openedOn = useRef(pathname);
     useEffect(() => {
-        if (pathname !== openedOn.current) onClose();
+        if (pathname === openedOn.current) return;
+        restoreFocus.current = false;
+        onClose();
     }, [pathname, onClose]);
 
     return createPortal(
