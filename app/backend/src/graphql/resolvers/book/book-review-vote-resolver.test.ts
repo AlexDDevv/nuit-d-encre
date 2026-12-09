@@ -124,3 +124,49 @@ describe("BookReviewVotesResolver", () => {
         );
     });
 });
+
+// Risque : un vote passé de « pas utile » à « utile » garde la date du premier
+// vote, et la notification de l'auteur n'apparaît jamais comme nouvelle.
+describe("BookReviewVotesResolver, date d'un vote devenu utile", () => {
+    const resolver = new BookReviewVotesResolver();
+    const now = new Date("2026-12-09T10:00:00.000Z");
+    const old = new Date("2026-11-01T10:00:00.000Z");
+
+    beforeEach(() => {
+        jest.restoreAllMocks();
+        jest.useFakeTimers({ now });
+        stubPersistence(BookReviewVote);
+        jest.spyOn(BookReview, "findOne").mockResolvedValue(makeReview());
+    });
+    afterEach(() => jest.useRealTimers());
+
+    const oldNegativeVote = () =>
+        Object.assign(makeVote(false), { createdAt: old });
+
+    it("redate le vote quand il devient utile par voteOnReview", async () => {
+        const vote = oldNegativeVote();
+        jest.spyOn(BookReviewVote, "findOne").mockResolvedValue(vote);
+        await resolver.voteOnReview(
+            { reviewId: "review-1", isHelpful: true },
+            makeContext(voter),
+        );
+        expect(vote.createdAt).toEqual(now);
+    });
+
+    it("redate le vote quand il devient utile par toggleHelpfulVote", async () => {
+        const vote = oldNegativeVote();
+        jest.spyOn(BookReviewVote, "findOne").mockResolvedValue(vote);
+        await resolver.toggleHelpfulVote("review-1", makeContext(voter));
+        expect(vote.createdAt).toEqual(now);
+    });
+
+    it("garde la date d'un vote qui reste « pas utile »", async () => {
+        const vote = oldNegativeVote();
+        jest.spyOn(BookReviewVote, "findOne").mockResolvedValue(vote);
+        await resolver.voteOnReview(
+            { reviewId: "review-1", isHelpful: false },
+            makeContext(voter),
+        );
+        expect(vote.createdAt).toEqual(old);
+    });
+});

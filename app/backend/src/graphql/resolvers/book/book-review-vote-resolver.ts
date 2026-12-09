@@ -116,6 +116,11 @@ export class BookReviewVotesResolver {
 
         // If vote exists, update it
         if (existingVote) {
+            // Devenu utile : daté de maintenant, pour que la notification de
+            // l'auteur (datée par le vote) apparaisse comme nouvelle.
+            if (data.isHelpful && !existingVote.isHelpful) {
+                existingVote.createdAt = new Date();
+            }
             existingVote.isHelpful = data.isHelpful;
             await existingVote.save();
             vote = existingVote;
@@ -307,6 +312,7 @@ export class BookReviewVotesResolver {
 
         // If exists and is not helpful, change to helpful
         if (existingVote) {
+            existingVote.createdAt = new Date();
             existingVote.isHelpful = true;
             await existingVote.save();
             await grantHelpfulXp();
