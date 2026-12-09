@@ -23,3 +23,18 @@ export interface ReaderNotification {
     quoteExcerpt: string | null;
     quoteHasSpoiler: boolean;
 }
+
+export type NotificationVariant = "panel" | "page";
+
+export interface NotificationRowProps {
+    notification: ReaderNotification;
+    variant: NotificationVariant;
+}
+
+export interface NotificationListProps {
+    variant: NotificationVariant;
+    items: ReaderNotification[];
+    loading: boolean;
+    error: unknown;
+    onRetry: () => void;
+}

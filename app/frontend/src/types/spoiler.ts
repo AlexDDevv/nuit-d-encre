@@ -19,6 +19,8 @@ export type SpoilerPassageProps = {
 
 export type SpoilerTextProps = {
     text: string;
+    /** Passages flous sans bouton : texte posé dans un lien (notification). */
+    masked?: boolean;
 };
 
 export type SpoilerButtonProps = {

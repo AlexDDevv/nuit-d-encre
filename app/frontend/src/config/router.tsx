@@ -24,6 +24,7 @@ import AuthorDetailsSkeleton from "@/components/UI/skeleton/AuthorDetailsSkeleto
 import AuthorPageSkeleton from "@/components/UI/skeleton/AuthorPageSkeleton";
 import FeedSkeleton from "@/components/UI/skeleton/FeedSkeleton";
 import LeaderboardSkeleton from "@/components/UI/skeleton/LeaderboardSkeleton";
+import NotificationsSkeleton from "@/components/UI/skeleton/NotificationsSkeleton";
 import BookListSkeleton from "@/components/UI/skeleton/BookListSkeleton";
 import LibrarySkeleton from "@/components/UI/skeleton/LibrarySkeleton";
 import ProfileSkeleton from "@/components/UI/skeleton/ProfileSkeleton";
@@ -54,6 +55,7 @@ const TermsOfUse = lazy(() => import("@/pages/TermsOfUse"));
 const Contact = lazy(() => import("@/pages/Contact"));
 const Fil = lazy(() => import("@/pages/Fil"));
 const Classement = lazy(() => import("@/pages/Classement"));
+const Notifications = lazy(() => import("@/pages/Notifications"));
 const ReaderCarnet = lazy(() => import("@/pages/ReaderCarnet"));
 const YearInReview = lazy(() => import("@/pages/YearInReview"));
 const MyYearInReview = lazy(() => import("@/pages/MyYearInReview"));
@@ -194,6 +196,15 @@ const router = createBrowserRouter([
                     <FeedSkeleton />,
                     <ProtectedRoute>
                         <Fil />
+                    </ProtectedRoute>,
+                ),
+            },
+            {
+                path: "notifications",
+                element: withSkeleton(
+                    <NotificationsSkeleton />,
+                    <ProtectedRoute>
+                        <Notifications />
                     </ProtectedRoute>,
                 ),
             },

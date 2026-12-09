@@ -88,7 +88,7 @@ export default function BookReviews({ book, pageLimit = 6 }: BookReviewsProps) {
     const handleCancelEdit = () => setEditingReview(undefined);
 
     return (
-        <section>
+        <section id="critiques" className="scroll-mt-20">
             <SectionLead
                 kicker="La veillée des lecteurs"
                 title="Critiques"
