@@ -38,3 +38,16 @@ export interface NotificationListProps {
     error: unknown;
     onRetry: () => void;
 }
+
+export interface NotificationBellProps {
+    /** `panel` : ouvre le panneau (sidebar) ; `link` : mène à la page (mobile). */
+    mode: "panel" | "link";
+    /** Sidebar repliée : bulle à droite. */
+    collapsed?: boolean;
+}
+
+export interface NotificationPanelProps {
+    /** Cloche qui a ouvert le panneau : ancre de position et cible du focus rendu. */
+    anchor: HTMLElement;
+    onClose: () => void;
+}

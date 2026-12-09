@@ -4,6 +4,7 @@ import { LuPanelsLeftBottom } from "react-icons/lu";
 import Logo from "@/components/UI/Logo";
 import Button from "@/components/UI/Button";
 import { SidebarHeaderProps } from "@/types/types";
+import NotificationBell from "@/components/sections/notification/NotificationBell";
 
 export default function SidebarHeader({
     collapsed,
@@ -13,7 +14,7 @@ export default function SidebarHeader({
         <div
             className={cn(
                 "border-border flex items-center border-b px-4 py-3",
-                collapsed ? "justify-center" : "justify-between",
+                collapsed ? "flex-col justify-center gap-2" : "justify-between",
             )}
         >
             <div
@@ -33,25 +34,33 @@ export default function SidebarHeader({
                     <Logo to="/books" />
                 </div>
             </div>
-            <Tooltip
-                content={collapsed ? "Étendre" : "Réduire"}
-                position="right"
+            <div
+                className={cn(
+                    "flex items-center gap-1",
+                    collapsed && "flex-col-reverse",
+                )}
             >
-                <Button
-                    variant="icon"
-                    onClick={onToggle}
-                    ariaLabel={
-                        collapsed
-                            ? "Étendre la navigation"
-                            : "Réduire la navigation"
-                    }
-                    aria-expanded={!collapsed}
-                    icon={
-                        <LuPanelsLeftBottom className="text-popover-foreground stroke-1 transition-all duration-200 ease-in-out hover:stroke-2" />
-                    }
-                    className="p-0"
-                />
-            </Tooltip>
+                <NotificationBell mode="panel" collapsed={collapsed} />
+                <Tooltip
+                    content={collapsed ? "Étendre" : "Réduire"}
+                    position="right"
+                >
+                    <Button
+                        variant="icon"
+                        onClick={onToggle}
+                        ariaLabel={
+                            collapsed
+                                ? "Étendre la navigation"
+                                : "Réduire la navigation"
+                        }
+                        aria-expanded={!collapsed}
+                        icon={
+                            <LuPanelsLeftBottom className="text-popover-foreground stroke-1 transition-all duration-200 ease-in-out hover:stroke-2" />
+                        }
+                        className="p-0"
+                    />
+                </Tooltip>
+            </div>
         </div>
     );
 }

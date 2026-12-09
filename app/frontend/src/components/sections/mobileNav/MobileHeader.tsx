@@ -6,6 +6,7 @@ import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
 import { NAV } from "@/data/navigation";
 import { loginHref } from "@/lib/navigation";
+import NotificationBell from "@/components/sections/notification/NotificationBell";
 
 /**
  * En-tête des écrans mobiles : la marque à gauche, à droite l'accès au compte
@@ -21,19 +22,22 @@ export default function MobileHeader() {
             <div className="flex h-16 items-center justify-between px-4">
                 <Logo to={NAV.books.href} compact />
                 {user ? (
-                    <Link
-                        to={NAV.profile.href}
-                        aria-label="Votre profil"
-                        className="rounded-full"
-                    >
-                        <ReaderAvatar
-                            tone="gold"
-                            userName={user.userName}
-                            avatar={user.avatar}
-                            spin="hover"
-                            className="size-9 text-sm"
-                        />
-                    </Link>
+                    <div className="flex items-center gap-2">
+                        <NotificationBell mode="link" />
+                        <Link
+                            to={NAV.profile.href}
+                            aria-label="Votre profil"
+                            className="rounded-full"
+                        >
+                            <ReaderAvatar
+                                tone="gold"
+                                userName={user.userName}
+                                avatar={user.avatar}
+                                spin="hover"
+                                className="size-9 text-sm"
+                            />
+                        </Link>
+                    </div>
                 ) : (
                     !isLoading && (
                         <Button
