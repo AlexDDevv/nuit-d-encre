@@ -80,6 +80,11 @@ export class User extends BaseEntity {
     @Column({ type: "timestamptz", nullable: true })
     inactivityNoticeSentAt!: Date | null;
 
+    // Dernière ouverture des notifications : ce qui est plus récent est
+    // « nouveau ». Null tant que le lecteur ne les a jamais ouvertes. Non exposée.
+    @Column({ type: "timestamptz", nullable: true })
+    notificationsSeenAt!: Date | null;
+
     // Identifiant Google (`sub`) pour les comptes liés à Google. Non exposé en GraphQL.
     @Column({ type: "varchar", length: 255, nullable: true, unique: true })
     googleId?: string | null;
