@@ -3,11 +3,13 @@ import { useQuery } from "@apollo/client";
 import { GET_UNREAD_NOTIFICATION_COUNT } from "@/graphql/notification/notification";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
 
-const POLL_MS = 60_000;
+const POLL_MS = 30_000;
 
 /**
- * Pastille de la cloche : rafraîchie chaque minute tant que l'onglet est
- * visible, aussitôt au retour sur l'onglet, jamais sans session.
+ * Pastille de la cloche : rafraîchie toutes les 30 s tant que l'onglet est
+ * visible, et aussitôt au retour sur l'onglet ou sur la fenêtre (deux
+ * fenêtres côte à côte ne déclenchent pas `visibilitychange`), jamais sans
+ * session.
  */
 export function useUnreadNotificationCount(): { count: number } {
     const { user } = useAuthContext();
@@ -25,8 +27,11 @@ export function useUnreadNotificationCount(): { count: number } {
             if (!document.hidden) void refetch();
         };
         document.addEventListener("visibilitychange", onVisible);
-        return () =>
+        window.addEventListener("focus", onVisible);
+        return () => {
             document.removeEventListener("visibilitychange", onVisible);
+            window.removeEventListener("focus", onVisible);
+        };
     }, [user, refetch]);
 
     return { count: user ? (data?.unreadNotificationCount ?? 0) : 0 };
