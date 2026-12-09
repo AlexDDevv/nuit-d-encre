@@ -14,13 +14,14 @@ export default function SidebarHeader({
         <div
             className={cn(
                 "border-border flex items-center border-b px-4 py-3",
-                collapsed ? "flex-col justify-center gap-2" : "justify-between",
+                collapsed ? "flex-col justify-center" : "justify-between",
             )}
         >
             <div
                 className={cn(
                     "overflow-hidden whitespace-nowrap transition-[max-width] duration-150",
-                    collapsed ? "max-w-0" : "max-w-50",
+                    // Replié, la colonne ne lui réserve aucune hauteur.
+                    collapsed ? "max-h-0 max-w-0" : "max-w-50",
                 )}
             >
                 <div
