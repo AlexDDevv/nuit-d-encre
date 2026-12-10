@@ -426,6 +426,11 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Problème : après le passage des cartes livre et auteur à un lien étendu (pour y loger le lien de l'auteur sans imbriquer de liens), seul le titre ouvrait la fiche. Le pseudo-élément du lien couvre son ancêtre positionné le plus proche : le bloc du bas, en `absolute`, et non la carte.
 - Solution : le contenu reste dans le flux (la coque est une colonne flex calée en bas), les fonds passent dessous (`cardLayer`).
 
+### Commentaires tous signés « Lecteur supprimé »
+
+- Problème : depuis l'ajout des commentaires de critiques, leur auteur n'était jamais chargé avec eux ; le front, qui affiche « Lecteur supprimé » quand l'auteur manque (compte effacé), l'affichait sous chaque commentaire. Les tests sans base ne pouvaient pas le voir : relevé pendant la modération, en lisant les commentaires d'une critique sur la base de développement.
+- Solution : l'auteur est joint aux commentaires dans les deux requêtes qui les renvoient (`bookReview`, `bookReviews`) ; vérifié sur la base de développement, rouge sans le correctif, vert avec.
+
 ### Livre introuvable par son ISBN
 
 - Problème : chercher « 9782290364307 » ne trouvait rien, alors que le même livre apparaissait en cherchant son titre, avec cet ISBN. La recherche externe envoyait le numéro en plein texte aux catalogues, qui ne retrouvent pas un ISBN de façon fiable ainsi. L'aperçu, lui, passait déjà par la recherche exacte.
