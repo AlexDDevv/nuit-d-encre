@@ -318,10 +318,11 @@ const authorsData: AuthorSeed[] = [
         creator: "elise",
     },
     {
-        key: "inconnu",
-        firstname: "Auteur",
-        lastname: "Inconnu",
-        // totalement incomplet : aucun champ optionnel renseigné (hasIncompleteInfo = true)
+        key: "montclair",
+        firstname: "Elva",
+        lastname: "Montclair",
+        // Autrice fictive des livres importés du seed, fiche volontairement
+        // vide : aucun champ optionnel renseigné (fiche à compléter).
         creator: "marc",
     },
 
@@ -728,7 +729,7 @@ const booksData: BookSeed[] = [
     {
         key: "import_full_incomplete",
         title: "El Misterio Importado",
-        author: "inconnu",
+        author: "montclair",
         category: "Autre",
         isbn13: "9990000000017",
         pageCount: 0, // incomplet : pageCount 0
@@ -744,7 +745,7 @@ const booksData: BookSeed[] = [
     {
         key: "import_cat_autre",
         title: "Das Unvollständige Buch",
-        author: "inconnu",
+        author: "montclair",
         category: "Autre", // incomplet : catégorie « Autre »
         isbn13: "9990000000024",
         pageCount: 240, // pages renseignées…
