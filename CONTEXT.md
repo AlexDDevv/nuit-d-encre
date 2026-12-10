@@ -73,6 +73,15 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Autre choix : un livre externe passe par une page de prévisualisation (`/books/preview/:isbn13`) avant d'être enregistré.
 - Référence : `graphql/resolvers/book/book-search-resolver.ts`, `services/books/external-book-search.ts`, `services/books/open-library.service.ts`, `utils/search-terms.ts`, migration `1792000000000-AddTrigramSearch.ts`.
 
+### Un livre importé a toujours un auteur réel
+
+- Décision : quand ni Open Library ni Google Books ne donnent l'auteur d'un livre, l'aperçu demande de le saisir avant l'import, et l'API refuse l'import sans lui (code `AUTHOR_REQUIRED`). Une œuvre sans auteur connu s'importe sous « Anonyme », comme dans les catalogues de bibliothèque.
+- Avant : l'import rattachait ces livres à un auteur « Auteur inconnu », une seule fiche partagée. Elle regroupait des livres sans rapport, alimentait « Du même auteur » et « Auteurs proches », passait pour une fiche à compléter (XP comprise), et la renommer aurait attribué tous ces livres au nouvel auteur.
+- Intention : un livre a toujours un auteur, même quand on ne le connaît pas. Une fiche auteur de remplacement n'a pas de sens.
+- Alternatives écartées : rendre l'auteur d'un livre facultatif (contraire à cette règle, et migration lourde) ; traiter « Auteur inconnu » comme une étiquette exclue partout, à la manière de la catégorie « Autre » (la fiche aurait continué d'exister).
+- Effet : le champ n'apparaît que si aucune des deux sources ne connaît l'auteur (fusion `mergeIsbnLookup`), un cas rare pour un livre qui a un ISBN. Aucune donnée de prod n'était concernée ; seul le seed de la préprod contenait cet auteur.
+- Référence : `services/books/import-author.ts`, `components/sections/book/preview/PreviewDetails.tsx`.
+
 ### Calculs côté serveur et DataLoaders
 
 - Décision : les valeurs dérivées (note moyenne, nombre de critiques, présence en bibliothèque, compteurs d'abonnés, titre) sont des FieldResolvers calculés côté serveur. Chacun est regroupé par un DataLoader créé à chaque requête, pour éviter les requêtes N+1 sur les listes.
