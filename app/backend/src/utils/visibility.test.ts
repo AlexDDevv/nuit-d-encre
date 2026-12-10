@@ -4,8 +4,10 @@ import {
     bookListVisibility,
     canViewBookList,
     canViewLibrary,
+    canViewModerated,
     canViewQuote,
     canViewSessionNote,
+    moderationVisibility,
     onlyVisibleActions,
     quoteVisibility,
     SILENT_ACTION_TYPES,
@@ -102,6 +104,21 @@ describe("onlyVisibleActions", () => {
         expect(excludesSilent(run(makeUser("owner")))).toBe(true);
     });
 
+    const hidesModerated = (calls: unknown[][]) =>
+        calls.some(
+            ([sql]) =>
+                typeof sql === "string" &&
+                sql.includes(`"moderatedAt" IS NOT NULL`),
+        );
+
+    it("retire du fil les actions d'un contenu masqué, sauf pour l'équipe", () => {
+        expect(hidesModerated(run(null))).toBe(true);
+        expect(hidesModerated(run(makeUser("reader")))).toBe(true);
+        expect(hidesModerated(run(makeUser("mod", Roles.Moderator)))).toBe(
+            false,
+        );
+    });
+
     it("laisse l'admin voir les actions de bibliothèques privées mais pas les silencieuses", () => {
         const calls = run(makeUser("admin", Roles.Admin));
         expect(excludesSilent(calls)).toBe(true);
@@ -185,5 +202,66 @@ describe("visibilité des listes", () => {
             "(list.isPrivate = false OR list.userId = :bookListViewerId)",
         );
         expect(condition?.params).toEqual({ bookListViewerId: "other" });
+    });
+});
+
+// Risque : un contenu masqué par la modération reste lisible d'un tiers, ou
+// disparaît pour son auteur et l'équipe qui doit le juger.
+describe("visibilité des contenus masqués", () => {
+    const author = makeUser("author");
+    const other = makeUser("other");
+    const moderator = makeUser("moderator", Roles.Moderator);
+    const admin = makeUser("admin", Roles.Admin);
+    const masked = { moderatedAt: new Date("2026-12-01") };
+
+    it("cache un contenu masqué au visiteur et aux autres lecteurs", () => {
+        expect(canViewModerated(null, "author", masked)).toBe(false);
+        expect(canViewModerated(other, "author", masked)).toBe(false);
+    });
+
+    it("montre un contenu masqué à son auteur, au modérateur et à l'admin", () => {
+        expect(canViewModerated(author, "author", masked)).toBe(true);
+        expect(canViewModerated(moderator, "author", masked)).toBe(true);
+        expect(canViewModerated(admin, "author", masked)).toBe(true);
+    });
+
+    it("cache le contenu masqué d'un compte effacé à un tiers", () => {
+        expect(canViewModerated(other, null, masked)).toBe(false);
+    });
+
+    it("cache une citation publique masquée à un tiers, pas à son auteur", () => {
+        const quote = { isPrivate: false, user: author, ...masked };
+        expect(canViewQuote(other, quote)).toBe(false);
+        expect(canViewQuote(author, quote)).toBe(true);
+    });
+
+    it("cache une liste publique masquée à un tiers, pas au modérateur", () => {
+        const list = { isPrivate: false, user: author, ...masked };
+        expect(canViewBookList(null, list)).toBe(false);
+        expect(canViewBookList(moderator, list)).toBe(true);
+    });
+
+    it("cache une note partagée masquée à un tiers, bibliothèque publique comprise", () => {
+        const session = { isShared: true, ...masked };
+        expect(canViewSessionNote(other, owner(true), session)).toBe(false);
+        expect(canViewSessionNote(moderator, owner(true), session)).toBe(true);
+    });
+
+    it("ne garde que les contenus non masqués pour un visiteur", () => {
+        const condition = moderationVisibility(null, "review");
+        expect(condition?.sql).toBe("review.moderatedAt IS NULL");
+    });
+
+    it("ajoute ses propres contenus masqués au lecteur connecté", () => {
+        const condition = moderationVisibility(other, "review");
+        expect(condition?.sql).toBe(
+            "(review.moderatedAt IS NULL OR review.userId = :moderationViewerId)",
+        );
+        expect(condition?.params).toEqual({ moderationViewerId: "other" });
+    });
+
+    it("ne filtre rien pour l'équipe de modération", () => {
+        expect(moderationVisibility(moderator, "review")).toBeNull();
+        expect(moderationVisibility(admin, "review")).toBeNull();
     });
 });
