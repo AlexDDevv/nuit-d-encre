@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { Link } from "react-router-dom";
 import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import { cn } from "@/lib/utils";
@@ -23,9 +24,9 @@ export default function UserLink({
                 avatar={avatar}
                 tone="gold"
                 spin="hover"
-                className={box}
+                className={cn("shrink-0", box)}
             />
-            <span className="text-foreground group-hover:text-primary font-title text-sm font-medium transition-colors">
+            <span className="text-foreground group-hover:text-primary font-title min-w-0 truncate text-sm font-medium transition-colors">
                 {userName}
             </span>
         </>
@@ -34,27 +35,31 @@ export default function UserLink({
     // Contributeur anonymisé (compte supprimé) : pas de lien vers un profil inexistant.
     if (!id) {
         return (
-            <span
-                className={cn(
-                    "inline-flex items-center gap-2.5 rounded-full opacity-80",
-                    className,
-                )}
-            >
-                {content}
-            </span>
+            <TruncatedTooltip>
+                <span
+                    className={cn(
+                        "inline-flex max-w-full items-center gap-2.5 rounded-full opacity-80",
+                        className,
+                    )}
+                >
+                    {content}
+                </span>
+            </TruncatedTooltip>
         );
     }
 
     return (
-        <Link
-            to={`/profil/${id}`}
-            className={cn(
-                "group inline-flex items-center gap-2.5 rounded-full",
-                "focus-visible:ring-primary/50 focus-visible:outline-none focus-visible:ring-2",
-                className,
-            )}
-        >
-            {content}
-        </Link>
+        <TruncatedTooltip>
+            <Link
+                to={`/profil/${id}`}
+                className={cn(
+                    "group inline-flex max-w-full items-center gap-2.5 rounded-full",
+                    "focus-visible:ring-primary/50 focus-visible:outline-none focus-visible:ring-2",
+                    className,
+                )}
+            >
+                {content}
+            </Link>
+        </TruncatedTooltip>
     );
 }

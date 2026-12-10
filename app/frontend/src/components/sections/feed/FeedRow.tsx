@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import Passage from "@/components/sections/shared/Passage";
 import { Link } from "react-router-dom";
@@ -50,12 +51,14 @@ export default function FeedRow({ entry, discovery }: FeedRowProps) {
             />
             <div className="min-w-0 flex-1 pb-1">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                    <Link
-                        to={`/profil/${entry.actor.id}`}
-                        className="text-foreground hover:text-primary focus-visible:ring-primary/70 font-body text-base font-bold underline-offset-4 transition-colors duration-200 hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2"
-                    >
-                        {entry.actor.userName}
-                    </Link>
+                    <TruncatedTooltip>
+                        <Link
+                            to={`/profil/${entry.actor.id}`}
+                            className="text-foreground hover:text-primary focus-visible:ring-primary/70 font-body min-w-0 max-w-full truncate text-base font-bold underline-offset-4 transition-colors duration-200 hover:underline focus-visible:rounded focus-visible:outline-none focus-visible:ring-2"
+                        >
+                            {entry.actor.userName}
+                        </Link>
+                    </TruncatedTooltip>
                     <LevelBadge level={entry.actor.level} />
                 </div>
 
