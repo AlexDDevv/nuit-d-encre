@@ -76,6 +76,7 @@ import { UserBook } from "../database/entities/user/user-book";
 import { BookReview } from "../database/entities/book/bookReview";
 import { BookReviewVote } from "../database/entities/book/bookReviewVote";
 import { BookReviewComment } from "../database/entities/book/bookReviewComment";
+import { Report } from "../database/entities/moderation/report";
 import { BookRecommendation } from "../database/entities/book/bookRecommendation";
 import { UserFollow } from "../database/entities/user/user-follow";
 import { UserActions } from "../database/entities/user/user-actions";
@@ -2413,6 +2414,7 @@ async function seed() {
             "quote",
             "reading_session",
             "email_token",
+            "report",
             "user_follow",
             "book_review_comment",
             "book_review_vote",
@@ -3496,6 +3498,130 @@ async function seed() {
         [ago(24 * HOUR), elise.id],
     );
     console.log("🔔 Notifications de démonstration posées pour Élise");
+
+    // --- Modération ----------------------------------------------------------
+    // Une file de démonstration pour l'admin et Marc : trois sections remplies,
+    // un contenu de l'admin que Marc ne peut pas juger, une fiche à corriger.
+    // Élise et Nora reçoivent l'issue de leurs signalements, Le Doyen le
+    // masquage de son commentaire.
+    const spamComment = await BookReviewComment.create({
+        content:
+            "Retrouvez tous mes avis, et bien plus, sur mon blog : lien dans ma bio !",
+        user: doyen,
+        review: reviewsByKey.get("insomniaque|montecristo")!,
+    }).save();
+    const rudeComment = await BookReviewComment.create({
+        content:
+            "Il faut vraiment n'avoir rien compris pour écrire ça. Retourne lire tes bandes dessinées.",
+        user: doyen,
+        review: reviewsByKey.get("marc|1984")!,
+    }).save();
+    const report = (
+        reporter: string,
+        targetType: Report["targetType"],
+        targetId: string,
+        targetOwner: User | null,
+        reason: Report["reason"],
+        hoursAgo: number,
+        extra: Partial<Report> = {},
+    ) =>
+        (
+            Report.create({
+                reporter: usersByKey.get(reporter)!,
+                targetType,
+                targetId,
+                targetOwner,
+                reason,
+                details: null,
+                ...extra,
+            }) as Report
+        )
+            .save()
+            .then((r) =>
+                dataSource.query(
+                    `UPDATE "report" SET "createdAt" = $1 WHERE id = $2`,
+                    [ago(hoursAgo * HOUR), r.id],
+                ),
+            );
+    // À traiter
+    for (const [reporter, hours] of [
+        ["elise", 30],
+        ["nora", 20],
+        ["filler1", 6],
+    ] as const) {
+        await report(
+            reporter,
+            "REVIEW_COMMENT",
+            spamComment.id,
+            doyen,
+            "SPAM",
+            hours,
+        );
+    }
+    await report(
+        "nora",
+        "REVIEW",
+        reviewsByKey.get("insomniaque|import_cat_autre")!.id,
+        usersByKey.get("insomniaque")!,
+        "UNMARKED_SPOILER",
+        12,
+        { details: "La fin est révélée dès la deuxième phrase." },
+    );
+    const orient = booksByKey.get("orient")!;
+    await report(
+        "elise",
+        "BOOK",
+        orient.id,
+        orient.user ?? null,
+        "WRONG_INFO",
+        52,
+        {
+            details:
+                "L'année indiquée est celle de la traduction, pas de la parution originale (1934).",
+        },
+    );
+    await report(
+        "nora",
+        "REVIEW",
+        reviewsByKey.get("admin|fondation")!.id,
+        usersByKey.get("admin")!,
+        "OTHER",
+        3,
+        { details: "La critique parle d'un autre livre que celui-ci." },
+    );
+    // Masqué : le commentaire blessant, jugé par l'admin
+    await report(
+        "elise",
+        "REVIEW_COMMENT",
+        rudeComment.id,
+        doyen,
+        "HARASSMENT",
+        28,
+        {
+            status: "HIDDEN",
+            resolvedAt: ago(26 * HOUR),
+            resolvedBy: admin,
+        },
+    );
+    await dataSource.query(
+        `UPDATE "book_review_comment" SET "moderatedAt" = $1, "moderationReason" = 'HARASSMENT' WHERE id = $2`,
+        [ago(26 * HOUR), rudeComment.id],
+    );
+    // Classé : un divulgâchage qui n'en était pas un
+    await report(
+        "nora",
+        "REVIEW",
+        reviewsByKey.get("marc|orient")!.id,
+        usersByKey.get("marc")!,
+        "UNMARKED_SPOILER",
+        80,
+        {
+            status: "DISMISSED",
+            resolvedAt: ago(50 * HOUR),
+            resolvedBy: admin,
+        },
+    );
+    console.log("🚩 7 signalements de démonstration (4 contenus à traiter)");
 
     // --- Admin .env ----------------------------------------------------------
     // Le TRUNCATE a supprimé l'admin créé au boot : on le restaure.
