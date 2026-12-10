@@ -1,5 +1,10 @@
+import { Field } from "type-graphql";
 import { Column } from "typeorm";
-import { REPORT_REASONS, type ReportReason } from "../../../types/moderation";
+import {
+    REPORT_REASONS,
+    ReportReasonEnum,
+    type ReportReason,
+} from "../../../types/moderation";
 
 /**
  * Colonnes du masquage par la modération, communes à tous les contenus
@@ -23,3 +28,14 @@ export type ModerationState = {
     moderatedAt: Date | null;
     moderationReason: ReportReason | null;
 };
+
+/**
+ * Motif du masquage exposé en GraphQL, pour l'encart de l'auteur : un contenu
+ * masqué ne parvient qu'à son auteur et à l'équipe.
+ */
+export function ModerationReasonField(): PropertyDecorator {
+    return (target, key) => {
+        Field(() => ReportReasonEnum, { nullable: true })(target, key);
+        ModerationReasonColumn()(target, key);
+    };
+}

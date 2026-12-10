@@ -13,7 +13,7 @@ import { UserBook } from "./user-book";
 import { ReadingReward } from "./reading-reward";
 import {
     ModeratedAtColumn,
-    ModerationReasonColumn,
+    ModerationReasonField,
 } from "../moderation/moderation-columns";
 import type { ReportReason } from "../../../types/moderation";
 
@@ -65,11 +65,10 @@ export class ReadingSession extends BaseEntity {
     @CreateDateColumn({ type: "timestamp with time zone" })
     createdAt!: Date;
 
-    /** Masqué par la modération (lu par son auteur et l'équipe seulement). */
     @ModeratedAtColumn()
     moderatedAt!: Date | null;
 
-    @ModerationReasonColumn()
+    @ModerationReasonField()
     moderationReason!: ReportReason | null;
 
     @Field()

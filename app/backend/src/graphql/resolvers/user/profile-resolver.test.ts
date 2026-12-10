@@ -154,3 +154,49 @@ describe("ProfileResolver.userProfileStats", () => {
         ).rejects.toMatchObject({ statusCode: 404 });
     });
 });
+
+// Risque : la bio, l'avatar ou la bannière d'un profil masqué restent visibles
+// d'un tiers, ou le motif du masquage lui est révélé.
+describe("ProfileResolver : profil masqué", () => {
+    const resolver = new ProfileResolver();
+    const masked = Object.assign(makeUser("owner"), {
+        avatar: "https://img/avatar.webp",
+        banner: "https://img/banner.webp",
+        bio: "Injure",
+        profileModeratedAt: new Date(),
+        profileModerationReason: "HARASSMENT" as const,
+    });
+    const fields = async (viewer: ReturnType<typeof makeUser> | null) => {
+        const context = makeContext(viewer);
+        return {
+            avatar: await resolver.avatar(masked, context),
+            banner: await resolver.banner(masked, context),
+            bio: await resolver.bio(masked, context),
+            reason: await resolver.profileModerationReason(masked, context),
+        };
+    };
+
+    it("vide la bio, l'avatar et la bannière pour un tiers et un visiteur", async () => {
+        const empty = { avatar: null, banner: null, bio: null, reason: null };
+        expect(await fields(makeUser("other"))).toEqual(empty);
+        expect(await fields(null)).toEqual(empty);
+    });
+
+    it("les montre, avec le motif, au titulaire et au modérateur", async () => {
+        const full = {
+            avatar: masked.avatar,
+            banner: masked.banner,
+            bio: masked.bio,
+            reason: "HARASSMENT",
+        };
+        expect(await fields(makeUser("owner"))).toEqual(full);
+        expect(await fields(makeUser("mod", Roles.Moderator))).toEqual(full);
+    });
+
+    it("montre un profil non masqué à tous", async () => {
+        const visible = Object.assign(makeUser("x"), { avatar: "a.webp" });
+        expect(await resolver.avatar(visible, makeContext(null))).toBe(
+            "a.webp",
+        );
+    });
+});

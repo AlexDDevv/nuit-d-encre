@@ -15,7 +15,7 @@ import { User } from "../user/user";
 import { QuoteLike } from "./quote-like";
 import {
     ModeratedAtColumn,
-    ModerationReasonColumn,
+    ModerationReasonField,
 } from "../moderation/moderation-columns";
 import type { ReportReason } from "../../../types/moderation";
 
@@ -64,11 +64,10 @@ export class Quote extends BaseEntity {
     @CreateDateColumn({ type: "timestamp with time zone" })
     createdAt!: Date;
 
-    /** Masqué par la modération (lu par son auteur et l'équipe seulement). */
     @ModeratedAtColumn()
     moderatedAt!: Date | null;
 
-    @ModerationReasonColumn()
+    @ModerationReasonField()
     moderationReason!: ReportReason | null;
 
     /** XP accordée par l'ajout : renseignée par `addQuote`, null en lecture. */

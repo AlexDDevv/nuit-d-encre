@@ -247,6 +247,7 @@ export class ReadingSessionsResolver {
         for (const session of sessions) {
             if (!canViewSessionNote(viewer, owner, session)) {
                 session.note = null;
+                session.moderationReason = null;
             }
         }
         return sessions;

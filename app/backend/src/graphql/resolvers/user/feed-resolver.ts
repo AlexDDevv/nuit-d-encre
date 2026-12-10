@@ -27,7 +27,10 @@ export function toFeedEntry(action: UserActions): FeedEntry {
         actor: {
             id: action.user.id,
             userName: action.user.userName,
-            avatar: action.user.avatar ?? null,
+            // Profil masqué par la modération : pas d'avatar dans le fil.
+            avatar: action.user.profileModeratedAt
+                ? null
+                : (action.user.avatar ?? null),
             level: action.user.level,
         },
     };

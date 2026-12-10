@@ -120,15 +120,18 @@ export class User extends BaseEntity {
     @Column()
     xp!: number;
 
-    @Field(() => String, { nullable: true })
+    // Exposé par FieldResolver (ProfileResolver) : vide pour un tiers si le
+    // profil est masqué.
     @Column({ type: "text", nullable: true })
     avatar?: string | null;
 
-    @Field(() => String, { nullable: true })
+    // Exposé par FieldResolver (ProfileResolver) : vide pour un tiers si le
+    // profil est masqué.
     @Column({ type: "text", nullable: true })
     banner?: string | null;
 
-    @Field(() => String, { nullable: true })
+    // Exposé par FieldResolver (ProfileResolver) : vide pour un tiers si le
+    // profil est masqué.
     @Column({ type: "varchar", length: 300, nullable: true })
     bio?: string | null;
 

@@ -25,8 +25,13 @@ import {
 } from "../../../services/grind/user-xp-service";
 import { AppError } from "../../../middlewares/error-handler";
 import { Context, Roles } from "../../../types/types";
+import { ReportReasonEnum, type ReportReason } from "../../../types/moderation";
 import { getCurrentUser, requireUser } from "../../../utils/current-user";
-import { canViewLibrary } from "../../../utils/visibility";
+import {
+    canViewLibrary,
+    canViewModerated,
+    isStaff,
+} from "../../../utils/visibility";
 
 @Resolver(() => User)
 export class ProfileResolver {
@@ -39,6 +44,56 @@ export class ProfileResolver {
         if (!me) return null;
         if (me.id === user.id || me.role === Roles.Admin) return user.email;
         return null;
+    }
+
+    @FieldResolver(() => String, { nullable: true })
+    async avatar(
+        @Root() user: User,
+        @Ctx() context: Context,
+    ): Promise<string | null> {
+        return (await this.canSeeProfile(user, context))
+            ? (user.avatar ?? null)
+            : null;
+    }
+
+    @FieldResolver(() => String, { nullable: true })
+    async banner(
+        @Root() user: User,
+        @Ctx() context: Context,
+    ): Promise<string | null> {
+        return (await this.canSeeProfile(user, context))
+            ? (user.banner ?? null)
+            : null;
+    }
+
+    @FieldResolver(() => String, { nullable: true })
+    async bio(
+        @Root() user: User,
+        @Ctx() context: Context,
+    ): Promise<string | null> {
+        return (await this.canSeeProfile(user, context))
+            ? (user.bio ?? null)
+            : null;
+    }
+
+    @FieldResolver(() => ReportReasonEnum, { nullable: true })
+    /** Motif du masquage du profil : titulaire et équipe seulement. */
+    async profileModerationReason(
+        @Root() user: User,
+        @Ctx() context: Context,
+    ): Promise<ReportReason | null> {
+        const viewer = await getCurrentUser(context);
+        if (!user.profileModeratedAt) return null;
+        return isStaff(viewer) || viewer?.id === user.id
+            ? user.profileModerationReason
+            : null;
+    }
+
+    /** Bio, avatar et bannière d'un profil masqué : titulaire et équipe seuls. */
+    private async canSeeProfile(user: User, context: Context) {
+        return canViewModerated(await getCurrentUser(context), user.id, {
+            moderatedAt: user.profileModeratedAt,
+        });
     }
 
     @FieldResolver(() => Title, { nullable: true })
@@ -86,7 +141,13 @@ export class ProfileResolver {
             await Promise.all([
                 Book.count({ where: { ...byOwner, isImported: false } }),
                 Author.count({ where: byOwner }),
-                BookReview.count({ where: byOwner }),
+                // Critiques masquées comptées pour leur auteur et l'équipe seuls.
+                BookReview.count({
+                    where:
+                        isStaff(viewer) || viewer?.id === id
+                            ? byOwner
+                            : { ...byOwner, moderatedAt: IsNull() },
+                }),
                 BookRecommendation.count({ where: byOwner }),
                 canViewLibrary(viewer, owner)
                     ? UserBook.count({
