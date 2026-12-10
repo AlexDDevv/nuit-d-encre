@@ -9,6 +9,7 @@ import { BookList } from "../../database/entities/book/book-list";
 import { Quote } from "../../database/entities/book/quote";
 import { QuoteLike } from "../../database/entities/book/quote-like";
 import { Category } from "../../database/entities/category/category";
+import { Report } from "../../database/entities/moderation/report";
 import { User } from "../../database/entities/user/user";
 import { UserActions } from "../../database/entities/user/user-actions";
 import { XpGrant } from "../../database/entities/user/xp-grant";
@@ -33,7 +34,7 @@ const detachUser = (
  * Efface un compte utilisateur de façon conforme au RGPD (art. 17), en une
  * seule transaction :
  * - supprime les données strictement personnelles (votes, likes de citations,
- *   citations privées, journal d'activité) et son id dans les clés d'XP des
+ *   citations privées, signalements envoyés, journal d'activité) et son id dans les clés d'XP des
  *   autres (vote utile, like de citation) ;
  * - anonymise les contributions publiques (critiques, recommandations,
  *   commentaires, citations publiques) en détachant l'identité (userId -> NULL) ;
@@ -47,6 +48,9 @@ export const eraseUserAccount = async (userId: string): Promise<void> => {
         await manager.delete(BookReviewVote, { user: { id: userId } });
         await manager.delete(UserActions, { user: { id: userId } });
         await manager.delete(QuoteLike, { user: { id: userId } });
+        // Signalements envoyés : personnels. Ceux qui visent ses contenus
+        // partent avec le compte (cascade sur `targetOwner`).
+        await manager.delete(Report, { reporter: { id: userId } });
         // Listes de lecture : personnelles, leurs livres partent en cascade.
         await manager.delete(BookList, { user: { id: userId } });
         // Citation « pour moi seul » : personnelle, elle part avec le compte.

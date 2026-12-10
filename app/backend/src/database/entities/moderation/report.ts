@@ -37,7 +37,10 @@ export class Report extends BaseEntity {
     id!: string;
 
     /** Null quand le compte du signaleur a été effacé. */
-    @ManyToOne(() => User, { onDelete: "SET NULL", nullable: true })
+    @ManyToOne(() => User, (user) => user.reportsSent, {
+        onDelete: "SET NULL",
+        nullable: true,
+    })
     reporter!: User | null;
 
     @Column({

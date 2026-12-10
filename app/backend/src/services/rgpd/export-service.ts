@@ -11,6 +11,14 @@ import { AppError } from "../../middlewares/error-handler";
  * structuré et lisible (droit d'accès art. 15 + portabilité art. 20).
  * Le mot de passe haché et le googleId ne sont jamais inclus.
  */
+/** Masquage par la modération, ajouté au seul contenu masqué. */
+function masking(
+    at: Date | null | undefined,
+    reason: string | null | undefined,
+) {
+    return at ? { masquage: { le: at, motif: reason ?? null } } : {};
+}
+
 export const exportUserData = async (userId: string): Promise<string> => {
     const user = await User.findOne({
         where: { id: userId },
@@ -25,6 +33,7 @@ export const exportUserData = async (userId: string): Promise<string> => {
             books: true,
             authors: true,
             readingGoals: true,
+            reportsSent: true,
         },
     });
 
@@ -78,6 +87,7 @@ export const exportUserData = async (userId: string): Promise<string> => {
             derniereVisite: user.lastSeenAt,
             preavisInactiviteEnvoyeLe: user.inactivityNoticeSentAt,
             notificationsVuesLe: user.notificationsSeenAt,
+            ...masking(user.profileModeratedAt, user.profileModerationReason),
         },
         bibliotheque: user.userBooks ?? [],
         carnetDeLecture: sessions.map((session) => ({
@@ -87,6 +97,7 @@ export const exportUserData = async (userId: string): Promise<string> => {
             date: session.readOn,
             note: session.note ?? null,
             partagee: session.isShared,
+            ...masking(session.moderatedAt, session.moderationReason),
         })),
         critiques: user.bookReviews ?? [],
         citations: quotes.map((quote) => ({
@@ -97,6 +108,7 @@ export const exportUserData = async (userId: string): Promise<string> => {
             spoiler: quote.hasSpoiler,
             creeLe: quote.createdAt,
             modifieLe: quote.updatedAt,
+            ...masking(quote.moderatedAt, quote.moderationReason),
         })),
         citationsAimees: likedQuotes,
         listes: lists.map((list) => ({
@@ -105,6 +117,7 @@ export const exportUserData = async (userId: string): Promise<string> => {
             privee: list.isPrivate,
             creeLe: list.createdAt,
             modifieLe: list.updatedAt,
+            ...masking(list.moderatedAt, list.moderationReason),
             livres: [...(list.items ?? [])]
                 .sort((a, b) => a.position - b.position)
                 .map((item) => ({
@@ -112,6 +125,15 @@ export const exportUserData = async (userId: string): Promise<string> => {
                     position: item.position,
                     mot: item.note,
                 })),
+        })),
+        signalements: (user.reportsSent ?? []).map((report) => ({
+            contenu: report.targetType,
+            idContenu: report.targetId,
+            motif: report.reason,
+            precision: report.details,
+            statut: report.status,
+            envoyeLe: report.createdAt,
+            traiteLe: report.resolvedAt,
         })),
         recommandations: user.bookRecommendations ?? [],
         votes: user.bookReviewVotes ?? [],

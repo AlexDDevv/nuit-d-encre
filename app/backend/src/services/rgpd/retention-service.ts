@@ -1,4 +1,5 @@
 import { LessThan, LessThanOrEqual, Not } from "typeorm";
+import { Report } from "../../database/entities/moderation/report";
 import { User } from "../../database/entities/user/user";
 import { UserActions } from "../../database/entities/user/user-actions";
 import { Roles } from "../../types/types";
@@ -80,9 +81,24 @@ export async function purgeInactiveAccounts(
     return { notified, erased };
 }
 
-/** Passage quotidien de la rétention RGPD (journal, comptes inactifs). */
+/**
+ * Supprime les signalements traités depuis plus de 13 mois (même durée que le
+ * journal). Un signalement ouvert n'a pas de date de traitement : il reste.
+ */
+export async function purgeResolvedReports(now: Date): Promise<number> {
+    const result = await Report.delete({
+        resolvedAt: LessThan(activityCutoff(now)),
+    });
+    return result.affected ?? 0;
+}
+
+/** Passage quotidien de la rétention RGPD (journal, signalements, comptes inactifs). */
 export async function runRetention(now = new Date()): Promise<void> {
     const actions = await purgeOldActivity(now);
+    const reports = await purgeResolvedReports(now);
     const { notified, erased } = await purgeInactiveAccounts(now);
-    logger.info({ actions, notified, erased }, "Rétention RGPD passée");
+    logger.info(
+        { actions, reports, notified, erased },
+        "Rétention RGPD passée",
+    );
 }

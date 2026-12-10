@@ -13,6 +13,7 @@ import { User } from "../../database/entities/user/user";
 import { UserActions } from "../../database/entities/user/user-actions";
 import { XpGrant } from "../../database/entities/user/xp-grant";
 import { Like } from "typeorm";
+import { Report } from "../../database/entities/moderation/report";
 import { eraseUserAccount } from "./erasure-service";
 
 jest.mock("../../database/config/datasource", () => ({
@@ -179,5 +180,34 @@ describe("eraseUserAccount — clés d'XP d'autrui", () => {
                 { xpKey: Like("%:liker:user-123") },
             ]),
         );
+    });
+});
+
+// Risque : les signalements envoyés par un compte effacé survivent, rattachés
+// à son id ou anonymes mais avec sa précision.
+describe("eraseUserAccount — signalements", () => {
+    it("supprime les signalements envoyés par le compte", async () => {
+        const deletes: { target: unknown; where: unknown }[] = [];
+        const manager = {
+            delete: jest.fn(async (target: unknown, where: unknown) => {
+                deletes.push({ target, where });
+            }),
+            createQueryBuilder: jest.fn(() => {
+                const qb: Record<string, unknown> = {};
+                qb.update = () => qb;
+                qb.set = () => qb;
+                qb.where = () => qb;
+                qb.execute = async () => undefined;
+                return qb;
+            }),
+        };
+        transactionMock.mockImplementation(async (cb) => cb(manager));
+
+        await eraseUserAccount("user-123");
+
+        expect(deletes).toContainEqual({
+            target: Report,
+            where: { reporter: { id: "user-123" } },
+        });
     });
 });

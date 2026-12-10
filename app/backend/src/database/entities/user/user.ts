@@ -23,6 +23,7 @@ import {
     ModerationReasonColumn,
 } from "../moderation/moderation-columns";
 import type { ReportReason } from "../../../types/moderation";
+import { Report } from "../moderation/report";
 
 /**
  * Represents a user entity in the database.
@@ -154,6 +155,10 @@ export class User extends BaseEntity {
     // Computed via FieldResolver in ProfileResolver - not stored in DB
     @Field(() => Title, { nullable: true })
     title?: Title | null;
+
+    /** Signalements envoyés (export RGPD). Jamais exposé. */
+    @OneToMany(() => Report, (report) => report.reporter)
+    reportsSent!: Report[];
 
     @OneToMany(() => UserActions, (action) => action.user)
     actions!: UserActions[];

@@ -200,3 +200,59 @@ describe("exportUserData — récompenses d'XP", () => {
         ]);
     });
 });
+
+// Risque : les signalements envoyés et le masquage de ses propres contenus
+// échappent au droit d'accès.
+describe("exportUserData — modération", () => {
+    it("exporte les signalements envoyés et le masquage de ses contenus", async () => {
+        const hiddenAt = new Date("2026-12-10T10:00:00.000Z");
+        (User.findOne as jest.Mock) = jest.fn().mockResolvedValue({
+            id: "u1",
+            email: "reader@example.com",
+            profileModeratedAt: hiddenAt,
+            profileModerationReason: "HARASSMENT",
+            reportsSent: [
+                {
+                    targetType: "QUOTE",
+                    targetId: "q9",
+                    reason: "SPAM",
+                    details: "Publicité",
+                    status: "HIDDEN",
+                    createdAt: hiddenAt,
+                    resolvedAt: hiddenAt,
+                },
+            ],
+        });
+        (ReadingSession.find as jest.Mock) = jest.fn().mockResolvedValue([]);
+        (Quote.find as jest.Mock) = jest.fn().mockResolvedValue([
+            {
+                text: "Il dort.",
+                book: { title: "Dune" },
+                moderatedAt: hiddenAt,
+                moderationReason: "UNMARKED_SPOILER",
+            },
+        ]);
+
+        const parsed = JSON.parse(await exportUserData("u1"));
+
+        expect(parsed.signalements).toEqual([
+            {
+                contenu: "QUOTE",
+                idContenu: "q9",
+                motif: "SPAM",
+                precision: "Publicité",
+                statut: "HIDDEN",
+                envoyeLe: hiddenAt.toISOString(),
+                traiteLe: hiddenAt.toISOString(),
+            },
+        ]);
+        expect(parsed.profil.masquage).toEqual({
+            le: hiddenAt.toISOString(),
+            motif: "HARASSMENT",
+        });
+        expect(parsed.citations[0].masquage).toEqual({
+            le: hiddenAt.toISOString(),
+            motif: "UNMARKED_SPOILER",
+        });
+    });
+});

@@ -2,7 +2,13 @@ import { User } from "../../database/entities/user/user";
 import { makeUser } from "../../test/factories";
 import { MailMessage, setMailSender } from "../mail/mail-service";
 import { eraseUserAccount } from "./erasure-service";
-import { purgeInactiveAccounts } from "./retention-service";
+import { LessThan } from "typeorm";
+import { Report } from "../../database/entities/moderation/report";
+import { activityCutoff } from "./retention-policy";
+import {
+    purgeInactiveAccounts,
+    purgeResolvedReports,
+} from "./retention-service";
 
 jest.mock("./erasure-service", () => ({ eraseUserAccount: jest.fn() }));
 
@@ -75,5 +81,21 @@ describe("purgeInactiveAccounts", () => {
         expect(eraseMock).toHaveBeenCalledWith("u1");
         expect(sent).toEqual([]);
         expect(result).toEqual({ notified: 0, erased: 1 });
+    });
+});
+
+// Risque : les signalements, données du signaleur, sont gardés sans limite.
+describe("purgeResolvedReports", () => {
+    beforeEach(() => jest.restoreAllMocks());
+
+    it("supprime les signalements traités depuis plus de 13 mois, jamais un ouvert", async () => {
+        const remove = jest
+            .spyOn(Report, "delete")
+            .mockResolvedValue({ raw: [], affected: 3 });
+
+        await expect(purgeResolvedReports(NOW)).resolves.toBe(3);
+        expect(remove).toHaveBeenCalledWith({
+            resolvedAt: LessThan(activityCutoff(NOW)),
+        });
     });
 });
