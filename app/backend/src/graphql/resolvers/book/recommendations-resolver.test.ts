@@ -41,3 +41,15 @@ describe("RecommendationsResolver.similarBooks", () => {
         ).resolves.toEqual([]);
     });
 });
+
+// Risque : exposer les goûts des abonnements à un visiteur.
+describe("RecommendationsResolver.likedByFollowing", () => {
+    it("refuse un visiteur", async () => {
+        await expect(
+            new RecommendationsResolver().likedByFollowing(
+                12,
+                makeContext(null),
+            ),
+        ).rejects.toMatchObject({ statusCode: 401 });
+    });
+});

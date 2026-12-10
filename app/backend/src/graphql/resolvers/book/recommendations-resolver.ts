@@ -1,8 +1,13 @@
-import { Arg, Ctx, ID, Int, Query, Resolver } from "type-graphql";
+import { Arg, Authorized, Ctx, ID, Int, Query, Resolver } from "type-graphql";
 import { Book } from "../../../database/entities/book/book";
 import { Author } from "../../../database/entities/author/author";
 import { Context } from "../../../types/types";
-import { getCurrentUser } from "../../../utils/current-user";
+import { getCurrentUser, requireUser } from "../../../utils/current-user";
+import { FollowingLikedBook } from "../../../database/filteredResults/books/following-liked-book";
+import {
+    LIKED_BY_FOLLOWING_LIMIT,
+    findLikedByFollowing,
+} from "../../../services/recommendations/liked-by-following";
 import {
     SIMILAR_BOOKS_LIMIT,
     findSimilarBooks,
@@ -16,7 +21,8 @@ const clampLimit = (limit: number, max: number) =>
     Math.min(Math.max(limit, 1), max);
 
 /**
- * Sections de découverte : livres de la même catégorie, auteurs proches. Une
+ * Sections de découverte : livres de la même catégorie, auteurs proches,
+ * livres aimés par mes abonnements. Une
  * query par section, chargée à part de la fiche : l'ordre dépend du lecteur
  * (ce qu'il n'a pas encore passe d'abord) et ne doit pas se mêler au cache
  * du livre ou de l'auteur.
@@ -50,6 +56,20 @@ export class RecommendationsResolver {
             authorId,
             viewer?.id ?? null,
             clampLimit(limit, SIMILAR_AUTHORS_LIMIT),
+        );
+    }
+
+    @Authorized()
+    @Query(() => [FollowingLikedBook])
+    async likedByFollowing(
+        @Arg("limit", () => Int, { defaultValue: LIKED_BY_FOLLOWING_LIMIT })
+        limit: number,
+        @Ctx() context: Context,
+    ): Promise<FollowingLikedBook[]> {
+        const user = await requireUser(context);
+        return findLikedByFollowing(
+            user.id,
+            clampLimit(limit, LIKED_BY_FOLLOWING_LIMIT),
         );
     }
 }
