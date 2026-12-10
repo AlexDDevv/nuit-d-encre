@@ -51,20 +51,23 @@ import { User } from "../../../database/entities/user/user";
  * one review per book.
  */
 /**
- * Joint les commentaires visibles du lecteur : un commentaire masqué n'est lu
- * que par son auteur et l'équipe.
+ * Joint les commentaires visibles du lecteur, avec leur auteur (null :
+ * compte effacé) : un commentaire masqué n'est lu que par son auteur et
+ * l'équipe.
  */
 function withVisibleComments(
     qb: SelectQueryBuilder<BookReview>,
     viewer: User | null,
 ): SelectQueryBuilder<BookReview> {
     const visibility = moderationVisibility(viewer, "comments");
-    return qb.leftJoinAndSelect(
-        "review.comments",
-        "comments",
-        visibility?.sql,
-        visibility?.params,
-    );
+    return qb
+        .leftJoinAndSelect(
+            "review.comments",
+            "comments",
+            visibility?.sql,
+            visibility?.params,
+        )
+        .leftJoinAndSelect("comments.user", "commentUser");
 }
 
 @Resolver(BookReview)
