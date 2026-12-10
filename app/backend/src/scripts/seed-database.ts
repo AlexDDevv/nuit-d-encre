@@ -755,7 +755,10 @@ const booksData: BookSeed[] = [
         format: "semi_pocket",
         summary:
             "Un livre importé dont seul le rangement en catégorie « Autre » reste à corriger.",
-        cover: true, // …et couverture présente : incomplet uniquement par la catégorie
+        // …et couverture présente : incomplet uniquement par la catégorie.
+        // ISBN fictif, inconnu d'Open Library : image de remplacement.
+        cover: true,
+        coverUrl: placeholderCover("unvollstandig"),
         isImported: true,
         creator: "elise",
     },
@@ -2353,8 +2356,11 @@ const bannersData: {
 // Construction
 // ---------------------------------------------------------------------------
 
+// `default=false` : sans couverture connue, Open Library répond 404 (la carte
+// affiche alors la couverture de repli) au lieu d'un GIF transparent d'un
+// pixel, chargé sans erreur, qui laissait la carte vide.
 const coverFor = (isbn13: string) =>
-    `https://covers.openlibrary.org/b/isbn/${isbn13}-L.jpg`;
+    `https://covers.openlibrary.org/b/isbn/${isbn13}-L.jpg?default=false`;
 
 const DETAILED_THRESHOLD = 200;
 
