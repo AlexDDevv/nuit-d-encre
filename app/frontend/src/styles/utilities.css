@@ -37,17 +37,37 @@
     mask-image: linear-gradient(
         to bottom,
         transparent 0,
-        #000 var(--fade-top, 0px),
-        #000 calc(100% - var(--fade-bottom, 0px)),
+        #000 var(--fade-start, 0px),
+        #000 calc(100% - var(--fade-end, 0px)),
         transparent 100%
     );
 
-    &[data-fade-top] {
-        --fade-top: var(--fade-size);
+    &[data-fade-start] {
+        --fade-start: var(--fade-size);
     }
 
-    &[data-fade-bottom] {
-        --fade-bottom: var(--fade-size);
+    &[data-fade-end] {
+        --fade-end: var(--fade-size);
+    }
+}
+
+/* Même fondu pour un bandeau qui défile en largeur (carrousels de cartes). */
+@utility scroll-fade-x {
+    --fade-size: 3rem;
+    mask-image: linear-gradient(
+        to right,
+        transparent 0,
+        #000 var(--fade-start, 0px),
+        #000 calc(100% - var(--fade-end, 0px)),
+        transparent 100%
+    );
+
+    &[data-fade-start] {
+        --fade-start: var(--fade-size);
+    }
+
+    &[data-fade-end] {
+        --fade-end: var(--fade-size);
     }
 }
 
