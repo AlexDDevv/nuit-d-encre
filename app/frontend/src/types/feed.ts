@@ -42,3 +42,8 @@ export interface FeedListProps {
 export interface FeedStreakProps {
     days: number;
 }
+
+export type LikedByFollowingProps = {
+    /** Onglet « Abonnements » d'un lecteur qui suit quelqu'un. */
+    enabled: boolean;
+};

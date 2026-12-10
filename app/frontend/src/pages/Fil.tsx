@@ -4,6 +4,7 @@ import { useActivityFeed } from "@/hooks/follow/useActivityFeed";
 import FeedTabs from "@/components/sections/feed/FeedTabs";
 import FeedFilterBar from "@/components/sections/feed/FeedFilterBar";
 import FeedList from "@/components/sections/feed/FeedList";
+import LikedByFollowing from "@/components/sections/recommendation/LikedByFollowing";
 import DiscoveryBanner from "@/components/sections/feed/DiscoveryBanner";
 import { FeedTimelineSkeleton } from "@/components/UI/skeleton/FeedSkeleton";
 import Ornament from "@/components/sections/shared/Ornament";
@@ -55,6 +56,8 @@ export default function Fil() {
             </div>
 
             {isEmpty && <DiscoveryBanner />}
+
+            <LikedByFollowing enabled={tab === "abonnements" && !isEmpty} />
 
             <div className="mb-8">
                 <FeedFilterBar value={filter} onChange={setFilter} />
