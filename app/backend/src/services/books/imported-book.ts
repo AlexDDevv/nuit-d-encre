@@ -5,6 +5,9 @@ import { Book } from "../../database/entities/book/book";
 export const IMPORTED_SUMMARY_PLACEHOLDER =
     "Importé depuis une source externe.";
 
+/** Catégorie par défaut d'un import, à compléter : jamais base de rapprochement. */
+export const FALLBACK_CATEGORY_NAME = "Autre";
+
 /** Champ d'une fiche importée qui reste à compléter. */
 const MISSING_BOOK_FIELDS = [
     "summary",
@@ -35,7 +38,7 @@ export function missingImportedBookFields(book: Book): MissingBookField[] {
     if (book.summary === IMPORTED_SUMMARY_PLACEHOLDER) missing.push("summary");
     if (book.pageCount === 0) missing.push("pageCount");
     if (!book.format) missing.push("format");
-    if (book.category?.name === "Autre") missing.push("category");
+    if (book.category?.name === FALLBACK_CATEGORY_NAME) missing.push("category");
     return missing;
 }
 
