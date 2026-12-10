@@ -1,3 +1,4 @@
+import { redirectTarget } from "@/lib/navigation";
 import { useToast } from "@/hooks/toast/useToast";
 import { UserSignIn } from "@/types/types";
 import { ApolloError, useMutation } from "@apollo/client";
@@ -48,8 +49,7 @@ export default function Signin() {
     const [searchParams] = useSearchParams();
     const { showToast } = useToast();
 
-    // Get the redirect URL from query params, default to "/books"
-    const redirectUrl = searchParams.get("redirect") || "/books";
+    const redirectUrl = redirectTarget(searchParams.get("redirect"));
 
     const onSubmit: SubmitHandler<UserSignIn> = async (formData) => {
         try {
@@ -63,10 +63,9 @@ export default function Signin() {
                 },
             });
 
-            // If registration ok, navigate to surveys page and toastify
             if (data) {
                 reset();
-                navigate(redirectUrl);
+                navigate(redirectUrl, { replace: true });
                 showToast({
                     type: "success",
                     title: "Connexion réussie, bienvenue !",

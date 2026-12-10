@@ -1,3 +1,4 @@
+import { redirectTarget } from "@/lib/navigation";
 import { ApolloError, useMutation } from "@apollo/client";
 import { useGoogleLogin } from "@react-oauth/google";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -20,7 +21,7 @@ export function useGoogleAuth() {
     const [searchParams] = useSearchParams();
     const { showToast } = useToast();
 
-    const redirectUrl = searchParams.get("redirect") || "/books";
+    const redirectUrl = redirectTarget(searchParams.get("redirect"));
 
     const notifyFailure = () =>
         showToast({
@@ -36,7 +37,7 @@ export function useGoogleAuth() {
                 const { data } = await googleAuth({ variables: { code } });
 
                 if (data) {
-                    navigate(redirectUrl);
+                    navigate(redirectUrl, { replace: true });
                     showToast({
                         type: "success",
                         title: "Connexion réussie, bienvenue !",

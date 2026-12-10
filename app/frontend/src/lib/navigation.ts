@@ -31,3 +31,13 @@ export function loginHref(pathname: string): string {
 export function registerHref(pathname: string): string {
     return `/register?redirect=${encodeURIComponent(pathname)}`;
 }
+
+/**
+ * Page où ramener le lecteur après connexion (paramètre `redirect`). Seul un
+ * chemin du site est suivi : `//hôte` et `/\hôte` (que le navigateur lit
+ * comme `//hôte`) mèneraient ailleurs. Sinon, le catalogue.
+ */
+export function redirectTarget(param: string | null): string {
+    if (!param?.startsWith("/") || /^\/[/\\]/.test(param)) return "/books";
+    return param;
+}

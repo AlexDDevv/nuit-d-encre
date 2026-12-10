@@ -129,7 +129,7 @@ Nuit-d-Encre/
 │   │       │   ├── image.ts              # prepareImageForUpload() (réduction WebP avant envoi, règle planImageResize), MAX_IMAGE_BYTES
 │   │       │   ├── spoiler.ts            # parseSpoilers(), wrapSpoiler() : balises ||…|| (rendu : sections/shared/spoiler/)
 │   │       │   ├── quote.ts              # QUOTE_MAX_LENGTH, quotePageRule()
-│   │       │   ├── navigation.ts         # isOnPath(), scribeTarget(), loginHref() / registerHref()
+│   │       │   ├── navigation.ts         # isOnPath(), scribeTarget(), loginHref() / registerHref(), redirectTarget() (retour après connexion, chemin interne seulement)
 │   │       │   ├── errorReporting.ts     # reportError() / startErrorReporting() : PostHog chargé à la première erreur
 │   │       │   ├── telemetryPrivacy.ts   # withoutUrlQueries() : jetons d'URL retirés avant envoi
 │   │       │   └── downloadJson.ts       # Téléchargement de l'export RGPD
