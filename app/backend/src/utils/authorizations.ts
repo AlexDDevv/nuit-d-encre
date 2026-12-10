@@ -24,3 +24,17 @@ export function isOwnerOrAdmin(
     if (!currentUser) return false;
     return ownerId === currentUser.id || currentUser.role === Roles.Admin;
 }
+
+/**
+ * Propriétaire, admin ou modérateur : correction d'une fiche du catalogue
+ * (livre, auteur) signalée. La suppression reste à `isOwnerOrAdmin`.
+ */
+export function isOwnerOrStaff(
+    ownerId: string,
+    currentUser: User | null | undefined,
+): boolean {
+    return (
+        isOwnerOrAdmin(ownerId, currentUser) ||
+        currentUser?.role === Roles.Moderator
+    );
+}

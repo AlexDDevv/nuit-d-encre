@@ -20,14 +20,15 @@ import {
 } from "type-graphql";
 import { andWhereSearchMatches } from "../../../utils/search-terms";
 import { AppError } from "../../../middlewares/error-handler";
-import { Context, Roles, UserActionType } from "../../../types/types";
+import { Context, UserActionType } from "../../../types/types";
 import { grantXpService } from "../../../services/grind/grant-xp-service";
 import { xpKeys } from "../../../utils/xp-keys";
 import { Author } from "../../../database/entities/author/author";
 import { CreateAuthorInput } from "../../inputs/create/author/create-author-input";
 import { UpdateAuthorInput } from "../../inputs/update/author/update-author-input";
 import { clampPagination } from "../../../utils/pagination";
-import { isOwnerOrAdmin } from "../../../utils/authorizations";
+import { isOwnerOrAdmin, isOwnerOrStaff } from "../../../utils/authorizations";
+import { isStaff } from "../../../utils/visibility";
 import { AuthorsResult } from "../../../database/filteredResults/authors/authors-result";
 import { AuthorsQueryInput } from "../../queries/authors/authors-query-input";
 import { Book } from "../../../database/entities/book/book";
@@ -285,12 +286,11 @@ export class AuthorsResolver {
         const user = await requireUser(context);
 
         const author = await Author.findOne({
-            // Un admin peut corriger la fiche de n'importe qui ; les autres
-            // ne voient que leurs propres auteurs.
-            where:
-                user.role === Roles.Admin
-                    ? { id: data.id }
-                    : { id: data.id, user: { id: user.id } },
+            // L'admin et le modérateur (signalement) peuvent corriger la fiche
+            // de n'importe qui ; les autres ne voient que leurs propres auteurs.
+            where: isStaff(user)
+                ? { id: data.id }
+                : { id: data.id, user: { id: user.id } },
             relations: {
                 user: true,
             },
@@ -300,7 +300,7 @@ export class AuthorsResolver {
             throw new AppError("Author not found", 404, "NotFoundError");
         }
 
-        if (!isOwnerOrAdmin(author.user?.id ?? "", user)) {
+        if (!isOwnerOrStaff(author.user?.id ?? "", user)) {
             throw new AppError(
                 "Not authorized to update this author",
                 403,

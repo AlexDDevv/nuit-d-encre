@@ -77,6 +77,22 @@ describe("BooksResolver", () => {
             expect(updated?.title).toBe("Nouveau titre");
         });
 
+        it("permet à un modérateur de corriger le livre d'un autre utilisateur", async () => {
+            const findOne = jest
+                .spyOn(Book, "findOne")
+                .mockResolvedValue(ownedBook());
+
+            const updated = await resolver.updateBook(
+                { id: "book-1", title: "Titre corrigé" },
+                makeContext(makeUser("mod", Roles.Moderator)),
+            );
+
+            expect(findOne).toHaveBeenCalledWith(
+                expect.objectContaining({ where: { id: "book-1" } }),
+            );
+            expect(updated?.title).toBe("Titre corrigé");
+        });
+
         it("récompense la complétion d'un livre importé avec une clé liée au livre", async () => {
             jest.spyOn(Book, "findOne").mockResolvedValue(
                 ownedBook({ isImported: true, pageCount: 0 }),

@@ -42,6 +42,7 @@ import { BookSearchResolver } from "./graphql/resolvers/book/book-search-resolve
 import { AdminResolver } from "./graphql/resolvers/admin/admin-resolver";
 import { SiteBannersResolver } from "./graphql/resolvers/banner/site-banner-resolver";
 import { StatsResolver } from "./graphql/resolvers/stats/stats-resolver";
+import { ModerationResolver } from "./graphql/resolvers/moderation/moderation-resolver";
 import { ReportResolver } from "./graphql/resolvers/moderation/report-resolver";
 import { PrivacyResolver } from "./graphql/resolvers/user/privacy-resolver";
 import { createLoaders } from "./graphql/dataloaders";
@@ -117,6 +118,7 @@ for (const name of ["COOKIE_SECRET", "JWT_SECRET", "APP_PORT"]) {
                 StatsResolver,
                 PrivacyResolver,
                 ReportResolver,
+                ModerationResolver,
             ],
             validate: true, // Activate validation for input fields
             authChecker: customAuthChecker,

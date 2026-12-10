@@ -26,7 +26,7 @@ import {
 } from "type-graphql";
 import { andWhereSearchMatches } from "../../../utils/search-terms";
 import { AppError } from "../../../middlewares/error-handler";
-import { Context, Roles, UserActionType } from "../../../types/types";
+import { Context, UserActionType } from "../../../types/types";
 import { Book } from "../../../database/entities/book/book";
 import { CreateBookInput } from "../../inputs/create/book/create-book-input";
 import { Category } from "../../../database/entities/category/category";
@@ -38,7 +38,8 @@ import { ReadingSession } from "../../../database/entities/user/reading-session"
 import { UserActions } from "../../../database/entities/user/user-actions";
 import { dataSource } from "../../../database/config/datasource";
 import { clampPagination } from "../../../utils/pagination";
-import { isOwnerOrAdmin } from "../../../utils/authorizations";
+import { isOwnerOrAdmin, isOwnerOrStaff } from "../../../utils/authorizations";
+import { isStaff } from "../../../utils/visibility";
 import { grantXpService } from "../../../services/grind/grant-xp-service";
 import { xpKeys } from "../../../utils/xp-keys";
 import { getOrCreateAuthorByFullName } from "../../../utils/author-factory";
@@ -259,12 +260,11 @@ export class BooksResolver {
         const user = await requireUser(context);
 
         const book = await Book.findOne({
-            // Un admin peut corriger la fiche de n'importe qui ; les autres
-            // ne voient que leurs propres livres.
-            where:
-                user.role === Roles.Admin
-                    ? { id: data.id }
-                    : { id: data.id, user: { id: user.id } },
+            // L'admin et le modérateur (signalement) peuvent corriger la fiche
+            // de n'importe qui ; les autres ne voient que leurs propres livres.
+            where: isStaff(user)
+                ? { id: data.id }
+                : { id: data.id, user: { id: user.id } },
             relations: {
                 user: true,
                 category: true,
@@ -276,7 +276,7 @@ export class BooksResolver {
             throw new AppError("Book not found", 404, "BookNotFoundError");
         }
 
-        if (!isOwnerOrAdmin(book.user?.id ?? "", user)) {
+        if (!isOwnerOrStaff(book.user?.id ?? "", user)) {
             throw new AppError(
                 "Not authorized to update this book",
                 403,

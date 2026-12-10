@@ -71,6 +71,22 @@ describe("AuthorsResolver", () => {
             expect(updated?.nationality).toBe("FR");
         });
 
+        it("permet à un modérateur de corriger l'auteur d'un autre utilisateur", async () => {
+            const findOne = jest
+                .spyOn(Author, "findOne")
+                .mockResolvedValue(makeAuthor());
+
+            const updated = await resolver.updateAuthor(
+                { id: "author-1", nationality: "BE" },
+                makeContext(makeUser("mod", Roles.Moderator)),
+            );
+
+            expect(findOne).toHaveBeenCalledWith(
+                expect.objectContaining({ where: { id: "author-1" } }),
+            );
+            expect(updated?.nationality).toBe("BE");
+        });
+
         it("récompense la complétion de la fiche avec une clé liée à l'auteur", async () => {
             jest.spyOn(Author, "findOne").mockResolvedValue(makeAuthor());
 

@@ -78,3 +78,15 @@ export const ReportStatusEnum = asEnum(REPORT_STATUSES);
 registerEnumType(ReportTargetTypeEnum, { name: "ReportTargetType" });
 registerEnumType(ReportReasonEnum, { name: "ReportReason" });
 registerEnumType(ReportStatusEnum, { name: "ReportStatus" });
+
+/**
+ * Décisions de l'équipe : masquer (contenu, profil), classer sans suite,
+ * marquer une fiche du catalogue comme corrigée.
+ */
+export const MODERATION_ACTIONS = ["HIDE", "DISMISS", "RESOLVE"] as const;
+
+export type ModerationAction = (typeof MODERATION_ACTIONS)[number];
+
+export const ModerationActionEnum = asEnum(MODERATION_ACTIONS);
+
+registerEnumType(ModerationActionEnum, { name: "ModerationAction" });
