@@ -16,6 +16,7 @@ import EstablishedCover from "@/components/sections/book/detail/EstablishedCover
 import BookNotice from "@/components/sections/book/detail/BookNotice";
 import BookStatChips from "@/components/sections/book/detail/BookStatChips";
 import CardCarousel from "@/components/sections/shared/CardCarousel";
+import SimilarBooks from "@/components/sections/recommendation/SimilarBooks";
 import SectionLead from "@/components/sections/book/detail/SectionLead";
 import BookDetailsSkeleton from "@/components/UI/skeleton/BookDetailsSkeleton";
 import Diamond from "@/components/UI/Diamond";
@@ -349,7 +350,8 @@ export default function BookDetails() {
                     </CardCarousel>
                 </section>
             )}
-            {/* DÉCOUVERTE - « Dans la même catégorie » : à traiter ultérieurement. */}
+            {/* DÉCOUVERTE - même catégorie, hors livres de l'auteur */}
+            <SimilarBooks bookId={book.id} categoryName={book.category.name} />
 
             {/* GESTION DE LA FICHE (propriétaire / admin) */}
             <FicheManagementBar

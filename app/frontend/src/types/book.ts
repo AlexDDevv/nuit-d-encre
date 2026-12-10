@@ -269,3 +269,15 @@ export type LibraryCardDialogsProps = Pick<
     favOpen: boolean;
     onCloseFav: () => void;
 };
+
+/** Livre aimé par des lecteurs suivis : les deux plus récents sont nommés. */
+export type FollowingLikedBook = {
+    book: BookCardData;
+    likerCount: number;
+    likers: { id: string; userName: string }[];
+};
+
+export type SimilarBooksProps = {
+    bookId: string;
+    categoryName: string;
+};

@@ -14,6 +14,7 @@ import Button from "@/components/UI/Button/Button";
 import CompletionBanner from "@/components/sections/shared/CompletionBanner";
 import BookCard from "@/components/sections/book/BookCard/BookCard";
 import EstablishedCover from "@/components/sections/book/detail/EstablishedCover";
+import SimilarAuthors from "@/components/sections/recommendation/SimilarAuthors";
 import SectionLead from "@/components/sections/book/detail/SectionLead";
 import AuthorNotice from "@/components/sections/author/detail/AuthorNotice";
 import ExternalLinkChip from "@/components/sections/author/detail/ExternalLinkChip";
@@ -399,6 +400,9 @@ export default function AuthorDetails() {
                     />
                 )}
             </section>
+
+            {/* DÉCOUVERTE - auteurs de la même catégorie dominante */}
+            <SimilarAuthors authorId={author.id} />
 
             {/* GESTION DE LA FICHE (propriétaire / admin) */}
             <FicheManagementBar

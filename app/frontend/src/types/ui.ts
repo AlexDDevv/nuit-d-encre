@@ -315,3 +315,17 @@ export type CardCarouselSkeletonProps = {
     count?: number;
     itemClassName?: string;
 };
+
+export type DiscoverySectionProps = {
+    kicker: string;
+    title: string;
+    loading: boolean;
+    error?: unknown;
+    onRetry: () => void;
+    /** Rien à proposer : la section ne s'affiche pas. */
+    isEmpty: boolean;
+    /** Ce qui charge ou n'a pas pu charger (« les livres du même rayon »). */
+    subject: string;
+    itemClassName?: string;
+    children: ReactNode;
+};

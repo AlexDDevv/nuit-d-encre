@@ -50,3 +50,7 @@ export type AuthorCardLinksProps = {
     officialWebsite?: string;
     wikipediaUrl?: string;
 };
+
+export type SimilarAuthorsProps = {
+    authorId: string;
+};
