@@ -11,9 +11,13 @@ import UserLink from "@/components/sections/profile/UserLink";
 import { cn } from "@/lib/utils";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
 import SpoilerText from "@/components/sections/shared/spoiler/SpoilerText";
+import ReportButton from "@/components/sections/moderation/ReportButton";
+import ModeratedNote from "@/components/sections/moderation/ModeratedNote";
 
 interface ReviewCardProps {
     review: BookReview;
+    /** Titre du livre, pour le rappel du signalement. */
+    bookTitle: string;
     onEdit?: (review: BookReview) => void;
     onDelete?: (reviewId: string) => void;
     isDeletingReview?: boolean;
@@ -21,6 +25,7 @@ interface ReviewCardProps {
 
 export default function ReviewCard({
     review,
+    bookTitle,
     onEdit,
     onDelete,
     isDeletingReview,
@@ -46,6 +51,14 @@ export default function ReviewCard({
                     : "border-border bg-card/60 hover:border-primary/40",
             )}
         >
+            {review.moderationReason && (
+                <ModeratedNote
+                    targetType="REVIEW"
+                    targetId={review.id}
+                    reason={review.moderationReason}
+                    ownerId={review.user?.id}
+                />
+            )}
             <div className="flex items-start gap-3.5">
                 <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
@@ -95,10 +108,28 @@ export default function ReviewCard({
                         )}
                     </div>
                 )}
+                {!isOwnReview && !review.moderationReason && (
+                    <ReportButton
+                        target={{
+                            targetType: "REVIEW",
+                            targetId: review.id,
+                            summary: `La critique de ${review.user?.userName ?? "Lecteur supprimé"} sur ${bookTitle}`,
+                        }}
+                        ownerId={review.user?.id}
+                        className="-mr-2 -mt-2"
+                    />
+                )}
             </div>
 
             {review.reviewText && (
-                <p className="text-foreground/85 font-quote whitespace-pre-wrap italic">
+                <p
+                    className={cn(
+                        "font-quote whitespace-pre-wrap italic",
+                        review.moderationReason
+                            ? "text-foreground/60"
+                            : "text-foreground/85",
+                    )}
+                >
                     <SpoilerText text={review.reviewText} />
                 </p>
             )}

@@ -1,3 +1,4 @@
+import type { ReportReason } from "./moderation";
 import { UserBookStatus } from "./user-book";
 
 /** Séance du carnet de lecture : page atteinte un jour donné, note facultative. */
@@ -9,6 +10,8 @@ export interface ReadingSession {
     readOn: string;
     note: string | null;
     isShared: boolean;
+    /** Motif d'un masquage de la note, lu seulement par l'auteur et l'équipe. */
+    moderationReason?: ReportReason | null;
     createdAt: string;
     updatedAt: string;
     /** XP gagnée par la saisie : renvoyée par les mutations seulement. */

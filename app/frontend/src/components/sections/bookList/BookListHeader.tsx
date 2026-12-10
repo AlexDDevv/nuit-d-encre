@@ -3,6 +3,8 @@ import { LuLink, LuPencil, LuTrash2 } from "react-icons/lu";
 import Button from "@/components/UI/Button/Button";
 import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import ListVisibilityBadge from "./ListVisibilityBadge";
+import ReportButton from "@/components/sections/moderation/ReportButton";
+import ModeratedNote from "@/components/sections/moderation/ModeratedNote";
 import { useToast } from "@/hooks/toast/useToast";
 import { bookCountLabel } from "@/lib/bookList";
 import { BookListHeaderProps } from "@/types/types";
@@ -32,6 +34,14 @@ export default function BookListHeader({
     return (
         <header className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="flex max-w-3xl flex-col gap-4">
+                {list.moderationReason && (
+                    <ModeratedNote
+                        targetType="BOOK_LIST"
+                        targetId={list.id}
+                        reason={list.moderationReason}
+                        ownerId={list.owner.id}
+                    />
+                )}
                 <Link
                     to={`/profil/${list.owner.id}`}
                     className="focus-visible:ring-ring group flex w-fit items-center gap-3 rounded-md focus-visible:outline-none focus-visible:ring-2"
@@ -100,6 +110,17 @@ export default function BookListHeader({
                     >
                         Supprimer
                     </Button>
+                )}
+                {!list.isMine && !list.isPrivate && !list.moderationReason && (
+                    <ReportButton
+                        variant="framed"
+                        target={{
+                            targetType: "BOOK_LIST",
+                            targetId: list.id,
+                            summary: `La liste « ${list.name} » de ${list.owner.userName}`,
+                        }}
+                        ownerId={list.owner.id}
+                    />
                 )}
             </div>
         </header>

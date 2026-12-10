@@ -23,6 +23,7 @@ import Diamond from "@/components/UI/Diamond";
 import CollectionSeam from "@/components/sections/shared/CollectionSeam";
 import SectionHairline from "@/components/sections/shared/SectionHairline";
 import EmptyStateCard from "@/components/UI/EmptyStateCard";
+import { isStaff } from "@/lib/report";
 import FicheManagementBar from "@/components/sections/shared/FicheManagementBar";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
 import { useAuthorData } from "@/hooks/author/useAuthorData";
@@ -72,7 +73,8 @@ export default function AuthorDetails() {
 
     const isOwner = user && author.user?.id === user.id;
     const isAdmin = user && user.role === "admin";
-    const canEdit = !!user && (isOwner || isAdmin);
+    // L'équipe corrige les fiches signalées.
+    const canEdit = !!user && (isOwner || isStaff(user));
     const canDelete = !!user && isAdmin;
     const showCompletionBanner = !!isOwner && !!author.isIncomplete;
 
@@ -410,6 +412,12 @@ export default function AuthorDetails() {
                 canEdit={!!canEdit}
                 canDelete={!!canDelete}
                 editTo={`/authors/update/${author.id}`}
+                report={{
+                    targetType: "AUTHOR",
+                    targetId: author.id,
+                    summary: `La fiche de ${name}`,
+                }}
+                ownerId={author.user?.id}
                 editLabel="Modifier l'auteur"
                 editAriaLabel={`Modifier les informations de l'auteur ${name}`}
                 onDelete={handleDeleteAuthor}

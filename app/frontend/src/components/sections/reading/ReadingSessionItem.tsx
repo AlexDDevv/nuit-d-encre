@@ -6,6 +6,9 @@ import {
     LuTrash2,
 } from "react-icons/lu";
 import SpoilerText from "@/components/sections/shared/spoiler/SpoilerText";
+import ReportButton from "@/components/sections/moderation/ReportButton";
+import ModeratedNote from "@/components/sections/moderation/ModeratedNote";
+import { useAuthContext } from "@/hooks/auth/useAuthContext";
 import { formatSessionDay } from "@/lib/readingSession";
 import { cn } from "@/lib/utils";
 import { ReadingSessionItemProps } from "@/types/types";
@@ -25,8 +28,11 @@ export default function ReadingSessionItem({
     onEdit,
     onDelete,
 }: ReadingSessionItemProps) {
+    const { user } = useAuthContext();
     const day = formatSessionDay(session.readOn);
     const editable = !!(onEdit || onDelete);
+    // Le carnet modifiable est le sien ; celui d'un autre se lit seulement.
+    const ownerId = editable ? user?.id : undefined;
 
     return (
         <li className="border-hairline group/session relative grid grid-cols-[22px_minmax(0,1fr)_auto] gap-x-3 border-b border-dashed py-3.5 last:border-b-0">
@@ -67,9 +73,25 @@ export default function ReadingSessionItem({
                     )}
                 </div>
                 {session.note && (
-                    <p className="font-quote text-primary/92 mt-2 whitespace-pre-wrap text-lg leading-[1.55]">
+                    <p
+                        className={cn(
+                            "font-quote mt-2 whitespace-pre-wrap text-lg leading-[1.55]",
+                            session.moderationReason
+                                ? "text-foreground/60"
+                                : "text-primary/92",
+                        )}
+                    >
                         <SpoilerText text={session.note} />
                     </p>
+                )}
+                {session.moderationReason && (
+                    <ModeratedNote
+                        targetType="READING_NOTE"
+                        targetId={session.id}
+                        reason={session.moderationReason}
+                        ownerId={ownerId}
+                        className="mt-2.5"
+                    />
                 )}
             </div>
 
@@ -121,6 +143,16 @@ export default function ReadingSessionItem({
                         </DropdownMenu.Content>
                     </DropdownMenu.Portal>
                 </DropdownMenu.Root>
+            ) : session.note && !session.moderationReason ? (
+                <ReportButton
+                    target={{
+                        targetType: "READING_NOTE",
+                        targetId: session.id,
+                        summary: `La note de carnet du ${day}`,
+                    }}
+                    ownerId={ownerId}
+                    className="-mr-2 -mt-2.5"
+                />
             ) : (
                 <span />
             )}

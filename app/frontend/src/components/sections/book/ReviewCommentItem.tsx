@@ -5,6 +5,9 @@ import { fr } from "date-fns/locale";
 import Button from "@/components/UI/Button/Button";
 import UserLink from "@/components/sections/profile/UserLink";
 import SpoilerText from "@/components/sections/shared/spoiler/SpoilerText";
+import ReportButton from "@/components/sections/moderation/ReportButton";
+import ModeratedNote from "@/components/sections/moderation/ModeratedNote";
+import { cn } from "@/lib/utils";
 import { ReviewCommentItemProps } from "@/types/types";
 
 /**
@@ -29,6 +32,14 @@ export default function ReviewCommentItem({
 
     return (
         <li className="relative flex flex-col gap-1.5">
+            {comment.moderationReason && (
+                <ModeratedNote
+                    targetType="REVIEW_COMMENT"
+                    targetId={comment.id}
+                    reason={comment.moderationReason}
+                    ownerId={comment.user?.id}
+                />
+            )}
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <UserLink
                     id={comment.user?.id}
@@ -43,9 +54,27 @@ export default function ReviewCommentItem({
                 <span className="text-muted-foreground/75 text-xxs font-mono">
                     · {timeAgo}
                 </span>
+                {!comment.moderationReason && (
+                    <ReportButton
+                        target={{
+                            targetType: "REVIEW_COMMENT",
+                            targetId: comment.id,
+                            summary: `Le commentaire de ${comment.user?.userName ?? "Lecteur supprimé"}`,
+                        }}
+                        ownerId={comment.user?.id}
+                        className="-my-2 ml-auto"
+                    />
+                )}
             </div>
 
-            <p className="text-foreground/80 font-body whitespace-pre-wrap pl-10 text-sm leading-relaxed">
+            <p
+                className={cn(
+                    "font-body whitespace-pre-wrap pl-10 text-sm leading-relaxed",
+                    comment.moderationReason
+                        ? "text-foreground/60"
+                        : "text-foreground/80",
+                )}
+            >
                 <SpoilerText text={comment.content} />
             </p>
 

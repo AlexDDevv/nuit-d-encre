@@ -1,3 +1,4 @@
+import type { ReportReason } from "./moderation";
 // Miroir de l'enum backend (ne pas importer depuis app/backend :
 // cela aspire les entités TypeORM décorées dans la compilation frontend).
 export type UserRole = "user" | "moderator" | "admin";
@@ -30,6 +31,8 @@ export interface User {
     followerCount?: number;
     followingCount?: number;
     isFollowedByMe?: boolean;
+    /** Motif d'un masquage du profil, lu seulement par lui-même et l'équipe. */
+    profileModerationReason?: ReportReason | null;
 }
 
 export type UserActionType =

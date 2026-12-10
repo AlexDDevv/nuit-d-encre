@@ -18,6 +18,7 @@ export const GET_BOOK_REVIEWS = gql`
                 rating
                 reviewText
                 createdAt
+                moderationReason
                 user {
                     id
                     userName
@@ -31,6 +32,7 @@ export const GET_BOOK_REVIEWS = gql`
                     id
                     content
                     createdAt
+                    moderationReason
                     user {
                         id
                         userName

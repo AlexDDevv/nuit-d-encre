@@ -5,6 +5,8 @@ import Button from "@/components/UI/Button/Button";
 import UserLink from "@/components/sections/profile/UserLink";
 import { HiddenPassage } from "@/components/sections/shared/spoiler/SpoilerText";
 import QuoteLikeButton from "@/components/sections/quote/QuoteLikeButton";
+import ReportButton from "@/components/sections/moderation/ReportButton";
+import ModeratedNote from "@/components/sections/moderation/ModeratedNote";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
 import { useQuoteMutations } from "@/hooks/quote/useQuoteMutations";
 import { useToast } from "@/hooks/toast/useToast";
@@ -41,6 +43,14 @@ export default function QuoteCard({ quote, onEdit, showBook }: QuoteCardProps) {
                     : "border-border bg-card/60",
             )}
         >
+            {quote.moderationReason && (
+                <ModeratedNote
+                    targetType="QUOTE"
+                    targetId={quote.id}
+                    reason={quote.moderationReason}
+                    ownerId={quote.author?.id}
+                />
+            )}
             {showBook && (
                 <Link
                     to={`${bookPath(quote.book)}#citations`}
@@ -49,7 +59,14 @@ export default function QuoteCard({ quote, onEdit, showBook }: QuoteCardProps) {
                     {quote.book.title}
                 </Link>
             )}
-            <Passage className="text-foreground/90 pl-4 text-lg not-italic leading-relaxed">
+            <Passage
+                className={cn(
+                    "pl-4 text-lg not-italic leading-relaxed",
+                    quote.moderationReason
+                        ? "text-foreground/60"
+                        : "text-foreground/90",
+                )}
+            >
                 «&nbsp;
                 {quote.hasSpoiler ? (
                     <HiddenPassage value={quote.text} />
@@ -81,6 +98,18 @@ export default function QuoteCard({ quote, onEdit, showBook }: QuoteCardProps) {
                 )}
                 <span className="ml-auto flex items-center gap-1">
                     <QuoteLikeButton quote={quote} />
+                    {!quote.isMine &&
+                        !quote.isPrivate &&
+                        !quote.moderationReason && (
+                            <ReportButton
+                                target={{
+                                    targetType: "QUOTE",
+                                    targetId: quote.id,
+                                    summary: `La citation de ${quote.author?.userName ?? "Lecteur supprimé"} tirée de ${quote.book.title}`,
+                                }}
+                                ownerId={quote.author?.id}
+                            />
+                        )}
                     {quote.isMine && onEdit && (
                         <Button
                             variant="secondary"

@@ -22,6 +22,7 @@ import BookDetailsSkeleton from "@/components/UI/skeleton/BookDetailsSkeleton";
 import Diamond from "@/components/UI/Diamond";
 import CollectionSeam from "@/components/sections/shared/CollectionSeam";
 import SummaryWithNotice from "@/components/sections/shared/SummaryWithNotice";
+import { isStaff } from "@/lib/report";
 import FicheManagementBar from "@/components/sections/shared/FicheManagementBar";
 import { useAuthContext } from "@/hooks/auth/useAuthContext";
 import { useBookData } from "@/hooks/book/useBookData";
@@ -79,7 +80,8 @@ export default function BookDetails() {
 
     const isOwner = user && book.user?.id === user.id;
     const isAdmin = user && user.role === "admin";
-    const canEdit = !!user && (isOwner || isAdmin);
+    // L'équipe corrige les fiches signalées.
+    const canEdit = !!user && (isOwner || isStaff(user));
     const canDelete = !!user && isAdmin;
 
     const author = authorFullName(book.author);
@@ -358,6 +360,12 @@ export default function BookDetails() {
                 canEdit={!!canEdit}
                 canDelete={!!canDelete}
                 editTo={`/books/update/${book.id}`}
+                report={{
+                    targetType: "BOOK",
+                    targetId: book.id,
+                    summary: `La fiche de ${book.title}`,
+                }}
+                ownerId={book.user?.id}
                 editLabel="Modifier le livre"
                 editAriaLabel={`Modifier le livre ${book.title} de ${author}`}
                 onDelete={handleDeleteBook}

@@ -8,6 +8,7 @@ export const GET_USER_PROFILE = gql`
             avatar
             banner
             bio
+            profileModerationReason
             isLibraryPublic
             level
             xp

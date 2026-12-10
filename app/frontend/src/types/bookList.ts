@@ -1,3 +1,4 @@
+import type { ReportReason } from "./moderation";
 import { Book } from "./book";
 import { User } from "./user";
 
@@ -21,6 +22,8 @@ export interface BookList {
     containsBook?: boolean;
     /** XP accordée par la modification (réponse de `updateBookList`). */
     xpGained?: number | null;
+    /** Motif d'un masquage, lu seulement par l'auteur et l'équipe. */
+    moderationReason?: ReportReason | null;
 }
 
 export interface BookListItem {

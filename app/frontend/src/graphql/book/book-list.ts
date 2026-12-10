@@ -5,6 +5,7 @@ const BOOK_LIST_FIELDS = `
     name
     description
     isPrivate
+    moderationReason
     itemCount
     previewBooks {
         id

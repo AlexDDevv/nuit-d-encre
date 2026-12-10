@@ -1,4 +1,5 @@
 import { Book } from "./book";
+import type { ReportReason } from "./moderation";
 import { User } from "./user";
 
 export interface BookReview {
@@ -15,6 +16,8 @@ export interface BookReview {
     myVote?: boolean | null;
     comments?: BookReviewComment[];
     commentCount?: number;
+    /** Motif d'un masquage, lu seulement par l'auteur et l'équipe. */
+    moderationReason?: ReportReason | null;
 }
 
 export interface BookReviewsResult {
@@ -87,6 +90,8 @@ export interface BookReviewComment {
     content: string;
     createdAt: string;
     user?: User | null;
+    /** Motif d'un masquage, lu seulement par l'auteur et l'équipe. */
+    moderationReason?: ReportReason | null;
 }
 
 export type CreateBookReviewCommentInput = {

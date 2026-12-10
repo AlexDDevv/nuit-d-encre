@@ -1,3 +1,4 @@
+import type { ReportReason } from "./moderation";
 import { User } from "./user";
 
 export type QuoteSort = "LIKES" | "RECENT";
@@ -19,6 +20,8 @@ export interface Quote {
     /** Null quand le compte de l'auteur a été effacé. */
     author: Pick<User, "id" | "userName" | "avatar"> | null;
     book: { id: string; title: string; pageCount: number };
+    /** Motif d'un masquage, lu seulement par l'auteur et l'équipe. */
+    moderationReason?: ReportReason | null;
     /** XP accordée par l'ajout (réponse de `addQuote` seulement). */
     xpGained?: number | null;
 }

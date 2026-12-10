@@ -213,6 +213,7 @@ export default function BookReviews({ book, pageLimit = 6 }: BookReviewsProps) {
                                 <ReviewCard
                                     key={review.id}
                                     review={review}
+                                    bookTitle={book.title}
                                     onEdit={handleEdit}
                                     onDelete={handleDeleteReview}
                                     isDeletingReview={isDeletingReview}

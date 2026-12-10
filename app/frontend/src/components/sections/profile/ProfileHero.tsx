@@ -29,6 +29,10 @@ import { Card } from "./ProfileUI";
 import UploadVeil from "./hero/UploadVeil";
 import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import TitlePlate from "./hero/TitlePlate";
+import StateNote from "@/components/UI/StateNote";
+import ReportButton from "@/components/sections/moderation/ReportButton";
+import ModeratedNote from "@/components/sections/moderation/ModeratedNote";
+import { isResetUserName } from "@/lib/report";
 
 interface ProfileHeroProps {
     user: User;
@@ -264,9 +268,41 @@ export default function ProfileHero({
                                     Ses rayons
                                 </Button>
                             )}
+                            {!user.profileModerationReason && (
+                                <ReportButton
+                                    variant="framed"
+                                    target={{
+                                        targetType: "PROFILE",
+                                        targetId: user.id,
+                                        summary: `Le profil de ${user.userName} : bio, avatar et bannière`,
+                                    }}
+                                    ownerId={user.id}
+                                />
+                            )}
                         </div>
                     )}
                 </div>
+
+                {(user.profileModerationReason ||
+                    (isOwner && isResetUserName(user))) && (
+                    <div className="@4xl:pl-40 mt-5 flex max-w-2xl flex-col gap-2.5">
+                        {user.profileModerationReason && (
+                            <ModeratedNote
+                                targetType="PROFILE"
+                                targetId={user.id}
+                                reason={user.profileModerationReason}
+                                ownerId={user.id}
+                            />
+                        )}
+                        {isOwner && isResetUserName(user) && (
+                            <StateNote tone="info">
+                                Votre pseudo a été remplacé par la modération.
+                                Vous pouvez en choisir un nouveau dans «
+                                Modifier le profil ».
+                            </StateNote>
+                        )}
+                    </div>
+                )}
 
                 {/* Bio */}
                 <div className="@4xl:pl-40 mt-5">

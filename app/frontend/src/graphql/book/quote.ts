@@ -6,6 +6,7 @@ const QUOTE_FIELDS = `
     page
     isPrivate
     hasSpoiler
+    moderationReason
     likeCount
     likedByMe
     isMine

@@ -7,6 +7,7 @@ const SESSION_FIELDS = `
     readOn
     note
     isShared
+    moderationReason
     createdAt
     updatedAt
 `;
