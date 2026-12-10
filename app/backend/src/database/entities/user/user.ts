@@ -18,6 +18,11 @@ import { BookReviewVote } from "../book/bookReviewVote";
 import { Title } from "../gamification/title";
 import { ReadingGoal } from "../gamification/reading-goal";
 import { UserFollow } from "./user-follow";
+import {
+    ModeratedAtColumn,
+    ModerationReasonColumn,
+} from "../moderation/moderation-columns";
+import type { ReportReason } from "../../../types/moderation";
 
 /**
  * Represents a user entity in the database.
@@ -132,6 +137,16 @@ export class User extends BaseEntity {
     @Field(() => Boolean)
     @Column({ type: "boolean", default: false })
     isLibraryPublic!: boolean;
+
+    /**
+     * Profil masqué par la modération : bio, avatar et bannière lus vides par
+     * les autres lecteurs. Jamais exposé tel quel.
+     */
+    @ModeratedAtColumn()
+    profileModeratedAt!: Date | null;
+
+    @ModerationReasonColumn()
+    profileModerationReason!: ReportReason | null;
 
     // Computed via FieldResolver in ProfileResolver - not stored in DB
     @Field(() => Title, { nullable: true })

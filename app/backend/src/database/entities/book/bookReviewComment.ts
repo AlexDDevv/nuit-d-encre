@@ -8,6 +8,11 @@ import {
 } from "typeorm";
 import { User } from "../user/user";
 import { BookReview } from "./bookReview";
+import {
+    ModeratedAtColumn,
+    ModerationReasonColumn,
+} from "../moderation/moderation-columns";
+import type { ReportReason } from "../../../types/moderation";
 
 /**
  * Commentaire court posté sur une critique existante. Liste plate (pas de
@@ -39,4 +44,11 @@ export class BookReviewComment extends BaseEntity {
     @Field()
     @Column({ default: () => "CURRENT_TIMESTAMP" })
     createdAt!: Date;
+
+    /** Masqué par la modération (lu par son auteur et l'équipe seulement). */
+    @ModeratedAtColumn()
+    moderatedAt!: Date | null;
+
+    @ModerationReasonColumn()
+    moderationReason!: ReportReason | null;
 }

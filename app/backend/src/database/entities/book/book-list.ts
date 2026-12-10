@@ -12,6 +12,11 @@ import {
 } from "typeorm";
 import { User } from "../user/user";
 import { BookListItem } from "./book-list-item";
+import {
+    ModeratedAtColumn,
+    ModerationReasonColumn,
+} from "../moderation/moderation-columns";
+import type { ReportReason } from "../../../types/moderation";
 
 /**
  * Liste de livres d'un lecteur : rangement pour soi (« pour moi seul », par
@@ -48,6 +53,13 @@ export class BookList extends BaseEntity {
     @Field()
     @CreateDateColumn({ type: "timestamp with time zone" })
     createdAt!: Date;
+
+    /** Masqué par la modération (lu par son auteur et l'équipe seulement). */
+    @ModeratedAtColumn()
+    moderatedAt!: Date | null;
+
+    @ModerationReasonColumn()
+    moderationReason!: ReportReason | null;
 
     @Field()
     @UpdateDateColumn({ type: "timestamp with time zone" })

@@ -22,6 +22,11 @@ import { User } from "../user/user";
 import { Book } from "../book/book";
 import { BookReviewVote } from "./bookReviewVote";
 import { BookReviewComment } from "./bookReviewComment";
+import {
+    ModeratedAtColumn,
+    ModerationReasonColumn,
+} from "../moderation/moderation-columns";
+import type { ReportReason } from "../../../types/moderation";
 
 /**
  * BookReview Entity
@@ -142,6 +147,13 @@ export class BookReview extends BaseEntity {
     @Field()
     @Column({ default: () => "CURRENT_TIMESTAMP" })
     createdAt!: Date;
+
+    /** Masqué par la modération (lu par son auteur et l'équipe seulement). */
+    @ModeratedAtColumn()
+    moderatedAt!: Date | null;
+
+    @ModerationReasonColumn()
+    moderationReason!: ReportReason | null;
 
     /**
      * Timestamp when the review was last updated

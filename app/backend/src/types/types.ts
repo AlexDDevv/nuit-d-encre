@@ -7,3 +7,4 @@ export * from "./banner";
 export * from "./gamification";
 export * from "./author";
 export * from "./external-books";
+export * from "./moderation";

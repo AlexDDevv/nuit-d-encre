@@ -13,6 +13,11 @@ import {
 import { Book } from "./book";
 import { User } from "../user/user";
 import { QuoteLike } from "./quote-like";
+import {
+    ModeratedAtColumn,
+    ModerationReasonColumn,
+} from "../moderation/moderation-columns";
+import type { ReportReason } from "../../../types/moderation";
 
 /**
  * Citation relevée dans un livre : publique par défaut, ou « pour moi seul »
@@ -58,6 +63,13 @@ export class Quote extends BaseEntity {
     @Field()
     @CreateDateColumn({ type: "timestamp with time zone" })
     createdAt!: Date;
+
+    /** Masqué par la modération (lu par son auteur et l'équipe seulement). */
+    @ModeratedAtColumn()
+    moderatedAt!: Date | null;
+
+    @ModerationReasonColumn()
+    moderationReason!: ReportReason | null;
 
     /** XP accordée par l'ajout : renseignée par `addQuote`, null en lecture. */
     @Field(() => Int, { nullable: true })

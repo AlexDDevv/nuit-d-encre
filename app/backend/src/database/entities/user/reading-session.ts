@@ -11,6 +11,11 @@ import {
 } from "typeorm";
 import { UserBook } from "./user-book";
 import { ReadingReward } from "./reading-reward";
+import {
+    ModeratedAtColumn,
+    ModerationReasonColumn,
+} from "../moderation/moderation-columns";
+import type { ReportReason } from "../../../types/moderation";
 
 /**
  * Séance de lecture : page atteinte un jour donné pour une lecture d'un livre
@@ -59,6 +64,13 @@ export class ReadingSession extends BaseEntity {
     @Field()
     @CreateDateColumn({ type: "timestamp with time zone" })
     createdAt!: Date;
+
+    /** Masqué par la modération (lu par son auteur et l'équipe seulement). */
+    @ModeratedAtColumn()
+    moderatedAt!: Date | null;
+
+    @ModerationReasonColumn()
+    moderationReason!: ReportReason | null;
 
     @Field()
     @UpdateDateColumn({ type: "timestamp with time zone" })
