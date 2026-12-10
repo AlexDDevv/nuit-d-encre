@@ -46,6 +46,7 @@ import {
 import { requireUser } from "../../../utils/current-user";
 import { isOwnerOrAdmin } from "../../../utils/authorizations";
 import { mergeIsbnLookup } from "../../../services/books/isbn-lookup";
+import { importAuthorName } from "../../../services/books/import-author";
 import {
     FALLBACK_CATEGORY_NAME,
     IMPORTED_SUMMARY_PLACEHOLDER,
@@ -401,6 +402,9 @@ export class BookSearchResolver {
     async importBook(
         @Arg("isbn13") rawIsbn13: string,
         @Ctx() ctx: Context,
+        // Saisi dans l'aperçu, seulement si aucune source ne connaît l'auteur.
+        @Arg("authorName", () => String, { nullable: true })
+        authorName?: string | null,
     ): Promise<Book> {
         const isbn13 = normalizeIsbn13(rawIsbn13);
         enforceRateLimit("importBook", ctx.ip);
@@ -424,12 +428,13 @@ export class BookSearchResolver {
                 "NotFoundError",
             );
 
+        // Avant tout envoi de couverture : un import sans auteur est refusé.
+        const authorFullName = importAuthorName(result.author, authorName);
+
         // Couverture → Cloudinary (non bloquant si échec)
         const coverUrl = (await this.uploadCover(result.coverUrl)) ?? undefined;
 
-        // Auteur
-        const authorName = result.author ?? "Auteur inconnu";
-        const author = await getOrCreateAuthorByFullName(authorName, user);
+        const author = await getOrCreateAuthorByFullName(authorFullName, user);
 
         // Catégorie par défaut
         let category = await Category.findOne({
