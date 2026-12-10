@@ -69,7 +69,7 @@ Le MVP est complet et déployable. Le projet avait été considéré comme termi
 | Bibliothèque perso | 8/10 | 5 statuts (dont « abandonné »), relectures, carnet de lecture, listes perso ordonnées et commentées ; pas d'import |
 | Gamification | 9/10 | XP/niveaux/titres + barre XP + classement mensuel + défi annuel ; pas de succès |
 | Social | 6/10 | Follow, fil, commentaires ; pas de notifications ni de modération |
-| Découverte | 6/10 | Citations avec likes, listes publiques des lecteurs sur la fiche livre ; pas de recommandations personnalisées |
+| Découverte | 8/10 | Citations avec likes, listes publiques des lecteurs sur la fiche livre, livres de la même catégorie, auteurs proches, livres aimés par ses abonnements |
 | Admin | 8/10 | Complet |
 | Notifications | 0/10 | Absent |
 
@@ -189,8 +189,10 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
       et anonymes. *Livré sur la branche `feat/notifications` le 2026-12-09.*
 - [x] **Bilan de l'année** façon « Wrapped » : diapositives plein écran, partage par lien
       et par image, ouvert le 1er décembre. *Livré sur test le 2026-12-05.*
-- [ ] **Recommandations « pour toi »** : SQL sur catégories et auteurs lus, plus « les
-      lecteurs que tu suis ont aimé ».
+- [x] **Recommandations** : « Dans la même catégorie » sur la fiche livre, « Auteurs
+      proches » sur la fiche auteur, « Aimés par vos abonnements » dans le fil ; ce qui n'est
+      pas encore dans la bibliothèque passe d'abord. *Livré sur la branche
+      `feat/recommandations` le 2026-12-10.*
 - [ ] **Modération et signalement** : entité `Report` + onglet admin.
 
 ### Palier 4 — Gros chantiers
@@ -216,7 +218,7 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 3. ~~**Bilan de l'année**~~ (sur test le 2026-12-05) : seul point du palier 3 à faire tout de suite,
    pertinent en décembre, montrable, et il met en valeur le carnet, le défi, les citations
    et les listes. Suppose des lectures datées dans l'année sur les comptes de démo.
-4. Le reste du palier 3 : ~~notifications~~ (2026-12-09), puis recommandations et modération.
+4. Le reste du palier 3 : ~~notifications~~ (2026-12-09), ~~recommandations~~ (2026-12-10), puis modération.
 
 ---
 
@@ -296,5 +298,11 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
   un chantier ultérieur, après la modération. Maquette faite dans Claude Design.
 - **2026-12-09** : notifications livrées sur `feat/notifications` (cloche, panneau, page,
   seed de démonstration sur le compte d'Élise).
+- **2026-12-10** : recommandations livrées sur `feat/recommandations`. Le « pour toi » calculé
+  sur l'historique de lecture est remplacé par trois sections contextuelles : même catégorie
+  sur la fiche livre (« Autre » exclue), auteurs proches par catégorie dominante sur la fiche
+  auteur, livres recommandés, en favori ou notés 4 ou 5 par ses abonnements en tête du fil.
+  Trois queries dédiées, chargées à part de la fiche. Seed élargi (Fantastique, Fantasy,
+  Policier). Prochaine étape : modération et signalement.
 
 Specs et plans détaillés : `docs/superpowers/specs/` et `docs/superpowers/plans/`.

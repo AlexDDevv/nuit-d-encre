@@ -65,6 +65,7 @@ Nuit-d-Encre/
 │   │       │   │   ├── reading/          # Carnet : saisie rapide (ReadingSessionDialog), progression, « Ma lecture », journal
 │   │       │   │   ├── bookList/         # Listes : cartes, mosaïque, en-tête, livres d'une liste, formulaire, « Ajouter à une liste », vue Listes de la bibliothèque, vitrine de la fiche livre
 │   │       │   │   ├── yearInReview/         # Bilan de l'année : lecteur plein écran (YearInReviewPlayer, YearInReviewShell), slides/, partage (ShareActions, drawSummaryImage en canvas)
+│   │       │   │   ├── recommendation/   # Découverte : SimilarBooks (fiche livre), SimilarAuthors (fiche auteur), LikedByFollowing (fil)
 │   │       │   │   ├── quote/            # Citations : formulaire (QuoteFormDialog), carte, like, section de la fiche (onglets « Les plus aimées », « Récentes », « Mes citations »), « Mes citations » dans « Ma lecture »
 │   │       │   │   ├── shared/           # Primitives partagées entre pages détail (Diamond via UI, CollectionSeam, SectionHairline, FicheManagementBar, Notice)
 │   │       │   │   ├── sidebar/          # Navigation latérale (collapsible, localStorage), tablette et desktop
@@ -162,9 +163,9 @@ Nuit-d-Encre/
 │           │   ├── filteredResults/      # Types TypeGraphQL pour pagination (BooksResult, etc.)
 │           │   └── migrations/           # Migrations TypeORM (jouées au boot)
 │           ├── graphql/
-│           │   ├── resolvers/            # 25 resolvers TypeGraphQL
+│           │   ├── resolvers/            # 26 resolvers TypeGraphQL
 │           │   │   ├── user/             # AuthResolver, UserBooksResolver, ProfileResolver, UserActionsResolver, FeedResolver, FollowResolver, PrivacyResolver (RGPD), ReadingSessionsResolver (carnet : sessions et notes), YearInReviewResolver (bilan de l'année), NotificationsResolver (notifications calculées à la lecture)
-│           │   │   ├── book/             # BooksResolver, BookReviewsResolver, BookReviewCommentsResolver, BookReviewVotesResolver, BookRecommendationsResolver, BookSearchResolver, QuotesResolver (citations et likes), BookListsResolver + BookListItemResolver (listes de lecture)
+│           │   │   ├── book/             # BooksResolver, BookReviewsResolver, BookReviewCommentsResolver, BookReviewVotesResolver, BookRecommendationsResolver, BookSearchResolver, QuotesResolver (citations et likes), BookListsResolver + BookListItemResolver (listes de lecture), RecommendationsResolver (similarBooks, similarAuthors, likedByFollowing)
 │           │   │   ├── author/           # AuthorsResolver
 │           │   │   ├── category/         # CategoryResolver
 │           │   │   ├── admin/            # AdminResolver (adminStats, recentActivity, listes/suppressions)
@@ -191,6 +192,11 @@ Nuit-d-Encre/
 │           │   │   ├── book-list-publication.ts  # syncBookListPublication() : annonce du fil et XP de première liste publique
 │           │   │   ├── book-list-positions.ts    # compactBookListPositions() : positions 0…n-1 sans trou
 │           │   │   └── find-visible-list.ts      # findVisibleList() : liste lisible ou 404
+│           │   ├── recommendations/
+│           │   │   ├── dominant-category.ts   # pickDominantCategory() : catégorie d'un auteur, « Autre » exclue
+│           │   │   ├── similar-books.ts       # findSimilarBooks() + orderNotInLibraryFirst()
+│           │   │   ├── similar-authors.ts     # findSimilarAuthors()
+│           │   │   └── liked-by-following.ts  # findLikedByFollowing() : recommandé, favori ou noté ≥ 4 par mes abonnements
 │           │   ├── notifications/
 │           │   │   ├── notification-sources.ts  # Quatre sources en SQL (abonnés, commentaires, votes utiles et likes groupés), pastille, « vu »
 │           │   │   └── merge-notifications.ts   # Fusion pure : tri total, page, isNew
@@ -301,6 +307,7 @@ Avant d'écrire un composant, un helper ou une chaîne de classes, chercher ici,
 - **Livres** : `book/BookCover` (image ou repli, remplit son cadre), `book/BookIdentity` (petite couverture + titre + auteur), `library/UI/StatusPill`, `book/SelectBookStatus`.
 - **Filtres et compteurs** : `UI/SegmentedTabs` (bascule), `UI/FilterSegments` (segments avec compteur et pastille), `UI/StatChip` (compteur d'en-tête), `library/UI/LibraryControlBar` (barre collante).
 - **Formulaires** : `shared/fields/TextField` (compteur via `length`, masque de saisie via `mask`, ex. `maskFrenchDate` de `lib/dateInput`), `shared/fields/TextareaField`, `shared/fields/SwitchRow` (interrupteur + libellé + précision), `fieldVariants`.
+- **Carrousels** : `shared/CardCarousel` (bandeau de cartes qui défile en largeur, case `w-44` par défaut), `UI/skeleton/CardCarouselSkeleton`, `shared/DiscoverySection` (section chargée à part : squelette, rien si vide, `LoadErrorBanner`, puis titre et carrousel).
 - **Cartes** : `UI/cardShell` (`interactiveCardShell`, `pressFeedback` ; `linkedCardShell` + `stretchedLink` + `cardLayer` + `isPlainClick` pour une carte qui contient plusieurs liens), `hooks/userBook/useLibraryCardDialogs` (retrait et favoris des cartes de bibliothèque, grille comme liste).
 - **Données front** : `hooks/book/useCatalogFilters` (page, recherche, catégorie, formats, langue du catalogue et de la bibliothèque), `useUserBookMutations().changeFinishedAt` (date « Lu le » avec toast d'erreur), `withSkeleton(squelette, page)` et `withLoader(concept, page)` dans `config/router.tsx` (page paresseuse derrière son squelette, ou son loader quand elle n'a pas de mise en page connue), `shared/CatalogPage` (en-tête des pages Livres et Auteurs, partagé avec leur squelette).
 - **Défilement** : `hooks/scroll/useScrollFade` + utilitaire `scroll-fade` (fondu sur le bord d'une zone qui défile, seulement du côté où du contenu est caché : sidebar, panneau des notifications), `hooks/scroll/useScrollToHash` (défile jusqu'à une section `#ancre` une fois la fiche chargée : `#critiques`, `#citations`).

@@ -47,7 +47,7 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 
 - Décision : suivre d'autres lecteurs, fil d'activité, commentaires sur les critiques. Pas d'annuaire ni de recherche d'utilisateurs : on découvre les autres lecteurs par leurs critiques, et le flux global s'affiche quand le fil est vide. Pas de notifications ni de modération.
 - Intention : limiter le projet à un MVP complet plutôt que de pousser chaque domaine au maximum.
-- Suite : décision revue à la reprise du projet (palier 3 de la roadmap) ; notifications d'abord (voir « Des notifications calculées à la lecture »), modération ensuite.
+- Suite : décision revue à la reprise du projet (palier 3 de la roadmap) ; notifications d'abord (voir « Des notifications calculées à la lecture »), recommandations ensuite (voir « Des recommandations là où l'on se demande quoi lire ensuite »), modération enfin.
 
 ## Décisions techniques
 
@@ -242,6 +242,14 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Effet : aucune table. Les notifications sont lues dans les tables sources (abonnements, commentaires, votes utiles, likes), qui ont toutes leur date de création : un désabonnement, un vote retiré ou un commentaire supprimé fait disparaître la notification sans code de nettoyage, et l'export comme l'effacement RGPD n'ont rien de plus à faire. Une seule colonne, `User.notificationsSeenAt` : ce qui est plus récent est « nouveau », et ouvrir le panneau ou la page marque tout comme vu. Pas de lu ou non lu notification par notification, comme la plupart des cloches.
 - Détails : « vu » est posé à la date de la notification la plus récente affichée (pas à l'heure de l'appel), pour qu'un événement arrivé entre le chargement et l'ouverture reste nouveau ; la date ne recule jamais. La pastille compte des notifications regroupées, comme les points de la liste. Un passage `||spoiler||` d'un commentaire reste flouté dans la ligne, sans bouton : on le lit sur la fiche. Les requêtes SQL ont été vérifiées sur un vrai Postgres (PGlite), ce que les tests sans base ne pouvaient pas faire : un `ORDER BY id` ambigu y est apparu.
 - Référence : `app/backend/src/services/notifications/`, `app/backend/src/graphql/resolvers/user/notifications-resolver.ts`, migration `1802000000000`, `app/frontend/src/components/sections/notification/`, `app/frontend/src/lib/notification.ts`, commits `155e5c2` à `7bf9783`.
+
+### Des recommandations là où l'on se demande quoi lire ensuite
+
+- Décision : trois sections de découverte. Sur la fiche d'un livre, après « Du même auteur », les livres de la même catégorie, sans ceux de l'auteur. Sur la fiche d'un auteur, les auteurs qui écrivent surtout dans la même catégorie (la plus fréquente parmi ses livres). En tête du fil, sur l'onglet des abonnements, les livres que les lecteurs suivis ont recommandés, mis en favori ou notés 4 ou 5, avec les deux plus récents nommés (« Aimé par Élise, Marc et 2 autres »). Partout, pour un lecteur connecté, ce qui n'est pas encore dans sa bibliothèque passe d'abord ; ensuite les mieux reçus (recommandations, puis note moyenne, ou nombre d'abonnements qui aiment le livre). La catégorie « Autre », où arrivent les imports à compléter, ne sert jamais de base de rapprochement.
+- Intention : palier 3 de la roadmap. Répondre à « que lire ensuite ? » au moment où la question se pose, en bas d'une fiche ou dans le fil, sur un site qui sert de vitrine.
+- Alternatives écartées : un « pour toi » calculé sur les catégories et auteurs lus par le lecteur (vide pour un nouveau compte, et la bibliothèque est privée par défaut) ; une sélection au hasard à chaque visite (instable pour les captures et les tests) ; des champs ajoutés au livre et à l'auteur, chargés avec la fiche (fiche plus lente, et un ordre propre au lecteur rangé dans le cache du livre, périmé après un ajout en bibliothèque) ; des rapprochements précalculés en table (disproportionné pour la taille du catalogue).
+- Effet : trois queries (`similarBooks`, `similarAuthors`, `likedByFollowing`), chaque section se charge à part avec son squelette et disparaît quand elle n'a rien à proposer. Aucune table ni donnée personnelle nouvelle : les trois « j'aime » sont déjà publics, et aucune autre donnée de la bibliothèque d'un lecteur n'est lue. Un abonnement qui aime un livre de deux façons compte une fois. Le SQL a été vérifié sur PGlite.
+- Référence : `app/backend/src/services/recommendations/`, `app/backend/src/graphql/resolvers/book/recommendations-resolver.ts`, `app/frontend/src/components/sections/recommendation/`, `app/frontend/src/components/sections/shared/DiscoverySection.tsx`.
 
 ### Pas d'ISBN-10, pas de couverture déposée à la main
 
@@ -467,7 +475,7 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 ## Limites et absences assumées
 
 - Pas de notifications, de modération ni de signalement : périmètre MVP volontaire.
-- Pas de recommandations personnalisées ni de recherche d'utilisateurs.
+- Pas de recherche d'utilisateurs. Les recommandations restent contextuelles (même catégorie, auteurs proches, goûts des abonnements), sans profil de goûts calculé sur l'historique de lecture.
 - L'import ne devine pas la catégorie d'un livre : il arrive en « Autre », à classer à la main.
 
 ## État et suite
@@ -478,4 +486,4 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Avant la roadmap, un audit de sécurité et de propreté du code (novembre 2026) pour repartir d'une base saine : rate limiting, pagination, dépendances et builds reproductibles d'abord, puis unification de la résolution de l'utilisateur courant, visibilité des données et convention pour les futurs endpoints.
 - Développé avec l'assistance de Claude (Claude Code pour le code, Claude Design pour les maquettes).
 - Avant le palier 2 de la roadmap, un complément à l'audit sur l'inscription (novembre 2026) : vérification d'email obligatoire, mot de passe oublié, refus des emails jetables et rattachement Google sécurisé, avec Brevo pour l'envoi. Référence : `6d8dfb5`, `c4b2155`.
-- Suite prévue : une roadmap inspirée des applications de lecture existantes (Babelio, Goodreads, StoryGraph, Hardcover). Statut « abandonné » livré en premier (novembre 2026). Balises spoiler, classement mensuel et défi de lecture annuel ensuite. Progression et journal de lecture livrés en décembre 2026, puis les citations. Bilan annuel livré en décembre 2026, puis notifications, recommandations personnalisées et modération. La purge automatique des données RGPD est livrée en décembre 2026. Détail : `docs/2026-05-31-review-technique-et-roadmap.md`.
+- Suite prévue : une roadmap inspirée des applications de lecture existantes (Babelio, Goodreads, StoryGraph, Hardcover). Statut « abandonné » livré en premier (novembre 2026). Balises spoiler, classement mensuel et défi de lecture annuel ensuite. Progression et journal de lecture livrés en décembre 2026, puis les citations. Bilan annuel livré en décembre 2026, puis notifications et recommandations (même catégorie, auteurs proches, goûts des abonnements), et enfin la modération. La purge automatique des données RGPD est livrée en décembre 2026. Détail : `docs/2026-05-31-review-technique-et-roadmap.md`.
