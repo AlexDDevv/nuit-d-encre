@@ -1,5 +1,5 @@
 {
-    "lastUpdate": "04/12/2026",
+    "lastUpdate": "10/12/2026",
     "contactEmail": "contact@nuitdencre.fr",
     "sections": [
         {
@@ -76,7 +76,8 @@
             "icon": "Scale",
             "paras": [
                 "L'éditeur du site ne pourra être tenu responsable des dommages directs et indirects causés au matériel de l'utilisateur, lors de l'accès au site, et résultant soit de l'utilisation d'un matériel ne répondant pas aux spécifications techniques requises, soit de l'apparition d'un bug ou d'une incompatibilité.",
-                "L'éditeur du site ne pourra également être tenu responsable des dommages indirects consécutifs à l'utilisation du site."
+                "L'éditeur du site ne pourra également être tenu responsable des dommages indirects consécutifs à l'utilisation du site.",
+                "Les contenus publiés par les lecteurs (critiques, commentaires, citations, listes, notes partagées, profils) et les fiches du catalogue peuvent être signalés à l'équipe de modération par le bouton « Signaler ». L'équipe peut masquer un contenu signalé, ce qui le retire de la vue des autres lecteurs sans le supprimer, ou classer le signalement. L'auteur d'un contenu masqué en est informé avec le motif ; l'identité de la personne qui a signalé ne lui est jamais communiquée. Tout contenu manifestement illicite peut aussi être signalé à l'adresse contact@nuitdencre.fr."
             ]
         },
         {
@@ -110,7 +111,7 @@
             "intro": "Dans le cadre du fonctionnement du service, les catégories de données personnelles suivantes sont collectées et traitées :",
             "paras": [
                 "Données de compte : adresse email, pseudonyme, mot de passe (haché via l'algorithme Argon2, jamais stocké ni transmis en clair), photo de profil (avatar) et bannière de profil, biographie (texte libre).",
-                "Données d'usage du service : bibliothèque personnelle (livres ajoutés, statuts de lecture), critiques rédigées, recommandations, votes sur les critiques, ainsi qu'un journal d'activité retraçant les actions liées à la gamification (points d'expérience, niveaux, titres débloqués), ainsi que la liste des récompenses d'expérience obtenues et la date de votre dernière visite, qui sert au calcul de l'inactivité.",
+                "Données d'usage du service : bibliothèque personnelle (livres ajoutés, statuts de lecture), critiques rédigées, recommandations, votes sur les critiques, ainsi qu'un journal d'activité retraçant les actions liées à la gamification (points d'expérience, niveaux, titres débloqués), ainsi que la liste des récompenses d'expérience obtenues et la date de votre dernière visite, qui sert au calcul de l'inactivité, ainsi que les signalements que vous envoyez (motif, précision éventuelle, date et issue) et l'éventuel masquage de vos contenus par la modération.",
                 "En cas de connexion via Google : identifiant Google, adresse email et photo de profil associés à votre compte Google, transmis par Google lors de l'authentification."
             ]
         },
@@ -122,7 +123,8 @@
             "paras": [
                 "La gestion de votre compte et la fourniture des fonctionnalités du service (bibliothèque, critiques, recommandations, votes) reposent sur l'exécution du contrat qui vous lie à Nuit d'Encre au sens de l'article 6-1-b du RGPD, ce contrat correspondant aux présentes conditions d'utilisation acceptées lors de l'inscription.",
                 "La connexion via Google repose sur votre consentement (article 6-1-a du RGPD), matérialisé par le clic sur le bouton de connexion Google.",
-                "Le traitement des données liées à la gamification (points d'expérience, niveaux, titres) et à la sécurité du service (limitation du nombre de requêtes, prévention des abus) repose sur l'intérêt légitime de l'éditeur (article 6-1-f du RGPD) à animer la communauté et à assurer la disponibilité et la sécurité du site."
+                "Le traitement des données liées à la gamification (points d'expérience, niveaux, titres) et à la sécurité du service (limitation du nombre de requêtes, prévention des abus) repose sur l'intérêt légitime de l'éditeur (article 6-1-f du RGPD) à animer la communauté et à assurer la disponibilité et la sécurité du site.",
+                "Le traitement des signalements et la modération des contenus reposent sur l'intérêt légitime de l'éditeur (article 6-1-f du RGPD) à garder le service respectueux de ses lecteurs et à retirer de la vue les contenus illicites qui lui sont signalés."
             ]
         },
         {
@@ -181,6 +183,10 @@
                 {
                     "k": "Journal d'activité",
                     "v": "13 mois glissants. Restent conservés sur le compte tant qu'il existe : vos totaux d'expérience et de niveau, et la liste des récompenses déjà obtenues (type et élément concerné), qui empêche d'obtenir deux fois la même."
+                },
+                {
+                    "k": "Signalements",
+                    "v": "Supprimés 13 mois après leur traitement ; un signalement en attente est conservé jusqu'à sa décision. Ceux que vous avez envoyés, et ceux qui visent vos contenus, sont supprimés avec votre compte."
                 },
                 {
                     "k": "Journaux techniques",
