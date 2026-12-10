@@ -1,4 +1,4 @@
-import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
+import TruncatedCell from "@/components/sections/admin/ui/TruncatedCell";
 import { useState } from "react";
 import { useAdminUsers } from "@/hooks/admin/useAdminUsers";
 import { useAdminMutations } from "@/hooks/admin/useAdminMutations";
@@ -70,13 +70,9 @@ export function UsersTab() {
                         spin="hover"
                         className="size-9.5 text-sm"
                     />
-                    <div className="min-w-0">
-                        <TruncatedTooltip>
-                            <div className="font-body text-foreground truncate text-sm font-bold">
-                                {u.userName}
-                            </div>
-                        </TruncatedTooltip>
-                    </div>
+                    <TruncatedCell className="font-body text-foreground max-w-48 text-sm font-bold">
+                        {u.userName}
+                    </TruncatedCell>
                 </div>
             ),
         },
@@ -84,9 +80,9 @@ export function UsersTab() {
             key: "email",
             header: "Email",
             cell: (u) => (
-                <span className="font-body text-muted-foreground text-sm">
+                <TruncatedCell className="font-body text-muted-foreground max-w-64 text-sm">
                     {u.email}
-                </span>
+                </TruncatedCell>
             ),
         },
         {

@@ -1,3 +1,4 @@
+import { ReactNode } from "react";
 import { UserRole, UserActionType } from "./user";
 
 export interface AdminStats {
@@ -126,3 +127,9 @@ export interface AdminRecentActivity {
 export interface AdminRecentActivityQuery {
     adminRecentActivity: AdminRecentActivity;
 }
+
+export type TruncatedCellProps = {
+    children: ReactNode;
+    /** Largeur maximale (`max-w-48`…) et typographie de la cellule. */
+    className: string;
+};

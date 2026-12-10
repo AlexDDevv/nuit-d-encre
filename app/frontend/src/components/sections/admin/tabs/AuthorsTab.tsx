@@ -1,3 +1,4 @@
+import TruncatedCell from "@/components/sections/admin/ui/TruncatedCell";
 import { useState } from "react";
 import { LuBookOpen, LuFeather, LuGlobe } from "react-icons/lu";
 import { useAdminAuthors } from "@/hooks/admin/useAdminAuthors";
@@ -65,10 +66,10 @@ export function AuthorsTab() {
                     <span className="border-border bg-popover text-primary/70 grid h-9 w-9 shrink-0 place-items-center rounded-full border-2">
                         <LuFeather size={16} />
                     </span>
-                    <span className="font-quote text-foreground text-base">
+                    <TruncatedCell className="font-quote text-foreground max-w-64 text-base">
                         {a.firstname}{" "}
                         <span className="font-medium">{a.lastname}</span>
-                    </span>
+                    </TruncatedCell>
                 </div>
             ),
         },
@@ -77,9 +78,9 @@ export function AuthorsTab() {
             header: "Prénom",
             hideOnMobile: true,
             cell: (a) => (
-                <span className="font-body text-foreground/85 text-sm">
+                <TruncatedCell className="font-body text-foreground/85 max-w-40 text-sm">
                     {a.firstname}
-                </span>
+                </TruncatedCell>
             ),
         },
         {
@@ -87,9 +88,9 @@ export function AuthorsTab() {
             header: "Nom",
             hideOnMobile: true,
             cell: (a) => (
-                <span className="font-body text-foreground/90 text-sm font-bold">
+                <TruncatedCell className="font-body text-foreground/90 max-w-48 text-sm font-bold">
                     {a.lastname}
-                </span>
+                </TruncatedCell>
             ),
         },
         {
@@ -115,9 +116,9 @@ export function AuthorsTab() {
             key: "par",
             header: "Ajouté par",
             cell: (a) => (
-                <span className="font-body text-muted-foreground text-xs">
+                <TruncatedCell className="font-body text-muted-foreground max-w-40 text-xs">
                     {a.user?.userName ?? "-"}
-                </span>
+                </TruncatedCell>
             ),
         },
         {
