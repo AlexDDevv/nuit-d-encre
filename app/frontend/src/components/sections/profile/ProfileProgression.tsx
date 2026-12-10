@@ -1,3 +1,4 @@
+import { useScrollFade } from "@/hooks/scroll/useScrollFade";
 import { useEffect, useState } from "react";
 import { FaAward, FaChevronRight } from "react-icons/fa6";
 import { useQuery } from "@apollo/client";
@@ -74,8 +75,13 @@ function TitleFrieze({
     level: number;
     ladder: LadderStep[];
 }) {
+    const scrollRef = useScrollFade<HTMLDivElement>("x");
+
     return (
-        <div className="no-scrollbar -mx-1 overflow-x-auto px-1 pb-7 pt-9">
+        <div
+            ref={scrollRef}
+            className="scroll-fade-x no-scrollbar -mx-1 overflow-x-auto px-1 pb-7 pt-9"
+        >
             <div className="min-w-140 flex w-full items-start">
                 {ladder.map((t, i) => {
                     const status =

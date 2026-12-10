@@ -1,3 +1,4 @@
+import { useScrollFade } from "@/hooks/scroll/useScrollFade";
 import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -82,12 +83,13 @@ export function DataTable<T extends { id: string }>({
 }: DataTableProps<T>) {
     const primary = columns.find((c) => c.primary);
     const rest = columns.filter((c) => !c.primary && !c.hideOnMobile);
+    const scrollRef = useScrollFade<HTMLDivElement>("x");
 
     return (
         <div className="@container">
             {/* Bureau : tableau dense */}
             <div className="border-border bg-card @4xl:block hidden overflow-hidden rounded-xl border-2">
-                <div className="overflow-x-auto">
+                <div ref={scrollRef} className="scroll-fade-x overflow-x-auto">
                     <table className="w-full border-collapse text-left">
                         <thead>
                             <tr className="border-border bg-muted/30 border-b-2">

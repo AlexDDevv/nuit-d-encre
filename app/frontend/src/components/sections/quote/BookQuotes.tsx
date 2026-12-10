@@ -89,7 +89,8 @@ export default function BookQuotes({ book }: BookQuotesProps) {
                     options={tabOptions}
                     value={activeTab}
                     onChange={setTab}
-                    className="no-scrollbar mb-6 w-fit max-w-full overflow-x-auto"
+                    scrollable
+                    className="mb-6 w-fit"
                 />
             )}
 

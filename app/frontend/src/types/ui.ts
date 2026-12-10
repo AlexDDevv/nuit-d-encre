@@ -124,6 +124,8 @@ export interface SegmentedTabsProps<T extends string> {
     ariaLabel: string;
     /** Onglets à largeur égale (sinon dimensionnés au contenu). */
     fullWidth?: boolean;
+    /** Défile en largeur, avec fondu, quand les onglets ne tiennent pas. */
+    scrollable?: boolean;
     className?: string;
 }
 

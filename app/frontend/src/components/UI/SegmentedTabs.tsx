@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { useScrollFade } from "@/hooks/scroll/useScrollFade";
 import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import { SegmentedTabsProps } from "@/types/types";
 
@@ -6,6 +7,8 @@ import { SegmentedTabsProps } from "@/types/types";
  * Bascule segmentée dorée (rôle `tablist`) : une option active enfoncée, les
  * autres discrètes. Réutilisée par le fil (Abonnements/Communauté) et l'édition
  * de profil (Informations/Sécurité). Une option peut être désactivée (verrou).
+ * `scrollable` : défile en largeur quand la place manque, avec le fondu des
+ * zones qui défilent sur le bord qui cache des onglets.
  */
 export default function SegmentedTabs<T extends string>({
     options,
@@ -13,15 +16,21 @@ export default function SegmentedTabs<T extends string>({
     onChange,
     ariaLabel,
     fullWidth = false,
+    scrollable = false,
     className,
 }: SegmentedTabsProps<T>) {
+    const scrollRef = useScrollFade<HTMLDivElement>("x");
+
     return (
         <div
+            ref={scrollable ? scrollRef : undefined}
             role="tablist"
             aria-label={ariaLabel}
             className={cn(
                 "border-border bg-popover flex items-center gap-1 rounded-lg border-2 p-1",
                 fullWidth && "w-full",
+                scrollable &&
+                    "scroll-fade-x no-scrollbar max-w-full overflow-x-auto",
                 className,
             )}
         >
