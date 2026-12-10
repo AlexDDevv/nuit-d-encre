@@ -3567,17 +3567,17 @@ async function seed() {
         12,
         { details: "La fin est révélée dès la deuxième phrase." },
     );
-    const orient = booksByKey.get("orient")!;
+    const kafka = booksByKey.get("kafka")!;
     await report(
-        "elise",
+        "nora",
         "BOOK",
-        orient.id,
-        orient.user ?? null,
+        kafka.id,
+        kafka.user ?? null,
         "WRONG_INFO",
         52,
         {
             details:
-                "L'année indiquée est celle de la traduction, pas de la parution originale (1934).",
+                "Le nombre de pages ne correspond à aucune édition française.",
         },
     );
     await report(
