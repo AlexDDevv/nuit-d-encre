@@ -130,13 +130,15 @@ function BookCard({ book, className, isInAuthorPage = false }: BookCardProps) {
                 </h2>
 
                 {!isInAuthorPage && (
-                    <Link
-                        to={authorHref}
-                        aria-label={`Voir l'auteur ${author}`}
-                        className="text-foreground/70 hover:text-primary focus-visible:ring-ring font-body relative z-10 -mx-1 w-fit self-start rounded-sm px-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2"
-                    >
-                        {author}
-                    </Link>
+                    <TruncatedTooltip>
+                        <Link
+                            to={authorHref}
+                            aria-label={`Voir l'auteur ${author}`}
+                            className="text-foreground/70 hover:text-primary focus-visible:ring-ring font-body wrap-anywhere relative z-10 -mx-1 line-clamp-2 w-fit self-start rounded-sm px-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2"
+                        >
+                            {author}
+                        </Link>
+                    </TruncatedTooltip>
                 )}
 
                 {/* méta + note révélées au survol / focus ; sans survol, la

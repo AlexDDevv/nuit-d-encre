@@ -1,3 +1,4 @@
+import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import BookCard from "@/components/sections/book/BookCard/BookCard";
 import DiscoverySection from "@/components/sections/shared/DiscoverySection";
 import { useLikedByFollowing } from "@/hooks/recommendation/useRecommendations";
@@ -26,12 +27,14 @@ export default function LikedByFollowing({ enabled }: LikedByFollowingProps) {
                 {items.map(({ book, likerCount, likers }) => (
                     <div key={book.id} className="flex flex-col gap-2">
                         <BookCard book={book} className="w-full" />
-                        <p className="text-muted-foreground font-quote text-sm italic">
-                            {likersLabel(
-                                likers.map((liker) => liker.userName),
-                                likerCount,
-                            )}
-                        </p>
+                        <TruncatedTooltip>
+                            <p className="text-muted-foreground font-quote wrap-anywhere line-clamp-2 text-sm italic">
+                                {likersLabel(
+                                    likers.map((liker) => liker.userName),
+                                    likerCount,
+                                )}
+                            </p>
+                        </TruncatedTooltip>
                     </div>
                 ))}
             </DiscoverySection>
