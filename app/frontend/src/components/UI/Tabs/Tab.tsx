@@ -111,6 +111,7 @@ const Tabs: React.FC<TabsProps> = ({
                             fullWidth={fullWidth}
                             isAllowed={isAllowed}
                             tooltip={tab.tooltip}
+                            badge={tab.badge}
                         >
                             {tab.label}
                         </TabsTrigger>
@@ -138,6 +139,7 @@ const TabsTriggerComponent: React.FC<TabsTriggerProps> = ({
     isAllowed = true,
     icon,
     tooltip,
+    badge,
     ...props
 }) => {
     const { activeTab, setActiveTab } = useContext(TabsContext);
@@ -186,6 +188,12 @@ const TabsTriggerComponent: React.FC<TabsTriggerProps> = ({
                 </span>
             )}
             {children}
+            {badge && badge.count > 0 && (
+                <span className="bg-primary/15 text-primary border-primary/35 rounded-full border px-1.5 font-mono text-xs leading-5">
+                    {badge.count}
+                    <span className="sr-only"> {badge.label}</span>
+                </span>
+            )}
             <span
                 className={cn(
                     "h-0.75 absolute inset-x-2 bottom-0 rounded-full transition-all duration-200",

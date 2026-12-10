@@ -20,6 +20,7 @@ export function ConfirmDialog({
     warning,
     loading = false,
     tone = "danger",
+    confirmIcon,
 }: ConfirmDialogProps) {
     const danger = tone === "danger";
     return (
@@ -50,9 +51,10 @@ export function ConfirmDialog({
                     disabled={loading}
                     loading={loading}
                     leftIcon={
-                        danger ? (
+                        confirmIcon ??
+                        (danger ? (
                             <LuTrash2 size={15} aria-hidden="true" />
-                        ) : undefined
+                        ) : undefined)
                     }
                 >
                     {confirmLabel}

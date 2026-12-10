@@ -80,6 +80,9 @@ export default function MobileMorePanel({ id, ref }: MobileMorePanelProps) {
                             {user.role === "admin" && (
                                 <Pill tone="deep">Admin</Pill>
                             )}
+                            {user.role === "moderator" && (
+                                <Pill tone="deep">Modération</Pill>
+                            )}
                         </div>
                     </div>
                 ) : (

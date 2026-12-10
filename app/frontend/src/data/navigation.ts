@@ -1,5 +1,6 @@
 import {
     LuBookOpenText,
+    LuFlag,
     LuLibraryBig,
     LuMessageCircleQuestion,
     LuNewspaper,
@@ -64,6 +65,13 @@ export const NAV = {
         ariaLabel: "Accéder au panel admin",
         hint: "Les clés de la maison",
     },
+    moderation: {
+        href: "/admin#reports",
+        label: "Modération",
+        icon: LuFlag,
+        ariaLabel: "Accéder à la file de modération",
+        hint: "Les signalements à traiter",
+    },
     about: {
         href: "/about",
         label: "À propos",
@@ -84,10 +92,14 @@ export const INFO_LINKS: NavItem[] = [NAV.about, NAV.terms];
 
 /**
  * Espace membre : l'admin garde son profil derrière son avatar et voit à
- * sa place le panel d'administration.
+ * sa place le panel d'administration ; le modérateur garde son profil et
+ * reçoit la file de modération en plus.
  */
 export function memberLinks(user: User | null): NavItem[] {
     if (!user) return [];
+    if (user.role === "moderator") {
+        return [NAV.feed, NAV.leaderboard, NAV.profile, NAV.moderation];
+    }
     return [
         NAV.feed,
         NAV.leaderboard,

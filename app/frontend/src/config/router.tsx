@@ -6,7 +6,7 @@
 import App from "@/App";
 import ProtectedRoute from "@/components/hoc/ProtectedRoute";
 import PublicRoute from "@/components/hoc/PublicRoute";
-import AdminRoute from "@/components/hoc/AdminRoute";
+import StaffRoute from "@/components/hoc/StaffRoute";
 import Books from "@/pages/books/Books";
 import ErrorElement from "@/components/UI/error/ErrorElement";
 import { NocturneLoader } from "@/components/UI/loader";
@@ -276,9 +276,9 @@ const router = createBrowserRouter([
                 element: withLoader(
                     "medaillon",
                     <ProtectedRoute>
-                        <AdminRoute>
+                        <StaffRoute>
                             <Admin />
-                        </AdminRoute>
+                        </StaffRoute>
                     </ProtectedRoute>,
                 ),
             },

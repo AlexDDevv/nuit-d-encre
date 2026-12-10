@@ -20,6 +20,8 @@ export type TabConfiguration = {
     icon?: IconType;
     availableFor?: Array<string>;
     tooltip?: string;
+    /** Pastille de compteur (variante `panel`), lue « 6 à traiter ». */
+    badge?: { count: number; label: string };
 };
 
 export interface TabsProps {
@@ -53,6 +55,7 @@ export interface TabsTriggerProps extends HTMLAttributes<HTMLButtonElement> {
     fullWidth?: boolean;
     isAllowed?: boolean;
     tooltip?: string;
+    badge?: TabConfiguration["badge"];
 }
 
 export interface TabsContentProps extends HTMLAttributes<HTMLDivElement> {

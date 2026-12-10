@@ -267,6 +267,8 @@ export interface ConfirmDialogProps {
     loading?: boolean;
     /** `danger` : suppression (bouton rouge, corbeille) ; `default` : action réversible. */
     tone?: "danger" | "default";
+    /** Remplace l'icône de l'action (œil barré d'un masquage, qui n'est pas une suppression). */
+    confirmIcon?: ReactNode;
 }
 
 /**

@@ -18,12 +18,20 @@ export type Column<T> = {
 type DataTableProps<T extends { id: string }> = {
     columns: Column<T>[];
     rows: T[];
-    viewLabel: string;
-    viewHref: (row: T) => string;
     /** Nom de la ligne, ajouté aux actions pour qu'un lecteur d'écran les distingue. */
     rowName: (row: T) => string;
-    onDelete: (row: T) => void;
-};
+} & (
+    | {
+          viewLabel: string;
+          viewHref: (row: T) => string;
+          onDelete: (row: T) => void;
+          actions?: never;
+      }
+    | {
+          /** Actions propres de la ligne, à la place de « voir » et « supprimer ». */
+          actions: (row: T) => ReactNode;
+      }
+);
 
 /** Lien « voir » d'une ligne (profil, livre, auteur…). */
 function ViewLink({
@@ -73,14 +81,24 @@ export function DeleteBtn({
  * largeur, cartes empilées quand la place manque. La bascule suit la largeur
  * du conteneur (sidebar ouverte ou non), pas celle de l'écran.
  */
-export function DataTable<T extends { id: string }>({
-    columns,
-    rows,
-    viewLabel,
-    viewHref,
-    rowName,
-    onDelete,
-}: DataTableProps<T>) {
+export function DataTable<T extends { id: string }>(props: DataTableProps<T>) {
+    const { columns, rows, rowName } = props;
+    const rowActions = (row: T) =>
+        props.actions ? (
+            props.actions(row)
+        ) : (
+            <>
+                <ViewLink
+                    label={props.viewLabel}
+                    href={props.viewHref(row)}
+                    name={rowName(row)}
+                />
+                <DeleteBtn
+                    onClick={() => props.onDelete(row)}
+                    label={`Supprimer ${rowName(row)}`}
+                />
+            </>
+        );
     const primary = columns.find((c) => c.primary);
     const rest = columns.filter((c) => !c.primary && !c.hideOnMobile);
     const scrollRef = useScrollFade<HTMLDivElement>("x");
@@ -128,16 +146,8 @@ export function DataTable<T extends { id: string }>({
                                         </td>
                                     ))}
                                     <td className="px-4 py-3 align-middle">
-                                        <div className="flex items-center justify-end gap-1.5 opacity-75 transition-opacity duration-150 group-hover:opacity-100">
-                                            <ViewLink
-                                                label={viewLabel}
-                                                href={viewHref(row)}
-                                                name={rowName(row)}
-                                            />
-                                            <DeleteBtn
-                                                onClick={() => onDelete(row)}
-                                                label={`Supprimer ${rowName(row)}`}
-                                            />
+                                        <div className="flex items-center justify-end gap-1.5 opacity-75 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100">
+                                            {rowActions(row)}
                                         </div>
                                     </td>
                                 </tr>
@@ -171,16 +181,8 @@ export function DataTable<T extends { id: string }>({
                                 </Fragment>
                             ))}
                         </dl>
-                        <div className="border-border/50 mt-4 flex items-center justify-end gap-2 border-t-2 pt-3">
-                            <ViewLink
-                                label={viewLabel}
-                                href={viewHref(row)}
-                                name={rowName(row)}
-                            />
-                            <DeleteBtn
-                                onClick={() => onDelete(row)}
-                                label={`Supprimer ${rowName(row)}`}
-                            />
+                        <div className="border-border/50 mt-4 flex flex-wrap items-center justify-end gap-2 border-t-2 pt-3">
+                            {rowActions(row)}
                         </div>
                     </div>
                 ))}

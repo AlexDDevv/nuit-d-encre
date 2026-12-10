@@ -4,6 +4,7 @@ import type { IconType } from "react-icons";
 import {
     LuBookOpen,
     LuFeather,
+    LuFlag,
     LuLayoutDashboard,
     LuMegaphone,
     LuMessageSquareQuote,
@@ -12,6 +13,7 @@ import {
     LuUsers,
 } from "react-icons/lu";
 import type { TabConfiguration } from "@/components/UI/Tabs/Tab.types";
+import type { ModerationDashBlockProps } from "@/types/types";
 import { Tabs, TabsContent } from "@/components/UI/Tabs/Tab";
 import { useAdminStats } from "@/hooks/admin/useAdminStats";
 import { useAdminActivity } from "@/hooks/admin/useAdminActivity";
@@ -24,6 +26,10 @@ import { AuthorsTab } from "@/components/sections/admin/tabs/AuthorsTab";
 import { CategoriesTab } from "@/components/sections/admin/tabs/CategoriesTab";
 import { ReviewsTab } from "@/components/sections/admin/tabs/ReviewsTab";
 import { BannersTab } from "@/components/sections/admin/tabs/BannersTab";
+import { ModerationTab } from "@/components/sections/admin/moderation/ModerationTab";
+import ModerationDashBlock from "@/components/sections/admin/moderation/ModerationDashBlock";
+import { useModerationSummary } from "@/hooks/moderation/useModeration";
+import { useAuthContext } from "@/hooks/auth/useAuthContext";
 
 type AdminTab = {
     value: string;
@@ -39,27 +45,55 @@ const TABS: AdminTab[] = [
     { value: "categories", label: "Catégories", icon: LuTags },
     { value: "reviews", label: "Critiques", icon: LuMessageSquareQuote },
     { value: "banners", label: "Bannières", icon: LuMegaphone },
+    { value: "reports", label: "Signalements", icon: LuFlag },
 ];
 
-const TAB_CONFIG: TabConfiguration[] = TABS.map((t) => ({
-    value: t.value,
-    label: t.label,
-    icon: t.icon,
-}));
+/** Le modérateur ne voit que la file de modération. */
+const MODERATOR_TABS = TABS.filter((t) => t.value === "reports");
 
 /** Onglet Dashboard : isolé pour ne charger l'activité que lorsqu'il est actif. */
-function DashboardPanel() {
+function DashboardPanel({ onOpenQueue }: ModerationDashBlockProps) {
     const { activity, isLoadingActivity } = useAdminActivity();
-    return <AdminDashboard activity={activity} loading={isLoadingActivity} />;
+    return (
+        <div className="flex flex-col gap-6">
+            <ModerationDashBlock onOpenQueue={onOpenQueue} />
+            <AdminDashboard activity={activity} loading={isLoadingActivity} />
+        </div>
+    );
 }
 
-/** Panel d'administration : analytics permanent, navigation par onglets, contenu. */
-export default function Admin() {
+/** Analytics permanent : réservé à l'admin (queries `Roles.Admin`). */
+function AdminAnalytics() {
     const { stats, isLoadingStats } = useAdminStats();
+    return (
+        <div className="mb-7">
+            <AnalyticsBar stats={stats} loading={isLoadingStats} />
+        </div>
+    );
+}
+
+/**
+ * Panel d'administration : analytics permanent, navigation par onglets,
+ * contenu. Le modérateur n'y voit que l'onglet « Signalements ».
+ */
+export default function Admin() {
+    const { user } = useAuthContext();
+    const isAdmin = user?.role === "admin";
+    const tabs = isAdmin ? TABS : MODERATOR_TABS;
+    const { summary } = useModerationSummary();
+    const tabConfig: TabConfiguration[] = tabs.map((t) => ({
+        value: t.value,
+        label: t.label,
+        icon: t.icon,
+        badge:
+            t.value === "reports" && summary
+                ? { count: summary.open, label: "à traiter" }
+                : undefined,
+    }));
 
     const initialHash = window.location.hash.replace("#", "");
     const [active, setActive] = useState(
-        TABS.some((t) => t.value === initialHash) ? initialHash : "dashboard",
+        tabs.some((t) => t.value === initialHash) ? initialHash : tabs[0].value,
     );
 
     const change = (value: string) => {
@@ -91,7 +125,8 @@ export default function Admin() {
                     </div>
                     <div className="flex items-center gap-3">
                         <span className="border-primary/40 bg-primary/10 font-body text-primary tracking-label hidden items-center gap-2 rounded-full border-2 px-3 py-1.5 text-xs font-bold uppercase sm:inline-flex">
-                            <LuShield size={13} /> Administration
+                            <LuShield size={13} />{" "}
+                            {isAdmin ? "Administration" : "Modération"}
                         </span>
                     </div>
                 </div>
@@ -99,20 +134,17 @@ export default function Admin() {
 
             {/* Contenu */}
             <main className="mx-auto max-w-7xl py-6 md:px-6 md:py-8">
-                {/* Analytics permanent */}
-                <div className="mb-7">
-                    <AnalyticsBar stats={stats} loading={isLoadingStats} />
-                </div>
+                {isAdmin && <AdminAnalytics />}
 
                 {/* Onglets + contenu */}
                 <Tabs
-                    tabs={TAB_CONFIG}
+                    tabs={tabConfig}
                     value={active}
                     onChange={change}
                     variant="panel"
                 >
                     <TabsContent value="dashboard" className="pt-7">
-                        <DashboardPanel />
+                        <DashboardPanel onOpenQueue={() => change("reports")} />
                     </TabsContent>
                     <TabsContent value="users" className="pt-7">
                         <UsersTab />
@@ -131,6 +163,9 @@ export default function Admin() {
                     </TabsContent>
                     <TabsContent value="banners" className="pt-7">
                         <BannersTab />
+                    </TabsContent>
+                    <TabsContent value="reports" className="pt-7">
+                        <ModerationTab />
                     </TabsContent>
                 </Tabs>
 
