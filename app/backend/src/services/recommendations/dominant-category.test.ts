@@ -31,7 +31,9 @@ describe("pickDominantCategory", () => {
 
     it("renvoie null sans catégorie utilisable", () => {
         expect(
-            pickDominantCategory([{ categoryId: "x", name: "Autre", count: 2 }]),
+            pickDominantCategory([
+                { categoryId: "x", name: "Autre", count: 2 },
+            ]),
         ).toBeNull();
         expect(pickDominantCategory([])).toBeNull();
     });

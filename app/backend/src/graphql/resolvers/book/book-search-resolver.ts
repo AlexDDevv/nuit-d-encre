@@ -432,7 +432,9 @@ export class BookSearchResolver {
         const author = await getOrCreateAuthorByFullName(authorName, user);
 
         // Catégorie par défaut
-        let category = await Category.findOne({ where: { name: FALLBACK_CATEGORY_NAME } });
+        let category = await Category.findOne({
+            where: { name: FALLBACK_CATEGORY_NAME },
+        });
         if (!category) {
             category = Category.create({ name: FALLBACK_CATEGORY_NAME });
             await category.save();

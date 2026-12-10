@@ -38,7 +38,8 @@ export function missingImportedBookFields(book: Book): MissingBookField[] {
     if (book.summary === IMPORTED_SUMMARY_PLACEHOLDER) missing.push("summary");
     if (book.pageCount === 0) missing.push("pageCount");
     if (!book.format) missing.push("format");
-    if (book.category?.name === FALLBACK_CATEGORY_NAME) missing.push("category");
+    if (book.category?.name === FALLBACK_CATEGORY_NAME)
+        missing.push("category");
     return missing;
 }
 
