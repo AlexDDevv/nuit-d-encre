@@ -301,3 +301,17 @@ export interface LoadErrorBannerProps {
     retryAriaLabel: string;
     title?: string;
 }
+
+export type CardCarouselProps = {
+    /** Une carte par enfant, chacune posée dans une case de largeur fixe. */
+    children: ReactNode;
+    /** Largeur d'une case (défaut : celle d'une `BookCard`, `w-44`). */
+    itemClassName?: string;
+};
+
+export type CardCarouselSkeletonProps = {
+    /** Ce qui charge, lu par les lecteurs d'écran. */
+    label: string;
+    count?: number;
+    itemClassName?: string;
+};

@@ -15,6 +15,7 @@ import BookCard from "@/components/sections/book/BookCard/BookCard";
 import EstablishedCover from "@/components/sections/book/detail/EstablishedCover";
 import BookNotice from "@/components/sections/book/detail/BookNotice";
 import BookStatChips from "@/components/sections/book/detail/BookStatChips";
+import CardCarousel from "@/components/sections/shared/CardCarousel";
 import SectionLead from "@/components/sections/book/detail/SectionLead";
 import BookDetailsSkeleton from "@/components/UI/skeleton/BookDetailsSkeleton";
 import Diamond from "@/components/UI/Diamond";
@@ -336,23 +337,16 @@ export default function BookDetails() {
                             )
                         }
                     />
-                    {/* Défile en largeur dans son bandeau, pas la page ; le
-                        rembourrage laisse la place au survol (agrandissement,
-                        ombre) et à l'anneau de focus. */}
-                    <div className="-mx-3 -my-3 flex snap-x snap-mandatory scroll-px-3 gap-5 overflow-x-auto px-3 py-3">
+                    <CardCarousel>
                         {sameAuthorBooks.map((b) => (
-                            <div
+                            <BookCard
                                 key={b.id}
-                                className="w-44 shrink-0 snap-start"
-                            >
-                                <BookCard
-                                    book={{ ...b, author: book.author }}
-                                    className="w-full"
-                                    isInAuthorPage
-                                />
-                            </div>
+                                book={{ ...b, author: book.author }}
+                                className="w-full"
+                                isInAuthorPage
+                            />
                         ))}
-                    </div>
+                    </CardCarousel>
                 </section>
             )}
             {/* DÉCOUVERTE - « Dans la même catégorie » : à traiter ultérieurement. */}
