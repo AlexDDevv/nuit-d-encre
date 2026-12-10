@@ -27,7 +27,12 @@ import {
 import { Context, UserActionType } from "../../../types/types";
 import { isOwnerOrAdmin } from "../../../utils/authorizations";
 import { getCurrentUser, requireUser } from "../../../utils/current-user";
-import { canViewQuote, quoteVisibility } from "../../../utils/visibility";
+import {
+    andWhereVisible,
+    canViewQuote,
+    moderationVisibility,
+    quoteVisibility,
+} from "../../../utils/visibility";
 import { clampPagination, MAX_PAGE_SIZE } from "../../../utils/pagination";
 import { QuotesResult } from "../../../database/filteredResults/books/quotes-result";
 import { SelectQueryBuilder } from "typeorm";
@@ -190,9 +195,9 @@ export class QuotesResolver {
             where: { id: quoteId },
             relations: { user: true },
         });
-        // Une citation privée ne se like pas, même par l'admin : ses likes
-        // réapparaîtraient si elle redevenait publique.
-        if (!quote || quote.isPrivate) {
+        // Une citation privée ou masquée ne se like pas, même par l'équipe :
+        // ses likes réapparaîtraient si elle redevenait visible.
+        if (!quote || quote.isPrivate || quote.moderatedAt) {
             throw new AppError("Quote not found", 404, "NotFoundError");
         }
         if (quote.user?.id === user.id) {
@@ -354,9 +359,11 @@ export class QuotesResolver {
         const qb = Quote.createQueryBuilder("quote")
             .leftJoinAndSelect("quote.user", "user")
             .leftJoinAndSelect("quote.book", "book");
-        const visibility = quoteVisibility(viewer, "quote");
-        if (visibility) qb.andWhere(visibility.sql, visibility.params);
-        return qb;
+        return andWhereVisible(
+            qb,
+            quoteVisibility(viewer, "quote"),
+            moderationVisibility(viewer, "quote"),
+        );
     }
 
     /** offset/limit (et non skip/take) : jointures ManyToOne seulement. */

@@ -272,6 +272,18 @@ describe("QuotesResolver", () => {
             expect(grantXp).not.toHaveBeenCalled();
         });
 
+        it("renvoie NOT_FOUND pour une citation masquée, même au modérateur", async () => {
+            jest.spyOn(Quote, "findOne").mockResolvedValue(
+                makeQuote({ moderatedAt: new Date() }),
+            );
+            for (const viewer of [liker, makeUser("mod", Roles.Moderator)]) {
+                await expect(
+                    resolver.toggleQuoteLike("quote-1", makeContext(viewer)),
+                ).rejects.toMatchObject({ statusCode: 404 });
+            }
+            expect(grantXp).not.toHaveBeenCalled();
+        });
+
         it("renvoie NOT_FOUND pour la citation privée d'un autre", async () => {
             jest.spyOn(Quote, "findOne").mockResolvedValue(
                 makeQuote({ isPrivate: true }),

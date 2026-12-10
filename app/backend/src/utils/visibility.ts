@@ -64,6 +64,26 @@ export function moderationVisibility(
     };
 }
 
+/** Condition de visibilité à poser en `andWhere` ; `null` : aucun filtre. */
+export type VisibilityCondition = {
+    sql: string;
+    params: Record<string, unknown>;
+} | null;
+
+/** Pose les conditions de visibilité non nulles sur la requête. */
+export function andWhereVisible<T extends object>(
+    qb: SelectQueryBuilder<T>,
+    ...conditions: VisibilityCondition[]
+): SelectQueryBuilder<T> {
+    for (const condition of conditions) {
+        if (condition) qb.andWhere(condition.sql, condition.params);
+    }
+    return qb;
+}
+
+/** Contenus jamais masqués : agrégats et vitrines, identiques pour tous. */
+export const notModerated = (alias: string) => `${alias}.moderatedAt IS NULL`;
+
 /**
  * Actions du fil qui citent un contenu masquable (`targetId` = id du
  * contenu), avec la table de ce contenu.

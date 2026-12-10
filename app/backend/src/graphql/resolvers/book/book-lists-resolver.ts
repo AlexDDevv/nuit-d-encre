@@ -32,7 +32,13 @@ import {
 import { Context } from "../../../types/types";
 import { isOwnerOrAdmin } from "../../../utils/authorizations";
 import { getCurrentUser, requireUser } from "../../../utils/current-user";
-import { bookListVisibility, canViewBookList } from "../../../utils/visibility";
+import {
+    andWhereVisible,
+    bookListVisibility,
+    canViewBookList,
+    moderationVisibility,
+    notModerated,
+} from "../../../utils/visibility";
 import { compactBookListPositions } from "../../../services/bookLists/book-list-positions";
 import { findVisibleList } from "../../../services/bookLists/find-visible-list";
 import { reorderedPositions } from "../../../utils/list-positions";
@@ -169,8 +175,11 @@ export class BookListsResolver {
             "list.user",
             "user",
         );
-        const visibility = bookListVisibility(viewer, "list");
-        if (visibility) qb.andWhere(visibility.sql, visibility.params);
+        andWhereVisible(
+            qb,
+            bookListVisibility(viewer, "list"),
+            moderationVisibility(viewer, "list"),
+        );
         const [items, total] = await qb
             .andWhere("list.userId = :userId", { userId })
             .orderBy("list.updatedAt", "DESC")
@@ -194,6 +203,7 @@ export class BookListsResolver {
         return BookList.createQueryBuilder("list")
             .leftJoinAndSelect("list.user", "user")
             .andWhere("list.isPrivate = false")
+            .andWhere(notModerated("list"))
             .andWhere(
                 `EXISTS (SELECT 1 FROM "book_list_item" "bi" WHERE "bi"."listId" = "list"."id" AND "bi"."bookId" = :bookId)`,
                 { bookId },

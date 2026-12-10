@@ -7,7 +7,12 @@ import { ReadingSession } from "../../database/entities/user/reading-session";
 import { User } from "../../database/entities/user/user";
 import { UserBook } from "../../database/entities/user/user-book";
 import { YearInReview } from "../../database/filteredResults/yearInReview/year-in-review";
-import { bookListVisibility, quoteVisibility } from "../../utils/visibility";
+import {
+    andWhereVisible,
+    bookListVisibility,
+    moderationVisibility,
+    quoteVisibility,
+} from "../../utils/visibility";
 import { LIKE_COUNT_SQL } from "../quotes/like-count-sql";
 import {
     booksByMonth,
@@ -68,13 +73,18 @@ async function readingDaysInYear(
 }
 
 /** Critiques de l'année, la mieux notée (puis la plus récente) en premier. */
-function reviewsInYear(ownerId: string, year: number): Promise<BookReview[]> {
-    return BookReview.createQueryBuilder("review")
+function reviewsInYear(
+    ownerId: string,
+    year: number,
+    viewer: User | null,
+): Promise<BookReview[]> {
+    const qb = BookReview.createQueryBuilder("review")
         .innerJoinAndSelect("review.book", "book")
         .leftJoinAndSelect("book.author", "author")
         .where("review.userId = :ownerId", { ownerId })
         .andWhere(parisYearSql("review.createdAt", false))
-        .setParameters(yearParams(year))
+        .setParameters(yearParams(year));
+    return andWhereVisible(qb, moderationVisibility(viewer, "review"))
         .orderBy("review.rating", "DESC")
         .addOrderBy("review.createdAt", "DESC")
         .addOrderBy("review.id", "ASC")
@@ -93,8 +103,11 @@ function quotesInYear(
         .where("quote.userId = :ownerId", { ownerId })
         .andWhere(parisYearSql("quote.createdAt", true))
         .setParameters(yearParams(year));
-    const visibility = quoteVisibility(viewer, "quote");
-    if (visibility) qb.andWhere(visibility.sql, visibility.params);
+    andWhereVisible(
+        qb,
+        quoteVisibility(viewer, "quote"),
+        moderationVisibility(viewer, "quote"),
+    );
     return (
         qb
             .orderBy(LIKE_COUNT_SQL, "DESC")
@@ -115,9 +128,11 @@ function listsCreatedInYear(
         .where("list.userId = :ownerId", { ownerId })
         .andWhere(parisYearSql("list.createdAt", true))
         .setParameters(yearParams(year));
-    const visibility = bookListVisibility(viewer, "list");
-    if (visibility) qb.andWhere(visibility.sql, visibility.params);
-    return qb.getCount();
+    return andWhereVisible(
+        qb,
+        bookListVisibility(viewer, "list"),
+        moderationVisibility(viewer, "list"),
+    ).getCount();
 }
 
 /** Livre le plus long (pages connues), le premier par titre à égalité. */
@@ -147,7 +162,7 @@ export async function buildYearInReview(
             finishedInYear(ownerId, year),
             readingDaysInYear(ownerId, year),
             ReadingGoal.findOne({ where: { user: { id: ownerId }, year } }),
-            reviewsInYear(ownerId, year),
+            reviewsInYear(ownerId, year, viewer),
             quotesInYear(ownerId, year, viewer),
             listsCreatedInYear(ownerId, year, viewer),
         ]);
