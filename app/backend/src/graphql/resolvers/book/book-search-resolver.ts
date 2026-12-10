@@ -11,6 +11,7 @@ import {
 import { In } from "typeorm";
 import { Book } from "../../../database/entities/book/book";
 import { BookReview } from "../../../database/entities/book/bookReview";
+import { notModerated } from "../../../utils/visibility";
 import { UserBook } from "../../../database/entities/user/user-book";
 import { Category } from "../../../database/entities/category/category";
 import {
@@ -185,6 +186,7 @@ export class BookSearchResolver {
                 .addSelect("AVG(review.rating)", "avg")
                 .addSelect("COUNT(*)", "count")
                 .where("review.bookId IN (:...bookIds)", { bookIds })
+                .andWhere(notModerated("review"))
                 .groupBy("review.bookId")
                 .getRawMany();
             for (const r of ratingRows) {

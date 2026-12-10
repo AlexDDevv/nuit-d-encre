@@ -39,7 +39,7 @@ import { UserActions } from "../../../database/entities/user/user-actions";
 import { dataSource } from "../../../database/config/datasource";
 import { clampPagination } from "../../../utils/pagination";
 import { isOwnerOrAdmin, isOwnerOrStaff } from "../../../utils/authorizations";
-import { isStaff } from "../../../utils/visibility";
+import { isStaff, notModerated } from "../../../utils/visibility";
 import { grantXpService } from "../../../services/grind/grant-xp-service";
 import { xpKeys } from "../../../utils/xp-keys";
 import { getOrCreateAuthorByFullName } from "../../../utils/author-factory";
@@ -630,6 +630,8 @@ export class BooksResolver {
             const reviews = await BookReview.createQueryBuilder("review")
                 .leftJoinAndSelect("review.user", "user")
                 .where("review.bookId = :bookId", { bookId: book.id })
+                // Mise en avant identique pour tous : jamais une critique masquée.
+                .andWhere(notModerated("review"))
                 .addSelect(
                     `(SELECT COUNT(*) FROM "book_review_vote" "bv" WHERE "bv"."reviewId" = "review"."id" AND "bv"."isHelpful" = true)`,
                     "helpfulvotecount",

@@ -4,6 +4,7 @@ import { BookReviewComment } from "../../../database/entities/book/bookReviewCom
 import { AppError } from "../../../middlewares/error-handler";
 import { Context } from "../../../types/types";
 import { isOwnerOrAdmin } from "../../../utils/authorizations";
+import { canViewModerated } from "../../../utils/visibility";
 import { CreateBookReviewCommentInput } from "../../inputs/create/book/create-book-review-comment-input";
 import { requireUser } from "../../../utils/current-user";
 
@@ -33,8 +34,9 @@ export class BookReviewCommentsResolver {
 
         const review = await BookReview.findOne({
             where: { id: data.reviewId },
+            relations: { user: true },
         });
-        if (!review) {
+        if (!review || !canViewModerated(user, review.user?.id, review)) {
             throw new AppError("Review not found", 404, "NotFoundError");
         }
 

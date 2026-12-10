@@ -33,7 +33,13 @@ import { BookReview } from "../../../database/entities/book/bookReview";
 import { BookReviewsResult } from "../../../database/filteredResults/books/book-reviews-result";
 import { CreateBookReviewInput } from "../../inputs/create/book/create-book-review-input";
 import { UpdateBookReviewInput } from "../../inputs/update/book/update-book-review-input";
-import { requireUser } from "../../../utils/current-user";
+import { getCurrentUser, requireUser } from "../../../utils/current-user";
+import {
+    andWhereVisible,
+    moderationVisibility,
+} from "../../../utils/visibility";
+import { SelectQueryBuilder } from "typeorm";
+import { User } from "../../../database/entities/user/user";
 
 /**
  * BookReview Resolver
@@ -44,6 +50,23 @@ import { requireUser } from "../../../utils/current-user";
  * numerical rating and optional text critique. Each user can write only
  * one review per book.
  */
+/**
+ * Joint les commentaires visibles du lecteur : un commentaire masqué n'est lu
+ * que par son auteur et l'équipe.
+ */
+function withVisibleComments(
+    qb: SelectQueryBuilder<BookReview>,
+    viewer: User | null,
+): SelectQueryBuilder<BookReview> {
+    const visibility = moderationVisibility(viewer, "comments");
+    return qb.leftJoinAndSelect(
+        "review.comments",
+        "comments",
+        visibility?.sql,
+        visibility?.params,
+    );
+}
+
 @Resolver(BookReview)
 export class BookReviewsResolver {
     /**
@@ -73,21 +96,20 @@ export class BookReviewsResolver {
     @Query(() => BookReview, { nullable: true })
     async bookReview(
         @Arg("id", () => ID) id: string,
+        @Ctx() context: Context,
     ): Promise<BookReview | null> {
-        const review = await BookReview.findOne({
-            where: { id },
-            relations: {
-                user: true,
-                book: true,
-                comments: true,
-            },
-            // Chronological comments (spec §1, decision 1).
-            order: {
-                comments: {
-                    createdAt: "ASC",
-                },
-            },
-        });
+        const viewer = await getCurrentUser(context);
+        const query = withVisibleComments(
+            BookReview.createQueryBuilder("review")
+                .leftJoinAndSelect("review.user", "user")
+                .leftJoinAndSelect("review.book", "book"),
+            viewer,
+        ).where("review.id = :id", { id });
+        andWhereVisible(query, moderationVisibility(viewer, "review"));
+        // Chronological comments (spec §1, decision 1).
+        const review = await query
+            .addOrderBy("comments.createdAt", "ASC")
+            .getOne();
 
         if (!review) {
             throw new AppError("Review not found", 404, "NotFoundError");
@@ -138,7 +160,10 @@ export class BookReviewsResolver {
             defaultValue: BookReviewSortBy.RECENT,
         })
         sortBy: BookReviewSortBy,
+        @Ctx() context: Context,
     ): Promise<BookReviewsResult> {
+        const viewer = await getCurrentUser(context);
+        const reviewVisibility = moderationVisibility(viewer, "review");
         ({ page, limit } = clampPagination(page, limit));
         // Verify book exists
         const book = await Book.findOne({ where: { id: bookId } });
@@ -146,20 +171,27 @@ export class BookReviewsResolver {
             throw new AppError("Book not found", 404, "NotFoundError");
         }
 
-        const totalCount = await BookReview.count({
-            where: { book: { id: bookId } },
-        });
+        const totalCount = await andWhereVisible(
+            BookReview.createQueryBuilder("review").where(
+                "review.bookId = :bookId",
+                { bookId },
+            ),
+            reviewVisibility,
+        ).getCount();
 
         let reviews: BookReview[];
 
         if (sortBy === BookReviewSortBy.HELPFUL) {
-            const rawIds = await BookReview.createQueryBuilder("review")
-                .select("review.id", "id")
-                .addSelect(
-                    `(SELECT COUNT(*) FROM "book_review_vote" "bv" WHERE "bv"."reviewId" = "review"."id" AND "bv"."isHelpful" = true)`,
-                    "helpfulCount",
-                )
-                .where("review.bookId = :bookId", { bookId })
+            const rawIds = await andWhereVisible(
+                BookReview.createQueryBuilder("review")
+                    .select("review.id", "id")
+                    .addSelect(
+                        `(SELECT COUNT(*) FROM "book_review_vote" "bv" WHERE "bv"."reviewId" = "review"."id" AND "bv"."isHelpful" = true)`,
+                        "helpfulCount",
+                    )
+                    .where("review.bookId = :bookId", { bookId }),
+                reviewVisibility,
+            )
                 .orderBy('"helpfulCount"', "DESC")
                 .addOrderBy("review.createdAt", "DESC")
                 .limit(limit)
@@ -172,11 +204,13 @@ export class BookReviewsResolver {
             if (ids.length === 0) {
                 reviews = [];
             } else {
-                const reviewsData = await BookReview.createQueryBuilder(
-                    "review",
+                const reviewsData = await withVisibleComments(
+                    BookReview.createQueryBuilder("review").leftJoinAndSelect(
+                        "review.user",
+                        "user",
+                    ),
+                    viewer,
                 )
-                    .leftJoinAndSelect("review.user", "user")
-                    .leftJoinAndSelect("review.comments", "comments")
                     .whereInIds(ids)
                     .addOrderBy("comments.createdAt", "ASC")
                     .getMany();
@@ -187,10 +221,14 @@ export class BookReviewsResolver {
                     .filter(Boolean);
             }
         } else {
-            const query = BookReview.createQueryBuilder("review")
-                .leftJoinAndSelect("review.user", "user")
-                .leftJoinAndSelect("review.comments", "comments")
-                .where("review.bookId = :bookId", { bookId });
+            const query = withVisibleComments(
+                BookReview.createQueryBuilder("review").leftJoinAndSelect(
+                    "review.user",
+                    "user",
+                ),
+                viewer,
+            ).where("review.bookId = :bookId", { bookId });
+            andWhereVisible(query, reviewVisibility);
 
             switch (sortBy) {
                 case BookReviewSortBy.OLDEST:

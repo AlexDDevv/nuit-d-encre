@@ -20,7 +20,7 @@ WITH likes AS (
     FROM "user_book" ub WHERE ub."isFavorite" = true
     UNION ALL
     SELECT rv."userId", rv."bookId", rv."createdAt"
-    FROM "book_review" rv WHERE rv."rating" >= 4
+    FROM "book_review" rv WHERE rv."rating" >= 4 AND rv."moderatedAt" IS NULL
 ), per_reader AS (
     SELECT l."bookId", l."userId", MAX(l.liked_at) AS liked_at
     FROM likes l
@@ -67,7 +67,8 @@ export async function findLikedByFollowing(
     const [named, books]: [NamedLiker[], Book[]] = await Promise.all([
         Book.query(
             `${FOLLOWED_LIKES_CTE}
-            SELECT t."bookId", u."id", u."userName", u."avatar", u."level"
+            SELECT t."bookId", u."id", u."userName",
+                   CASE WHEN u."profileModeratedAt" IS NULL THEN u."avatar" END AS "avatar", u."level"
             FROM (
                 SELECT pr."bookId", pr."userId", ROW_NUMBER() OVER (
                     PARTITION BY pr."bookId"

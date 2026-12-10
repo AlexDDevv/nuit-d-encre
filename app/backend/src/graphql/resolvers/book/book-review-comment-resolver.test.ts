@@ -35,6 +35,21 @@ describe("BookReviewCommentsResolver", () => {
             expect(findReview).not.toHaveBeenCalled();
         });
 
+        it("renvoie NOT_FOUND pour une critique masquée", async () => {
+            jest.spyOn(BookReview, "findOne").mockResolvedValue(
+                Object.assign(new BookReview(), {
+                    user: author,
+                    moderatedAt: new Date(),
+                }),
+            );
+            await expect(
+                resolver.createBookReviewComment(
+                    { reviewId: "review-1", content: "Ah ?" },
+                    makeContext(stranger),
+                ),
+            ).rejects.toMatchObject({ statusCode: 404 });
+        });
+
         it("enregistre le contenu sans les espaces superflus", async () => {
             jest.spyOn(BookReview, "findOne").mockResolvedValue(
                 new BookReview(),

@@ -4,6 +4,7 @@ import { BookReview } from "../../database/entities/book/bookReview";
 import { BookRecommendation } from "../../database/entities/book/bookRecommendation";
 import { BookReviewVote } from "../../database/entities/book/bookReviewVote";
 import { logger } from "../../utils/logger";
+import { notModerated } from "../../utils/visibility";
 
 /**
  * Re-mappe des lignes `{ key, value }` sur la liste de clés demandées,
@@ -28,6 +29,7 @@ export async function batchCountBy(
     entity: EntityTarget<ObjectLiteral>,
     column: string,
     ids: readonly string[],
+    condition?: string,
 ): Promise<number[]> {
     const ref = `counted.${column}`;
     try {
@@ -37,6 +39,7 @@ export async function batchCountBy(
             .select(ref, "key")
             .addSelect("COUNT(*)", "count")
             .where(`${ref} IN (:...ids)`, { ids })
+            .andWhere(condition ?? "TRUE")
             .groupBy(ref)
             .getRawMany<{ key: string; count: string }>();
         const rows = raw.map((r) => ({ key: r.key, value: Number(r.count) }));
@@ -58,6 +61,7 @@ export async function batchAverageRating(
             .select("review.bookId", "bookId")
             .addSelect("AVG(review.rating)", "avg")
             .where("review.bookId IN (:...ids)", { ids })
+            .andWhere(notModerated("review"))
             .groupBy("review.bookId")
             .getRawMany<{ bookId: string; avg: string }>();
 
@@ -77,8 +81,9 @@ export async function batchAverageRating(
     }
 }
 
+/** Critiques non masquées : le compteur est le même pour tous. */
 export function batchReviewCount(ids: readonly string[]): Promise<number[]> {
-    return batchCountBy(BookReview, "bookId", ids);
+    return batchCountBy(BookReview, "bookId", ids, notModerated("counted"));
 }
 
 export function batchRecommendationCount(

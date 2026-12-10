@@ -16,6 +16,8 @@ import { BookReviewVoteResult } from "../../../database/filteredResults/books/bo
 import { CreateBookReviewVoteInput } from "../../inputs/create/book/create-book-review-vote-input";
 import { BookReview } from "../../../database/entities/book/bookReview";
 import { requireUser } from "../../../utils/current-user";
+import { canViewModerated } from "../../../utils/visibility";
+import { User } from "../../../database/entities/user/user";
 
 /**
  * BookReviewVote Resolver
@@ -26,6 +28,31 @@ import { requireUser } from "../../../utils/current-user";
  * helping to surface the most valuable reviews. Each user can vote once per review,
  * but can change their vote between helpful/not helpful.
  */
+/**
+ * Critique sur laquelle le lecteur peut voter : visible de lui (une critique
+ * masquée renvoie NOT_FOUND) et écrite par un autre.
+ */
+async function findVotableReview(
+    reviewId: string,
+    user: User,
+): Promise<BookReview> {
+    const review = await BookReview.findOne({
+        where: { id: reviewId },
+        relations: { user: true },
+    });
+    if (!review || !canViewModerated(user, review.user?.id, review)) {
+        throw new AppError("Review not found", 404, "NotFoundError");
+    }
+    if (review.user?.id === user.id) {
+        throw new AppError(
+            "You cannot vote on your own review",
+            403,
+            "ForbiddenError",
+        );
+    }
+    return review;
+}
+
 @Resolver(BookReviewVote)
 export class BookReviewVotesResolver {
     /**
@@ -78,26 +105,7 @@ export class BookReviewVotesResolver {
     ): Promise<BookReviewVoteResult> {
         const user = await requireUser(context);
 
-        // Check if review exists
-        const review = await BookReview.findOne({
-            where: { id: data.reviewId },
-            relations: {
-                user: true,
-            },
-        });
-
-        if (!review) {
-            throw new AppError("Review not found", 404, "NotFoundError");
-        }
-
-        // Prevent users from voting on their own reviews
-        if (review.user?.id === user.id) {
-            throw new AppError(
-                "You cannot vote on your own review",
-                403,
-                "ForbiddenError",
-            );
-        }
+        const review = await findVotableReview(data.reviewId, user);
 
         // Check if user has already voted on this review
         const existingVote = await BookReviewVote.findOne({
@@ -255,26 +263,7 @@ export class BookReviewVotesResolver {
     ): Promise<BookReviewVoteResult> {
         const user = await requireUser(context);
 
-        // Check if review exists
-        const review = await BookReview.findOne({
-            where: { id: reviewId },
-            relations: {
-                user: true,
-            },
-        });
-
-        if (!review) {
-            throw new AppError("Review not found", 404, "NotFoundError");
-        }
-
-        // Prevent users from voting on their own reviews
-        if (review.user?.id === user.id) {
-            throw new AppError(
-                "You cannot vote on your own review",
-                403,
-                "ForbiddenError",
-            );
-        }
+        const review = await findVotableReview(reviewId, user);
 
         // Check if user has already voted
         const existingVote = await BookReviewVote.findOne({

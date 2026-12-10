@@ -50,7 +50,7 @@ export async function findSimilarBooks(
         .andWhere("author.id <> :authorId", { authorId: book.author.id })
         .addSelect(RECOMMENDATION_COUNT_SQL("book"), "reco_count")
         .addSelect(
-            `(SELECT AVG("rv"."rating") FROM "book_review" "rv" WHERE "rv"."bookId" = "book"."id")`,
+            `(SELECT AVG("rv"."rating") FROM "book_review" "rv" WHERE "rv"."bookId" = "book"."id" AND "rv"."moderatedAt" IS NULL)`,
             "avg_rating",
         );
 

@@ -40,6 +40,23 @@ describe("BookReviewVotesResolver", () => {
     });
 
     describe("voteOnReview", () => {
+        // Risque : l'XP de vote utile accordée sur une critique masquée.
+        it("renvoie NOT_FOUND pour une critique masquée", async () => {
+            jest.spyOn(BookReview, "findOne").mockResolvedValue(
+                Object.assign(makeReview(), { moderatedAt: new Date() }),
+            );
+            await expect(
+                resolver.voteOnReview(
+                    { reviewId: "review-1", isHelpful: true },
+                    makeContext(voter),
+                ),
+            ).rejects.toMatchObject({ statusCode: 404 });
+            await expect(
+                resolver.toggleHelpfulVote("review-1", makeContext(voter)),
+            ).rejects.toMatchObject({ statusCode: 404 });
+            expect(grantXp).not.toHaveBeenCalled();
+        });
+
         it("interdit de voter sur sa propre critique", async () => {
             await expect(
                 resolver.voteOnReview(
