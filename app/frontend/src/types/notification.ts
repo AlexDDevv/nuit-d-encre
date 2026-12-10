@@ -1,5 +1,16 @@
+import type {
+    ReportReason,
+    ReportStatus,
+    ReportTargetType,
+} from "./moderation";
+
 export type NotificationType =
-    "NEW_FOLLOWER" | "REVIEW_COMMENT" | "REVIEW_HELPFUL" | "QUOTE_LIKED";
+    | "NEW_FOLLOWER"
+    | "REVIEW_COMMENT"
+    | "REVIEW_HELPFUL"
+    | "QUOTE_LIKED"
+    | "REPORT_RESOLVED"
+    | "CONTENT_HIDDEN";
 
 /** Abonné ou auteur d'un commentaire ; jamais un votant ni un likeur. */
 export interface NotificationActor {
@@ -22,6 +33,14 @@ export interface ReaderNotification {
     commentExcerpt: string | null;
     quoteExcerpt: string | null;
     quoteHasSpoiler: boolean;
+    /** Contenu signalé ou masqué (`REPORT_RESOLVED`, `CONTENT_HIDDEN`). */
+    targetType?: ReportTargetType | null;
+    /** Décision dite au signaleur. */
+    reportOutcome?: ReportStatus | null;
+    /** Motif dit à l'auteur d'un contenu masqué. */
+    moderationReason?: ReportReason | null;
+    bookListId?: string | null;
+    bookListName?: string | null;
 }
 
 export type NotificationVariant = "panel" | "page";

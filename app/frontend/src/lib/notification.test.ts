@@ -52,6 +52,46 @@ describe("notificationHref", () => {
             ),
         ).toBe("/books/b1-dune#citations");
     });
+
+    it("mène à la liste masquée, ou à son propre profil masqué", () => {
+        const hidden = { type: "CONTENT_HIDDEN" as const, actor: null };
+        expect(
+            notificationHref(
+                notification({
+                    ...hidden,
+                    targetType: "BOOK_LIST",
+                    bookListId: "l1",
+                    bookListName: "Déserts et épices",
+                }),
+            ),
+        ).toBe("/listes/l1-deserts-et-epices");
+        expect(
+            notificationHref(
+                notification({ ...hidden, targetType: "PROFILE" }),
+            ),
+        ).toBe("/profil");
+    });
+
+    it("mène à la section du contenu modéré sur la fiche du livre", () => {
+        const resolved = {
+            type: "REPORT_RESOLVED" as const,
+            actor: null,
+            book: dune,
+        };
+        expect(
+            notificationHref(
+                notification({ ...resolved, targetType: "QUOTE" }),
+            ),
+        ).toBe("/books/b1-dune#citations");
+        expect(
+            notificationHref(
+                notification({ ...resolved, targetType: "REVIEW_COMMENT" }),
+            ),
+        ).toBe("/books/b1-dune#critiques");
+        expect(
+            notificationHref(notification({ ...resolved, targetType: "BOOK" })),
+        ).toBe("/books/b1-dune");
+    });
 });
 
 // Risque : « Voir plus » montre deux fois un groupe remonté en tête entre deux pages.

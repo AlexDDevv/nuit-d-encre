@@ -23,6 +23,11 @@ export const GET_NOTIFICATIONS = gql`
             commentExcerpt
             quoteExcerpt
             quoteHasSpoiler
+            targetType
+            reportOutcome
+            moderationReason
+            bookListId
+            bookListName
         }
     }
 `;

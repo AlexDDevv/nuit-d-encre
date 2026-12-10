@@ -1,13 +1,31 @@
+import { bookListPath } from "@/lib/bookList";
 import { bookPath } from "@/lib/utils";
 import { ReaderNotification } from "@/types/types";
 
-/** Cible d'une notification : profil de l'abonné, critiques ou citations du livre. */
+/** Section de la fiche livre où se lit le contenu (aucune : la fiche elle-même). */
+function bookAnchor(n: ReaderNotification): string {
+    if (n.type === "QUOTE_LIKED" || n.targetType === "QUOTE") {
+        return "#citations";
+    }
+    if (n.targetType === "READING_NOTE" || n.targetType === "BOOK") return "";
+    return "#critiques";
+}
+
+/**
+ * Cible d'une notification : profil de l'abonné, section du livre, liste ou
+ * profil masqués.
+ */
 export function notificationHref(n: ReaderNotification): string {
+    if (n.bookListId && n.bookListName) {
+        return bookListPath({ id: n.bookListId, name: n.bookListName });
+    }
+    if (n.type === "CONTENT_HIDDEN" && n.targetType === "PROFILE") {
+        return "/profil";
+    }
     if (n.type === "NEW_FOLLOWER" || !n.book) {
         return n.actor ? `/profil/${n.actor.id}` : "/notifications";
     }
-    const anchor = n.type === "QUOTE_LIKED" ? "citations" : "critiques";
-    return `${bookPath(n.book)}#${anchor}`;
+    return `${bookPath(n.book)}${bookAnchor(n)}`;
 }
 
 /**
