@@ -14,6 +14,11 @@ function draft(id: string, iso: string): NotificationDraft {
         commentExcerpt: null,
         quoteExcerpt: null,
         quoteHasSpoiler: false,
+        targetType: null,
+        reportOutcome: null,
+        moderationReason: null,
+        bookListId: null,
+        bookListName: null,
     };
 }
 

@@ -157,18 +157,21 @@ describe("NotificationsResolver", () => {
         await resolver.notifications(20, 0, makeContext(me));
         await resolver.unreadNotificationCount(makeContext(me));
         const [list, count] = [
-            query.mock.calls.slice(0, 4),
-            query.mock.calls[4],
+            query.mock.calls.slice(0, 6),
+            query.mock.calls[6],
         ];
         for (const [sql] of list) {
             expect(sql).toMatch(/date_trunc\('milliseconds', /);
         }
-        expect(count[0].match(/date_trunc\('milliseconds', /g)).toHaveLength(4);
+        // 4 sources + signalements traités (1) + contenus masqués (6 tables).
+        expect(count[0].match(/date_trunc\('milliseconds', /g)).toHaveLength(
+            11,
+        );
     });
 
     it("borne la page à 50 notifications", async () => {
         await resolver.notifications(500, 0, makeContext(me));
-        expect(query).toHaveBeenCalledTimes(4);
+        expect(query).toHaveBeenCalledTimes(6);
         for (const [, params] of query.mock.calls) {
             expect(params[1]).toBe(51);
         }

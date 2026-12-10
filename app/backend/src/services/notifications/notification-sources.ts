@@ -1,5 +1,10 @@
 import { dataSource } from "../../database/config/datasource";
 import { NotificationDraft } from "./notification-types";
+import type {
+    ReportReason,
+    ReportStatus,
+    ReportTargetType,
+} from "../../types/moderation";
 
 /**
  * Sources des notifications, lues en SQL dans leurs tables (aucune table de
@@ -67,6 +72,93 @@ const LIKES_SQL = sorted(`
     WHERE q."userId" = $1 AND l."userId" <> $1 AND q."moderatedAt" IS NULL
     GROUP BY q.id, b.id`);
 
+/**
+ * Décisions rendues sur mes signalements, une par signalement. Le livre est
+ * retrouvé selon le contenu (critique, commentaire, citation, note, fiche) ;
+ * rien n'est dit de son auteur ni du modérateur.
+ */
+const REPORT_RESOLVED_INNER = `
+    SELECT 'report:' || rp.id AS id, date_trunc('milliseconds', rp."resolvedAt") AS "occurredAt",
+           rp."targetType"::text AS "targetType", rp.status::text AS "reportOutcome",
+           b.id AS "bookId", b.title AS "bookTitle"
+    FROM "report" rp
+    LEFT JOIN "book_review" r ON rp."targetType" = 'REVIEW' AND r.id = rp."targetId"
+    LEFT JOIN "book_review_comment" c ON rp."targetType" = 'REVIEW_COMMENT' AND c.id = rp."targetId"
+    LEFT JOIN "book_review" cr ON cr.id = c."reviewId"
+    LEFT JOIN "quote" q ON rp."targetType" = 'QUOTE' AND q.id = rp."targetId"
+    LEFT JOIN "reading_session" s ON rp."targetType" = 'READING_NOTE' AND s.id = rp."targetId"
+    LEFT JOIN "user_book" ub ON ub.id = s."userBookId"
+    LEFT JOIN "book" b ON b.id = COALESCE(r."bookId", cr."bookId", q."bookId", ub."bookId",
+                                          CASE WHEN rp."targetType" = 'BOOK' THEN rp."targetId" END)
+    WHERE rp."reporterId" = $1 AND rp.status <> 'OPEN' AND rp."resolvedAt" IS NOT NULL
+      AND rp."resolvedById" IS DISTINCT FROM $1`;
+
+/** Colonnes communes des contenus masqués, une ligne par contenu. */
+const hidden = (type: string, alias: string, from: string, extra = "") => `
+    SELECT 'hidden:${type}:' || ${alias}.id AS id,
+           date_trunc('milliseconds', ${alias}."moderatedAt") AS "occurredAt",
+           '${type}' AS "targetType", ${alias}."moderationReason"::text AS "moderationReason",
+           ${extra || `NULL::uuid AS "bookId", NULL AS "bookTitle", NULL::uuid AS "reviewId", NULL::uuid AS "quoteId", NULL::uuid AS "bookListId", NULL AS "bookListName"`}
+    ${from}`;
+
+/**
+ * Mes contenus masqués par la modération, lus sur les contenus eux-mêmes :
+ * lever le masquage retire la notification. Aucun extrait (l'auteur connaît
+ * son texte), ni signaleur ni modérateur.
+ */
+const CONTENT_HIDDEN_INNER = [
+    hidden(
+        "REVIEW",
+        "r",
+        `FROM "book_review" r JOIN "book" b ON b.id = r."bookId"
+         WHERE r."userId" = $1 AND r."moderatedAt" IS NOT NULL`,
+        `b.id AS "bookId", b.title AS "bookTitle", r.id AS "reviewId", NULL::uuid AS "quoteId", NULL::uuid AS "bookListId", NULL AS "bookListName"`,
+    ),
+    hidden(
+        "REVIEW_COMMENT",
+        "c",
+        `FROM "book_review_comment" c JOIN "book_review" cr ON cr.id = c."reviewId"
+         JOIN "book" b ON b.id = cr."bookId"
+         WHERE c."userId" = $1 AND c."moderatedAt" IS NOT NULL`,
+        `b.id AS "bookId", b.title AS "bookTitle", cr.id AS "reviewId", NULL::uuid AS "quoteId", NULL::uuid AS "bookListId", NULL AS "bookListName"`,
+    ),
+    hidden(
+        "QUOTE",
+        "q",
+        `FROM "quote" q JOIN "book" b ON b.id = q."bookId"
+         WHERE q."userId" = $1 AND q."moderatedAt" IS NOT NULL`,
+        `b.id AS "bookId", b.title AS "bookTitle", NULL::uuid AS "reviewId", q.id AS "quoteId", NULL::uuid AS "bookListId", NULL AS "bookListName"`,
+    ),
+    hidden(
+        "BOOK_LIST",
+        "bl",
+        `FROM "book_list" bl WHERE bl."userId" = $1 AND bl."moderatedAt" IS NOT NULL`,
+        `NULL::uuid AS "bookId", NULL AS "bookTitle", NULL::uuid AS "reviewId", NULL::uuid AS "quoteId", bl.id AS "bookListId", bl.name AS "bookListName"`,
+    ),
+    hidden(
+        "READING_NOTE",
+        "s",
+        `FROM "reading_session" s JOIN "user_book" ub ON ub.id = s."userBookId"
+         JOIN "book" b ON b.id = ub."bookId"
+         WHERE ub."userId" = $1 AND s."moderatedAt" IS NOT NULL`,
+        `b.id AS "bookId", b.title AS "bookTitle", NULL::uuid AS "reviewId", NULL::uuid AS "quoteId", NULL::uuid AS "bookListId", NULL AS "bookListName"`,
+    ),
+    `
+    SELECT 'hidden:PROFILE:' || u.id AS id,
+           date_trunc('milliseconds', u."profileModeratedAt") AS "occurredAt",
+           'PROFILE' AS "targetType", u."profileModerationReason"::text AS "moderationReason",
+           NULL::uuid AS "bookId", NULL AS "bookTitle", NULL::uuid AS "reviewId", NULL::uuid AS "quoteId", NULL::uuid AS "bookListId", NULL AS "bookListName"
+    FROM "user" u WHERE u.id = $1 AND u."profileModeratedAt" IS NOT NULL`,
+].join("\n    UNION ALL");
+
+const REPORT_RESOLVED_SQL = sorted(REPORT_RESOLVED_INNER);
+const CONTENT_HIDDEN_SQL = sorted(CONTENT_HIDDEN_INNER);
+
+/** Lignes d'une source arrivées après la dernière ouverture (`$2`). */
+const newRows = (inner: string) => `
+    (SELECT COUNT(*) FROM (${inner}) source
+      WHERE $2::timestamptz IS NULL OR source."occurredAt" > $2)`;
+
 type Row = Record<string, unknown>;
 
 const str = (value: unknown) => (value == null ? null : String(value));
@@ -91,6 +183,11 @@ function base(row: Row): Omit<NotificationDraft, "type"> {
         commentExcerpt: str(row.commentExcerpt),
         quoteExcerpt: str(row.quoteExcerpt),
         quoteHasSpoiler: row.quoteHasSpoiler === true,
+        targetType: (row.targetType as ReportTargetType) ?? null,
+        reportOutcome: (row.reportOutcome as ReportStatus) ?? null,
+        moderationReason: (row.moderationReason as ReportReason) ?? null,
+        bookListId: str(row.bookListId),
+        bookListName: str(row.bookListName),
     };
 }
 
@@ -100,11 +197,17 @@ export async function fetchNotificationDrafts(
     take: number,
 ): Promise<NotificationDraft[][]> {
     const params = [userId, take];
-    const [follows, comments, helpful, likes] = await Promise.all(
-        [FOLLOWS_SQL, COMMENTS_SQL, HELPFUL_SQL, LIKES_SQL].map(
-            (sql) => dataSource.query(sql, params) as Promise<Row[]>,
-        ),
-    );
+    const [follows, comments, helpful, likes, resolved, hiddenContent] =
+        await Promise.all(
+            [
+                FOLLOWS_SQL,
+                COMMENTS_SQL,
+                HELPFUL_SQL,
+                LIKES_SQL,
+                REPORT_RESOLVED_SQL,
+                CONTENT_HIDDEN_SQL,
+            ].map((sql) => dataSource.query(sql, params) as Promise<Row[]>),
+        );
     return [
         follows.map((row) => ({ ...base(row), type: "NEW_FOLLOWER" as const })),
         comments.map((row) => ({
@@ -120,6 +223,16 @@ export async function fetchNotificationDrafts(
             ...base(row),
             actor: null,
             type: "QUOTE_LIKED" as const,
+        })),
+        resolved.map((row) => ({
+            ...base(row),
+            actor: null,
+            type: "REPORT_RESOLVED" as const,
+        })),
+        hiddenContent.map((row) => ({
+            ...base(row),
+            actor: null,
+            type: "CONTENT_HIDDEN" as const,
         })),
     ];
 }
@@ -147,6 +260,8 @@ const UNREAD_SQL = `
         WHERE q."userId" = $1 AND l."userId" <> $1 AND q."moderatedAt" IS NULL
         GROUP BY q.id
         HAVING $2::timestamptz IS NULL OR date_trunc('milliseconds', MAX(l."createdAt")) > $2) likes)
+    + ${newRows(REPORT_RESOLVED_INNER)}
+    + ${newRows(CONTENT_HIDDEN_INNER)}
     AS count`;
 
 /** Notifications nouvelles, après regroupement : ce que montrent les points. */
