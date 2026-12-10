@@ -66,8 +66,8 @@ export const PREVIEW_BOOK = gql`
 `;
 
 export const IMPORT_BOOK = gql`
-    mutation ImportBook($isbn13: String!) {
-        importBook(isbn13: $isbn13) {
+    mutation ImportBook($isbn13: String!, $authorName: String) {
+        importBook(isbn13: $isbn13, authorName: $authorName) {
             id
             title
         }

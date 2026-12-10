@@ -1,18 +1,13 @@
-import { BookSearchResult } from "@/types/types";
+import { ImportAuthorForm, PreviewDetailsProps } from "@/types/types";
 import Button from "@/components/UI/Button/Button";
+import TextField from "@/components/sections/shared/fields/TextField";
+import { useForm } from "react-hook-form";
+import { LuFeather } from "react-icons/lu";
 import { scrollToAnchor } from "@/lib/scroll";
 import { Glyph } from "./Glyph";
 import { langLabel } from "./previewLabels";
 
 const GOLD = "hsl(43 59% 81%)";
-
-type PreviewDetailsProps = {
-    book: BookSearchResult;
-    isAuthenticated: boolean;
-    isImporting: boolean;
-    onImport: () => void;
-    loginHref: string;
-};
 
 export function PreviewDetails({
     book,
@@ -21,8 +16,18 @@ export function PreviewDetails({
     onImport,
     loginHref,
 }: PreviewDetailsProps) {
-    const author = book.author?.trim() || "Auteur inconnu";
+    const author = book.author?.trim();
     const knownAuthor = Boolean(book.authorId);
+    // Aucun catalogue ne donne l'auteur : le lecteur le saisit avant l'import
+    // (un livre a toujours un auteur réel, jamais une fiche de remplacement).
+    const {
+        register,
+        handleSubmit,
+        formState: { errors },
+    } = useForm<ImportAuthorForm>({ defaultValues: { authorName: "" } });
+    const submit = handleSubmit(({ authorName }) =>
+        onImport(authorName.trim()),
+    );
     const lang = langLabel(book.language);
     const isExcerpt = (book.description?.length ?? 0) > 200;
 
@@ -59,10 +64,16 @@ export function PreviewDetails({
             </h1>
 
             <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-                <span className="text-foreground/90 font-body text-sm">
-                    par <span className="font-bold">{author}</span>
-                </span>
-                {knownAuthor ? (
+                {author ? (
+                    <span className="text-foreground/90 font-body text-sm">
+                        par <span className="font-bold">{author}</span>
+                    </span>
+                ) : (
+                    <span className="text-muted-foreground font-body text-sm italic">
+                        Auteur non précisé par la source
+                    </span>
+                )}
+                {!author ? null : knownAuthor ? (
                     <span
                         className="font-body inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold"
                         style={{
@@ -142,17 +153,52 @@ export function PreviewDetails({
 
             <div className="mt-8">
                 {isAuthenticated ? (
-                    <Button
-                        variant="primary"
-                        onClick={onImport}
-                        loading={isImporting}
-                        ariaLabel={`Faire entrer ${book.title} dans Nuit d'Encre`}
-                        leftIcon={<Glyph name="import" />}
+                    <form
+                        onSubmit={
+                            author
+                                ? (e) => {
+                                      e.preventDefault();
+                                      onImport();
+                                  }
+                                : submit
+                        }
+                        className="flex max-w-md flex-col gap-5"
+                        noValidate
                     >
-                        {isImporting
-                            ? "Entrée en cours…"
-                            : "Faire entrer dans vos rayons"}
-                    </Button>
+                        {!author && (
+                            <TextField
+                                name="authorName"
+                                label="Auteur"
+                                icon={LuFeather}
+                                required
+                                placeholder="Prénom Nom"
+                                hint="Aucun catalogue ne précise l'auteur de ce livre. « Anonyme » pour une œuvre sans auteur connu."
+                                register={register}
+                                errors={errors}
+                                rules={{
+                                    validate: (value) =>
+                                        !!value.trim() || "Auteur est requis",
+                                    maxLength: {
+                                        value: 200,
+                                        message:
+                                            "Auteur doit contenir 200 caractères maximum.",
+                                    },
+                                }}
+                            />
+                        )}
+                        <Button
+                            type="submit"
+                            variant="primary"
+                            loading={isImporting}
+                            ariaLabel={`Faire entrer ${book.title} dans Nuit d'Encre`}
+                            leftIcon={<Glyph name="import" />}
+                            className="self-start"
+                        >
+                            {isImporting
+                                ? "Entrée en cours…"
+                                : "Faire entrer dans vos rayons"}
+                        </Button>
+                    </form>
                 ) : (
                     <div className="flex flex-col gap-3">
                         <Button

@@ -281,3 +281,14 @@ export type SimilarBooksProps = {
     bookId: string;
     categoryName: string;
 };
+
+export type PreviewDetailsProps = {
+    book: BookSearchResult;
+    isAuthenticated: boolean;
+    isImporting: boolean;
+    /** `authorName` : saisi seulement quand aucune source ne donne l'auteur. */
+    onImport: (authorName?: string) => void;
+    loginHref: string;
+};
+
+export type ImportAuthorForm = { authorName: string };

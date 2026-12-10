@@ -49,10 +49,12 @@ export default function BookPreview() {
     const { label: source } = sourceInfo(book.source);
     const loginHref = `/connexion?redirect=${encodeURIComponent(`/books/preview/${isbn13}`)}`;
 
-    const handleImport = async () => {
+    const handleImport = async (authorName?: string) => {
         if (!isbn13) return;
         try {
-            const result = await importBook({ variables: { isbn13 } });
+            const result = await importBook({
+                variables: { isbn13, authorName },
+            });
             const imported = result.data?.importBook;
             if (!imported) return;
             showToast({
