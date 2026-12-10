@@ -140,6 +140,34 @@ describe("ModerationResolver", () => {
             expect(written(Report)[0]).toMatchObject({ status: "DISMISSED" });
         });
 
+        /** Signalements ouverts d'un contenu supprimé depuis, auteur connu. */
+        const orphanReports = (owner: User) =>
+            openReports("SPAM").map((r) =>
+                Object.assign(r, { targetOwner: owner }),
+            );
+
+        it("classe les signalements d'un contenu supprimé depuis", async () => {
+            jest.spyOn(BookReview, "findOne").mockResolvedValue(null);
+            jest.spyOn(Report, "find").mockResolvedValue(orphanReports(author));
+            await resolver.moderateContent(
+                decision({ action: "DISMISS" }),
+                makeContext(moderator),
+            );
+            expect(written(Report)[0]).toMatchObject({ status: "DISMISSED" });
+        });
+
+        it("refuse au modérateur de classer un contenu supprimé de l'admin", async () => {
+            jest.spyOn(BookReview, "findOne").mockResolvedValue(null);
+            jest.spyOn(Report, "find").mockResolvedValue(orphanReports(admin));
+            await expect(
+                resolver.moderateContent(
+                    decision({ action: "DISMISS" }),
+                    makeContext(moderator),
+                ),
+            ).rejects.toMatchObject({ statusCode: 403 });
+            expect(update).not.toHaveBeenCalled();
+        });
+
         it("refuse une décision sans signalement ouvert", async () => {
             jest.spyOn(Report, "find").mockResolvedValue([]);
             await expect(

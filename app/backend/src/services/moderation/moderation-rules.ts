@@ -7,9 +7,14 @@ import { Roles } from "../../types/types";
  * Un modérateur ne juge ni un contenu de l'admin ni le sien ; l'admin juge
  * tout. Le rôle d'équipe est vérifié avant (`requireStaff`).
  */
+export function canModerate(staff: User, owner: User | null): boolean {
+    if (staff.role === Roles.Admin || !owner) return true;
+    return owner.id !== staff.id && owner.role !== Roles.Admin;
+}
+
+/** `canModerate`, en 403 pour une décision. */
 export function assertCanModerate(staff: User, owner: User | null): void {
-    if (staff.role === Roles.Admin || !owner) return;
-    if (owner.id === staff.id || owner.role === Roles.Admin) {
+    if (!canModerate(staff, owner)) {
         throw new AppError(
             "Cannot moderate this content",
             403,

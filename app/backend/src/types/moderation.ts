@@ -90,3 +90,15 @@ export type ModerationAction = (typeof MODERATION_ACTIONS)[number];
 export const ModerationActionEnum = asEnum(MODERATION_ACTIONS);
 
 registerEnumType(ModerationActionEnum, { name: "ModerationAction" });
+
+/**
+ * Sections de la file : à traiter, masqués (masquage en cours), classés
+ * (classés sans suite, fiches corrigées, masquages levés).
+ */
+export const MODERATION_SECTIONS = ["OPEN", "HIDDEN", "CLOSED"] as const;
+
+export type ModerationSection = (typeof MODERATION_SECTIONS)[number];
+
+export const ModerationSectionEnum = asEnum(MODERATION_SECTIONS);
+
+registerEnumType(ModerationSectionEnum, { name: "ModerationSection" });
