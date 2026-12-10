@@ -42,6 +42,9 @@ export const RATE_LIMIT_RULES = {
     quoteLike: { limit: 120, windowMs: 5 * 60 * 1000 },
     createBookList: { limit: 20, windowMs: 15 * 60 * 1000 },
     setBookInLists: { limit: 120, windowMs: 5 * 60 * 1000 },
+    // Signalements : compté par compte (clé = id du lecteur), freine le
+    // signalement en rafale qui noierait la file de modération.
+    reportContent: { limit: 10, windowMs: 60 * 60 * 1000 },
 } as const satisfies Record<string, RateLimitRule>;
 
 export type RateLimitAction = keyof typeof RATE_LIMIT_RULES;
