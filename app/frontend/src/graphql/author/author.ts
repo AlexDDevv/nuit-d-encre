@@ -1,19 +1,27 @@
 import { gql } from "@apollo/client";
 
+/** Champs d'une `AuthorCard` (catalogue, auteurs proches). */
+export const AUTHOR_CARD_FIELDS = gql`
+    fragment AuthorCardFields on Author {
+        id
+        firstname
+        lastname
+        isIncomplete
+        nationality
+        bookCount
+        birthDate
+        biography
+        wikipediaUrl
+        officialWebsite
+    }
+`;
+
 export const GET_AUTHORS = gql`
+    ${AUTHOR_CARD_FIELDS}
     query Authors($filters: AuthorsQueryInput) {
         authors(filters: $filters) {
             allAuthors {
-                id
-                firstname
-                lastname
-                isIncomplete
-                nationality
-                bookCount
-                birthDate
-                biography
-                wikipediaUrl
-                officialWebsite
+                ...AuthorCardFields
             }
             totalCount
             page

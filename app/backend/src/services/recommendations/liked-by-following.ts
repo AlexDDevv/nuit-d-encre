@@ -1,6 +1,5 @@
 import { In } from "typeorm";
 import { Book } from "../../database/entities/book/book";
-import { User } from "../../database/entities/user/user";
 import { FollowingLikedBook } from "../../database/filteredResults/books/following-liked-book";
 
 export const LIKED_BY_FOLLOWING_LIMIT = 12;
@@ -31,7 +30,13 @@ WITH likes AS (
 )`;
 
 type RankedBook = { bookId: string; likerCount: number };
-type NamedLiker = { bookId: string; userId: string };
+type NamedLiker = {
+    bookId: string;
+    id: string;
+    userName: string;
+    avatar: string | null;
+    level: number;
+};
 
 /**
  * Livres aimés par les lecteurs que `viewerId` suit. Tri : hors de sa
@@ -62,14 +67,17 @@ export async function findLikedByFollowing(
     const [named, books]: [NamedLiker[], Book[]] = await Promise.all([
         Book.query(
             `${FOLLOWED_LIKES_CTE}
-            SELECT "bookId", "userId" FROM (
+            SELECT t."bookId", u."id", u."userName", u."avatar", u."level"
+            FROM (
                 SELECT pr."bookId", pr."userId", ROW_NUMBER() OVER (
                     PARTITION BY pr."bookId"
                     ORDER BY pr.liked_at DESC, pr."userId" ASC
                 ) AS rank
                 FROM per_reader pr WHERE pr."bookId" = ANY($2)
-            ) t WHERE rank <= $3
-            ORDER BY "bookId", rank`,
+            ) t
+            INNER JOIN "user" u ON u."id" = t."userId"
+            WHERE t.rank <= $3
+            ORDER BY t."bookId", t.rank`,
             [viewerId, bookIds, NAMED_LIKERS],
         ),
         Book.find({
@@ -78,10 +86,6 @@ export async function findLikedByFollowing(
         }),
     ]);
 
-    const users = await User.findBy({
-        id: In([...new Set(named.map((row) => row.userId))]),
-    });
-    const userById = new Map(users.map((user) => [user.id, user]));
     const bookById = new Map(books.map((book) => [book.id, book]));
 
     return ranked.flatMap(({ bookId, likerCount }) => {
@@ -89,19 +93,7 @@ export async function findLikedByFollowing(
         if (!book) return [];
         const likers = named
             .filter((row) => row.bookId === bookId)
-            .flatMap((row) => {
-                const user = userById.get(row.userId);
-                return user
-                    ? [
-                          {
-                              id: user.id,
-                              userName: user.userName,
-                              avatar: user.avatar ?? null,
-                              level: user.level,
-                          },
-                      ]
-                    : [];
-            });
+            .map(({ bookId: _bookId, ...liker }) => liker);
         return [{ book, likerCount, likers }];
     });
 }

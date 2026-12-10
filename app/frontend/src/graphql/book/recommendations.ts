@@ -1,4 +1,5 @@
 import { gql } from "@apollo/client";
+import { AUTHOR_CARD_FIELDS } from "@/graphql/author/author";
 
 /** Champs d'une `BookCard` hors page auteur (auteur inclus). */
 const BOOK_CARD_FIELDS = gql`
@@ -34,18 +35,10 @@ export const GET_SIMILAR_BOOKS = gql`
 `;
 
 export const GET_SIMILAR_AUTHORS = gql`
+    ${AUTHOR_CARD_FIELDS}
     query SimilarAuthors($authorId: ID!) {
         similarAuthors(authorId: $authorId) {
-            id
-            firstname
-            lastname
-            isIncomplete
-            nationality
-            bookCount
-            birthDate
-            biography
-            wikipediaUrl
-            officialWebsite
+            ...AuthorCardFields
         }
     }
 `;
