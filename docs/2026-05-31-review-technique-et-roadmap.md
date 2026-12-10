@@ -68,10 +68,10 @@ Le MVP est complet et déployable. Le projet avait été considéré comme termi
 | Critiques, votes, commentaires | 9/10 | Balises spoiler `||…||` |
 | Bibliothèque perso | 8/10 | 5 statuts (dont « abandonné »), relectures, carnet de lecture, listes perso ordonnées et commentées ; pas d'import |
 | Gamification | 9/10 | XP/niveaux/titres + barre XP + classement mensuel + défi annuel ; pas de succès |
-| Social | 6/10 | Follow, fil, commentaires ; pas de notifications ni de modération |
+| Social | 8/10 | Follow, fil, commentaires, notifications, signalement et modération |
 | Découverte | 8/10 | Citations avec likes, listes publiques des lecteurs sur la fiche livre, livres de la même catégorie, auteurs proches, livres aimés par ses abonnements |
-| Admin | 8/10 | Complet |
-| Notifications | 0/10 | Absent |
+| Admin | 9/10 | Complet, file de modération partagée avec le rôle modérateur |
+| Notifications | 8/10 | Calculées à la lecture : abonnés, commentaires, votes, likes, issue des signalements, masquages |
 
 ---
 
@@ -92,7 +92,7 @@ Repères tirés de Babelio, Goodreads, StoryGraph, Hardcover, Gleeph et Booknode
 | **Import CSV** Goodreads / Babelio | StoryGraph, Hardcover | absent |
 | **Scan du code-barres ISBN** | Gleeph, Hardcover | recherche ISBN présente, pas de caméra |
 | **Lectures communes / clubs** | Babelio, Gleeph | absent |
-| **Notifications** | tous | absent |
+| **Notifications** | tous | fait (calculées à la lecture, votes et likes anonymes) |
 
 ---
 
@@ -193,7 +193,10 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
       proches » sur la fiche auteur, « Aimés par vos abonnements » dans le fil ; ce qui n'est
       pas encore dans la bibliothèque passe d'abord. *Livré sur la branche
       `feat/recommandations` le 2026-12-10.*
-- [ ] **Modération et signalement** : entité `Report` + onglet admin.
+- [x] **Modération et signalement** : tout contenu d'un lecteur et toute fiche se signalent
+      (motif, précision) ; l'admin et un modérateur masquent (réversible) ou classent depuis
+      l'onglet « Signalements », une fiche se corrige ; signaleur et auteur notifiés, signaleur
+      jamais nommé. *Livré sur la branche `feat/moderation` le 2026-12-10.*
 
 ### Palier 4 — Gros chantiers
 
@@ -218,7 +221,7 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 3. ~~**Bilan de l'année**~~ (sur test le 2026-12-05) : seul point du palier 3 à faire tout de suite,
    pertinent en décembre, montrable, et il met en valeur le carnet, le défi, les citations
    et les listes. Suppose des lectures datées dans l'année sur les comptes de démo.
-4. Le reste du palier 3 : ~~notifications~~ (2026-12-09), ~~recommandations~~ (2026-12-10), puis modération.
+4. Le reste du palier 3 : ~~notifications~~ (2026-12-09), ~~recommandations~~ (2026-12-10), ~~modération~~ (2026-12-10).
 
 ---
 
@@ -304,5 +307,10 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
   auteur, livres recommandés, en favori ou notés 4 ou 5 par ses abonnements en tête du fil.
   Trois queries dédiées, chargées à part de la fiche. Seed élargi (Fantastique, Fantasy,
   Policier). Prochaine étape : modération et signalement.
+- **2026-12-10** : modération livrée sur `feat/moderation`. Masquer plutôt que supprimer
+  (colonne de masquage sur chaque contenu, lue par `utils/visibility.ts`), file regroupée
+  par contenu en trois sections, rôle modérateur qui n'ouvre que l'onglet « Signalements »
+  et ne juge ni l'admin ni lui-même. Pas de suspension de compte. Maquette faite dans
+  Claude Design. Palier 3 terminé.
 
 Specs et plans détaillés : `docs/superpowers/specs/` et `docs/superpowers/plans/`.
