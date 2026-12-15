@@ -45,6 +45,10 @@ pnpm seed:db        # Seed de démo complet (utilisateurs, follows, critiques, c
 
 La roadmap à jour (état, benchmark des applis concurrentes, paliers) est dans `docs/2026-05-31-review-technique-et-roadmap.md`. La tenir à jour quand une fonctionnalité est livrée.
 
+### README
+
+Mettre à jour `README.md` dans le même lot que le changement quand celui-ci touche une version majeure, une variable d'environnement, un script, le déploiement, le barème d'XP, une entité ou un resolver, ou livre une fonctionnalité visible. Pas de totaux (« 13 entités »), qui se périment.
+
 ## Architecture
 
 ```
@@ -77,7 +81,7 @@ Nuit-d-Encre/
 │   │       │   │   ├── skeleton/         # Squelettes de chargement par page
 │   │       │   │   ├── Button/           # Composant bouton avec variantes CVA
 │   │       │   │   ├── Banner/           # Bannière contextuelle (XP, completion)
-│   │       │   │   └── ErrorElement.tsx  # Composant d'erreur global (404, etc.)
+│   │       │   │   └── error/            # ErrorElement (erreur globale : 404, etc.), ErrorScreen
 │   │       │   └── hoc/                  # Higher-order components (guards de route)
 │   │       │       ├── ProtectedRoute.tsx  # Requiert authentification
 │   │       │       ├── PublicRoute.tsx     # Redirige si déjà connecté
@@ -153,25 +157,27 @@ Nuit-d-Encre/
 │           │   └── types.ts              # Enums et types partagés backend (UserRole, UserActionType, Context)
 │           ├── database/
 │           │   ├── config/datasource.ts  # Configuration TypeORM DataSource (PostgreSQL)
-│           │   ├── entities/             # Entités TypeORM + TypeGraphQL (19 entités)
-│           │   │   ├── user/             # User, UserBook, UserActions, UserFollow, ReadingSession (carnet de lecture), EmailToken
+│           │   ├── entities/             # Entités TypeORM + TypeGraphQL
+│           │   │   ├── user/             # User, UserBook, UserActions, UserFollow, ReadingSession (carnet de lecture), EmailToken, XpGrant (déduplication de l'XP)
 │           │   │   ├── book/             # Book, BookReview, BookReviewComment, BookReviewVote, BookRecommendation, Quote, QuoteLike, BookList, BookListItem
 │           │   │   ├── author/           # Author
 │           │   │   ├── category/         # Category
 │           │   │   ├── banner/           # SiteBanner
-│           │   │   └── gamification/     # Title, ReadingGoal (défi annuel)
+│           │   │   ├── gamification/     # Title, ReadingGoal (défi annuel)
+│           │   │   └── moderation/       # Report (signalements), moderation-columns (colonnes de masquage partagées)
 │           │   ├── filteredResults/      # Types TypeGraphQL pour pagination (BooksResult, etc.)
 │           │   └── migrations/           # Migrations TypeORM (jouées au boot)
 │           ├── graphql/
-│           │   ├── resolvers/            # 26 resolvers TypeGraphQL
-│           │   │   ├── user/             # AuthResolver, UserBooksResolver, ProfileResolver, UserActionsResolver, FeedResolver, FollowResolver, PrivacyResolver (RGPD), ReadingSessionsResolver (carnet : sessions et notes), YearInReviewResolver (bilan de l'année), NotificationsResolver (notifications calculées à la lecture)
+│           │   ├── resolvers/            # Resolvers TypeGraphQL
+│           │   │   ├── user/             # AuthResolver, AccountEmailResolver (vérification d'email, mot de passe oublié), UserBooksResolver, ProfileResolver, UserActionsResolver, FeedResolver, FollowResolver, PrivacyResolver (RGPD), ReadingSessionsResolver (carnet : sessions et notes), YearInReviewResolver (bilan de l'année), NotificationsResolver (notifications calculées à la lecture)
 │           │   │   ├── book/             # BooksResolver, BookReviewsResolver, BookReviewCommentsResolver, BookReviewVotesResolver, BookRecommendationsResolver, BookSearchResolver, QuotesResolver (citations et likes), BookListsResolver + BookListItemResolver (listes de lecture), RecommendationsResolver (similarBooks, similarAuthors, likedByFollowing)
 │           │   │   ├── author/           # AuthorsResolver
 │           │   │   ├── category/         # CategoryResolver
 │           │   │   ├── admin/            # AdminResolver (adminStats, recentActivity, listes/suppressions)
 │           │   │   ├── banner/           # SiteBannersResolver (CRUD admin + activeSiteBanner public)
 │           │   │   ├── stats/            # StatsResolver (compteurs publics du site)
-│           │   │   └── gamification/     # TitleResolver, LeaderboardResolver (classement SQL : mois / depuis toujours), ReadingGoalResolver (défi annuel)
+│           │   │   ├── gamification/     # TitleResolver, LeaderboardResolver (classement SQL : mois / depuis toujours), ReadingGoalResolver (défi annuel), XpRewardsResolver (barème public)
+│           │   │   └── moderation/       # ReportResolver (signaler), ModerationResolver (file et décisions de l'équipe)
 │           │   ├── dataloaders/          # DataLoaders par requête (compteurs, follows, titres, currentPage/noteCount du carnet)
 │           │   ├── inputs/               # Input types TypeGraphQL (create/, update/)
 │           │   └── queries/              # Types d'entrée pour les queries de recherche
