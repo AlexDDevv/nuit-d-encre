@@ -8,7 +8,7 @@
 <p align="center">
   <img alt="React 19" src="https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white">
-  <img alt="GraphQL" src="https://img.shields.io/badge/GraphQL-Apollo%204-E10098?logo=graphql&logoColor=white">
+  <img alt="GraphQL" src="https://img.shields.io/badge/GraphQL-Apollo%205-E10098?logo=graphql&logoColor=white">
   <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-15-4169E1?logo=postgresql&logoColor=white">
   <img alt="Docker" src="https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white">
   <img alt="pnpm" src="https://img.shields.io/badge/pnpm-workspace-F69220?logo=pnpm&logoColor=white">
@@ -54,12 +54,16 @@ Le projet est un **monorepo pnpm** en deux workspaces (`app/frontend`,
   interrogées en parallèle, résultats fusionnés
 - Import d'un livre depuis une source externe, avec page de prévisualisation
   (`/books/preview/:isbn13`) avant enregistrement
-- Signalement des fiches incomplètes (résumé par défaut, pagination manquante,
-  catégorie « Autre », couverture absente) pour inciter à les compléter
+- Repérage des fiches importées à compléter (résumé par défaut, pagination
+  manquante, format absent, catégorie « Autre »)
+- Livres et auteurs similaires, livres aimés par les lecteurs suivis
 
 **Bibliothèque personnelle**
 
-- Statuts de lecture, progression, notes et favoris
+- Statuts de lecture, dates de lecture et favoris
+- **Carnet de lecture** : séances, page atteinte, notes privées ou partagées
+- **Listes de lecture** publiques ou privées, ordonnables et annotées
+- **Bilan de l'année** (`/bilan`), partageable en image
 - Fiche livre enrichie côté serveur : note moyenne, nombre de critiques,
   présence en bibliothèque, critique déjà rédigée
 
@@ -67,35 +71,41 @@ Le projet est un **monorepo pnpm** en deux workspaces (`app/frontend`,
 
 - Critiques de livres, commentaires et votes « utile »
 - Recommandations d'ouvrages entre lecteurs
+- **Citations** publiques ou privées, avec likes et masquage des spoilers
 - Abonnements entre utilisateurs et **fil d'activité** (`/fil`)
 - Profils publics (`/profil/:id`) et profil éditable (`/profil`) : hero, stats,
   progression, favoris, activité
+- Notifications (`/notifications`) : abonnés, commentaires, votes, likes, modération
 
 **Gamification**
 
 - XP attribuée à chaque action, calcul de niveau, titres/badges débloqués
-- Traçabilité complète : chaque gain est journalisé en base (`UserActions`)
+- Défi de lecture annuel, séries de jours de lecture et classement (`/classement`)
 
-**Administration**
+**Administration & modération**
 
 - Panel admin (`/admin`) : dashboard analytique, utilisateurs, livres, auteurs,
-  catégories, critiques, bannières de site
+  catégories, critiques, bannières de site, signalements
+- Signalement de contenus par les lecteurs, traité par les administrateurs et
+  les modérateurs
 - Bannières contextuelles publiées côté public
 
 **Compte & confidentialité**
 
 - Authentification par e-mail/mot de passe (Argon2) ou **Google OAuth**
+- Vérification de l'adresse e-mail et réinitialisation du mot de passe
 - JWT en cookie HTTP-only, jamais exposé au JavaScript
-- Réglages de confidentialité, **export RGPD** des données et effacement du compte
+- Réglages de confidentialité, **export RGPD** des données et effacement du compte,
+  durées de conservation appliquées automatiquement
 - Rate limiting sur les opérations sensibles
 
 ## Stack technique
 
-|              | Technologies                                                                                                                             |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| **Frontend** | React 19, Vite 5, TypeScript, React Router 7, Apollo Client, Tailwind CSS 4, CVA, Radix UI, React Hook Form, Motion, react-icons, Sonner |
-| **Backend**  | Apollo Server 4, TypeGraphQL, TypeORM, PostgreSQL 15, Argon2, JWT, class-validator, Cloudinary, DataLoader                               |
-| **Outils**   | pnpm workspace, Docker Compose, ESLint, Prettier, Vitest (front), Jest (back), GitHub Actions                                            |
+|              | Technologies                                                                                                                                   |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Frontend** | React 19, Vite 5, TypeScript 5.9, React Router 7, Apollo Client 3, Tailwind CSS 4, CVA, Radix UI, React Hook Form, Motion, react-icons, Sonner |
+| **Backend**  | Apollo Server 5, Express 5, TypeGraphQL, TypeORM, PostgreSQL 15, Argon2, JWT, class-validator, DataLoader, Pino, Cloudinary, Brevo (emails)    |
+| **Outils**   | pnpm workspace, Docker Compose, ESLint, Prettier, jscpd, Vitest (front), Jest (back), GitHub Actions, PostHog (suivi d'erreurs)                |
 
 ## Démarrage rapide
 
@@ -103,7 +113,7 @@ Le projet est un **monorepo pnpm** en deux workspaces (`app/frontend`,
 
 - **Docker** et **Docker Compose**
 - **pnpm** 10.33 (via `corepack enable pnpm`) et **Node 24** si vous travaillez hors conteneur (version des images Docker et de la CI)
-- Un compte **Cloudinary** (upload d'images) et, en option, des identifiants **Google OAuth**
+- Un compte **Cloudinary** (upload d'images) et, en option, des identifiants **Google OAuth** et une clé **Google Books**
 
 ### Installation
 
@@ -142,28 +152,43 @@ Ces trois étapes sont idempotentes.
 docker compose exec back pnpm seed:db   # jeu de données complet (vide les tables métier)
 ```
 
+`SEED_PASSWORD` (mot de passe des comptes de démonstration) doit être renseigné
+dans `app/backend/.env`.
+
 ## Variables d'environnement
 
 ### Backend — `app/backend/.env`
 
-| Variable                                                                 | Rôle                                                   |
-| ------------------------------------------------------------------------ | ------------------------------------------------------ |
-| `NODE_ENV`                                                               | `development` ou `production`                          |
-| `APP_PORT`                                                               | Port du serveur Apollo (3310)                          |
-| `DB_HOST` / `DB_PORT`                                                    | Hôte et port PostgreSQL (`db` / `5432` dans Docker)    |
-| `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD`                    | Connexion PostgreSQL                                   |
-| `DB_MIGRATIONS_RUN`                                                      | Auto-run des migrations au démarrage (défaut : `true`) |
-| `JWT_SECRET`                                                             | Clé de signature des tokens JWT                        |
-| `COOKIE_SECRET`                                                          | Clé de signature des cookies                           |
-| `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_USERNAME` / `ADMIN_ROLE`       | Admin créé au premier boot                             |
-| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Uploads d'images (signés côté serveur)                 |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`                              | OAuth Google (échange de code + audience)              |
+| Variable                                                                 | Rôle                                                                                    |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| `NODE_ENV`                                                               | `development` ou `production`                                                           |
+| `APP_PORT`                                                               | Port du serveur HTTP (3310)                                                             |
+| `DB_HOST` / `DB_PORT`                                                    | Hôte et port PostgreSQL (`db` / `5432` dans Docker)                                     |
+| `POSTGRES_DB` / `POSTGRES_USER` / `POSTGRES_PASSWORD`                    | Connexion PostgreSQL                                                                    |
+| `DB_MIGRATIONS_RUN`                                                      | Auto-run des migrations au démarrage (défaut : `true`)                                  |
+| `JWT_SECRET`                                                             | Clé de signature des tokens JWT                                                         |
+| `COOKIE_SECRET`                                                          | Clé de signature des cookies                                                            |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_USERNAME`                      | Admin créé au premier boot                                                              |
+| `SEED_PASSWORD`                                                          | Mot de passe des comptes du seed (obligatoire pour le lancer)                           |
+| `ALLOW_DESTRUCTIVE_SEED`                                                 | `true` pour autoriser le seed en `NODE_ENV=production` (préprod seulement)              |
+| `CLOUDINARY_CLOUD_NAME` / `CLOUDINARY_API_KEY` / `CLOUDINARY_API_SECRET` | Uploads d'images (signés côté serveur)                                                  |
+| `CLOUDINARY_ROOT_FOLDER`                                                 | Dossier racine des images (`staging` en préprod)                                        |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET`                              | OAuth Google (échange de code + audience)                                               |
+| `GOOGLE_BOOKS_API_KEY`                                                   | Clé Google Books, facultative (sinon quota anonyme partagé)                             |
+| `GOOGLE_BOOKS_DAILY_LIMIT`                                               | Budget quotidien d'appels Google Books (défaut : 800)                                   |
+| `BREVO_API_KEY`                                                          | Envoi des emails ; sans elle en dev, ils s'affichent dans les logs. Obligatoire en prod |
+| `MAIL_FROM_EMAIL` / `MAIL_FROM_NAME`                                     | Expéditeur des emails                                                                   |
+| `APP_URL`                                                                | Origine publique du front, pour les liens des emails                                    |
+| `LOG_LEVEL`                                                              | Niveau des logs Pino (défaut : `info` en prod, `debug` en dev)                          |
+| `POSTHOG_KEY` / `POSTHOG_HOST`                                           | Suivi d'erreurs, désactivé sans clé                                                     |
 
 ### Frontend — `app/frontend/.env`
 
 | Variable                | Rôle                                                              |
 | ----------------------- | ----------------------------------------------------------------- |
 | `VITE_GOOGLE_CLIENT_ID` | Identifiant public du client OAuth Google (`GoogleOAuthProvider`) |
+| `VITE_APP_ENV`          | `staging` en préprod (affiche le bandeau « Préprod »)             |
+| `VITE_POSTHOG_KEY`      | Suivi d'erreurs, désactivé sans clé                               |
 
 L'endpoint GraphQL est relatif (`/api`) : résolu par le proxy Vite en
 développement, par nginx en production. Aucune clé Cloudinary n'est exposée au
@@ -174,11 +199,15 @@ navigateur — les uploads sont signés côté serveur.
 ### Racine
 
 ```bash
-pnpm start          # docker compose up --build
-pnpm deploy:back    # déploie le backend sur CapRover
-pnpm deploy:front   # déploie le frontend sur CapRover
-pnpm deploy         # les deux, dans l'ordre
+pnpm start            # docker compose up --build
+pnpm format           # Prettier sur app/*/src (format:check en CI)
+pnpm dup:check        # détection de copier-coller (jscpd)
+pnpm deploy:staging   # déploie origin/test en préprod (back puis front)
+pnpm deploy:prod      # déploie origin/main en prod (back puis front)
 ```
+
+Les deux commandes de déploiement existent aussi par app : `deploy:staging:back`,
+`deploy:staging:front`, `deploy:prod:back`, `deploy:prod:front`.
 
 ### Frontend (`app/frontend/`)
 
@@ -198,6 +227,7 @@ pnpm start:prod           # exécute le serveur compilé
 pnpm build                # tsc → dist/
 pnpm lint                 # ESLint (--max-warnings 0)
 pnpm test                 # Jest
+pnpm seed:db              # seed de démo (destructif)
 pnpm migration:generate   # génère une migration TypeORM
 pnpm migration:run        # applique les migrations
 pnpm migration:revert     # annule la dernière migration
@@ -218,11 +248,11 @@ Nuit-d-Encre/
 │   │       ├── pages/            # Composants de page liés aux routes
 │   │       ├── components/
 │   │       │   ├── sections/     # Composants fonctionnels par domaine
-│   │       │   │                 #   book, author, library, profile, admin,
-│   │       │   │                 #   sidebar, auth, form, shared
+│   │       │   │                 #   book, author, library, profile, reading,
+│   │       │   │                 #   quote, bookList, moderation, admin…
 │   │       │   ├── UI/           # Primitives réutilisables (Button, form,
 │   │       │   │                 #   skeleton, loader, Banner, Diamond…)
-│   │       │   └── hoc/          # Guards de route (Protected/Public/Admin)
+│   │       │   └── hoc/          # Guards de route (Protected/Public/Staff)
 │   │       ├── hooks/            # Custom hooks par domaine
 │   │       ├── graphql/          # Queries & mutations Apollo
 │   │       ├── contexts/         # AuthContext + provider
@@ -231,22 +261,26 @@ Nuit-d-Encre/
 │   │       ├── types/            # Types partagés, par domaine
 │   │       └── styles/           # Tailwind + design tokens CSS
 │   │
-│   └── backend/                  # Apollo Server 4 + TypeGraphQL + TypeORM
+│   └── backend/                  # Apollo Server 5 + TypeGraphQL + TypeORM
 │       └── src/
 │           ├── server.ts         # BDD → admin → titres → schéma → serveur
+│           ├── http-app.ts       # Routes Express : /health, Apollo
 │           ├── database/
 │           │   ├── config/       # DataSource TypeORM
-│           │   ├── entities/     # 13 entités TypeORM + TypeGraphQL
+│           │   ├── entities/     # Entités TypeORM + TypeGraphQL
 │           │   └── migrations/   # Migrations versionnées
 │           ├── graphql/
-│           │   ├── resolvers/    # 18 resolvers, par domaine
+│           │   ├── resolvers/    # Resolvers, par domaine
+│           │   ├── dataloaders/  # DataLoaders par requête
 │           │   ├── inputs/       # Input types (create/update)
 │           │   └── queries/      # Types d'entrée de recherche
-│           ├── services/         # auth, gamification (grind), RGPD,
-│           │                     #   Cloudinary, Google Books, Open Library
-│           ├── middlewares/      # authChecker, rate limiter, error handler
+│           ├── services/         # auth, gamification, carnet, listes,
+│           │                     #   notifications, modération, RGPD, emails,
+│           │                     #   catalogues externes, Cloudinary
+│           ├── middlewares/      # authChecker, rate limiter, limites de
+│           │                     #   requête, format des erreurs
 │           ├── utils/            # factories, autorisations, table XP
-│           └── scripts/          # seeds (admin, titres, livres, base)
+│           └── scripts/          # seeds (admin, titres, base de démo)
 │
 ├── docs/                         # Review technique, roadmap, déploiement
 ├── compose.yaml                  # front + back + PostgreSQL 15
@@ -256,7 +290,7 @@ Nuit-d-Encre/
 ### Choix structurants
 
 **Une seule API, un seul endpoint.** Tout passe par GraphQL sur `/api` — pas de
-REST, pas d'Axios. Le frontend n'a qu'un client Apollo, configuré avec
+REST (hors `/health`, pour la supervision), pas d'Axios. Le frontend n'a qu'un client Apollo, configuré avec
 `credentials: "include"` pour les cookies HTTP-only.
 
 **Cache Apollo hybride.** Par défaut `cache-and-network` (watchQuery) /
@@ -286,34 +320,36 @@ extrait par `slug.slice(0, 36)`.
 
 ## Modèle de données
 
-13 entités TypeORM, exposées telles quelles au schéma GraphQL via TypeGraphQL :
+Les entités TypeORM servent aussi de types GraphQL via TypeGraphQL ; les champs
+privés et les tables techniques (`XpGrant`, `EmailToken`) ne sont pas exposés.
 
-| Domaine          | Entités                                                                           |
-| ---------------- | --------------------------------------------------------------------------------- |
-| **Utilisateur**  | `User`, `UserBook` (bibliothèque), `UserActions` (journal XP), `UserFollow`       |
-| **Livre**        | `Book`, `BookReview`, `BookReviewComment`, `BookReviewVote`, `BookRecommendation` |
-| **Référentiel**  | `Author`, `Category`                                                              |
-| **Site**         | `SiteBanner`                                                                      |
-| **Gamification** | `Title`                                                                           |
+| Domaine          | Entités                                                                                                                             |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **Utilisateur**  | `User`, `UserBook` (bibliothèque), `ReadingSession` (carnet), `UserActions` (journal d'activité), `UserFollow`, `EmailToken`        |
+| **Livre**        | `Book`, `BookReview`, `BookReviewComment`, `BookReviewVote`, `BookRecommendation`, `Quote`, `QuoteLike`, `BookList`, `BookListItem` |
+| **Référentiel**  | `Author`, `Category`                                                                                                                |
+| **Site**         | `SiteBanner`, `Report` (signalements)                                                                                               |
+| **Gamification** | `Title`, `ReadingGoal` (défi annuel), `XpGrant` (déduplication de l'XP)                                                             |
 
 Contraintes notables : unicité `(user, book)` sur `BookReview` — une seule
 critique par utilisateur et par livre, garantie en base ; unicité du nom complet
 sur `Author`.
 
-Le schéma est géré par **migrations** (`synchronize: false`,
-`migrationsRun: true` hors production) — le schéma initial est rejoué au boot
-après un `docker compose down -v`.
+Le schéma est géré par **migrations** (`synchronize: false`), jouées au
+démarrage en dev comme en prod, sauf si `DB_MIGRATIONS_RUN="false"`. Le schéma
+initial est rejoué au boot après un `docker compose down -v`.
 
 ## API GraphQL
 
-18 resolvers TypeGraphQL, organisés par domaine :
+Les resolvers TypeGraphQL sont organisés par domaine :
 
-| Domaine         | Resolvers                                                                                            |
-| --------------- | ---------------------------------------------------------------------------------------------------- |
-| **Utilisateur** | `Auth`, `UserBooks`, `Profile`, `UserActions`, `Feed`, `Follow`, `Privacy`                           |
-| **Livre**       | `Books`, `BookReviews`, `BookReviewComments`, `BookReviewVotes`, `BookRecommendations`, `BookSearch` |
-| **Référentiel** | `Authors`, `Category`                                                                                |
-| **Transverse**  | `Admin`, `Stats`, `SiteBanners`, `Title`                                                             |
+| Domaine          | Resolvers                                                                                                                                                      |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Utilisateur**  | `Auth`, `AccountEmail`, `UserBooks`, `ReadingSessions`, `YearInReview`, `Profile`, `UserActions`, `Feed`, `Follow`, `Notifications`, `Privacy`                 |
+| **Livre**        | `Books`, `BookSearch`, `BookReviews`, `BookReviewComments`, `BookReviewVotes`, `BookRecommendations`, `Recommendations`, `Quotes`, `BookLists`, `BookListItem` |
+| **Référentiel**  | `Authors`, `Category`                                                                                                                                          |
+| **Gamification** | `Title`, `Leaderboard`, `ReadingGoal`, `XpRewards`                                                                                                             |
+| **Transverse**   | `Admin`, `Stats`, `SiteBanners`, `Report`, `Moderation`                                                                                                        |
 
 L'autorisation passe par le décorateur `@Authorized()` et le
 `customAuthChecker`, qui lit le cookie JWT à chaque requête. Le fichier
@@ -325,25 +361,32 @@ pas l'éditer à la main.
 Chaque action gratifiante crédite de l'XP (table `utils/actionsXpMap.ts`), le
 niveau est dérivé du total, et les titres se débloquent par palier.
 
-| Action                         | XP  |
-| ------------------------------ | --- |
-| Critique rédigée               | 100 |
-| Livre terminé                  | 70  |
-| Livre ajouté au catalogue      | 50  |
-| Livre recommandé               | 50  |
-| Fiche livre/auteur complétée   | 50  |
-| Bonus critique détaillée       | +50 |
-| Auteur ajouté                  | 30  |
-| Livre ajouté à la bibliothèque | 30  |
-| Livre importé                  | 30  |
-| Vote « critique utile »        | 20  |
+| Action                         | XP                          |
+| ------------------------------ | --------------------------- |
+| Critique rédigée               | 100                         |
+| Livre terminé                  | 70                          |
+| Livre ajouté au catalogue      | 50                          |
+| Livre recommandé               | 50                          |
+| Fiche livre/auteur complétée   | 50                          |
+| Bonus critique détaillée       | +50                         |
+| Auteur ajouté                  | 30                          |
+| Livre ajouté à la bibliothèque | 30                          |
+| Livre importé                  | 30                          |
+| Vote « critique utile » reçu   | 20                          |
+| Série de 7 jours de lecture    | 50                          |
+| Citation relevée               | 20                          |
+| Première liste publique        | 20                          |
+| Jour de lecture                | 5                           |
+| Like reçu sur une citation     | 5                           |
+| Défi annuel atteint            | 10 par livre visé (500 max) |
 
 Le bonus de critique détaillée s'applique au-delà de 200 caractères de texte.
-Chaque gain est tracé dans `UserActions` avec son horodatage.
+Chaque gain est tracé dans `UserActions` avec son horodatage ; ce journal est
+purgé au-delà de 13 mois.
 
 Une action ne rapporte qu'**une seule fois par cible** : chaque gain porte une
 clé stable (le livre, l'ISBN, l'auteur, ou le couple critique/votant) et une
-contrainte d'unicité en base l'empêche d'être crédité deux fois. Retirer puis
+contrainte d'unicité en base (table `xp_grant`) l'empêche d'être crédité deux fois. Retirer puis
 remettre une recommandation ne rapporte donc rien de plus, alors que
 recommander un autre livre crédite normalement.
 
@@ -358,7 +401,8 @@ La CI GitHub Actions (`.github/workflows/ci.yml`) s'exécute sur les pushs vers
 `test` et `main`, ainsi que sur les pull requests visant ces branches, en deux
 jobs parallèles sous Node 24 (même version que les images Docker) :
 
-- **Frontend** — lint (ESLint), tests (Vitest), build (`tsc -b` + Vite)
+- **Frontend** — formatage (Prettier) et duplication (jscpd) des deux workspaces,
+  lint (ESLint), tests (Vitest), build (`tsc -b` + Vite)
 - **Backend** — lint (ESLint), typecheck (`tsc --noEmit`), tests (Jest)
 
 Les étapes sont ordonnées de la moins coûteuse à la plus coûteuse pour échouer
@@ -375,8 +419,8 @@ Les tests visent le sensible plutôt que la couverture exhaustive.
 de passe, OAuth Google), contrôle d'accès (`auth-checker`, propriétaire/admin),
 gamification (attribution d'XP et déduplication par cible), RGPD (export et
 effacement de compte), rate limiter, et les mutations sensibles des resolvers
-(bibliothèque, critiques, votes, recommandations, commentaires, favoris,
-abonnements). Les accès TypeORM sont simulés : pas de base de données requise.
+(bibliothèque, carnet, critiques, votes, citations, listes, modération,
+abonnements…). Les accès TypeORM sont simulés : pas de base de données requise.
 
 **Frontend (Vitest)** — logique pure uniquement : agrégation et libellés du
 journal d'activité, liens du fil, mappings de filtres envoyés à l'API, règles de
@@ -385,18 +429,23 @@ de composants : il faudrait jsdom et Testing Library pour peu de valeur.
 
 ## Déploiement
 
-Trois apps **CapRover** : `db` (PostgreSQL one-click), `back` (Node),
-`front` (nginx servant le SPA et proxifiant `/api` vers le backend sur le réseau
-interne — même origine, cookie `SameSite=Strict` préservé). Aucun secret dans le
-repo : les valeurs sensibles sont saisies dans le dashboard CapRover.
+Deux environnements **CapRover**, chacun lié à une branche et composé de trois
+apps : `db` (PostgreSQL), `back` (Node) et `front` (nginx servant le SPA et
+proxifiant `/api` vers le backend sur le réseau interne : même origine, cookie
+`SameSite=Strict` préservé). Aucun secret dans le repo : les valeurs sensibles
+sont saisies dans le dashboard CapRover.
 
-```bash
-pnpm deploy          # back puis front, depuis la branche test
-```
+| Environnement | Branche | Commande              |
+| ------------- | ------- | --------------------- |
+| Préprod       | `test`  | `pnpm deploy:staging` |
+| Production    | `main`  | `pnpm deploy:prod`    |
+
+Le script déploie la branche distante, jamais des commits locaux non poussés.
 
 Procédure complète, matrice des variables dev/prod et installation du serveur :
-[`docs/deployment-caprover.md`](docs/deployment-caprover.md) et
-[`docs/caprover-setup.md`](docs/caprover-setup.md).
+[`docs/deployment-caprover.md`](docs/deployment-caprover.md),
+[`docs/caprover-setup.md`](docs/caprover-setup.md) et
+[`docs/staging-setup.md`](docs/staging-setup.md).
 
 ## Conventions de code
 
