@@ -121,6 +121,17 @@ describe("completeIfDone", () => {
         expect(again[2].xpKey).toBe(first[2].xpKey);
     });
 
+    it("retient si le forfait vient d'être accordé, pour le rapport", async () => {
+        setup({ pending: 0, added: 5 });
+        await completeIfDone(libraryImport, reader);
+        expect(libraryImport.xpGranted).toBe(true);
+
+        grantXp.mockResolvedValue(false);
+        const second = Object.assign(new LibraryImport(), { id: "import-2" });
+        await completeIfDone(second, reader);
+        expect(second.xpGranted).toBe(false);
+    });
+
     it("n'accorde rien quand aucun livre n'a été ajouté", async () => {
         setup({ pending: 0, added: 0 });
 

@@ -290,10 +290,11 @@ export async function completeIfDone(
     if ((await countRows(LibraryImportRowState.PENDING)) > 0) return false;
 
     if ((await countRows(LibraryImportRowState.ADDED)) > 0) {
-        await grantXpService(user, UserActionType.LIBRARY_IMPORTED, {
-            xpKey: xpKeys.libraryImport(),
-            targetId: libraryImport.id,
-        });
+        libraryImport.xpGranted = await grantXpService(
+            user,
+            UserActionType.LIBRARY_IMPORTED,
+            { xpKey: xpKeys.libraryImport(), targetId: libraryImport.id },
+        );
         await checkReadingGoal(user);
     }
 

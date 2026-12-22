@@ -44,4 +44,13 @@ export class LibraryImport extends BaseEntity {
     @Field(() => Date, { nullable: true })
     @Column({ type: "timestamp with time zone", nullable: true })
     finishedAt!: Date | null;
+
+    /** Le forfait d'XP est tombé avec cet import (une fois par lecteur). */
+    @Field()
+    @Column({ type: "boolean", default: false })
+    xpGranted!: boolean;
+
+    /** Dernière réponse d'un catalogue ; null tant qu'aucun n'a répondu. */
+    @Column({ type: "timestamp with time zone", nullable: true })
+    lastProgressAt!: Date | null;
 }

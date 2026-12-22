@@ -11,6 +11,7 @@ import {
 import { LibraryImport } from "../../../database/entities/libraryImport/library-import";
 import { LibraryImportProgress } from "../../../database/entities/libraryImport/library-import-progress";
 import { LibraryImportRow } from "../../../database/entities/libraryImport/library-import-row";
+import { isImportPaused } from "../../../services/libraryImport/import-plan";
 import {
     completeIfDone,
     createLibraryImport,
@@ -90,6 +91,12 @@ export class LibraryImportResolver {
             alreadyThere: countOf(LibraryImportRowState.ALREADY_THERE),
             notFound: countOf(LibraryImportRowState.NOT_FOUND),
         };
+    }
+
+    /** Recherche à l'arrêt : un catalogue tarde à répondre, elle reprendra. */
+    @FieldResolver(() => Boolean)
+    isPaused(@Root() libraryImport: LibraryImport): boolean {
+        return isImportPaused(libraryImport, new Date());
     }
 
     /** Livres introuvables, dans l'ordre du fichier (2 000 au plus, sa borne). */

@@ -9,6 +9,7 @@ import {
     planImport,
     ratingDate,
     toImportRow,
+    isImportPaused,
 } from "./import-plan";
 
 const TODAY = "2026-12-22";
@@ -170,5 +171,39 @@ describe("ratingDate", () => {
         expect(day(makeRow(both))).toBe("2019-05-02");
         expect(day(makeRow({ addedOn: "2018-01-01" }))).toBe("2018-01-01");
         expect(day(makeRow())).toBe("2026-12-22");
+    });
+});
+
+// Risque : le suivi annonce une panne pendant une recherche normale, ou se tait
+// pendant des heures quand un catalogue ne répond plus.
+describe("isImportPaused", () => {
+    const NOW = new Date("2026-12-22T12:00:00.000Z");
+    const minutesAgo = (n: number) => new Date(NOW.getTime() - n * 60_000);
+
+    it("compte depuis la dernière réponse, sinon depuis le lancement", () => {
+        const hourOld = { createdAt: minutesAgo(60), finishedAt: null };
+
+        expect(
+            isImportPaused({ ...hourOld, lastProgressAt: minutesAgo(1) }, NOW),
+        ).toBe(false);
+        expect(
+            isImportPaused({ ...hourOld, lastProgressAt: minutesAgo(30) }, NOW),
+        ).toBe(true);
+        expect(isImportPaused({ ...hourOld, lastProgressAt: null }, NOW)).toBe(
+            true,
+        );
+    });
+
+    it("ne dit jamais en pause un import terminé", () => {
+        expect(
+            isImportPaused(
+                {
+                    createdAt: minutesAgo(600),
+                    lastProgressAt: minutesAgo(500),
+                    finishedAt: minutesAgo(500),
+                },
+                NOW,
+            ),
+        ).toBe(false);
     });
 });

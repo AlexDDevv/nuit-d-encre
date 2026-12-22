@@ -122,7 +122,16 @@ export async function advanceImport(
     );
     const rows = candidates.filter((row) => stillPending.has(row.id));
 
+    const failures = () => rows.reduce((sum, row) => sum + row.attempts, 0);
+    const failuresBefore = failures();
     const { searched, found } = await searchNextRows(rows, catalogues);
+    // Une panne ajoute un échec aux lignes cherchées : sans elle, ça avance.
+    if (searched.length > 0 && failures() === failuresBefore) {
+        libraryImport.lastProgressAt = new Date();
+        await LibraryImport.update(libraryImport.id, {
+            lastProgressAt: libraryImport.lastProgressAt,
+        });
+    }
     for (const book of found) await createBook(book, user);
     await saveProgress(searched);
     await importFromCatalogue(

@@ -1,3 +1,4 @@
+import { LibraryImport } from "../../database/entities/libraryImport/library-import";
 import { Book } from "../../database/entities/book/book";
 import { LibraryImportRow } from "../../database/entities/libraryImport/library-import-row";
 import { LibraryImportBookInput } from "../../graphql/inputs/create/libraryImport/import-library-input";
@@ -118,4 +119,21 @@ export function planImport({
 export function ratingDate(row: LibraryImportRow, now: Date): Date {
     const day = row.finishedAt ?? row.addedOn;
     return day ? new Date(`${day}T12:00:00Z`) : now;
+}
+
+/** Sans réponse d'un catalogue depuis ce délai, la recherche est en pause. */
+const PAUSE_AFTER_MS = 5 * 60 * 1000;
+
+/** Vrai quand l'import attend un catalogue en panne ou au quota épuisé. */
+export function isImportPaused(
+    {
+        createdAt,
+        lastProgressAt,
+        finishedAt,
+    }: Pick<LibraryImport, "createdAt" | "lastProgressAt" | "finishedAt">,
+    now: Date,
+): boolean {
+    if (finishedAt) return false;
+    const lastSign = lastProgressAt ?? createdAt;
+    return now.getTime() - lastSign.getTime() > PAUSE_AFTER_MS;
 }
