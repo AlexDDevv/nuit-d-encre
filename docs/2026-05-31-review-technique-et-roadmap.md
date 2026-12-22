@@ -74,7 +74,7 @@ Le MVP est complet et déployable. Le projet avait été considéré comme termi
 | Core (livres/auteurs) | 9/10 | Solide |
 | Recherche & import hybride | 9/10 | BDD d'abord, puis Google Books + Open Library |
 | Critiques, votes, commentaires | 9/10 | Balises spoiler `||…||` |
-| Bibliothèque perso | 8/10 | 5 statuts (dont « abandonné »), relectures, carnet de lecture, listes perso ordonnées et commentées ; pas d'import |
+| Bibliothèque perso | 8/10 | 5 statuts (dont « abandonné »), relectures, carnet de lecture, listes perso ordonnées et commentées, import Goodreads |
 | Gamification | 9/10 | XP/niveaux/titres + barre XP + classement mensuel + défi annuel ; pas de succès |
 | Social | 8/10 | Follow, fil, commentaires, notifications, signalement et modération |
 | Découverte | 8/10 | Citations avec likes, listes publiques des lecteurs sur la fiche livre, livres de la même catégorie, auteurs proches, livres aimés par ses abonnements |
@@ -97,7 +97,7 @@ Repères tirés de Babelio, Goodreads, StoryGraph, Hardcover, Gleeph et Booknode
 | **Listes / étagères perso** publiques | Babelio, Hardcover | fait (privées ou publiques, ordre et mot par livre, vitrine sur la fiche) |
 | **Balises spoiler** dans les critiques | tous | fait |
 | **Humeur et rythme** d'un livre | StoryGraph | absent |
-| **Import CSV** Goodreads / Babelio | StoryGraph, Hardcover | absent |
+| **Import CSV** Goodreads / Babelio | StoryGraph, Hardcover | fait pour Goodreads |
 | **Scan du code-barres ISBN** | Gleeph, Hardcover | recherche ISBN présente, pas de caméra |
 | **Lectures communes / clubs** | Babelio, Gleeph | absent |
 | **Notifications** | tous | fait (calculées à la lecture, votes et likes anonymes) |
@@ -208,8 +208,10 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 
 ### Palier 4 — Gros chantiers
 
-- [ ] **Import CSV** Goodreads / Babelio, avec correspondance des ISBN via la recherche
-      hybride.
+- [x] **Import CSV** Goodreads : aperçu avant envoi, livres du catalogue rangés aussitôt,
+      les autres cherchés en tâche de fond (Open Library, puis Google Books), suivi et
+      rapport des introuvables. *Livré sur la branche `feat/import-csv` le 2026-12-22.*
+- [ ] **Import CSV** Babelio, à partir d'un vrai fichier d'export.
 - [ ] **PWA + scan de code-barres** ISBN par la caméra.
 - [ ] **Lectures communes** : groupe autour d'un livre, jalons par chapitre, discussion
       protégée des spoilers.
@@ -232,8 +234,8 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 4. Le reste du palier 3 : ~~notifications~~ (2026-12-09), ~~recommandations~~ (2026-12-10), ~~modération~~ (2026-12-10).
 5. ~~**Dette courte**~~ (2026-12-22), avant le palier 4 : catégorie à l'import, déconnexion des
    autres appareils, pagination admin, dépendances.
-6. **Palier 4** : import CSV d'abord (un nouveau lecteur arrive avec sa bibliothèque ; à cadrer
-   avec le budget quotidien Google Books), puis PWA et scan, puis lectures communes, qui
+6. **Palier 4** : ~~import CSV Goodreads~~ (2026-12-22, un nouveau lecteur arrive avec sa
+   bibliothèque), puis PWA et scan, puis lectures communes, qui
    supposent des lecteurs actifs.
 
 ---
@@ -328,5 +330,7 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 - **2026-12-22** : dette courte traitée avant le palier 4. Catégorie d'un import : genre
   dominant des étiquettes, seulement parmi les catégories créées par l'admin. « Se déconnecter
   partout » garde la session en cours, comme le changement de mot de passe.
+- **2026-12-22** : import Goodreads livré sur `feat/import-csv`. Maquette faite dans Claude
+  Design. Prochaine étape : PWA et scan de code-barres.
 
 Specs et plans détaillés : `docs/superpowers/specs/` et `docs/superpowers/plans/`.

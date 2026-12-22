@@ -152,7 +152,8 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Détails : un livre lu sans date reste sans date, et une note reprise garde une date ancienne, pour ne gonfler ni le défi ni le bilan de l'année. Reprendre ses notes est un choix explicite, car elles sont publiques. Une entrée ou une critique déjà présente n'est jamais modifiée.
 - Livres absents du catalogue : cherchés en tâche de fond, sur Open Library puis Google Books, et créés seulement si l'un des deux les connaît. Une panne ou un quota épuisé laisse le livre en attente au lieu de le déclarer introuvable, dans la limite de trois jours. Google Books est plafonné à 300 appels par jour pour les imports, afin de laisser du budget à la recherche.
 - Constat sur un export réel de 13 livres : plus de la moitié sans ISBN. Open Library range ses éditions par œuvre ; le titre du fichier est gardé, et l'ISBN est celui d'une édition du même titre.
-- Référence : migration `1805000000000`, `services/libraryImport/`.
+- Interface : une seule adresse (`/library/import`) dont l'étape se déduit de l'import en base. On peut fermer la page, ou suivre depuis son téléphone un import lancé sur ordinateur. Les notes ne sont jamais reprises sans un geste, et l'aperçu dit combien deviendront publiques. Quand aucun catalogue ne répond depuis cinq minutes, la page annonce une pause au lieu de laisser croire à un blocage. Les introuvables restent listés 30 jours, chacun avec un lien vers la recherche.
+- Référence : migrations `1805000000000` et `1806000000000`, `services/libraryImport/`, `pages/LibraryImport.tsx`.
 
 ### La catégorie d'un import : déduite, sinon « Autre »
 

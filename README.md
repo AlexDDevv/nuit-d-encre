@@ -61,6 +61,8 @@ Le projet est un **monorepo pnpm** en deux workspaces (`app/frontend`,
 **Bibliothèque personnelle**
 
 - Statuts de lecture, dates de lecture et favoris
+- **Import Goodreads** (`/library/import`) : le fichier est lu dans le navigateur,
+  les livres absents du catalogue sont cherchés en arrière-plan
 - **Carnet de lecture** : séances, page atteinte, notes privées ou partagées
 - **Listes de lecture** publiques ou privées, ordonnables et annotées
 - **Bilan de l'année** (`/bilan`), partageable en image
