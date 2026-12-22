@@ -3,9 +3,11 @@ import { makeUser } from "../../test/factories";
 import { MailMessage, setMailSender } from "../mail/mail-service";
 import { eraseUserAccount } from "./erasure-service";
 import { LessThan } from "typeorm";
+import { LibraryImport } from "../../database/entities/libraryImport/library-import";
 import { Report } from "../../database/entities/moderation/report";
 import { activityCutoff } from "./retention-policy";
 import {
+    purgeFinishedImports,
     purgeInactiveAccounts,
     purgeResolvedReports,
 } from "./retention-service";
@@ -96,6 +98,24 @@ describe("purgeResolvedReports", () => {
         await expect(purgeResolvedReports(NOW)).resolves.toBe(3);
         expect(remove).toHaveBeenCalledWith({
             resolvedAt: LessThan(activityCutoff(NOW)),
+        });
+    });
+});
+
+// Risque : la liste des lectures d'un import reste gardée sans limite, ou un
+// import encore en cours est supprimé avec ses livres à chercher.
+describe("purgeFinishedImports", () => {
+    beforeEach(() => jest.restoreAllMocks());
+
+    it("supprime les imports finis depuis plus de 30 jours, jamais un en cours", async () => {
+        const remove = jest
+            .spyOn(LibraryImport, "delete")
+            .mockResolvedValue({ raw: [], affected: 2 });
+
+        await expect(purgeFinishedImports(NOW)).resolves.toBe(2);
+        // `finishedAt` null (en cours) n'est jamais inférieur à une date.
+        expect(remove).toHaveBeenCalledWith({
+            finishedAt: LessThan(daysAgo(30)),
         });
     });
 });

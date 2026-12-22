@@ -16,6 +16,7 @@ import { BookReview } from "../book/bookReview";
 import { BookRecommendation } from "../book/bookRecommendation";
 import { BookReviewVote } from "../book/bookReviewVote";
 import { Title } from "../gamification/title";
+import { LibraryImport } from "../libraryImport/library-import";
 import { ReadingGoal } from "../gamification/reading-goal";
 import { UserFollow } from "./user-follow";
 import {
@@ -186,6 +187,10 @@ export class User extends BaseEntity {
 
     @OneToMany(() => ReadingGoal, (goal) => goal.user)
     readingGoals!: ReadingGoal[];
+
+    /** Imports de bibliothèque (non exposés : `myLatestLibraryImport`). */
+    @OneToMany(() => LibraryImport, (libraryImport) => libraryImport.user)
+    libraryImports!: LibraryImport[];
 
     @Field()
     @Column({ default: () => "CURRENT_TIMESTAMP" })

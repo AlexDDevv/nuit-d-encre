@@ -1,4 +1,5 @@
 import { LessThan, LessThanOrEqual, Not } from "typeorm";
+import { LibraryImport } from "../../database/entities/libraryImport/library-import";
 import { Report } from "../../database/entities/moderation/report";
 import { User } from "../../database/entities/user/user";
 import { UserActions } from "../../database/entities/user/user-actions";
@@ -9,6 +10,7 @@ import { inactivityNoticeMessage } from "../mail/templates";
 import { eraseUserAccount } from "./erasure-service";
 import {
     activityCutoff,
+    importCutoff,
     inactivityCandidatesBefore,
     inactivityStep,
     scheduledErasure,
@@ -92,13 +94,22 @@ export async function purgeResolvedReports(now: Date): Promise<number> {
     return result.affected ?? 0;
 }
 
-/** Passage quotidien de la rétention RGPD (journal, signalements, comptes inactifs). */
+/** Supprime les imports terminés depuis plus de 30 jours, lignes comprises. */
+export async function purgeFinishedImports(now: Date): Promise<number> {
+    const result = await LibraryImport.delete({
+        finishedAt: LessThan(importCutoff(now)),
+    });
+    return result.affected ?? 0;
+}
+
+/** Passage quotidien de la rétention RGPD (journal, signalements, imports, comptes inactifs). */
 export async function runRetention(now = new Date()): Promise<void> {
     const actions = await purgeOldActivity(now);
     const reports = await purgeResolvedReports(now);
+    const imports = await purgeFinishedImports(now);
     const { notified, erased } = await purgeInactiveAccounts(now);
     logger.info(
-        { actions, reports, notified, erased },
+        { actions, reports, imports, notified, erased },
         "Rétention RGPD passée",
     );
 }

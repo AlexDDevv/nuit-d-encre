@@ -34,6 +34,7 @@ export const exportUserData = async (userId: string): Promise<string> => {
             authors: true,
             readingGoals: true,
             reportsSent: true,
+            libraryImports: { rows: true },
         },
         // Une requête par relation : jointes ensemble, elles se multiplient
         // (livres × critiques × journal), des millions de lignes après un import.
@@ -138,6 +139,25 @@ export const exportUserData = async (userId: string): Promise<string> => {
             envoyeLe: report.createdAt,
             traiteLe: report.resolvedAt,
         })),
+        importsDeBibliotheque: (user.libraryImports ?? []).map(
+            (libraryImport) => ({
+                lanceLe: libraryImport.createdAt,
+                termineLe: libraryImport.finishedAt,
+                notesReprises: libraryImport.includeRatings,
+                livres: [...(libraryImport.rows ?? [])]
+                    .sort((a, b) => a.position - b.position)
+                    .map((row) => ({
+                        titre: row.title,
+                        auteur: row.author,
+                        isbn13: row.isbn13,
+                        statut: row.status,
+                        luLe: row.finishedAt,
+                        ajouteLe: row.addedOn,
+                        note: row.rating,
+                        resultat: row.state,
+                    })),
+            }),
+        ),
         recommandations: user.bookRecommendations ?? [],
         votes: user.bookReviewVotes ?? [],
         journalActivite: user.actions ?? [],

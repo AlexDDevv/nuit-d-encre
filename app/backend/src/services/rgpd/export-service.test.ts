@@ -255,4 +255,54 @@ describe("exportUserData — modération", () => {
             motif: "UNMARKED_SPOILER",
         });
     });
+
+    it("inclut les imports de bibliothèque et ce que disait le fichier", async () => {
+        const createdAt = new Date("2026-12-22T10:00:00.000Z");
+        (User.findOne as jest.Mock) = jest.fn().mockResolvedValue({
+            id: "u1",
+            email: "reader@example.com",
+            userName: "Reader",
+            libraryImports: [
+                {
+                    createdAt,
+                    finishedAt: null,
+                    includeRatings: true,
+                    rows: [
+                        {
+                            position: 1,
+                            title: "Dune",
+                            author: "Frank Herbert",
+                            isbn13: null,
+                            status: "read",
+                            finishedAt: "2019-05-02",
+                            addedOn: "2018-01-01",
+                            rating: 5,
+                            state: "NOT_FOUND",
+                        },
+                        { position: 0, title: "1984", author: "George Orwell" },
+                    ],
+                },
+            ],
+        });
+        (ReadingSession.find as jest.Mock) = jest.fn().mockResolvedValue([]);
+
+        const parsed = JSON.parse(await exportUserData("u1"));
+
+        const [libraryImport] = parsed.importsDeBibliotheque;
+        expect(libraryImport).toMatchObject({
+            lanceLe: createdAt.toISOString(),
+            notesReprises: true,
+        });
+        expect(
+            libraryImport.livres.map((b: { titre: string }) => b.titre),
+        ).toEqual(["1984", "Dune"]);
+        expect(libraryImport.livres[1]).toMatchObject({
+            auteur: "Frank Herbert",
+            statut: "read",
+            luLe: "2019-05-02",
+            ajouteLe: "2018-01-01",
+            note: 5,
+            resultat: "NOT_FOUND",
+        });
+    });
 });

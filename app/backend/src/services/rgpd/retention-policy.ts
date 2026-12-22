@@ -4,6 +4,8 @@ import { Roles, UserRole } from "../../types/types";
 export const ACTIVITY_RETENTION_MONTHS = 13;
 /** Compte effacé après 3 ans sans visite (mentions légales). */
 export const INACTIVITY_YEARS = 3;
+/** Import de bibliothèque supprimé 30 jours après sa fin (mentions légales). */
+const IMPORT_RETENTION_DAYS = 30;
 /** Préavis par email avant l'effacement d'un compte inactif. */
 export const INACTIVITY_NOTICE_DAYS = 30;
 
@@ -38,6 +40,11 @@ function shiftMonths(date: Date, months: number): Date {
 /** Les actions du journal antérieures à cette date sont purgées. */
 export function activityCutoff(now: Date): Date {
     return shiftMonths(now, -ACTIVITY_RETENTION_MONTHS);
+}
+
+/** Les imports terminés avant cette date sont purgés. */
+export function importCutoff(now: Date): Date {
+    return new Date(now.getTime() - IMPORT_RETENTION_DAYS * DAY_MS);
 }
 
 /** Fin des trois ans d'absence comptés depuis la dernière visite. */

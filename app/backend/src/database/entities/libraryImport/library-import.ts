@@ -24,7 +24,10 @@ export class LibraryImport extends BaseEntity {
     @PrimaryGeneratedColumn("uuid")
     id!: string;
 
-    @ManyToOne(() => User, { onDelete: "CASCADE", nullable: false })
+    @ManyToOne(() => User, (user) => user.libraryImports, {
+        onDelete: "CASCADE",
+        nullable: false,
+    })
     user!: User;
 
     /** Le lecteur a demandé à reprendre ses notes, qui sont publiques. */

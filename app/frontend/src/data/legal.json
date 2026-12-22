@@ -1,5 +1,5 @@
 {
-    "lastUpdate": "10/12/2026",
+    "lastUpdate": "22/12/2026",
     "contactEmail": "contact@nuitdencre.fr",
     "sections": [
         {
@@ -111,7 +111,7 @@
             "intro": "Dans le cadre du fonctionnement du service, les catégories de données personnelles suivantes sont collectées et traitées :",
             "paras": [
                 "Données de compte : adresse email, pseudonyme, mot de passe (haché via l'algorithme Argon2, jamais stocké ni transmis en clair), photo de profil (avatar) et bannière de profil, biographie (texte libre).",
-                "Données d'usage du service : bibliothèque personnelle (livres ajoutés, statuts de lecture), critiques rédigées, recommandations, votes sur les critiques, ainsi qu'un journal d'activité retraçant les actions liées à la gamification (points d'expérience, niveaux, titres débloqués), ainsi que la liste des récompenses d'expérience obtenues et la date de votre dernière visite, qui sert au calcul de l'inactivité, ainsi que les signalements que vous envoyez (motif, précision éventuelle, date et issue) et l'éventuel masquage de vos contenus par la modération.",
+                "Données d'usage du service : bibliothèque personnelle (livres ajoutés, statuts de lecture), critiques rédigées, recommandations, votes sur les critiques, ainsi qu'un journal d'activité retraçant les actions liées à la gamification (points d'expérience, niveaux, titres débloqués), ainsi que la liste des récompenses d'expérience obtenues et la date de votre dernière visite, qui sert au calcul de l'inactivité, ainsi que les signalements que vous envoyez (motif, précision éventuelle, date et issue) et l'éventuel masquage de vos contenus par la modération. Si vous importez votre bibliothèque depuis Goodreads, le fichier est lu dans votre navigateur ; seuls sont transmis, pour chaque livre, le titre, l'auteur, l'ISBN, l'éditeur, l'année, le nombre de pages, le statut, les dates de lecture et d'ajout et la note. Vos critiques, notes privées et étagères ne sont pas envoyées.",
                 "En cas de connexion via Google : identifiant Google, adresse email et photo de profil associés à votre compte Google, transmis par Google lors de l'authentification."
             ]
         },
@@ -187,6 +187,10 @@
                 {
                     "k": "Signalements",
                     "v": "Supprimés 13 mois après leur traitement ; un signalement en attente est conservé jusqu'à sa décision. Ceux que vous avez envoyés, et ceux qui visent vos contenus, sont supprimés avec votre compte."
+                },
+                {
+                    "k": "Imports de bibliothèque",
+                    "v": "Le détail d'un import est supprimé 30 jours après sa fin. Les livres ajoutés à votre bibliothèque y restent."
                 },
                 {
                     "k": "Journaux techniques",
