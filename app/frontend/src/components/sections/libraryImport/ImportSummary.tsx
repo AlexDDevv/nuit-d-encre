@@ -1,3 +1,4 @@
+import { useImportRewardDue } from "@/hooks/libraryImport/useImportRewardDue";
 import { LuStar } from "react-icons/lu";
 import StatChip from "@/components/UI/StatChip";
 import StateNote from "@/components/UI/StateNote";
@@ -5,7 +6,7 @@ import XpPill from "@/components/UI/Banner/XpPill";
 import SwitchRow from "@/components/sections/shared/fields/SwitchRow";
 import { STATUS_COLORS } from "@/constants/bookStatus";
 import { useXpReward } from "@/hooks/gamification/useXpReward";
-import { countOf } from "@/lib/format";
+import { countOf, pluralOf } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ImportSummaryProps, UserBookStatus } from "@/types/types";
 import UndatedReadNote from "./UndatedReadNote";
@@ -32,10 +33,10 @@ export default function ImportSummary({
     includeRatings,
     onIncludeRatingsChange,
     disabled,
-    isFirstImport,
     action,
 }: ImportSummaryProps) {
     const xp = useXpReward("LIBRARY_IMPORTED");
+    const isRewardDue = useImportRewardDue();
     const isPanel = !!action;
 
     return (
@@ -50,7 +51,7 @@ export default function ImportSummary({
             <div className="flex flex-wrap gap-2">
                 <StatChip
                     value={books.length}
-                    label={books.length > 1 ? "livres" : "livre"}
+                    label={pluralOf(books.length, "livre", "livres")}
                     primary
                 />
                 {STATUSES.map(({ value, one, many }) => {
@@ -60,7 +61,7 @@ export default function ImportSummary({
                             <StatChip
                                 key={value}
                                 value={count}
-                                label={count > 1 ? many : one}
+                                label={pluralOf(count, one, many)}
                                 dotClass={STATUS_COLORS[value].dot}
                             />
                         )
@@ -80,11 +81,11 @@ export default function ImportSummary({
             {isPanel && <UndatedReadNote count={summary.undatedRead} />}
             {summary.rated > 0 && (
                 <div
-                    className={cn(
+                    className={
                         isPanel
                             ? "border-hairline border-y border-dashed py-1.5"
-                            : "border-border bg-card rounded-xl border-2 px-4 py-1.5",
-                    )}
+                            : "border-border bg-card rounded-xl border-2 px-4 py-1.5"
+                    }
                 >
                     <SwitchRow
                         id="import-ratings"
@@ -97,7 +98,7 @@ export default function ImportSummary({
                     />
                 </div>
             )}
-            {isFirstImport && xp !== undefined && (
+            {isRewardDue && xp !== undefined && (
                 <p className="text-muted-foreground font-body text-sm">
                     À la fin de votre premier import : <XpPill amount={xp} />
                 </p>

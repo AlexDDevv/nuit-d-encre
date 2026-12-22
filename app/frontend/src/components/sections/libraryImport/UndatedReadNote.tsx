@@ -1,7 +1,8 @@
+import { UndatedReadNoteProps } from "@/types/types";
 import { countOf } from "@/lib/format";
 
 /** Livres lus sans date : ils ne compteront pas dans le défi. */
-export default function UndatedReadNote({ count }: { count: number }) {
+export default function UndatedReadNote({ count }: UndatedReadNoteProps) {
     if (count === 0) return null;
     return (
         <p className="text-muted-foreground font-body text-pretty text-sm">

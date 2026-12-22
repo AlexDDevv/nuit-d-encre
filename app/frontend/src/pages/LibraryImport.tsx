@@ -113,7 +113,6 @@ export default function LibraryImport() {
                             draft={file.draft}
                             isLaunching={isLaunching}
                             launchError={launchError}
-                            isFirstImport={!libraryImport}
                             onLaunch={(ratings) => void handleLaunch(ratings)}
                             onChangeFile={leavePreview}
                             onFollow={() => {

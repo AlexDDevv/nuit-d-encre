@@ -1,3 +1,4 @@
+import Card from "@/components/UI/Card";
 import { useMemo, useState } from "react";
 import { LuFile } from "react-icons/lu";
 import Button from "@/components/UI/Button";
@@ -18,7 +19,6 @@ export default function ImportPreview({
     draft,
     isLaunching,
     launchError,
-    isFirstImport,
     onLaunch,
     onChangeFile,
     onFollow,
@@ -43,7 +43,6 @@ export default function ImportPreview({
             includeRatings={includeRatings}
             onIncludeRatingsChange={setIncludeRatings}
             disabled={isLaunching}
-            isFirstImport={isFirstImport}
             action={isWide ? launchButton : undefined}
         />
     );
@@ -65,7 +64,7 @@ export default function ImportPreview({
                     onFollow={onFollow}
                 />
             )}
-            <div className="border-border bg-card flex flex-wrap items-center gap-x-3 rounded-xl border-2 px-4 py-2">
+            <Card className="flex flex-wrap items-center gap-x-3 px-4 py-2">
                 <LuFile
                     size={18}
                     aria-hidden="true"
@@ -82,7 +81,7 @@ export default function ImportPreview({
                 >
                     Changer de fichier
                 </Button>
-            </div>
+            </Card>
             {isWide ? (
                 <div className="flex items-start gap-8">
                     {books}

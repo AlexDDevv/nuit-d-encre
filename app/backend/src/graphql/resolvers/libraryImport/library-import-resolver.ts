@@ -11,6 +11,7 @@ import {
 import { LibraryImport } from "../../../database/entities/libraryImport/library-import";
 import { LibraryImportProgress } from "../../../database/entities/libraryImport/library-import-progress";
 import { LibraryImportRow } from "../../../database/entities/libraryImport/library-import-row";
+import { XpGrant } from "../../../database/entities/user/xp-grant";
 import { isImportPaused } from "../../../services/libraryImport/import-plan";
 import {
     completeIfDone,
@@ -20,9 +21,10 @@ import {
 import { wakeLibraryImportWorker } from "../../../services/libraryImport/library-import-worker";
 import { reportError } from "../../../services/monitoring/error-reporting";
 import { LibraryImportRowState } from "../../../types/library-import";
-import { Context } from "../../../types/types";
+import { Context, UserActionType } from "../../../types/types";
 import { requireUser } from "../../../utils/current-user";
 import { logger } from "../../../utils/logger";
+import { xpKeys } from "../../../utils/xp-keys";
 import { ImportLibraryInput } from "../../inputs/create/libraryImport/import-library-input";
 
 /**
@@ -69,6 +71,23 @@ export class LibraryImportResolver {
             where: { user: { id: user.id } },
             order: { createdAt: "DESC", id: "ASC" },
         });
+    }
+
+    /**
+     * Mon prochain import peut encore rapporter le forfait d'XP. Lu dans
+     * `xp_grant` : les anciens imports sont purgés, et un import sans livre
+     * ajouté ne le consomme pas.
+     */
+    @Authorized()
+    @Query(() => Boolean)
+    async isLibraryImportRewardDue(@Ctx() context: Context): Promise<boolean> {
+        const user = await requireUser(context);
+        const isGranted = await XpGrant.existsBy({
+            user: { id: user.id },
+            type: UserActionType.LIBRARY_IMPORTED,
+            xpKey: xpKeys.libraryImport(),
+        });
+        return !isGranted;
     }
 
     @FieldResolver(() => LibraryImportProgress)

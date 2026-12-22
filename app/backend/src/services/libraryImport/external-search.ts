@@ -38,6 +38,8 @@ export interface SearchStep {
     /** Lignes cherchées, à enregistrer ; vide s'il n'y a rien à faire. */
     searched: LibraryImportRow[];
     found: FoundBook[];
+    /** Le catalogue n'a pas répondu : lignes laissées en attente. */
+    failed: boolean;
 }
 
 /** Langue sûre d'après l'ISBN ; Open Library étiquette mal des éditions. */
@@ -121,7 +123,7 @@ export async function searchNextRows(
     catalogues: ImportCatalogues,
 ): Promise<SearchStep> {
     const next = nextSearch(rows, catalogues);
-    if (!next) return { searched: [], found: [] };
+    if (!next) return { searched: [], found: [], failed: false };
     const { batch, search } = next;
 
     let results: Awaited<ReturnType<Search>>;
@@ -130,7 +132,7 @@ export async function searchNextRows(
     } catch (error) {
         if (!(error instanceof CatalogueUnavailableError)) throw error;
         for (const row of batch) row.attempts += 1;
-        return { searched: batch, found: [] };
+        return { searched: batch, found: [], failed: true };
     }
 
     const found: FoundBook[] = [];
@@ -148,5 +150,5 @@ export async function searchNextRows(
             row.unknownToOpenLibrary = true;
         }
     });
-    return { searched: batch, found };
+    return { searched: batch, found, failed: false };
 }

@@ -40,6 +40,12 @@ export const GET_MISSING_BOOKS = gql`
     }
 `;
 
+export const GET_IMPORT_REWARD_DUE = gql`
+    query LibraryImportRewardDue {
+        isLibraryImportRewardDue
+    }
+`;
+
 export const IMPORT_LIBRARY = gql`
     mutation ImportLibrary($data: ImportLibraryInput!) {
         importLibrary(data: $data) {

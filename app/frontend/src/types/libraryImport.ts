@@ -25,7 +25,7 @@ export type GoodreadsExport = {
     unreadableCount: number;
 };
 
-/** Livre envoyé au serveur (`LibraryImportBookInput`). */
+/** Import envoyé au serveur. */
 export type ImportLibraryInput = {
     books: GoodreadsBook[];
     /** Reprend les étoiles du fichier, en critiques publiques. */
@@ -97,8 +97,6 @@ export type ImportPreviewProps = {
     draft: ImportDraft;
     isLaunching: boolean;
     launchError?: Error;
-    /** Aucun import connu : annonce la récompense du premier. */
-    isFirstImport: boolean;
     onLaunch: (includeRatings: boolean) => void;
     onChangeFile: () => void;
     /** Un autre import tourne : ouvrir son suivi. */
@@ -111,7 +109,6 @@ export type ImportSummaryProps = {
     includeRatings: boolean;
     onIncludeRatingsChange: (include: boolean) => void;
     disabled: boolean;
-    isFirstImport: boolean;
     /** Panneau latéral des grands écrans, qui porte aussi le bouton. */
     action?: ReactNode;
 };
@@ -155,6 +152,15 @@ export type ImportReportProps = {
 };
 
 export type MissingBooksProps = { count: number };
+
+export type UndatedReadNoteProps = { count: number };
+
+export type FileRefusalNoteProps = { refusal: ImportFileRefusal };
+
+export type ImportLinkProps = {
+    /** Bouton de la carte des rayons vides, au lieu du lien discret. */
+    asButton?: boolean;
+};
 
 export type RunningImportBannerProps = { progress: LibraryImportProgress };
 

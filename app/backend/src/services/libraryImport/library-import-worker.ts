@@ -122,11 +122,8 @@ export async function advanceImport(
     );
     const rows = candidates.filter((row) => stillPending.has(row.id));
 
-    const failures = () => rows.reduce((sum, row) => sum + row.attempts, 0);
-    const failuresBefore = failures();
-    const { searched, found } = await searchNextRows(rows, catalogues);
-    // Une panne ajoute un échec aux lignes cherchées : sans elle, ça avance.
-    if (searched.length > 0 && failures() === failuresBefore) {
+    const { searched, found, failed } = await searchNextRows(rows, catalogues);
+    if (searched.length > 0 && !failed) {
         libraryImport.lastProgressAt = new Date();
         await LibraryImport.update(libraryImport.id, {
             lastProgressAt: libraryImport.lastProgressAt,

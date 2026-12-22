@@ -10,6 +10,7 @@ export function refreshLibrary(
     { xpGranted }: Pick<LibraryImport, "xpGranted">,
 ): void {
     void client.refetchQueries({
+        include: xpGranted ? ["Whoami"] : [],
         updateCache(cache) {
             cache.evict({ id: "ROOT_QUERY", fieldName: "userBooks" });
             cache.evict({
@@ -18,5 +19,4 @@ export function refreshLibrary(
             });
         },
     });
-    if (xpGranted) void client.refetchQueries({ include: ["Whoami"] });
 }

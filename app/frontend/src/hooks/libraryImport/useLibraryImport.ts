@@ -5,17 +5,18 @@ import { LibraryImport } from "@/types/types";
 import { refreshLibrary } from "./refreshLibrary";
 
 const POLL_MS = 5_000;
+/** En pause, rien n'avance avant une minute au mieux. */
+const PAUSED_POLL_MS = 30_000;
 
 /**
- * Dernier import du lecteur, suivi toutes les 5 s tant qu'il cherche des
- * livres et que l'onglet est visible. Les rayons affichés se rechargent quand
+ * Dernier import du lecteur, suivi tant qu'il cherche des livres et que l'onglet
+ * est visible. Les rayons affichés se rechargent quand
  * des livres arrivent. Une panne garde les derniers chiffres reçus.
  */
 export function useLibraryImport({ skip = false } = {}) {
     const {
         data: latest,
         previousData,
-        loading,
         error,
         refetch,
         startPolling,
@@ -32,13 +33,15 @@ export function useLibraryImport({ skip = false } = {}) {
     );
     const data = latest ?? previousData;
     const libraryImport = data?.myLatestLibraryImport ?? null;
-    const isRunning = !!libraryImport && !libraryImport.finishedAt;
+    // `skip` garde `previousData` : sans lui ici, le suivi continuerait.
+    const isRunning = !skip && !!libraryImport && !libraryImport.finishedAt;
+    const pollMs = libraryImport?.isPaused ? PAUSED_POLL_MS : POLL_MS;
 
     useEffect(() => {
         if (!isRunning) return;
-        startPolling(POLL_MS);
+        startPolling(pollMs);
         return stopPolling;
-    }, [isRunning, startPolling, stopPolling]);
+    }, [isRunning, pollMs, startPolling, stopPolling]);
 
     const lastSeen = useRef<LibraryImport | null>(null);
     useEffect(() => {
@@ -57,7 +60,6 @@ export function useLibraryImport({ skip = false } = {}) {
         isRunning,
         /** Rien reçu encore : ni import, ni « aucun import ». */
         isUnknown: !data,
-        loading,
         error,
         refetch,
     };
