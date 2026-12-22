@@ -27,6 +27,7 @@ import LeaderboardSkeleton from "@/components/UI/skeleton/LeaderboardSkeleton";
 import NotificationsSkeleton from "@/components/UI/skeleton/NotificationsSkeleton";
 import BookListSkeleton from "@/components/UI/skeleton/BookListSkeleton";
 import LibrarySkeleton from "@/components/UI/skeleton/LibrarySkeleton";
+import LibraryImportSkeleton from "@/components/UI/skeleton/LibraryImportSkeleton";
 import ProfileSkeleton from "@/components/UI/skeleton/ProfileSkeleton";
 
 /**
@@ -49,6 +50,7 @@ const AuthorScribe = lazy(() => import("@/pages/authors/AuthorScribe"));
 const AuthorUpdate = lazy(() => import("@/pages/authors/AuthorUpdate"));
 const AuthorDetails = lazy(() => import("@/pages/authors/AuthorDetails"));
 const UserLibrary = lazy(() => import("@/pages/UserLibrary"));
+const LibraryImport = lazy(() => import("@/pages/LibraryImport"));
 const Admin = lazy(() => import("@/pages/Admin"));
 const UserProfile = lazy(() => import("@/pages/UserProfile"));
 const TermsOfUse = lazy(() => import("@/pages/TermsOfUse"));
@@ -187,6 +189,15 @@ const router = createBrowserRouter([
                     <LibrarySkeleton />,
                     <ProtectedRoute>
                         <UserLibrary />
+                    </ProtectedRoute>,
+                ),
+            },
+            {
+                path: "library/import",
+                element: withSkeleton(
+                    <LibraryImportSkeleton />,
+                    <ProtectedRoute>
+                        <LibraryImport />
                     </ProtectedRoute>,
                 ),
             },

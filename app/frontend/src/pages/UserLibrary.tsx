@@ -7,7 +7,7 @@ import {
 } from "@/components/sections/shared/catalog";
 import { LibraryBooksSkeleton } from "@/components/UI/skeleton/LibrarySkeleton";
 import { useEffect, useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import {
     BOOK_LIST_PARAM,
     PAGE_PARAM,
@@ -20,6 +20,13 @@ import { useQuery } from "@apollo/client";
 import { FaXmark } from "react-icons/fa6";
 import { LuBookOpen, LuList } from "react-icons/lu";
 import Button from "@/components/UI/Button/Button";
+import LoadErrorBanner from "@/components/UI/Banner/LoadErrorBanner";
+import PageHeader from "@/components/sections/shared/PageHeader";
+import EmptyLibrary from "@/components/sections/libraryImport/EmptyLibrary";
+import ImportLink from "@/components/sections/libraryImport/ImportLink";
+import RunningImportBanner from "@/components/sections/libraryImport/RunningImportBanner";
+import { useLibraryImport } from "@/hooks/libraryImport/useLibraryImport";
+import { useIsBelow } from "@/hooks/responsive/useMediaQuery";
 import EmptyStateCard from "@/components/UI/EmptyStateCard";
 import StatChip from "@/components/UI/StatChip";
 import SegmentedTabs from "@/components/UI/SegmentedTabs";
@@ -122,10 +129,20 @@ export default function UserLibrary() {
         setCurrentPage,
         PER_PAGE,
         userBooksError,
+        refetchUserBooks,
         isLoadingUserBooks,
     } = useUserBooksData({ mode: "library", userId: libraryUserId });
 
-    const { counts, countByStatus } = useUserBookStatusCounts(libraryUserId);
+    const {
+        counts,
+        countByStatus,
+        isLoadingCounts,
+        countsError,
+        refetchCounts,
+    } = useUserBookStatusCounts(libraryUserId);
+    const isPhone = useIsBelow("md");
+    const latestImport = useLibraryImport({ skip: readOnly });
+    const { libraryImport, isRunning: isImporting } = latestImport;
 
     // Ses listes ne se montrent que dans sa propre bibliothèque.
     const view: LibraryView =
@@ -215,6 +232,21 @@ export default function UserLibrary() {
         });
     }, [staleListFilter, searchParams, setSearchParams]);
 
+    const loadError =
+        !readOnly && !staleListFilter && (userBooksError ?? countsError);
+    const isEmpty =
+        !readOnly && !isLoadingCounts && !countsError && counts.total === 0;
+    // Remplacé par la bannière de suivi pendant un import, et par la carte
+    // des rayons vides tant qu'il n'y a pas de livre.
+    const importLink = view === "books" &&
+        !readOnly &&
+        counts.total > 0 &&
+        !latestImport.isUnknown &&
+        !isImporting && <ImportLink />;
+    const importBanner = isImporting && libraryImport && (
+        <RunningImportBanner progress={libraryImport.progress} />
+    );
+
     // Après tous les hooks : la Response levée est captée par le routeur.
     if (readOnly && userBooksError) {
         if (
@@ -240,31 +272,22 @@ export default function UserLibrary() {
                     : "Votre bibliothèque"}
             </PageTitle>
             {/* ── EN-TÊTE ÉDITORIAL ── */}
-            <header>
-                <div className="mb-3 flex items-center gap-2.5">
-                    <span className="bg-primary/50 h-px w-8" />
-                    {readOnly ? (
-                        <Link
-                            to={`/profil/${ownerId}`}
-                            className="hover:text-primary focus-visible:ring-ring font-quote text-gold-muted rounded-sm text-sm italic tracking-wide transition-colors focus-visible:outline-none focus-visible:ring-2"
-                        >
-                            La collection de {ownerName ?? "ce lecteur"}
-                        </Link>
-                    ) : (
-                        <span className="font-quote text-gold-muted text-sm italic tracking-wide">
-                            Votre collection
-                        </span>
-                    )}
-                </div>
-                <h1 className="text-foreground font-quote text-balance text-5xl leading-none">
-                    {readOnly ? "Ses rayons" : "Vos rayons"}
-                </h1>
-                <p className="text-muted-foreground font-quote mt-4 max-w-2xl text-base italic leading-relaxed">
-                    {readOnly
+            <PageHeader
+                size="lg"
+                kicker={
+                    readOnly
+                        ? `La collection de ${ownerName ?? "ce lecteur"}`
+                        : "Votre collection"
+                }
+                kickerTo={readOnly ? `/profil/${ownerId}` : undefined}
+                title={readOnly ? "Ses rayons" : "Vos rayons"}
+                lead={
+                    readOnly
                         ? "Les ouvrages de sa collection, rangés, repris, mis de côté ou attendus à la chandelle."
-                        : "Les ouvrages que vous avez fait entrer dans la maison, rangés, repris, mis de côté ou attendus à la chandelle."}
-                </p>
-
+                        : "Les ouvrages que vous avez fait entrer dans la maison, rangés, repris, mis de côté ou attendus à la chandelle."
+                }
+                aside={!isPhone && importLink}
+            >
                 {!readOnly && (
                     <SegmentedTabs<LibraryView>
                         ariaLabel="Contenu de vos rayons"
@@ -297,7 +320,10 @@ export default function UserLibrary() {
                         </div>
                     )
                 )}
-            </header>
+                {isPhone && importLink && (
+                    <div className="mt-3">{importLink}</div>
+                )}
+            </PageHeader>
 
             {view === "lists" ? (
                 <LibraryBookLists
@@ -306,8 +332,25 @@ export default function UserLibrary() {
                     error={myLists.error}
                     onRetry={() => void myLists.refetch()}
                 />
+            ) : loadError ? (
+                <LoadErrorBanner
+                    retryAriaLabel="Recharger vos rayons"
+                    onRetry={() => {
+                        void refetchUserBooks();
+                        void refetchCounts();
+                    }}
+                >
+                    Vos rayons n'ont pas pu s'ouvrir. Vos livres n'ont pas
+                    bougé, réessayez dans un instant.
+                </LoadErrorBanner>
+            ) : isEmpty ? (
+                <>
+                    {importBanner}
+                    <EmptyLibrary isImporting={isImporting} />
+                </>
             ) : (
                 <>
+                    {importBanner}
                     {/* ── BARRE DE CONTRÔLE ── */}
                     <LibraryControlBar>
                         <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">

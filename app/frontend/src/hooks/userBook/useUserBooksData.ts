@@ -112,6 +112,7 @@ export function useUserBooksData({ mode, userId }: UseUserBooksOptions) {
         data: userBooksData,
         loading: isLoadingUserBooks,
         error: userBooksError,
+        refetch: refetchUserBooks,
     } = useQuery(GET_USER_BOOKS, {
         variables: {
             filters: {
@@ -127,6 +128,7 @@ export function useUserBooksData({ mode, userId }: UseUserBooksOptions) {
         userBooks: userBooksData?.userBooks.userBooks || [],
         isLoadingUserBooks,
         userBooksError,
+        refetchUserBooks,
         currentPage,
         setCurrentPage,
         PER_PAGE,
