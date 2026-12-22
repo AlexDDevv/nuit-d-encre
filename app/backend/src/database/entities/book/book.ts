@@ -17,6 +17,7 @@ import {
     ManyToOne,
     OneToMany,
     PrimaryGeneratedColumn,
+    Unique,
 } from "typeorm";
 import { User } from "../user/user";
 import { Category } from "../category/category";
@@ -35,7 +36,7 @@ import { BOOK_FORMATS, BookFormatEnum } from "../../../types/book";
  *
  * This class defines the structure of the book entity in the database:
  * - `id`: unique identifier for the book.
- * - `title`: title of the book (must be unique).
+ * - `title`: title of the book (unique per author).
  * - `summary`: summary or context about the book.
  * - `author`: author of the book.
  * - `category`: category or genre the book belongs to.
@@ -71,6 +72,7 @@ import { BOOK_FORMATS, BookFormatEnum } from "../../../types/book";
  */
 @ObjectType()
 @Entity({ name: "book" })
+@Unique("UQ_book_author_title", ["author", "title"])
 @Index("IDX_book_user", ["user"])
 export class Book extends BaseEntity {
     /**
@@ -85,10 +87,10 @@ export class Book extends BaseEntity {
     /**
      * Title of the book
      * @description
-     * A short, unique label that identifies the book.
+     * Unique per author: two authors may share a title.
      */
     @Field()
-    @Column({ length: 255, unique: true })
+    @Column({ length: 255 })
     title!: string;
 
     /**

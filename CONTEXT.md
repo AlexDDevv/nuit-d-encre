@@ -137,6 +137,13 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Complément : CI stricte (un avertissement de lint fait échouer le build), branche `main` protégée, un commit n'y arrive qu'après une CI verte sur `test`.
 - Référence : `.github/workflows/ci.yml`, `src/test/factories.ts` (back).
 
+### Un titre unique par auteur, plus dans tout le catalogue
+
+- Décision : la contrainte d'unicité de `book.title` devient (`authorId`, `title`). Deux auteurs peuvent avoir chacun leur « Poèmes » ; un même auteur ne peut pas avoir deux fiches du même titre.
+- Intention : préparer l'import des bibliothèques Goodreads, qui rencontrera en masse des titres identiques d'auteurs différents.
+- Effet ou coût : revenir en arrière échoue si deux auteurs partagent déjà un titre, il faut alors les départager à la main. L'enregistrement d'un livre importé sort du resolver vers un service partagé par l'import unitaire et le futur import CSV.
+- Référence : migration `1804000000000`, `services/books/create-imported-book.ts`.
+
 ### La catégorie d'un import : déduite, sinon « Autre »
 
 - Décision : à l'import, les étiquettes de genre d'Open Library et de Google Books désignent un genre s'il en a au moins deux fois plus que le suivant. La catégorie est prise parmi celles que l'admin a créées, jamais créée par l'import. Au moindre doute (genres proches, « Fiction » seul, catégorie absente), le livre reste en « Autre ».
