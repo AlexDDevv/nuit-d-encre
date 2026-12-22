@@ -2,12 +2,14 @@ import TruncatedCell from "@/components/sections/admin/ui/TruncatedCell";
 import { useState } from "react";
 import { useAdminUsers } from "@/hooks/admin/useAdminUsers";
 import { useAdminMutations } from "@/hooks/admin/useAdminMutations";
-import { usePagination } from "@/hooks/admin/usePagination";
+import { ADMIN_PAGE_SIZE } from "@/hooks/admin/useAdminPage";
+import { useDebounce } from "@/hooks/search/useDebounce";
 import { useToast } from "@/hooks/toast/useToast";
 import type { AdminUserRow } from "@/types/types";
 import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import { RoleChip } from "@/components/sections/admin/ui/chips";
 import { SearchInput } from "@/components/sections/admin/ui/SearchInput";
+import LoadErrorBanner from "@/components/UI/Banner/LoadErrorBanner";
 import Pagination from "@/components/UI/Pagination";
 import {
     EmptyState,
@@ -21,20 +23,15 @@ import {
 
 /** Onglet Utilisateurs : liste recherchable, paginée, avec suppression de compte. */
 export function UsersTab() {
-    const { users, isLoadingUsers } = useAdminUsers();
     const { deleteUser, isDeletingUser } = useAdminMutations();
     const { showToast } = useToast();
 
     const [query, setQuery] = useState("");
     const [pending, setPending] = useState<AdminUserRow | null>(null);
 
-    const term = query.toLowerCase();
-    const filtered = users.filter(
-        (u) =>
-            u.userName.toLowerCase().includes(term) ||
-            u.email.toLowerCase().includes(term),
-    );
-    const { page, setPage, slice, perPage } = usePagination(filtered, 20);
+    const search = useDebounce(query.trim(), 300);
+    const { rows, totalCount, page, setPage, loading, error, refetch } =
+        useAdminUsers(search);
 
     const confirmDelete = async () => {
         if (!pending) return;
@@ -135,11 +132,19 @@ export function UsersTab() {
                 />
             </div>
 
-            {isLoadingUsers ? (
+            {error ? (
+                <LoadErrorBanner
+                    title="Les comptes n'ont pas pu être chargés"
+                    onRetry={() => void refetch()}
+                    retryAriaLabel="Recharger les comptes"
+                >
+                    La chandelle de l'atelier s'est éteinte en chemin.
+                </LoadErrorBanner>
+            ) : loading ? (
                 <div className="border-border bg-card rounded-xl border-2">
                     <SkeletonRows rows={8} cols={6} />
                 </div>
-            ) : filtered.length === 0 ? (
+            ) : rows.length === 0 ? (
                 <div className="border-border bg-card rounded-xl border-2">
                     <EmptyState
                         message="Aucun utilisateur trouvé"
@@ -150,7 +155,7 @@ export function UsersTab() {
                 <>
                     <DataTable
                         columns={columns}
-                        rows={slice}
+                        rows={rows}
                         viewLabel="Voir le profil"
                         viewHref={(u) => `/profil/${u.id}`}
                         rowName={(u) => u.userName}
@@ -158,8 +163,8 @@ export function UsersTab() {
                     />
                     <Pagination
                         currentPage={page}
-                        totalCount={filtered.length}
-                        perPage={perPage}
+                        totalCount={totalCount}
+                        perPage={ADMIN_PAGE_SIZE}
                         onPageChange={setPage}
                         className="my-6"
                     />

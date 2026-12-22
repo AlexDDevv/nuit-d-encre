@@ -68,18 +68,21 @@ export const ADMIN_RECENT_ACTIVITY = gql`
     }
 `;
 
-/** Tous les utilisateurs (onglet Utilisateurs). */
+/** Une page de comptes (onglet Utilisateurs). */
 export const ADMIN_USERS = gql`
-    query AdminUsers {
-        getUsers {
-            id
-            userName
-            email
-            role
-            level
-            xp
-            avatar
-            createdAt
+    query AdminUsers($data: AdminUsersInput) {
+        adminUsers(data: $data) {
+            totalCount
+            items {
+                id
+                userName
+                email
+                role
+                level
+                xp
+                avatar
+                createdAt
+            }
         }
     }
 `;
@@ -146,26 +149,29 @@ export const ADMIN_CATEGORIES = gql`
     }
 `;
 
-/** Toutes les critiques (onglet Critiques). */
+/** Une page de critiques (onglet Critiques). */
 export const ADMIN_REVIEWS = gql`
-    query AdminReviews {
-        adminReviews {
-            id
-            rating
-            reviewText
-            createdAt
-            user {
+    query AdminReviews($data: PaginationInput) {
+        adminReviews(data: $data) {
+            totalCount
+            items {
                 id
-                userName
-                avatar
-            }
-            book {
-                id
-                title
-                author {
+                rating
+                reviewText
+                createdAt
+                user {
                     id
-                    firstname
-                    lastname
+                    userName
+                    avatar
+                }
+                book {
+                    id
+                    title
+                    author {
+                        id
+                        firstname
+                        lastname
+                    }
                 }
             }
         }

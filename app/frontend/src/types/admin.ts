@@ -24,10 +24,6 @@ export interface AdminUserRow {
     createdAt: string;
 }
 
-export interface AdminUsersQuery {
-    getUsers: AdminUserRow[];
-}
-
 export interface AdminBookRow {
     id: string;
     title: string;
@@ -80,10 +76,6 @@ export interface AdminReviewRow {
         title: string;
         author: { id: string; firstname: string; lastname: string };
     };
-}
-
-export interface AdminReviewsQuery {
-    adminReviews: AdminReviewRow[];
 }
 
 export interface AdminActivityItem {

@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useAdminReviews } from "@/hooks/admin/useAdminReviews";
 import { useAdminMutations } from "@/hooks/admin/useAdminMutations";
-import { usePagination } from "@/hooks/admin/usePagination";
+import { ADMIN_PAGE_SIZE } from "@/hooks/admin/useAdminPage";
 import { useToast } from "@/hooks/toast/useToast";
 import type { AdminReviewRow } from "@/types/types";
+import LoadErrorBanner from "@/components/UI/Banner/LoadErrorBanner";
 import Pagination from "@/components/UI/Pagination";
 import {
     EmptyState,
@@ -14,13 +15,13 @@ import ReviewsTable from "../reviews/ReviewsTable";
 
 /** Onglet Critiques : liste triée par date, dépliage inline et suppression. */
 export function ReviewsTab() {
-    const { reviews, isLoadingReviews } = useAdminReviews();
+    const { rows, totalCount, page, setPage, loading, error, refetch } =
+        useAdminReviews();
     const { deleteReview, isDeletingReview } = useAdminMutations();
     const { showToast } = useToast();
 
     const [expanded, setExpanded] = useState<string | null>(null);
     const [pending, setPending] = useState<AdminReviewRow | null>(null);
-    const { page, setPage, slice, perPage } = usePagination(reviews, 20);
 
     const confirmDelete = async () => {
         if (!pending) return;
@@ -44,11 +45,19 @@ export function ReviewsTab() {
 
     return (
         <section className="fade-up">
-            {isLoadingReviews ? (
+            {error ? (
+                <LoadErrorBanner
+                    title="Les critiques n'ont pas pu être chargées"
+                    onRetry={() => void refetch()}
+                    retryAriaLabel="Recharger les critiques"
+                >
+                    La chandelle de l'atelier s'est éteinte en chemin.
+                </LoadErrorBanner>
+            ) : loading ? (
                 <div className="border-border bg-card rounded-xl border-2">
                     <SkeletonRows rows={8} cols={6} />
                 </div>
-            ) : reviews.length === 0 ? (
+            ) : rows.length === 0 ? (
                 <div className="border-border bg-card rounded-xl border-2">
                     <EmptyState
                         message="Aucune critique"
@@ -58,15 +67,15 @@ export function ReviewsTab() {
             ) : (
                 <>
                     <ReviewsTable
-                        reviews={slice}
+                        reviews={rows}
                         expanded={expanded}
                         setExpanded={setExpanded}
                         onDelete={setPending}
                     />
                     <Pagination
                         currentPage={page}
-                        totalCount={reviews.length}
-                        perPage={perPage}
+                        totalCount={totalCount}
+                        perPage={ADMIN_PAGE_SIZE}
                         onPageChange={setPage}
                         className="my-6"
                     />

@@ -1,14 +1,8 @@
-import { useQuery } from "@apollo/client";
 import { ADMIN_USERS } from "@/graphql/admin/admin";
-import { AdminUsersQuery } from "@/types/types";
+import { AdminUserRow } from "@/types/types";
+import { useAdminPage } from "./useAdminPage";
 
-/** Liste de tous les utilisateurs (onglet Utilisateurs). */
-export function useAdminUsers() {
-    const { data, loading, error } = useQuery<AdminUsersQuery>(ADMIN_USERS);
-
-    return {
-        users: data?.getUsers ?? [],
-        isLoadingUsers: loading,
-        errorUsers: error,
-    };
+/** Une page de comptes, cherchés par nom ou email (onglet Utilisateurs). */
+export function useAdminUsers(search: string) {
+    return useAdminPage<AdminUserRow>(ADMIN_USERS, "adminUsers", search);
 }

@@ -207,17 +207,6 @@ export class AuthResolver {
         return requireUser(context);
     }
 
-    /**
-     * Query to get all users in the system.
-     *
-     * @returns A Promise that resolves to an array of User objects, or a string indicating an error.
-     */
-    @Query(() => [User])
-    @Authorized(Roles.Admin)
-    async getUsers(): Promise<User[]> {
-        return User.find();
-    }
-
     @Authorized()
     @Mutation(() => User)
     async updateProfile(

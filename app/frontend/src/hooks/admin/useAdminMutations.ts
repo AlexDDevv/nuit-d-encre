@@ -23,7 +23,7 @@ import { DELETE_AUTHOR } from "@/graphql/author/author";
 export function useAdminMutations() {
     const [deleteUserMutation, { loading: isDeletingUser }] = useMutation(
         DELETE_USER,
-        { refetchQueries: [{ query: ADMIN_USERS }, { query: ADMIN_STATS }] },
+        { refetchQueries: [ADMIN_USERS, { query: ADMIN_STATS }] },
     );
 
     const [deleteBookMutation, { loading: isDeletingBook }] = useMutation(
@@ -38,7 +38,7 @@ export function useAdminMutations() {
 
     const [deleteReviewMutation, { loading: isDeletingReview }] = useMutation(
         DELETE_BOOK_REVIEW,
-        { refetchQueries: [{ query: ADMIN_REVIEWS }, { query: ADMIN_STATS }] },
+        { refetchQueries: [ADMIN_REVIEWS, { query: ADMIN_STATS }] },
     );
 
     const [createCategoryMutation, { loading: isCreatingCategory }] =

@@ -3,7 +3,7 @@
  * @category Resolvers
  * @description
  * Resolvers réservés au panel d'administration : compteurs globaux, activité
- * récente du dashboard, listes complètes (livres, auteurs, critiques) et
+ * récente du dashboard, listes (livres, auteurs, comptes, critiques) et
  * suppression de compte.
  * Toutes les opérations sont protégées par `@Authorized(Roles.Admin)`.
  */
@@ -17,6 +17,7 @@ import {
     Query,
     Resolver,
 } from "type-graphql";
+import { ILike } from "typeorm";
 import { User } from "../../../database/entities/user/user";
 import { Book } from "../../../database/entities/book/book";
 import { Author } from "../../../database/entities/author/author";
@@ -25,6 +26,14 @@ import { BookReview } from "../../../database/entities/book/bookReview";
 import { UserActions } from "../../../database/entities/user/user-actions";
 import { AdminStats } from "../../../database/filteredResults/admin/admin-stats";
 import { AdminRecentActivity } from "../../../database/filteredResults/admin/admin-recent-activity";
+import {
+    AdminReviewsResult,
+    AdminUsersResult,
+} from "../../../database/filteredResults/admin/admin-lists-result";
+import { PaginationInput } from "../../queries/shared/pagination-input";
+import { AdminUsersInput } from "../../queries/user/admin-users-input";
+import { clampPagination } from "../../../utils/pagination";
+import { likePattern } from "../../../utils/search-terms";
 import { AppError } from "../../../middlewares/error-handler";
 import { CloudinaryService } from "../../../services/cloudinary.service";
 import { eraseUserAccount } from "../../../services/rgpd/erasure-service";
@@ -32,6 +41,21 @@ import { Context, Roles } from "../../../types/types";
 import { requireUser } from "../../../utils/current-user";
 import { reportError } from "../../../services/monitoring/error-reporting";
 import { logger } from "../../../utils/logger";
+
+const ADMIN_PAGE_SIZE = 20;
+
+/** Tranche et tri total (id en dernier) d'une liste du panel. */
+function pageOf(data?: PaginationInput) {
+    const { page, limit } = clampPagination(
+        data?.page ?? 1,
+        data?.limit ?? ADMIN_PAGE_SIZE,
+    );
+    return {
+        order: { createdAt: "DESC", id: "DESC" },
+        skip: (page - 1) * limit,
+        take: limit,
+    } as const;
+}
 
 @Resolver()
 export class AdminResolver {
@@ -121,17 +145,32 @@ export class AdminResolver {
         });
     }
 
-    /**
-     * Liste complète des critiques (tri antéchronologique) pour l'onglet
-     * Critiques. La recherche et la pagination sont gérées côté client.
-     */
+    /** Page de comptes, du plus récent au plus ancien, cherchés par nom ou email. */
     @Authorized(Roles.Admin)
-    @Query(() => [BookReview])
-    async adminReviews(): Promise<BookReview[]> {
-        return BookReview.find({
-            order: { createdAt: "DESC" },
-            relations: { user: true, book: { author: true } },
+    @Query(() => AdminUsersResult)
+    async adminUsers(
+        @Arg("data", { nullable: true }) data?: AdminUsersInput,
+    ): Promise<AdminUsersResult> {
+        const search = data?.search?.trim();
+        const match = search && ILike(likePattern(search, "contains"));
+        const [items, totalCount] = await User.findAndCount({
+            where: match ? [{ userName: match }, { email: match }] : {},
+            ...pageOf(data),
         });
+        return { items, totalCount };
+    }
+
+    /** Page de critiques, de la plus récente à la plus ancienne. */
+    @Authorized(Roles.Admin)
+    @Query(() => AdminReviewsResult)
+    async adminReviews(
+        @Arg("data", { nullable: true }) data?: PaginationInput,
+    ): Promise<AdminReviewsResult> {
+        const [items, totalCount] = await BookReview.findAndCount({
+            relations: { user: true, book: { author: true } },
+            ...pageOf(data),
+        });
+        return { items, totalCount };
     }
 
     /**
