@@ -171,4 +171,15 @@ describe("parseGoodreadsExport", () => {
         expect(result?.unreadableCount).toBe(2);
         expect(result?.books.map((b) => b.title)).toEqual(["Dune"]);
     });
+
+    it("lit la date d'ajout, qui date une note sans date de lecture", () => {
+        const added = (date: string) =>
+            parseGoodreadsExport(
+                `Title,Author,Exclusive Shelf,Date Added\nDune,Frank Herbert,read,${date}`,
+                TODAY,
+            )?.books[0];
+
+        expect(added("2019/05/02")?.addedOn).toBe("2019-05-02");
+        expect(added("2019/05/02")?.finishedAt).toBeNull();
+    });
 });

@@ -9,6 +9,8 @@ export type GoodreadsBook = {
     status: UserBookStatus;
     /** AAAA-MM-JJ, seulement pour un livre lu et daté. */
     finishedAt: string | null;
+    /** Jour d'ajout chez Goodreads, AAAA-MM-JJ ; absent si inconnu. */
+    addedOn?: string;
     /** De 1 à 5 ; null si le livre n'est pas noté. */
     rating: number | null;
     pageCount: number | null;

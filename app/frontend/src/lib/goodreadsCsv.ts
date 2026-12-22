@@ -124,6 +124,7 @@ export function parseGoodreadsExport(
                 status === "READ"
                     ? readPastDate(cell("Date Read"), today)
                     : null,
+            addedOn: readPastDate(cell("Date Added"), today) ?? undefined,
             rating: readRating(cell("My Rating")),
             pageCount: isAudio
                 ? null
