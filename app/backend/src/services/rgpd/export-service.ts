@@ -35,6 +35,9 @@ export const exportUserData = async (userId: string): Promise<string> => {
             readingGoals: true,
             reportsSent: true,
         },
+        // Une requête par relation : jointes ensemble, elles se multiplient
+        // (livres × critiques × journal), des millions de lignes après un import.
+        relationLoadStrategy: "query",
     });
 
     if (!user) {

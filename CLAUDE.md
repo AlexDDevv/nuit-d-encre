@@ -221,7 +221,7 @@ Nuit-d-Encre/
 │           │   ├── quotes/
 │           │   │   └── quote-feed-action.ts  # syncQuoteSharedAction(), removeBookQuoteActions() : action de fil des citations publiques
 │           │   ├── rgpd/
-│           │   │   ├── export-service.ts      # Portabilité : export JSON des données
+│           │   │   ├── export-service.ts      # Portabilité : export JSON des données (`relationLoadStrategy: "query"` : jointes, les relations se multiplient)
 │           │   │   ├── erasure-service.ts     # Effacement du compte (transaction)
 │           │   │   ├── retention-policy.ts    # Durées : journal 13 mois, compte inactif 3 ans, préavis 30 jours
 │           │   │   ├── retention-service.ts   # Purge du journal, préavis puis effacement des inactifs

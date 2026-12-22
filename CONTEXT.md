@@ -440,6 +440,11 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Problème : la suppression par l'admin dupliquait une logique incomplète. Elle oubliait les commentaires et les catégories créées, et échouait sur une contrainte de clé étrangère dès que le compte avait commenté une critique.
 - Solution : réutiliser `eraseUserAccount` (`97a9bcd`).
 
+### Export RGPD qui explosait avec la taille de la bibliothèque
+
+- Problème : l'export chargeait toutes les relations du compte en une seule requête jointe, donc livres × critiques × journal. Mesuré sur une base de test : 11,5 s pour 600 livres notés, en croissance quadratique. L'import de bibliothèques entières l'aurait rendu inutilisable.
+- Solution : une requête par relation (`relationLoadStrategy: "query"`). Les mêmes 600 livres passent en 0,4 s, 2 000 livres en 3 s.
+
 ### Rôle admin inopérant sur les fiches des autres
 
 - Problème : `updateBook` et `updateAuthor` ne cherchaient que parmi les fiches de l'utilisateur connecté. Le contrôle `isOwnerOrAdmin` ne pouvait donc jamais autoriser l'admin.
