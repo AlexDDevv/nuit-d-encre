@@ -18,7 +18,7 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 
 - Décision : l'XP récompense l'enrichissement du catalogue autant que la lecture. Ajouter un livre (50 XP), un auteur (30), importer un livre (30), compléter une fiche incomplète (50).
 - Intention : pousser les utilisateurs à saisir leurs lectures en cours et passées, pour que le catalogue grandisse avec l'usage au lieu d'être rempli à la main par l'auteur du projet, ce qui aurait pris un temps considérable.
-- Effet : les livres importés depuis une source externe arrivent souvent incomplets : toujours en catégorie « Autre », et avec le résumé par défaut ou 0 page quand aucune source ne les fournit. Ils sont signalés comme tels, et les compléter rapporte de l'XP. La couverture ne compte pas : aucun formulaire ne permet d'en déposer une (voir « Pas d'ISBN-10, pas de couverture déposée à la main »).
+- Effet : les livres importés depuis une source externe arrivent souvent incomplets : en catégorie « Autre » quand le genre n'est pas net, et avec le résumé par défaut ou 0 page quand aucune source ne les fournit. Ils sont signalés comme tels, et les compléter rapporte de l'XP. La couverture ne compte pas : aucun formulaire ne permet d'en déposer une (voir « Pas d'ISBN-10, pas de couverture déposée à la main »).
 
 ### Un bonus pour les critiques développées
 
@@ -137,9 +137,17 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Complément : CI stricte (un avertissement de lint fait échouer le build), branche `main` protégée, un commit n'y arrive qu'après une CI verte sur `test`.
 - Référence : `.github/workflows/ci.yml`, `src/test/factories.ts` (back).
 
+### La catégorie d'un import : déduite, sinon « Autre »
+
+- Décision : à l'import, les étiquettes de genre d'Open Library et de Google Books désignent un genre s'il en a au moins deux fois plus que le suivant. La catégorie est prise parmi celles que l'admin a créées, jamais créée par l'import. Au moindre doute (genres proches, « Fiction » seul, catégorie absente), le livre reste en « Autre ».
+- Raison : les étiquettes d'Open Library sont libres et bruitées (« Dune » porte aussi « Fantasy fiction »). Un livre en « Autre » est signalé comme à compléter, un livre mal classé ne l'est pas.
+- Mesure : sur 14 livres réels étiquetés par Open Library, aucun mauvais classement ; 6 classés avec les catégories du seed, 9 avec une liste plus complète, le reste en « Autre ».
+- Effet : les livres déjà importés ne changent pas.
+- Référence : `services/books/guess-category.ts`.
+
 ### Pagination plafonnée par une classe commune
 
-- Décision : toute liste passe par `PaginationInput`, dont `limit` est borné à 100 (`utils/pagination.ts`). Les onglets admin qui lisaient tout le catalogue ont leurs propres queries réservées à l'admin (`adminBooks`, `adminAuthors`).
+- Décision : toute liste passe par `PaginationInput`, dont `limit` est borné à 100 (`utils/pagination.ts`). Les onglets admin qui lisaient tout le catalogue ont leurs propres queries réservées à l'admin (`adminBooks`, `adminAuthors`). Les comptes et les critiques, qui grandissent avec les lecteurs, sont paginés par le serveur (`adminUsers`, `adminReviews`).
 - Intention : un `limit` libre permettait de charger toute une table d'une seule requête. Mettre la borne dans une classe héritée fait de la sécurité le comportement par défaut des futures listes.
 - Coût : le sélecteur de favoris cherche désormais côté serveur au lieu de filtrer localement une liste complète.
 - Référence : `4e75b7e`, `f39a800`, `25ce7a7`.
@@ -332,6 +340,7 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 ### Sessions révocables par version de jeton
 
 - Décision : le JWT contient une version de session (`User.tokenVersion`) comparée à chaque requête ; changer de mot de passe l'incrémente, ce qui déconnecte les autres appareils, et réémet le cookie de l'appareil en cours.
+- Le lecteur peut aussi le demander sans changer de mot de passe : « Déconnecter les autres appareils », onglet Sécurité du profil (`logoutOtherSessions`). La session en cours reste ouverte.
 - Intention : un jeton volé ne doit pas rester valide après un changement de mot de passe.
 - Alternative écartée : une liste noire de jetons, qui demande un stockage partagé pour des jetons valables jusqu'à 30 jours.
 - Référence : `fe981ce`.
@@ -501,7 +510,7 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 
 - Pas de notifications, de modération ni de signalement : périmètre MVP volontaire.
 - Pas de recherche d'utilisateurs. Les recommandations restent contextuelles (même catégorie, auteurs proches, goûts des abonnements), sans profil de goûts calculé sur l'historique de lecture.
-- L'import ne devine pas la catégorie d'un livre : il arrive en « Autre », à classer à la main.
+- L'import ne classe un livre que si son genre est net : sinon il arrive en « Autre », à classer à la main.
 
 ## État et suite
 

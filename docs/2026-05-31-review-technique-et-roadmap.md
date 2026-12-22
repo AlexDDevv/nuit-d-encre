@@ -41,8 +41,9 @@ Le MVP est complet et déployable. Le projet avait été considéré comme termi
       à essayer en préprod : les tests simulent la base et ne verraient pas une régression SQL.
 - [ ] **graphql 17, Apollo Server 6, `graphql-scalars` 2** : bloqués par `type-graphql`, qui
       exige graphql 16 et n'a pas de version 2 stable (dernière : `2.0.0-rc.4`, `rc.3` ici).
-- [ ] Pistes laissées par l'audit : mutation « se déconnecter partout » (`tokenVersion`),
-      pagination serveur de `getUsers` / `adminReviews`.
+- [x] Pistes laissées par l'audit (2026-12-22) : « Déconnecter les autres appareils » dans
+      l'onglet Sécurité du profil (`logoutOtherSessions`), pagination serveur des comptes et
+      des critiques du panel (`adminUsers`, `adminReviews`).
 - [x] **Logger structuré** (Pino) à la place des `console.*` : JSON en prod, texte en dev,
       requêtes SQL sans leurs paramètres en prod (✅ 2026-12-05).
 - [x] **Suivi d'erreurs** front + back : PostHog (région UE), réduit aux erreurs, sans cookie
@@ -57,7 +58,8 @@ Le MVP est complet et déployable. Le projet avait été considéré comme termi
       Books (résumé, pages et couverture n'étaient pris qu'à Open Library), ISBN-10 retiré,
       catégorie dans la notice, couverture hors du critère « incomplet » et bouton
       « Chercher une couverture » (✅ 2026-12-05).
-- [ ] Import : deviner la catégorie depuis celles des sources (les livres arrivent en « Autre »).
+- [x] Import : catégorie déduite des étiquettes des sources (2026-12-22), prise parmi les
+      catégories existantes ; « Autre » au moindre doute.
 - [x] **Formats d'édition** : grand format, semi-poche, numérique, livre audio ; « couverture
       souple » fusionné dans « broché ».
 - [x] Import : plus de « broché » d'office, le format est un champ à compléter.
@@ -228,6 +230,11 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
    pertinent en décembre, montrable, et il met en valeur le carnet, le défi, les citations
    et les listes. Suppose des lectures datées dans l'année sur les comptes de démo.
 4. Le reste du palier 3 : ~~notifications~~ (2026-12-09), ~~recommandations~~ (2026-12-10), ~~modération~~ (2026-12-10).
+5. ~~**Dette courte**~~ (2026-12-22), avant le palier 4 : catégorie à l'import, déconnexion des
+   autres appareils, pagination admin, dépendances.
+6. **Palier 4** : import CSV d'abord (un nouveau lecteur arrive avec sa bibliothèque ; à cadrer
+   avec le budget quotidien Google Books), puis PWA et scan, puis lectures communes, qui
+   supposent des lecteurs actifs.
 
 ---
 
@@ -318,5 +325,8 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
   par contenu en trois sections, rôle modérateur qui n'ouvre que l'onglet « Signalements »
   et ne juge ni l'admin ni lui-même. Pas de suspension de compte. Maquette faite dans
   Claude Design. Palier 3 terminé.
+- **2026-12-22** : dette courte traitée avant le palier 4. Catégorie d'un import : genre
+  dominant des étiquettes, seulement parmi les catégories créées par l'admin. « Se déconnecter
+  partout » garde la session en cours, comme le changement de mot de passe.
 
 Specs et plans détaillés : `docs/superpowers/specs/` et `docs/superpowers/plans/`.
