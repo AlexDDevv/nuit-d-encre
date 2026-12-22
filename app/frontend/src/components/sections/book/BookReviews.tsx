@@ -1,4 +1,6 @@
-import IconMedallion from "@/components/UI/IconMedallion";
+import { countOf } from "@/lib/format";
+import { loginHref } from "@/lib/navigation";
+import EmptyStateCard from "@/components/UI/EmptyStateCard";
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { FaFeatherPointed, FaLock } from "react-icons/fa6";
@@ -55,7 +57,6 @@ export default function BookReviews({ book, pageLimit = 6 }: BookReviewsProps) {
     const avgRating = book.averageRating ?? null;
     const reviewCount = book.reviewCount ?? 0;
     const recCount = book.recommendationCount ?? 0;
-    const loginHref = `/connexion?redirect=${encodeURIComponent(location.pathname)}`;
 
     const handleToggleRecommendation = async () => {
         try {
@@ -128,8 +129,8 @@ export default function BookReviews({ book, pageLimit = 6 }: BookReviewsProps) {
                             </span>
                         )}
                         <span className="text-muted-foreground font-body text-xs">
-                            d'après {reviewCount} critique
-                            {reviewCount > 1 ? "s" : ""}
+                            d'après{" "}
+                            {countOf(reviewCount, "critique", "critiques")}
                         </span>
                     </div>
                 </div>
@@ -151,23 +152,18 @@ export default function BookReviews({ book, pageLimit = 6 }: BookReviewsProps) {
 
             {/* état vide - au-dessus du formulaire */}
             {!hasReviews && (
-                <div className="border-border bg-sunken/40 mb-6 flex flex-col items-center gap-3 rounded-xl border-2 border-dashed px-6 py-14 text-center">
-                    <IconMedallion>
-                        <FaFeatherPointed
-                            size={18}
-                            className="text-primary/70"
-                            aria-hidden="true"
-                        />
-                    </IconMedallion>
-                    <p className="text-foreground/85 font-quote text-lg italic">
-                        Aucune critique pour l'instant.
-                    </p>
-                    <p className="text-muted-foreground font-body max-w-80 text-xs">
-                        Cet ouvrage attend sa première veillée.{" "}
-                        {user
-                            ? "Soyez la première plume à en parler."
-                            : "Connectez-vous pour être la première plume à en parler."}
-                    </p>
+                <div className="mb-6">
+                    <EmptyStateCard
+                        align="center"
+                        iconSize="md"
+                        icon={<FaFeatherPointed size={18} aria-hidden="true" />}
+                        title="Aucune critique pour l'instant."
+                        description={`Cet ouvrage attend sa première veillée. ${
+                            user
+                                ? "Soyez la première plume à en parler."
+                                : "Connectez-vous pour être la première plume à en parler."
+                        }`}
+                    />
                 </div>
             )}
 
@@ -193,7 +189,7 @@ export default function BookReviews({ book, pageLimit = 6 }: BookReviewsProps) {
                     </p>
                     <Button
                         variant="primary"
-                        to={loginHref}
+                        to={loginHref(location.pathname)}
                         ariaLabel="Se connecter pour laisser un avis"
                     >
                         Se connecter

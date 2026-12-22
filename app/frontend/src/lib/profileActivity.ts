@@ -1,3 +1,4 @@
+import { countOf } from "@/lib/format";
 import { FeedEntry, UserAction } from "@/types/types";
 
 type ActionMeta = {
@@ -79,7 +80,7 @@ export function describeAction(action: Pick<UserAction, "type" | "metadata">): {
         case "READING_GOAL_REACHED": {
             const year = m.year ? ` ${m.year}` : "";
             const target = m.target
-                ? ` : ${m.target} livre${m.target > 1 ? "s" : ""}`
+                ? ` : ${countOf(m.target, "livre", "livres")}`
                 : "";
             return {
                 label: `A atteint son défi de lecture${year}${target}`,
@@ -87,7 +88,7 @@ export function describeAction(action: Pick<UserAction, "type" | "metadata">): {
         }
         case "READING_STREAK": {
             const days = m.days
-                ? ` de ${m.days} jour${m.days > 1 ? "s" : ""}`
+                ? ` de ${countOf(m.days, "jour", "jours")}`
                 : "";
             return {
                 label: `A tenu une série de lecture${days}`,

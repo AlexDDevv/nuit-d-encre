@@ -1,3 +1,4 @@
+import { countOf } from "@/lib/format";
 import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import Passage from "@/components/sections/shared/Passage";
@@ -111,8 +112,12 @@ export default function FeedRow({ entry, discovery }: FeedRowProps) {
                                     ))}
                                     {listShare.others > 0 && (
                                         <li className="text-muted-foreground">
-                                            et {listShare.others} autre
-                                            {listShare.others > 1 ? "s" : ""}
+                                            et{" "}
+                                            {countOf(
+                                                listShare.others,
+                                                "autre",
+                                                "autres",
+                                            )}
                                         </li>
                                     )}
                                 </ul>

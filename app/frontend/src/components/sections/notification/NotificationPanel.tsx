@@ -1,3 +1,4 @@
+import { countOf } from "@/lib/format";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useLocation } from "react-router-dom";
@@ -76,7 +77,7 @@ export default function NotificationPanel({
                 </h2>
                 {fresh > 0 && (
                     <span className="text-primary font-body text-xs">
-                        {fresh} {fresh > 1 ? "nouvelles" : "nouvelle"}
+                        {countOf(fresh, "nouvelle", "nouvelles")}
                     </span>
                 )}
             </header>

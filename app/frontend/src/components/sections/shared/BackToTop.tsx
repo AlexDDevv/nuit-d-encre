@@ -14,7 +14,7 @@ export default function BackToTop({ visible }: { visible: boolean }) {
             )}
         >
             <Button
-                variant="hamburger"
+                variant="outlineMuted"
                 onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
                 ariaLabel="Revenir en haut de la page"
                 icon={<LuArrowUp />}

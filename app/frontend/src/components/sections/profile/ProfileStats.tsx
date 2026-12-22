@@ -1,3 +1,4 @@
+import Card from "@/components/UI/Card";
 import { formatNumber } from "@/lib/format";
 import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
@@ -12,7 +13,7 @@ import {
     FaWandMagicSparkles,
 } from "react-icons/fa6";
 import { ProfileStats as Stats, ProfileStatsProps } from "@/types/types";
-import { Card, SectionHeading } from "./ProfileUI";
+import { SectionHeading } from "./ProfileUI";
 
 const STAT_META: { key: keyof Stats; label: string; icon: IconType }[] = [
     { key: "added", label: "Livres ajoutés", icon: FaBookOpen },
@@ -33,6 +34,7 @@ export default function ProfileStats({ stats }: ProfileStatsProps) {
                     const value = stats[key];
                     return (
                         <Card
+                            glow
                             key={key}
                             className="group flex min-w-0 items-center gap-2.5 px-3 py-3 sm:gap-3.5 sm:px-4 sm:py-3.5"
                         >

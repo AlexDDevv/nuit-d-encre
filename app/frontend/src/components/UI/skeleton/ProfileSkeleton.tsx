@@ -1,4 +1,4 @@
-import { Card } from "@/components/sections/profile/ProfileUI";
+import Card from "@/components/UI/Card";
 import { Skeleton } from "./Skeleton";
 import SkeletonRegion from "./SkeletonRegion";
 
@@ -13,7 +13,7 @@ export default function ProfileSkeleton() {
             label="Chargement du profil"
             className="mx-auto flex w-full max-w-5xl flex-col gap-6 md:gap-7"
         >
-            <Card glow={false} className="@container overflow-hidden">
+            <Card className="@container overflow-hidden">
                 <Skeleton className="h-32 rounded-none sm:h-44 md:h-52" />
                 <div className="@4xl:px-8 @4xl:items-start relative flex flex-col items-center gap-3 px-5 pb-6 pt-16">
                     <Skeleton className="@4xl:-top-14 @4xl:left-8 @4xl:translate-x-0 @4xl:size-28 border-card absolute -top-12 left-1/2 size-24 -translate-x-1/2 rounded-full border-4" />

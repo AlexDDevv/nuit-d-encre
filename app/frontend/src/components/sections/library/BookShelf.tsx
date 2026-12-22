@@ -1,3 +1,4 @@
+import { countOf } from "@/lib/format";
 import { Link } from "react-router-dom";
 import { FaStar, FaQuoteLeft, FaHeart } from "react-icons/fa6";
 import { LuCalendarCheck } from "react-icons/lu";
@@ -60,7 +61,7 @@ export default function BookShelf({
                         className="text-primary/60"
                         aria-hidden="true"
                     />
-                    {reviewCount} critique{reviewCount > 1 ? "s" : ""}
+                    {countOf(reviewCount, "critique", "critiques")}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                     <FaHeart
@@ -68,7 +69,7 @@ export default function BookShelf({
                         className="text-primary/60"
                         aria-hidden="true"
                     />
-                    {recoCount} reco{recoCount > 1 ? "s" : ""}
+                    {countOf(recoCount, "reco", "recos")}
                 </span>
             </div>
         </div>

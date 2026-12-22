@@ -1,3 +1,4 @@
+import { pluralOf } from "@/lib/format";
 import { LuGlobe, LuLock } from "react-icons/lu";
 import StatChip from "@/components/UI/StatChip";
 import { BookListStatChipsProps } from "@/types/types";
@@ -10,12 +11,12 @@ export default function BookListStatChips({ lists }: BookListStatChipsProps) {
         <div className="mt-6 flex flex-wrap items-center gap-2.5">
             <StatChip
                 value={lists.length}
-                label={`liste${lists.length > 1 ? "s" : ""} en tout`}
+                label={`${pluralOf(lists.length, "liste", "listes")} en tout`}
                 primary
             />
             <StatChip
                 value={publicCount}
-                label={`publique${publicCount > 1 ? "s" : ""}`}
+                label={pluralOf(publicCount, "publique", "publiques")}
                 icon={LuGlobe}
             />
             <StatChip

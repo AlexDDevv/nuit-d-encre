@@ -1,3 +1,4 @@
+import Card from "@/components/UI/Card";
 import { useState } from "react";
 import { LuBookOpen, LuFlag, LuPencil } from "react-icons/lu";
 import Button from "@/components/UI/Button";
@@ -9,7 +10,7 @@ import { goalChip, goalSubtitle } from "@/lib/readingGoal";
 import { parseGraphQLError } from "@/utils/graphql-error";
 import { ReadingGoalCardProps } from "@/types/types";
 import Pill from "@/components/UI/Pill";
-import { Card, Ornament, SectionHeading } from "../ProfileUI";
+import { Ornament, SectionHeading } from "../ProfileUI";
 import ReadingGoalAbandon from "./ReadingGoalAbandon";
 import ReadingGoalForm from "./ReadingGoalForm";
 import ReadingGoalView from "./ReadingGoalView";
@@ -84,7 +85,7 @@ export default function ReadingGoalCard({
           : goalSubtitle(goal, visitorOf);
 
     return (
-        <Card glow={false} className="flex flex-col gap-5 p-5 md:p-6">
+        <Card className="flex flex-col gap-5 p-5 md:p-6">
             <div>
                 <SectionHeading
                     icon={LuBookOpen}

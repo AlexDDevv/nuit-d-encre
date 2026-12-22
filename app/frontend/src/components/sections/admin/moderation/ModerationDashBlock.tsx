@@ -1,3 +1,4 @@
+import { countOf } from "@/lib/format";
 import { LuFlag } from "react-icons/lu";
 import Button from "@/components/UI/Button/Button";
 import LoadErrorBanner from "@/components/UI/Banner/LoadErrorBanner";
@@ -7,10 +8,6 @@ import { useModerationSummary } from "@/hooks/moderation/useModeration";
 import { formatRelativeDate } from "@/lib/profileActivity";
 import { TARGET_NOUNS } from "@/lib/report";
 import { ModerationDashBlockProps } from "@/types/types";
-
-/** « 2 critiques », « 1 profil ». */
-const countLabel = (count: number, label: string) =>
-    `${count} ${label}${count > 1 ? "s" : ""}`;
 
 /**
  * Compteur du tableau de bord : contenus qui attendent une décision, par
@@ -55,12 +52,15 @@ export default function ModerationDashBlock({
                             </p>
                             <p className="text-muted-foreground font-body text-xs">
                                 {summary.openByType
-                                    .map((t) =>
-                                        countLabel(
-                                            t.count,
-                                            TARGET_NOUNS[t.targetType].label,
-                                        ),
-                                    )
+                                    .map(({ count, targetType }) => {
+                                        const { label } =
+                                            TARGET_NOUNS[targetType];
+                                        return countOf(
+                                            count,
+                                            label,
+                                            `${label}s`,
+                                        );
+                                    })
                                     .join(" · ")}
                             </p>
                             {summary.oldestOpenAt && (

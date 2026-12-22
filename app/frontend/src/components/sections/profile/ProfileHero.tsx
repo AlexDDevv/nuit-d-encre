@@ -1,3 +1,4 @@
+import Card from "@/components/UI/Card";
 import { useRef, useState } from "react";
 import FollowButton from "@/components/sections/profile/FollowButton";
 import FollowListModal from "@/components/sections/profile/FollowListModal";
@@ -25,7 +26,6 @@ import {
 } from "@/lib/image";
 import { useToast } from "@/hooks/toast/useToast";
 import { User } from "@/types/types";
-import { Card } from "./ProfileUI";
 import UploadVeil from "./hero/UploadVeil";
 import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import TitlePlate from "./hero/TitlePlate";
@@ -112,7 +112,7 @@ export default function ProfileHero({
     const since = memberSince(user.createdAt);
 
     return (
-        <Card glow={false} className="grain fade-up @container overflow-hidden">
+        <Card className="grain fade-up @container overflow-hidden">
             {/* Bannière éditable en place */}
             <div className="group/banner relative h-32 sm:h-44 md:h-52">
                 {user.banner ? (

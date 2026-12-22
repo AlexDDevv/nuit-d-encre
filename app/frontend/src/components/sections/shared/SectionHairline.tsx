@@ -4,15 +4,18 @@ import { cn } from "@/lib/utils";
 export default function SectionHairline({
     label,
     as: Tag = "span",
-    textClass = Tag === "h2" ? "text-lg" : "text-sm",
 }: {
     label: string;
     as?: "span" | "h2";
-    textClass?: string;
 }) {
     return (
         <div className="flex items-center gap-2.5">
-            <Tag className={cn("font-quote text-gold-muted italic", textClass)}>
+            <Tag
+                className={cn(
+                    "font-quote text-gold-muted italic",
+                    Tag === "h2" ? "text-lg" : "text-sm",
+                )}
+            >
                 {label}
             </Tag>
             <span className="bg-primary/20 h-px flex-1" />

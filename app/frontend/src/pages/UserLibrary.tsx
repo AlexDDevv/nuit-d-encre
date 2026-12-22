@@ -1,3 +1,4 @@
+import { pluralOf } from "@/lib/format";
 import PageTitle from "@/components/UI/PageTitle";
 import { authorFullName, cn } from "@/lib/utils";
 import {
@@ -141,14 +142,16 @@ export default function UserLibrary() {
         refetchCounts,
     } = useUserBookStatusCounts(libraryUserId);
     const isPhone = useIsBelow("md");
-    const latestImport = useLibraryImport({ skip: readOnly });
-    const { libraryImport, isRunning: isImporting } = latestImport;
 
     // Ses listes ne se montrent que dans sa propre bibliothèque.
     const view: LibraryView =
         !readOnly && searchParams.get(LIBRARY_VIEW_PARAM) === LIBRARY_LISTS_VIEW
             ? "lists"
             : "books";
+    const latestImport = useLibraryImport({
+        skip: readOnly || view === "lists",
+    });
+    const { libraryImport, isRunning: isImporting } = latestImport;
     const myLists = useMyBookLists(undefined, view !== "lists");
     const changeView = (next: LibraryView) => {
         const newParams = new URLSearchParams();
@@ -306,7 +309,7 @@ export default function UserLibrary() {
                         <div className="mt-6 flex flex-wrap items-center gap-2.5">
                             <StatChip
                                 value={counts.total}
-                                label={`ouvrage${counts.total > 1 ? "s" : ""} en tout`}
+                                label={`${pluralOf(counts.total, "ouvrage", "ouvrages")} en tout`}
                                 primary
                             />
                             {STATUS_STATS.map((s) => (
@@ -390,26 +393,18 @@ export default function UserLibrary() {
                             <EmptyStateCard
                                 align="center"
                                 icon={
-                                    <LuBookOpen
-                                        size={20}
-                                        className="text-primary"
-                                        aria-hidden="true"
-                                    />
+                                    <LuBookOpen size={20} aria-hidden="true" />
                                 }
                                 title="Aucun livre ouvert à la chandelle"
-                                description={
-                                    <span className="flex flex-col items-center gap-4">
-                                        Passez un ouvrage de vos rayons « En
-                                        cours » pour noter vos pages au fil des
-                                        veillées.
-                                        <Button
-                                            variant="outline"
-                                            size="lg"
-                                            onClick={clearAllFilters}
-                                        >
-                                            Voir tous vos rayons
-                                        </Button>
-                                    </span>
+                                description="Passez un ouvrage de vos rayons « En cours » pour noter vos pages au fil des veillées."
+                                actions={
+                                    <Button
+                                        variant="outline"
+                                        size="lg"
+                                        onClick={clearAllFilters}
+                                    >
+                                        Voir tous vos rayons
+                                    </Button>
                                 }
                             />
                         )}

@@ -1,5 +1,5 @@
 import { countOf, formatNumber } from "@/lib/format";
-import { importOutcome } from "@/lib/libraryImport";
+import { importOutcome, LIBRARY_IMPORT_MAX_BOOKS } from "@/lib/libraryImport";
 import {
     ImportCopy,
     ImportFileRefusal,
@@ -96,7 +96,7 @@ export function refusalCopy(refusal: ImportFileRefusal): ImportCopy {
             };
         case "tooMany":
             return {
-                title: "Un import accueille 2 000 livres au plus",
+                title: `Un import accueille ${formatNumber(LIBRARY_IMPORT_MAX_BOOKS)} livres au plus`,
                 lead: `Le vôtre en contient ${formatNumber(refusal.count)}. Ouvrez-le dans un tableur, répartissez les lignes dans deux fichiers en gardant la première ligne dans chacun, puis importez-les l'un après l'autre.`,
             };
     }

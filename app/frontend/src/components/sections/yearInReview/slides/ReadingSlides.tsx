@@ -1,3 +1,4 @@
+import { booksWord } from "@/lib/readingGoal";
 import { countOf } from "@/lib/format";
 import { LuCheck } from "react-icons/lu";
 import Pill from "@/components/UI/Pill";
@@ -80,7 +81,7 @@ export function BooksSlide({ review, subject }: SlideProps) {
         >
             <BigFigure
                 value={review.booksRead}
-                label={review.booksRead >= 2 ? "livres" : "livre"}
+                label={booksWord(review.booksRead)}
             />
             {single ? (
                 <>

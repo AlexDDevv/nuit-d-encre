@@ -1,8 +1,9 @@
+import { IMPORT_REPORT_DAYS } from "@/lib/libraryImport";
+import Card from "@/components/UI/Card";
 import Banner from "@/components/UI/Banner/Banner";
 import XpPill from "@/components/UI/Banner/XpPill";
 import Button from "@/components/UI/Button";
 import StateNote from "@/components/UI/StateNote";
-import { Card } from "@/components/sections/profile/ProfileUI";
 import SectionHairline from "@/components/sections/shared/SectionHairline";
 import { useXpReward } from "@/hooks/gamification/useXpReward";
 import { useIsAbove } from "@/hooks/responsive/useMediaQuery";
@@ -21,7 +22,7 @@ export default function ImportReport({
     const hasMissing = progress.notFound > 0;
 
     const figures = (
-        <Card glow={false} className="flex flex-col gap-2 px-4 py-5 sm:p-6">
+        <Card className="flex flex-col gap-2 px-4 py-5 sm:p-6">
             <SectionHairline as="h2" label="Votre import" />
             <ImportFigures progress={progress} />
         </Card>
@@ -31,7 +32,7 @@ export default function ImportReport({
             <Button to="/library" size="touch">
                 Voir mes rayons
             </Button>
-            <Button variant="hamburger" size="touch" onClick={onNewImport}>
+            <Button variant="outlineMuted" size="touch" onClick={onNewImport}>
                 Importer un autre fichier
             </Button>
         </div>
@@ -44,7 +45,7 @@ export default function ImportReport({
     );
     const retention = (
         <p className="text-subtle-foreground font-body text-sm">
-            Ce rapport reste ici pendant 30 jours.
+            Ce rapport reste ici pendant {IMPORT_REPORT_DAYS} jours.
         </p>
     );
 

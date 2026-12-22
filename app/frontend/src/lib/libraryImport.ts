@@ -14,6 +14,15 @@ export const LIBRARY_IMPORT_PATH = "/library/import";
 /** Livres par import (`LIBRARY_IMPORT_MAX_BOOKS` côté back). */
 export const LIBRARY_IMPORT_MAX_BOOKS = 2000;
 
+/** Imports par jour et par lecteur (`LIBRARY_IMPORTS_PER_DAY` côté back). */
+export const LIBRARY_IMPORTS_PER_DAY = 3;
+
+/** Durée maximale d'une recherche (`MAX_AGE_MS` du worker). */
+export const IMPORT_SEARCH_MAX_DAYS = 3;
+
+/** Conservation du rapport (`IMPORT_RETENTION_DAYS` côté back). */
+export const IMPORT_REPORT_DAYS = 30;
+
 /** Au-delà, le fichier n'est pas lu : l'onglet se figerait sur une vidéo. */
 export const EXPORT_MAX_BYTES = 20 * 1024 * 1024;
 

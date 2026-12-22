@@ -142,29 +142,18 @@ export default function BookListPage() {
                         <EmptyStateCard
                             align="center"
                             iconSize="md"
-                            icon={
-                                <LuFeather
-                                    size={20}
-                                    className="text-primary"
-                                    aria-hidden="true"
-                                />
-                            }
+                            icon={<LuFeather size={20} aria-hidden="true" />}
                             title="Cette liste attend ses premiers ouvrages"
-                            description={
-                                <span className="flex flex-col items-center gap-4">
-                                    Depuis la fiche d'un livre, choisissez «
-                                    Ajouter à une liste ».
-                                    <Button
-                                        variant="outline"
-                                        size="lg"
-                                        to="/books"
-                                        leftIcon={
-                                            <LuLibrary aria-hidden="true" />
-                                        }
-                                    >
-                                        Parcourir le catalogue
-                                    </Button>
-                                </span>
+                            description="Depuis la fiche d'un livre, choisissez « Ajouter à une liste »."
+                            actions={
+                                <Button
+                                    variant="outline"
+                                    size="lg"
+                                    to="/books"
+                                    leftIcon={<LuLibrary aria-hidden="true" />}
+                                >
+                                    Parcourir le catalogue
+                                </Button>
                             }
                         />
                     ) : items.loading && items.items.length === 0 ? (

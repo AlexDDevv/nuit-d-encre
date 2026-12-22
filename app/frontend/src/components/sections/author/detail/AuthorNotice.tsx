@@ -91,7 +91,6 @@ export default function AuthorNotice({ author }: { author: Author }) {
                         <Dash />
                     )
                 }
-                last
             />
         </NoticePanel>
     );

@@ -1,11 +1,11 @@
+import Card from "@/components/UI/Card";
 import { LuCirclePause } from "react-icons/lu";
 import LoadErrorBanner from "@/components/UI/Banner/LoadErrorBanner";
 import Button from "@/components/UI/Button";
 import ProgressGauge from "@/components/UI/ProgressGauge";
 import StateNote from "@/components/UI/StateNote";
-import { Card } from "@/components/sections/profile/ProfileUI";
-import { formatNumber } from "@/lib/format";
-import { launchedLabel } from "@/lib/libraryImport";
+import { formatNumber, pluralOf } from "@/lib/format";
+import { IMPORT_SEARCH_MAX_DAYS, launchedLabel } from "@/lib/libraryImport";
 import { ImportTrackingProps } from "@/types/types";
 import ImportFigures from "./ImportFigures";
 
@@ -18,7 +18,7 @@ export default function ImportTracking({
 }: ImportTrackingProps) {
     const { total, pending } = progress;
     const done = total - pending;
-    const doneLabel = done > 1 ? "livres traités" : "livre traité";
+    const doneLabel = pluralOf(done, "livre traité", "livres traités");
     const ofTotal = `sur ${formatNumber(total)}`;
 
     return (
@@ -40,12 +40,11 @@ export default function ImportTracking({
                     title="La recherche fait une pause"
                 >
                     Un catalogue tarde sans doute à répondre. Vous n'avez rien à
-                    faire : la recherche reprendra d'elle-même, dans les trois
-                    jours au plus tard.
+                    faire : la recherche reprendra d'elle-même, dans les{" "}
+                    {IMPORT_SEARCH_MAX_DAYS} jours au plus tard.
                 </StateNote>
             )}
             <Card
-                glow={false}
                 role="group"
                 aria-label="Avancement de l'import"
                 className="flex flex-col gap-4 px-4 py-5 sm:p-6"

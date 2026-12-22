@@ -240,8 +240,7 @@ export default function ReadingGoalForm({
                     {onCancel && (
                         <Button
                             variant="outline"
-                            size="lg"
-                            className="text-base"
+                            size="touch"
                             onClick={onCancel}
                             disabled={loading}
                         >
@@ -251,8 +250,7 @@ export default function ReadingGoalForm({
                     <Button
                         type="submit"
                         variant="primary"
-                        size="lg"
-                        className="text-base"
+                        size="touch"
                         leftIcon={goal ? undefined : <LuFeather size={16} />}
                         loading={loading}
                         disabled={!valid || loading}

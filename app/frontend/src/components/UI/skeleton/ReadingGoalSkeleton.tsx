@@ -1,4 +1,4 @@
-import { Card } from "@/components/sections/profile/ProfileUI";
+import Card from "@/components/UI/Card";
 import { Skeleton } from "./Skeleton";
 import SkeletonRegion from "./SkeletonRegion";
 
@@ -6,7 +6,7 @@ import SkeletonRegion from "./SkeletonRegion";
 export default function ReadingGoalSkeleton() {
     return (
         <SkeletonRegion label="Chargement du défi de lecture">
-            <Card glow={false} className="flex flex-col gap-6 p-5 md:p-6">
+            <Card className="flex flex-col gap-6 p-5 md:p-6">
                 <div className="flex justify-between gap-4">
                     <div className="flex flex-1 flex-col gap-2.5">
                         <Skeleton className="h-3 w-40" />

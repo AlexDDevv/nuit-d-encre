@@ -1,3 +1,4 @@
+import { countOf } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { LuExternalLink, LuEyeOff, LuUserX } from "react-icons/lu";
@@ -147,7 +148,7 @@ export default function ModerationDetail({
                 <Content item={item} />
 
                 <Section
-                    title={`Motifs · ${item.reportCount} signalement${item.reportCount > 1 ? "s" : ""}`}
+                    title={`Motifs · ${countOf(item.reportCount, "signalement", "signalements")}`}
                 >
                     <ul className="flex flex-col gap-1">
                         {item.reasons.map((r) => (

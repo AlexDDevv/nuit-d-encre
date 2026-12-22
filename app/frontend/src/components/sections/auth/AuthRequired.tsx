@@ -4,6 +4,7 @@
  * @module AuthRequired
  */
 
+import { loginHref, registerHref } from "@/lib/navigation";
 import { Link, useLocation } from "react-router-dom";
 import Icon from "@/components/UI/Icon/Icon";
 import SealedAccessCard, {
@@ -15,9 +16,7 @@ import SealedAccessCard, {
  * connexion / inscription préservant la redirection vers la page demandée.
  */
 export default function AuthRequired() {
-    const location = useLocation();
-    const redirect = location.pathname;
-    const redirectParam = encodeURIComponent(redirect);
+    const { pathname } = useLocation();
 
     return (
         <SealedAccessCard
@@ -29,14 +28,14 @@ export default function AuthRequired() {
             <nav className="mt-5 flex flex-col gap-3">
                 <AuthButton
                     kind="primary"
-                    to={`/register?redirect=${redirectParam}`}
+                    to={registerHref(pathname)}
                     ariaLabel="S'inscrire"
                 >
                     <Icon name="userPlus" size={17} /> S'inscrire
                 </AuthButton>
                 <AuthButton
                     kind="secondary"
-                    to={`/connexion?redirect=${redirectParam}`}
+                    to={loginHref(pathname)}
                     ariaLabel="Se connecter"
                 >
                     <Icon name="login" size={17} /> Se connecter
@@ -54,7 +53,7 @@ export default function AuthRequired() {
                 />
                 <span className="truncate">
                     après connexion, retour à&nbsp;
-                    <span style={{ color: "hsl(43 30% 72%)" }}>{redirect}</span>
+                    <span style={{ color: "hsl(43 30% 72%)" }}>{pathname}</span>
                 </span>
             </p>
 

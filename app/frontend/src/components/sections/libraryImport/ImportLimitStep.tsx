@@ -1,14 +1,15 @@
+import { LIBRARY_IMPORTS_PER_DAY } from "@/lib/libraryImport";
 import Button from "@/components/UI/Button";
 import StateNote from "@/components/UI/StateNote";
 
-/** Trois imports par jour : celui-ci n'est pas parti. */
+/** Limite du jour atteinte : cet import n'est pas parti. */
 export default function ImportLimitStep() {
     return (
         <div className="max-w-190 flex flex-col items-start gap-6">
             <StateNote
                 role="alert"
                 tone="warning"
-                title="Vous avez déjà lancé trois imports aujourd'hui"
+                title={`Vous avez déjà lancé ${LIBRARY_IMPORTS_PER_DAY} imports aujourd'hui`}
                 className="w-full"
             >
                 Celui-ci n'a pas été lancé, et vos rayons n'ont pas changé.

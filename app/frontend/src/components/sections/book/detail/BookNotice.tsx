@@ -48,7 +48,7 @@ export default function BookNotice({ book, wide = false }: BookNoticeProps) {
                 }
             />
             <NoticeRow label="Éditeur" value={book.publisher || <Missing />} />
-            <NoticeRow label="Format" value={format ?? <Missing />} last />
+            <NoticeRow label="Format" value={format ?? <Missing />} />
         </NoticePanel>
     );
 }

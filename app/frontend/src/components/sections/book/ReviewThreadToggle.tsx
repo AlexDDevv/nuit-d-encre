@@ -1,3 +1,4 @@
+import { countOf } from "@/lib/format";
 import { LuQuote, LuChevronDown } from "react-icons/lu";
 import { cn } from "@/lib/utils";
 import { ReviewThreadToggleProps } from "@/types/types";
@@ -16,7 +17,7 @@ export default function ReviewThreadToggle({
             ? "Commenter"
             : open
               ? `Masquer ${count === 1 ? "le commentaire" : `les ${count} commentaires`}`
-              : `${count} commentaire${count > 1 ? "s" : ""}`;
+              : countOf(count, "commentaire", "commentaires");
 
     return (
         <button

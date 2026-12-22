@@ -1,3 +1,4 @@
+import { loginHref } from "@/lib/navigation";
 import PageTitle from "@/components/UI/PageTitle";
 import { ApolloError, useQuery } from "@apollo/client";
 import { Helmet } from "react-helmet-async";
@@ -47,7 +48,6 @@ export default function BookPreview() {
     }
 
     const { label: source } = sourceInfo(book.sources);
-    const loginHref = `/connexion?redirect=${encodeURIComponent(`/books/preview/${isbn13}`)}`;
 
     const handleImport = async (authorName?: string) => {
         if (!isbn13) return;
@@ -129,7 +129,7 @@ export default function BookPreview() {
                         isAuthenticated={!!user}
                         isImporting={isImporting}
                         onImport={handleImport}
-                        loginHref={loginHref}
+                        loginHref={loginHref(`/books/preview/${isbn13}`)}
                     />
                 </div>
 

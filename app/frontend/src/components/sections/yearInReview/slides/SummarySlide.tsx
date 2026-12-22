@@ -67,12 +67,11 @@ export function SummarySlide({ review, subject }: SlideProps) {
 
             {favorites.length > 0 && (
                 <dl className="border-hairline border-y border-dashed">
-                    {favorites.map(({ label, value }, i) => (
+                    {favorites.map(({ label, value }) => (
                         <NoticeRow
                             key={label}
                             label={label}
                             value={value}
-                            last={i === favorites.length - 1}
                             tone="serif"
                         />
                     ))}

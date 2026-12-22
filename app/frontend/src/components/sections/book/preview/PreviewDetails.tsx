@@ -1,3 +1,4 @@
+import { countOf } from "@/lib/format";
 import { ImportAuthorForm, PreviewDetailsProps } from "@/types/types";
 import Button from "@/components/UI/Button/Button";
 import TextField from "@/components/sections/shared/fields/TextField";
@@ -85,8 +86,12 @@ export function PreviewDetails({
                         <Glyph name="user" size={12} /> Déjà dans la maison
                         {!!book.authorBookCount && (
                             <span className="font-normal opacity-75">
-                                · {book.authorBookCount} ouvrage
-                                {book.authorBookCount > 1 ? "s" : ""}
+                                ·{" "}
+                                {countOf(
+                                    book.authorBookCount,
+                                    "ouvrage",
+                                    "ouvrages",
+                                )}
                             </span>
                         )}
                     </span>

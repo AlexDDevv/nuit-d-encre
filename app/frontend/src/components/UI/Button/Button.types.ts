@@ -19,7 +19,7 @@ export type ButtonVariant =
     | "ghost"
     | "google"
     | "social"
-    | "hamburger"
+    | "outlineMuted"
     | "searchResultCard";
 
 export type ButtonSize =

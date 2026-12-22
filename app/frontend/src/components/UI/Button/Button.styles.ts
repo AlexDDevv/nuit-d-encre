@@ -38,6 +38,9 @@ export const variantClasses: Record<ButtonVariant, string> = {
     // Destructive discret : contour subtil, texte rouge doux, léger remplissage au survol
     destructiveGhost:
         "justify-center bg-transparent text-error border-destructive/40 hover:bg-destructive/10 hover:border-destructive/70 active:scale-[0.98] hover:-translate-y-px",
+    // Contour neutre : action secondaire à côté d'une principale
+    outlineMuted:
+        "justify-center bg-transparent text-primary border-border hover:bg-muted/50 hover:border-primary/50 active:scale-[0.95]",
 
     // Discrètes (sans contour)
     text: "justify-center bg-transparent text-muted-foreground hover:bg-muted/60 hover:text-primary active:bg-muted active:text-primary active:scale-[0.98]",
@@ -52,8 +55,6 @@ export const variantClasses: Record<ButtonVariant, string> = {
     icon: "justify-center bg-transparent text-muted-foreground hover:text-primary active:scale-[0.95]",
     iconUnderlined:
         "justify-center bg-transparent text-muted-foreground rounded-none hover:text-primary hover:shadow-[inset_0_-2px_0_hsl(43_59%_81%)] active:scale-[0.95]",
-    hamburger:
-        "justify-center bg-transparent text-primary border-border hover:bg-muted/50 hover:border-primary/50 active:scale-[0.95]",
 
     // Navigation
     nav: "justify-start bg-transparent text-muted-foreground font-medium hover:bg-muted/50 hover:text-primary active:scale-[0.98]",
@@ -92,7 +93,7 @@ export const navSelectedClasses: Record<ButtonVariant, string> = {
     link: "",
     icon: "",
     iconUnderlined: "",
-    hamburger: "",
+    outlineMuted: "",
     google: "",
     social: "",
     card: "",
@@ -119,7 +120,7 @@ export const IconClasses: Record<ButtonVariant, string> = {
     ghost: "",
     google: "",
     social: "",
-    hamburger: "",
+    outlineMuted: "",
     searchResultCard: "",
     authorCard: "",
 };

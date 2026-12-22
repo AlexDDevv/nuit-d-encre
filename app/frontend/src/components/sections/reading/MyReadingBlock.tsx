@@ -86,31 +86,19 @@ export default function MyReadingBlock({
                     {isEmpty ? (
                         <EmptyStateCard
                             align="center"
-                            icon={
-                                <LuBookmark
-                                    size={20}
-                                    className="text-primary"
-                                    aria-hidden="true"
-                                />
-                            }
+                            icon={<LuBookmark size={20} aria-hidden="true" />}
                             title="Votre carnet attend sa première page"
-                            description={
-                                <span className="flex flex-col items-center gap-4">
-                                    Notez où vous en êtes : la page atteinte, le
-                                    jour, et si vous le voulez quelques mots sur
-                                    votre lecture.
-                                    <Button
-                                        variant="primary"
-                                        size="lg"
-                                        className="h-12 gap-2.5"
-                                        leftIcon={
-                                            <LuBookmark aria-hidden="true" />
-                                        }
-                                        onClick={() => openDialog()}
-                                    >
-                                        Noter ma première page
-                                    </Button>
-                                </span>
+                            description="Notez où vous en êtes : la page atteinte, le jour, et si vous le voulez quelques mots sur votre lecture."
+                            actions={
+                                <Button
+                                    variant="primary"
+                                    size="lg"
+                                    className="h-12 gap-2.5"
+                                    leftIcon={<LuBookmark aria-hidden="true" />}
+                                    onClick={() => openDialog()}
+                                >
+                                    Noter ma première page
+                                </Button>
                             }
                         />
                     ) : (

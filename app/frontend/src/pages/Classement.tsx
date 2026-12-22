@@ -1,3 +1,4 @@
+import { countOf } from "@/lib/format";
 import PageTitle from "@/components/UI/PageTitle";
 import { useMemo, useState } from "react";
 import { useQuery } from "@apollo/client";
@@ -112,8 +113,8 @@ export default function Classement() {
 
             {scope === "FOLLOWING" && !!followingCount && (
                 <p className="text-muted-foreground mt-3.5 text-center text-xs">
-                    Vous et les {followingCount} lecteur
-                    {followingCount > 1 ? "s" : ""} que vous suivez.
+                    Vous et les {countOf(followingCount, "lecteur", "lecteurs")}{" "}
+                    que vous suivez.
                 </p>
             )}
 

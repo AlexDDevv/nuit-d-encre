@@ -1,3 +1,4 @@
+import { bookCountLabel } from "@/lib/bookList";
 import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { memo } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -57,9 +58,7 @@ function AuthorCard({
     const isCurrent = path === window.location.pathname;
     const country = getCountryLabel(nationality);
     const birthYear = birthDate ? birthDate.slice(0, 4) : null;
-    const count = bookCount ?? 0;
-    const booksLabel =
-        count === 0 ? "Aucun livre" : `${count} livre${count > 1 ? "s" : ""}`;
+    const booksLabel = bookCountLabel(bookCount ?? 0);
 
     return (
         <div

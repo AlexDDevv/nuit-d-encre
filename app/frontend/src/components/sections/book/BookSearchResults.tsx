@@ -1,3 +1,4 @@
+import { countOf } from "@/lib/format";
 import { FaMagnifyingGlass } from "react-icons/fa6";
 import {
     BookCardData,
@@ -110,7 +111,7 @@ export default function BookSearchResults({
                     <SearchSectionHeading
                         kicker="Déjà dans vos rayons"
                         title="Dans Nuit d'Encre"
-                        count={`${dbTotal} ouvrage${dbTotal > 1 ? "s" : ""}`}
+                        count={countOf(dbTotal, "ouvrage", "ouvrages")}
                     />
                     <div className={GRID}>
                         {dbResults.map((result, i) => (

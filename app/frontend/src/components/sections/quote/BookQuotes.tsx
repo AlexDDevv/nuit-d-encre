@@ -1,3 +1,4 @@
+import { loginHref } from "@/lib/navigation";
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useScrollToHash } from "@/hooks/scroll/useScrollToHash";
@@ -75,7 +76,7 @@ export default function BookQuotes({ book }: BookQuotesProps) {
                         <Button
                             variant="text"
                             size="sm"
-                            to={`/connexion?redirect=${encodeURIComponent(location.pathname)}`}
+                            to={loginHref(location.pathname)}
                         >
                             Se connecter pour citer
                         </Button>

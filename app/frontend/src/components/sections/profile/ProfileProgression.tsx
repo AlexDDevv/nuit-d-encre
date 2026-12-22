@@ -1,3 +1,4 @@
+import Card from "@/components/UI/Card";
 import { formatNumber } from "@/lib/format";
 import { useScrollFade } from "@/hooks/scroll/useScrollFade";
 import { useEffect, useState } from "react";
@@ -6,7 +7,7 @@ import { useQuery } from "@apollo/client";
 import { GET_TITLE_LADDER } from "@/graphql/user/profile";
 import { User } from "@/types/types";
 import ProgressGauge from "@/components/UI/ProgressGauge";
-import { Card, SectionHeading } from "./ProfileUI";
+import { SectionHeading } from "./ProfileUI";
 
 function LevelMedallion({ level, pct }: { level: number; pct: number }) {
     const R = 58;
@@ -162,10 +163,7 @@ export default function ProfileProgression({ user }: { user: User }) {
         ladder.find((t) => t.minLevel === user.level + 1)?.label ?? "";
 
     return (
-        <Card
-            glow={false}
-            className="fade-up relative overflow-hidden p-5 md:p-7"
-        >
+        <Card className="fade-up relative overflow-hidden p-5 md:p-7">
             <div className="pointer-events-none absolute -right-10 -top-16 h-64 w-64 rounded-full bg-[radial-gradient(circle,hsl(43_45%_40%/0.22),transparent_70%)]" />
             <SectionHeading icon={FaAward}>Progression</SectionHeading>
 

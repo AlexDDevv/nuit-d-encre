@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import PageTitle from "@/components/UI/PageTitle";
 import { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
@@ -16,8 +17,6 @@ import { ABOUT_PARAS, CONTACT, STAT_DEFS } from "@/data/contact";
 import { SOCIAL_LINKS } from "@/data/socials";
 import { useSiteStats } from "@/hooks/stats/useSiteStats";
 import { cn } from "@/lib/utils";
-
-const numberFormatter = new Intl.NumberFormat("fr-FR");
 
 export default function Contact() {
     const [showTop, setShowTop] = useState(false);
@@ -84,9 +83,7 @@ export default function Contact() {
                                         label={def.label}
                                         value={
                                             stats
-                                                ? numberFormatter.format(
-                                                      stats[def.key],
-                                                  )
+                                                ? formatNumber(stats[def.key])
                                                 : "-"
                                         }
                                     />

@@ -27,13 +27,11 @@ export function NoticeRow({
     label,
     value,
     icon,
-    last,
     tone = "mono",
 }: {
     label: string;
     value: ReactNode;
     icon?: ReactNode;
-    last?: boolean;
     /**
      * `mono` : notice technique ; `serif` : récapitulatif en Garamond ;
      * `figure` : libellé en toutes lettres et chiffre (résultat d'un import).
@@ -41,12 +39,7 @@ export function NoticeRow({
     tone?: keyof typeof ROW_TONES;
 }) {
     return (
-        <div
-            className={cn(
-                "flex items-baseline justify-between gap-4 py-2.5",
-                !last && "border-hairline border-b border-dashed",
-            )}
-        >
+        <div className="border-hairline flex items-baseline justify-between gap-4 border-b border-dashed py-2.5 last:border-b-0">
             <dt
                 className={cn(
                     "inline-flex items-center gap-2",

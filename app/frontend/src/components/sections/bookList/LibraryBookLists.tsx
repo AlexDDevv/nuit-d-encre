@@ -41,11 +41,11 @@ export default function LibraryBookLists({
     const publicCount = lists.filter((list) => !list.isPrivate).length;
     const shown = lists.filter((list) => matchesVisibility(list, filter));
 
-    const newListButton = (label: string) => (
+    const newListButton = (label: string, className?: string) => (
         <Button
             variant="primary"
             size="lg"
-            className="h-11 self-start sm:self-auto"
+            className={className}
             leftIcon={<LuPlus aria-hidden="true" />}
             onClick={() => setCreating(true)}
         >
@@ -87,13 +87,7 @@ export default function LibraryBookLists({
             <EmptyStateCard
                 align="center"
                 iconSize="md"
-                icon={
-                    <LuScrollText
-                        size={20}
-                        className="text-primary"
-                        aria-hidden="true"
-                    />
-                }
+                icon={<LuScrollText size={20} aria-hidden="true" />}
                 title="Vos listes attendent leur premier nom"
                 description={
                     <span className="flex flex-col items-center gap-4">
@@ -113,9 +107,9 @@ export default function LibraryBookLists({
                                 </span>
                             ))}
                         </span>
-                        {newListButton("Créer ma première liste")}
                     </span>
                 }
+                actions={newListButton("Créer ma première liste")}
             />
         );
     } else {
@@ -145,7 +139,10 @@ export default function LibraryBookLists({
                                 },
                             ]}
                         />
-                        {newListButton("Nouvelle liste")}
+                        {newListButton(
+                            "Nouvelle liste",
+                            "self-start sm:self-auto",
+                        )}
                     </div>
                 </LibraryControlBar>
                 <div className={GRID}>

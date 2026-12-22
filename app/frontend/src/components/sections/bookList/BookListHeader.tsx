@@ -80,8 +80,7 @@ export default function BookListHeader({
                 {!list.isPrivate && (
                     <Button
                         variant="outline"
-                        size="md"
-                        className="h-11"
+                        size="touch"
                         leftIcon={<LuLink aria-hidden="true" />}
                         onClick={copyLink}
                     >
@@ -91,8 +90,7 @@ export default function BookListHeader({
                 {list.isMine && (
                     <Button
                         variant="secondary"
-                        size="md"
-                        className="h-11"
+                        size="touch"
                         leftIcon={<LuPencil aria-hidden="true" />}
                         onClick={onEdit}
                     >
@@ -102,8 +100,7 @@ export default function BookListHeader({
                 {canDelete && (
                     <Button
                         variant="destructiveGhost"
-                        size="md"
-                        className="h-11"
+                        size="touch"
                         leftIcon={<LuTrash2 aria-hidden="true" />}
                         onClick={onDelete}
                         ariaLabel="Supprimer la liste"

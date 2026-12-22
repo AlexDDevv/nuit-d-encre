@@ -109,7 +109,7 @@ export default function MobileMorePanel({ id, ref }: MobileMorePanelProps) {
                                 S'inscrire
                             </Button>
                             <Button
-                                variant="hamburger"
+                                variant="outlineMuted"
                                 to={loginHref(pathname)}
                                 size="md"
                                 leftIcon={<LuLogIn />}

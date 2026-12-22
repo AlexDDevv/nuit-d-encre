@@ -39,7 +39,7 @@ export default function SheetDialogActions({
             <Button
                 variant="primary"
                 size="lg"
-                className="min-w-45 h-11"
+                className="min-w-45"
                 loading={busy}
                 disabled={busy || disabled}
                 onClick={onSubmit}

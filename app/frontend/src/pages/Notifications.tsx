@@ -1,3 +1,4 @@
+import { countOf } from "@/lib/format";
 import Button from "@/components/UI/Button";
 import PageTitle from "@/components/UI/PageTitle";
 import NotificationList from "@/components/sections/notification/NotificationList";
@@ -22,7 +23,7 @@ export default function Notifications() {
                         aria-hidden="true"
                         className="bg-primary size-2 rounded-full"
                     />
-                    {fresh} {fresh > 1 ? "nouvelles" : "nouvelle"} depuis votre
+                    {countOf(fresh, "nouvelle", "nouvelles")} depuis votre
                     dernière visite
                 </p>
             )}

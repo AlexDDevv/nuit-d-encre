@@ -1,3 +1,4 @@
+import { countOf } from "@/lib/format";
 import { useMemo, useState } from "react";
 import { LuChevronDown, LuChevronUp } from "react-icons/lu";
 import Button from "@/components/UI/Button/Button";
@@ -50,7 +51,7 @@ export default function ReadingJournal({
                 const isOpen = open.has(readingNumber);
                 const first = list[list.length - 1];
                 const last = list[0];
-                const count = `${list.length} séance${list.length > 1 ? "s" : ""}`;
+                const count = countOf(list.length, "séance", "séances");
                 const ended = !isCurrent || finishedAt;
                 const meta = ended
                     ? `${count} · terminée le ${formatReadingDate(isCurrent && finishedAt ? finishedAt : last.readOn)}`
@@ -137,7 +138,7 @@ export default function ReadingJournal({
                                                 )
                                             }
                                         >
-                                            {`Voir les ${hidden} séance${hidden > 1 ? "s" : ""} précédente${hidden > 1 ? "s" : ""}`}
+                                            {`Voir les ${countOf(hidden, "séance précédente", "séances précédentes")}`}
                                         </Button>
                                     </div>
                                 )}

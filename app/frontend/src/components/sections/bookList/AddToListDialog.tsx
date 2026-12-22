@@ -128,7 +128,7 @@ export default function AddToListDialog({
                         size="lg"
                         leftIcon={<LuLogIn aria-hidden="true" />}
                         ariaLabel="Se connecter"
-                        className="mt-2 h-11"
+                        className="mt-2"
                     >
                         Se connecter
                     </Button>
@@ -246,8 +246,8 @@ export default function AddToListDialog({
                     />
                     <Button
                         variant="outline"
-                        size="md"
-                        className="h-11 shrink-0"
+                        size="touch"
+                        className="shrink-0"
                         leftIcon={<LuPlus aria-hidden="true" />}
                         loading={isCreating}
                         disabled={busy || !newName.trim()}

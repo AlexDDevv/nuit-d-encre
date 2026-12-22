@@ -41,7 +41,7 @@ export default function MobileHeader() {
                 ) : (
                     !isLoading && (
                         <Button
-                            variant="hamburger"
+                            variant="outlineMuted"
                             size="sm"
                             to={loginHref(pathname)}
                             leftIcon={<LuLogIn />}

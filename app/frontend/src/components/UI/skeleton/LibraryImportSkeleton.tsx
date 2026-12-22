@@ -1,3 +1,4 @@
+import Card from "@/components/UI/Card";
 import { Skeleton } from "./Skeleton";
 import SkeletonRegion from "./SkeletonRegion";
 
@@ -15,13 +16,13 @@ export default function LibraryImportSkeleton() {
                 <Skeleton className="h-4 w-full max-w-2xl" />
                 <Skeleton className="h-4 w-3/5 max-w-md" />
             </div>
-            <div className="border-border bg-card max-w-190 flex flex-col gap-5 rounded-xl border-2 px-4 py-5 sm:p-6">
+            <Card className="max-w-190 flex flex-col gap-5 px-4 py-5 sm:p-6">
                 <Skeleton className="h-8 w-1/2" />
                 <Skeleton className="h-3.5 rounded-full" />
                 {Array.from({ length: 4 }, (_, i) => (
                     <Skeleton key={i} className="h-4" />
                 ))}
-            </div>
+            </Card>
             <Skeleton className="h-11 rounded-lg sm:w-48" />
         </SkeletonRegion>
     );

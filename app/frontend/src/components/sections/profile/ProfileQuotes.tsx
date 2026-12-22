@@ -1,3 +1,4 @@
+import Card from "@/components/UI/Card";
 import { useState } from "react";
 import SectionSkeleton from "@/components/UI/skeleton/SectionSkeleton";
 import { LuQuote } from "react-icons/lu";
@@ -6,7 +7,7 @@ import QuoteCard from "@/components/sections/quote/QuoteCard";
 import QuoteFormDialog from "@/components/sections/quote/QuoteFormDialog";
 import { useUserQuotes } from "@/hooks/quote/useQuotes";
 import { ProfileQuotesProps, Quote } from "@/types/types";
-import { Card, SectionHeading } from "./ProfileUI";
+import { SectionHeading } from "./ProfileUI";
 
 /**
  * Citations d'un lecteur : ses passages publics pour un visiteur, tout son
@@ -27,7 +28,7 @@ export default function ProfileQuotes({
             {loading && quotes.length === 0 ? (
                 <SectionSkeleton label="Chargement des citations" />
             ) : quotes.length === 0 ? (
-                <Card glow={false} className="p-5 md:p-6">
+                <Card className="p-5 md:p-6">
                     <p className="text-muted-foreground/75 font-quote py-6 text-center text-base italic">
                         {isOwnProfile
                             ? "Aucune citation relevée : depuis la fiche d'un livre ou votre carnet, gardez un passage qui vous a marqué."

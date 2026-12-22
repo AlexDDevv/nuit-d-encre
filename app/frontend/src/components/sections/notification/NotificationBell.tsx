@@ -1,3 +1,4 @@
+import { countOf } from "@/lib/format";
 import { useCallback, useRef, useState } from "react";
 import { LuBell } from "react-icons/lu";
 import Button from "@/components/UI/Button";
@@ -31,7 +32,7 @@ export default function NotificationBell({
         ? "Notifications"
         : count > 9
           ? "Notifications, plus de 9 nouvelles"
-          : `Notifications, ${count} ${count > 1 ? "nouvelles" : "nouvelle"}`;
+          : `Notifications, ${countOf(count, "nouvelle", "nouvelles")}`;
 
     // La pastille vit hors du `Button`, dont le contenu est rogné
     // (`overflow-hidden`) : posée dans l'icône, elle disparaissait.

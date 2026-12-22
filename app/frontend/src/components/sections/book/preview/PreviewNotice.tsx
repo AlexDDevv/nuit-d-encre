@@ -28,13 +28,12 @@ export function PreviewNotice({ book, wide = false }: PreviewNoticeProps) {
 
     return (
         <NoticePanel title="La notice - telle qu'on l'a trouvée" wide={wide}>
-            {rows.map((row, i) => (
+            {rows.map((row) => (
                 <NoticeRow
                     key={row.label}
                     label={row.label}
                     value={row.value}
                     icon={row.icon}
-                    last={i === rows.length - 1}
                 />
             ))}
         </NoticePanel>

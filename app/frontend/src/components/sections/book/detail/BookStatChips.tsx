@@ -1,3 +1,4 @@
+import { pluralOf } from "@/lib/format";
 import { ReactNode } from "react";
 import { FaFire, FaQuoteLeft } from "react-icons/fa6";
 import RatingStars from "@/components/sections/library/UI/RatingStars";
@@ -54,7 +55,7 @@ export default function BookStatChips({ book }: { book: Book }) {
                     {reviewCount}
                 </span>
                 <span className="text-muted-foreground font-body text-xs">
-                    critique{reviewCount > 1 ? "s" : ""}
+                    {pluralOf(reviewCount, "critique", "critiques")}
                 </span>
             </StatChip>
 
@@ -64,7 +65,7 @@ export default function BookStatChips({ book }: { book: Book }) {
                     {recCount}
                 </span>
                 <span className="text-muted-foreground font-body text-xs">
-                    recommandation{recCount > 1 ? "s" : ""}
+                    {pluralOf(recCount, "recommandation", "recommandations")}
                 </span>
             </StatChip>
         </div>

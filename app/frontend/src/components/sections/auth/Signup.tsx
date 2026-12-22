@@ -1,3 +1,4 @@
+import { loginHref } from "@/lib/navigation";
 import { useToast } from "@/hooks/toast/useToast";
 import { UserSignUpForm } from "@/types/types";
 import { ApolloError, useMutation } from "@apollo/client";
@@ -52,9 +53,7 @@ export default function Signup() {
 
     // Get the redirect URL from query params to pass it to the login page
     const redirectUrl = searchParams.get("redirect");
-    const loginHref = redirectUrl
-        ? `/connexion?redirect=${encodeURIComponent(redirectUrl)}`
-        : "/connexion";
+    const loginPath = redirectUrl ? loginHref(redirectUrl) : "/connexion";
 
     const onSubmit: SubmitHandler<UserSignUpForm> = async (formData) => {
         try {
@@ -136,7 +135,7 @@ export default function Signup() {
                         </div>
                     </AuthNotice>
                     <Button
-                        to={loginHref}
+                        to={loginPath}
                         variant="primary"
                         fullWidth
                         ariaLabel="Aller à la connexion"
@@ -313,7 +312,7 @@ export default function Signup() {
                 <p className="font-quote text-muted-foreground/75 text-sm italic leading-relaxed">
                     Déjà une carte d'accès ?{" "}
                     <Link
-                        to={loginHref}
+                        to={loginPath}
                         className="text-primary decoration-primary/40 focus-visible:ring-primary/70 hover:text-gold-bright hover:decoration-primary rounded-sm font-medium not-italic underline underline-offset-[3px] transition-colors focus:outline-none focus-visible:ring-2"
                     >
                         Se connecter

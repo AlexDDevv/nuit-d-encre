@@ -16,12 +16,11 @@ export default function ImportFigures({
 
     return (
         <dl>
-            {rows.map(([label, value], i) => (
+            {rows.map(([label, value]) => (
                 <NoticeRow
                     key={label}
                     label={label}
                     value={formatNumber(value)}
-                    last={i === rows.length - 1}
                     tone="figure"
                 />
             ))}

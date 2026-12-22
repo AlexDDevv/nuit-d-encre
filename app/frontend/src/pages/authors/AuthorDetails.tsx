@@ -1,3 +1,4 @@
+import { countOf, pluralOf } from "@/lib/format";
 import PageTitle from "@/components/UI/PageTitle";
 import Eyebrow from "@/components/UI/Eyebrow";
 import { useNavigate, useParams } from "react-router-dom";
@@ -243,7 +244,7 @@ export default function AuthorDetails() {
                                 />
                                 {worksCount === 0
                                     ? "aucun ouvrage"
-                                    : `${worksCount} ouvrage${worksCount > 1 ? "s" : ""} au catalogue`}
+                                    : `${countOf(worksCount, "ouvrage", "ouvrages")} au catalogue`}
                             </span>
                         </div>
                     </div>
@@ -291,7 +292,7 @@ export default function AuthorDetails() {
                                 {worksCount}
                             </span>
                             <span className="text-muted-foreground">
-                                ouvrage{worksCount > 1 ? "s" : ""}
+                                {pluralOf(worksCount, "ouvrage", "ouvrages")}
                             </span>
                         </span>
                     </div>
@@ -314,10 +315,7 @@ export default function AuthorDetails() {
                 className="grid scroll-mt-20 gap-8 md:grid-cols-[1fr_0.78fr]"
             >
                 <section className="flex flex-col gap-4">
-                    <SectionHairline
-                        label="La biographie"
-                        textClass="text-sm"
-                    />
+                    <SectionHairline label="La biographie" />
                     {bio ? (
                         <div className="flex flex-col gap-4">
                             {bio.split("\n\n").map((para, i) => (
@@ -370,7 +368,7 @@ export default function AuthorDetails() {
                     right={
                         worksCount > 0 ? (
                             <span className="text-muted-foreground hidden whitespace-nowrap font-mono text-xs tracking-wide sm:inline">
-                                {worksCount} titre{worksCount > 1 ? "s" : ""}
+                                {countOf(worksCount, "titre", "titres")}
                             </span>
                         ) : undefined
                     }

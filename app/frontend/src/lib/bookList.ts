@@ -1,3 +1,4 @@
+import { countOf } from "@/lib/format";
 import { slugify } from "@/lib/utils";
 
 /** Bornes de `CreateBookListInput` / `UpdateBookListItemInput` côté back. */
@@ -27,7 +28,7 @@ export function bookListPath(list: { id: string; name: string }): string {
 /** « Aucun livre », « 1 livre », « 14 livres ». */
 export function bookCountLabel(count: number): string {
     if (count === 0) return "Aucun livre";
-    return `${count} livre${count > 1 ? "s" : ""}`;
+    return countOf(count, "livre", "livres");
 }
 
 /** Filtre de visibilité de la vue Listes. */

@@ -1,3 +1,4 @@
+import { pluralOf } from "@/lib/format";
 import { ReadingGoalChip, ReadingGoalProgress } from "@/types/types";
 
 export const READING_GOAL_MAX_TARGET = 500;
@@ -10,7 +11,7 @@ type GoalCount = Pick<ReadingGoalProgress, "booksRead" | "target">;
 
 /** « livre » ou « livres » selon le nombre. */
 export function booksWord(count: number): string {
-    return count >= 2 ? "livres" : "livre";
+    return pluralOf(count, "livre", "livres");
 }
 
 /** XP qu'un objectif rapportera à l'arrivée (aperçu du formulaire). */

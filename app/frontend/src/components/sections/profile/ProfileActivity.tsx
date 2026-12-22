@@ -1,3 +1,4 @@
+import Card from "@/components/UI/Card";
 import { FaPenToSquare } from "react-icons/fa6";
 import { UserAction } from "@/types/types";
 import {
@@ -6,7 +7,7 @@ import {
     sortByRecent,
 } from "@/lib/profileActivity";
 import { CATEGORY_ICON } from "@/components/sections/shared/activityCategory";
-import { Card, SectionHeading } from "./ProfileUI";
+import { SectionHeading } from "./ProfileUI";
 
 const MAX_EVENTS = 8;
 
@@ -22,7 +23,7 @@ export default function ProfileActivity({
             <SectionHeading icon={FaPenToSquare}>
                 Activité récente
             </SectionHeading>
-            <Card glow={false} className="p-5 md:p-6">
+            <Card className="p-5 md:p-6">
                 {events.length === 0 ? (
                     <p className="text-muted-foreground/75 font-quote py-6 text-center text-base italic">
                         Aucune activité pour le moment.

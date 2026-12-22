@@ -1,3 +1,4 @@
+import Card from "@/components/UI/Card";
 import RatingStars from "@/components/sections/library/UI/RatingStars";
 import StatusPill from "@/components/sections/library/UI/StatusPill";
 import { formatReadingDate } from "@/lib/readingDate";
@@ -12,7 +13,7 @@ export default function ImportBookTable({
     if (showRatings) columns.push("Votre note");
 
     return (
-        <div className="border-border bg-card overflow-hidden rounded-xl border-2">
+        <Card className="overflow-hidden">
             <table className="font-body text-muted-foreground w-full text-left text-sm">
                 <caption className="sr-only">Livres de votre fichier</caption>
                 <thead className="bg-sunken/50 border-border border-b">
@@ -42,12 +43,13 @@ export default function ImportBookTable({
                                 <StatusPill status={book.status} />
                             </td>
                             <td className="whitespace-nowrap px-3 py-2.5">
-                                {book.finishedAt
-                                    ? formatReadingDate(
-                                          book.finishedAt,
-                                          "short",
-                                      )
-                                    : book.status === "READ" && "Date inconnue"}
+                                {book.status === "READ" &&
+                                    (book.finishedAt
+                                        ? formatReadingDate(
+                                              book.finishedAt,
+                                              "short",
+                                          )
+                                        : "Date inconnue")}
                             </td>
                             {showRatings && (
                                 <td className="px-3 py-2.5">
@@ -65,6 +67,6 @@ export default function ImportBookTable({
                     ))}
                 </tbody>
             </table>
-        </div>
+        </Card>
     );
 }

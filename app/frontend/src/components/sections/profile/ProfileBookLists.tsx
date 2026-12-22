@@ -1,3 +1,4 @@
+import Card from "@/components/UI/Card";
 import { LuList } from "react-icons/lu";
 import SectionSkeleton from "@/components/UI/skeleton/SectionSkeleton";
 import Button from "@/components/UI/Button/Button";
@@ -5,7 +6,7 @@ import BookListLinkRow from "@/components/sections/bookList/BookListLinkRow";
 import { useUserBookLists } from "@/hooks/bookList/useBookLists";
 import { LIBRARY_LISTS_PATH } from "@/lib/bookList";
 import { ProfileBookListsProps } from "@/types/types";
-import { Card, SectionHeading } from "./ProfileUI";
+import { SectionHeading } from "./ProfileUI";
 
 const PAGE_SIZE = 5;
 
@@ -45,7 +46,7 @@ export default function ProfileBookLists({
             {loading && lists.length === 0 ? (
                 <SectionSkeleton label="Chargement des listes" />
             ) : lists.length === 0 ? (
-                <Card glow={false} className="p-5 md:p-6">
+                <Card className="p-5 md:p-6">
                     <p className="text-muted-foreground/75 font-quote py-6 text-center text-base italic">
                         {isOwnProfile
                             ? "Aucune liste pour l'instant."
@@ -65,10 +66,7 @@ export default function ProfileBookLists({
                 </Card>
             ) : (
                 <div className="flex flex-col gap-4">
-                    <Card
-                        glow={false}
-                        className="divide-border divide-y overflow-hidden"
-                    >
+                    <Card className="divide-border divide-y overflow-hidden">
                         {lists.map((list) => (
                             <BookListLinkRow
                                 key={list.id}
