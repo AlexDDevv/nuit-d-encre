@@ -32,9 +32,15 @@ Le MVP est complet et déployable. Le projet avait été considéré comme termi
       Clés d'XP dans `xp_grant` et compteurs du profil comptés dans les vraies tables,
       pour que la purge ne redonne pas d'XP ni ne fasse baisser les compteurs.
 - [x] **Dépendances** (`joi`, Apollo Server 5, lockfile des Dockerfiles) : lot 2 de l'audit.
-      Restent 10 avis `pnpm audit` jugés non exploitables, soldés par les montées ci-dessous.
-- [ ] Passer **`type-graphql`** en stable (toujours `2.0.0-rc.3`), puis TypeORM 1.x et
-      graphql 17 (montées majeures, chantier séparé).
+- [x] **Dépendances vulnérables** (2026-12-22) : 71 avis `pnpm audit` ramenés à 5, dont aucun
+      critique (Vite 6, Vitest 4, transitives à jour). Restent `graphql-scalars` (scalaire
+      `PhoneNumber`, absent du schéma), `@graphql-tools/utils` (version plafonnée par Apollo
+      Server 5), `minimatch` et `glob` (outils de test et TypeORM). Dependabot
+      (`.github/dependabot.yml`) propose ensuite les mises à jour chaque semaine.
+- [ ] **TypeORM 1.x** : seule montée majeure du back possible aujourd'hui. Chantier séparé,
+      à essayer en préprod : les tests simulent la base et ne verraient pas une régression SQL.
+- [ ] **graphql 17, Apollo Server 6, `graphql-scalars` 2** : bloqués par `type-graphql`, qui
+      exige graphql 16 et n'a pas de version 2 stable (dernière : `2.0.0-rc.4`, `rc.3` ici).
 - [ ] Pistes laissées par l'audit : mutation « se déconnecter partout » (`tokenVersion`),
       pagination serveur de `getUsers` / `adminReviews`.
 - [x] **Logger structuré** (Pino) à la place des `console.*` : JSON en prod, texte en dev,
@@ -163,7 +169,7 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
 - [x] **Défi de lecture annuel** : entité `ReadingGoal` par année, jauge sur le profil,
       10 XP par livre visé à l'atteinte (plafond 500) et action dans le fil ; compte les
       livres lus datés dans l'année, champ « Lu le » dans la bibliothèque (✅ 2026-11-26).
-- [ ] **Dette hors audit** : `type-graphql` stable (voir plus haut) ; ~~purge RGPD~~ et
+- [ ] **Dette hors audit** : `type-graphql` stable (pas encore publié, voir plus haut) ; ~~purge RGPD~~ et
       ~~suivi d'erreurs~~ faits le 2026-12-04, ~~health check~~ et ~~Pino~~ le 2026-12-05.
 
 ### Palier 2 — Le cœur lecteur
@@ -216,8 +222,8 @@ avec Google, le compte est rattaché et l'attaquant garde l'accès par son mot d
    ~~**Défi annuel**~~ : fait le 2026-11-26.
 2. ~~**Dette ciblée**~~ : ~~purge RGPD~~ (2026-12-04), ~~suivi d'erreurs~~ (PostHog UE,
    2026-12-04), ~~health check HTTP~~ et ~~Pino~~ (2026-12-05). Les montées majeures
-   (`type-graphql` stable, TypeORM 1.x, graphql 17) attendent : invisibles côté produit,
-   risquées pendant que le site sert de démo.
+   attendent : TypeORM 1.x est risqué pendant que le site sert de démo, graphql 17 est
+   bloqué par `type-graphql`, dont la version stable n'est pas publiée.
 3. ~~**Bilan de l'année**~~ (sur test le 2026-12-05) : seul point du palier 3 à faire tout de suite,
    pertinent en décembre, montrable, et il met en valeur le carnet, le défi, les citations
    et les listes. Suppose des lectures datées dans l'année sur les comptes de démo.
