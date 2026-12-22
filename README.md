@@ -103,7 +103,7 @@ Le projet est un **monorepo pnpm** en deux workspaces (`app/frontend`,
 
 |              | Technologies                                                                                                                                   |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Frontend** | React 19, Vite 5, TypeScript 5.9, React Router 7, Apollo Client 3, Tailwind CSS 4, CVA, Radix UI, React Hook Form, Motion, react-icons, Sonner |
+| **Frontend** | React 19, Vite 6, TypeScript 5.9, React Router 7, Apollo Client 3, Tailwind CSS 4, CVA, Radix UI, React Hook Form, Motion, react-icons, Sonner |
 | **Backend**  | Apollo Server 5, Express 5, TypeGraphQL, TypeORM, PostgreSQL 15, Argon2, JWT, class-validator, DataLoader, Pino, Cloudinary, Brevo (emails)    |
 | **Outils**   | pnpm workspace, Docker Compose, ESLint, Prettier, jscpd, Vitest (front), Jest (back), GitHub Actions, PostHog (suivi d'erreurs)                |
 
