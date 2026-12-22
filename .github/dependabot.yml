@@ -1,0 +1,46 @@
+# Une PR groupée par semaine pour les mises à jour mineures et correctives, une
+# PR à part par montée majeure. Tout arrive sur `test`, comme le reste.
+# GitHub ne lit ce fichier que sur la branche par défaut (main).
+version: 2
+updates:
+    # Workspace pnpm : un seul lockfile à la racine, qui couvre app/*.
+    - package-ecosystem: npm
+      directory: /
+      target-branch: test
+      schedule:
+          interval: weekly
+          day: monday
+          time: "07:00"
+          timezone: Europe/Paris
+      open-pull-requests-limit: 5
+      commit-message:
+          prefix: chore
+          include: scope
+      groups:
+          mineures:
+              update-types: [minor, patch]
+      ignore:
+          # type-graphql 2 exige graphql 16 et graphql-scalars 1 ; Apollo
+          # Server 6 exige graphql 17. À rouvrir quand type-graphql suivra.
+          - dependency-name: graphql
+            update-types: ["version-update:semver-major"]
+          - dependency-name: graphql-scalars
+            update-types: ["version-update:semver-major"]
+          - dependency-name: "@apollo/server"
+            update-types: ["version-update:semver-major"]
+          - dependency-name: "@as-integrations/express5"
+            update-types: ["version-update:semver-major"]
+          # TypeORM 1 : chantier à part (voir la roadmap).
+          - dependency-name: typeorm
+            update-types: ["version-update:semver-major"]
+          # Types de Node : suivent la version de Node des images Docker.
+          - dependency-name: "@types/node"
+            update-types: ["version-update:semver-major"]
+
+    - package-ecosystem: github-actions
+      directory: /
+      target-branch: test
+      schedule:
+          interval: monthly
+      commit-message:
+          prefix: ci
