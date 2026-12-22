@@ -7,6 +7,7 @@ import { makeUser } from "../test/factories";
 import { CloudinaryService } from "./cloudinary.service";
 import {
     changePassword,
+    revokeOtherSessions,
     login,
     resolveOrCreateGoogleUser,
     setProfileImage,
@@ -322,6 +323,26 @@ describe("changePassword", () => {
                 makeCookies(undefined),
             ),
         ).rejects.toMatchObject({ statusCode: 400 });
+    });
+});
+
+// Risque : « se déconnecter partout » laisse ouverte une session volée, ou
+// déconnecte l'appareil qui vient de le demander.
+describe("revokeOtherSessions", () => {
+    it("ferme les autres sessions et garde celle en cours, de même durée", async () => {
+        const user = makeUser("user-1");
+        user.tokenVersion = 3;
+        repository.findOne.mockResolvedValue(user);
+        const oldToken = jwt.sign({ id: "user-1", v: 3, r: true }, JWT_SECRET);
+        const cookies = makeCookies(oldToken);
+
+        await revokeOtherSessions(user, cookies);
+
+        expect(User.prototype.save).toHaveBeenCalled();
+        await expect(whoami(makeCookies(oldToken))).resolves.toBeNull();
+        const [, newToken, options] = cookies.set.mock.calls[0];
+        await expect(whoami(makeCookies(newToken))).resolves.toBe(user);
+        expect(options.maxAge).toBe(30 * 24 * 60 * 60 * 1000);
     });
 });
 

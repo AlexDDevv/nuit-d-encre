@@ -18,6 +18,7 @@ import Field from "./editProfile/Field";
 import { TextInput, PasswordInput } from "./editProfile/Inputs";
 import { validateInfos, validateSecurity } from "./editProfile/validation";
 import PrivacySection from "./editProfile/PrivacySection";
+import SessionsSection from "./editProfile/SessionsSection";
 
 interface EditProfileModalProps {
     user: User;
@@ -347,6 +348,8 @@ export default function EditProfileModal({
                                 }
                             />
                         </Field>
+
+                        <SessionsSection />
                     </div>
                 ) : (
                     <div

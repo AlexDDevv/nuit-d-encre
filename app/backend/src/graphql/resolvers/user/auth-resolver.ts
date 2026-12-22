@@ -9,6 +9,7 @@ import {
     googleAuth,
     updateProfile,
     changePassword,
+    revokeOtherSessions,
     setProfileImage,
     ProfileImage,
 } from "../../../services/auth-service";
@@ -243,6 +244,15 @@ export class AuthResolver {
             newPassword,
             context.cookies,
         );
+    }
+
+    /** Déconnecte tous les autres appareils ; celui qui le demande reste connecté. */
+    @Authorized()
+    @Mutation(() => Boolean)
+    async logoutOtherSessions(@Ctx() context: Context): Promise<boolean> {
+        const user = await requireUser(context);
+        await revokeOtherSessions(user, context.cookies);
+        return true;
     }
 
     @Authorized()

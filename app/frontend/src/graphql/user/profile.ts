@@ -95,6 +95,13 @@ export const CHANGE_PASSWORD = gql`
     }
 `;
 
+/** Déconnecte tous les autres appareils, pas celui en cours. */
+export const LOGOUT_OTHER_SESSIONS = gql`
+    mutation LogoutOtherSessions {
+        logoutOtherSessions
+    }
+`;
+
 export const UPDATE_AVATAR = gql`
     mutation UpdateAvatar($data: String!) {
         updateAvatar(data: $data) {

@@ -388,8 +388,22 @@ export const updateProfile = async (
 };
 
 /**
- * Change le mot de passe et révoque toutes les sessions ouvertes (version de
- * session incrémentée), sauf celle en cours, dont le cookie est réémis.
+ * Déconnecte tous les autres appareils (`tokenVersion`) et réémet le cookie de
+ * la session en cours, avec la même durée.
+ */
+export const revokeOtherSessions = async (
+    user: User,
+    cookies: Cookies,
+): Promise<void> => {
+    const remember = isRememberedSession(cookies);
+    user.tokenVersion = (user.tokenVersion ?? 0) + 1;
+    await user.save();
+    setAuthCookie(user, cookies, remember);
+};
+
+/**
+ * Change le mot de passe et révoque toutes les sessions ouvertes, sauf celle en
+ * cours (`revokeOtherSessions`, qui enregistre aussi le nouveau hash).
  */
 export const changePassword = async (
     userId: string,
@@ -435,10 +449,7 @@ export const changePassword = async (
     }
 
     user.hashedPassword = await argon2.hash(newPassword);
-    const remember = isRememberedSession(cookies);
-    user.tokenVersion = (user.tokenVersion ?? 0) + 1;
-    await user.save();
-    setAuthCookie(user, cookies, remember);
+    await revokeOtherSessions(user, cookies);
     return true;
 };
 
