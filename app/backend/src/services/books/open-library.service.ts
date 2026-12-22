@@ -10,7 +10,7 @@ const FIELDS =
 const ISBN_FIELDS = `${FIELDS},subject`;
 
 // Open Library uses ISO 639-2 codes; normalize to ISO 639-1
-const LANG_MAP: Record<string, string> = {
+export const OPEN_LIBRARY_LANGUAGES: Record<string, string> = {
     eng: "en",
     fre: "fr",
     spa: "es",
@@ -40,7 +40,7 @@ export function normalizeOpenLibraryWork(
     let language: string | undefined;
     if (isFrenchIsbn13(isbn13)) language = "fr";
     else if (languages.length === 1)
-        language = LANG_MAP[languages[0]] ?? languages[0];
+        language = OPEN_LIBRARY_LANGUAGES[languages[0]] ?? languages[0];
 
     return {
         title: work.title,

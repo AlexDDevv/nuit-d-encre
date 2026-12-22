@@ -1,11 +1,12 @@
 import { BookSearchResult } from "../../graphql/types/book-search-result";
 import { GoogleBooksResponse, GoogleBooksVolume } from "../../types/types";
+import { DailyBudget } from "../../utils/daily-budget";
 import { logger } from "../../utils/logger";
+import { CatalogueUnavailableError } from "./catalogue-unavailable";
 
 const BASE_URL = "https://www.googleapis.com/books/v1/volumes";
 const FIELDS =
     "items(volumeInfo/title,volumeInfo/authors,volumeInfo/publishedDate,volumeInfo/publisher,volumeInfo/pageCount,volumeInfo/description,volumeInfo/language,volumeInfo/categories,volumeInfo/imageLinks,volumeInfo/industryIdentifiers)";
-const DAY_MS = 24 * 60 * 60 * 1000;
 const QUOTA_PAUSE_MS = 60 * 60 * 1000;
 /**
  * Sous le quota gratuit par défaut de Google Books (1 000 requêtes / jour par
@@ -56,18 +57,18 @@ function normalize(volume: GoogleBooksVolume): BookSearchResult | null {
 
 export class GoogleBooksService {
     private readonly apiKey?: string;
-    private readonly dailyLimit: number;
+    private readonly budget: DailyBudget;
     private readonly now: () => number;
-    private windowStart = -Infinity;
-    private used = 0;
     private pausedUntil = -Infinity;
 
     constructor(options: GoogleBooksOptions = {}) {
         this.apiKey = options.apiKey ?? process.env.GOOGLE_BOOKS_API_KEY;
-        this.dailyLimit =
-            options.dailyLimit ??
-            parseDailyLimit(process.env.GOOGLE_BOOKS_DAILY_LIMIT);
         this.now = options.now ?? (() => Date.now());
+        this.budget = new DailyBudget(
+            options.dailyLimit ??
+                parseDailyLimit(process.env.GOOGLE_BOOKS_DAILY_LIMIT),
+            this.now,
+        );
     }
 
     /**
@@ -76,15 +77,16 @@ export class GoogleBooksService {
      * dépassé » ; l'appelant se passe alors de Google Books.
      */
     private takeBudget(): boolean {
-        const now = this.now();
-        if (now < this.pausedUntil) return false;
-        if (now - this.windowStart >= DAY_MS) {
-            this.windowStart = now;
-            this.used = 0;
-        }
-        if (this.used >= this.dailyLimit) return false;
-        this.used += 1;
-        return true;
+        return this.now() >= this.pausedUntil && this.budget.take();
+    }
+
+    hasKey(): boolean {
+        return Boolean(this.apiKey);
+    }
+
+    /** Reste-t-il du budget, sans en consommer ? */
+    isAvailable(): boolean {
+        return this.now() >= this.pausedUntil && this.budget.hasRoom();
     }
 
     /** Après un 429, plus d'appel jusqu'à la fin de la fenêtre. */
@@ -134,17 +136,9 @@ export class GoogleBooksService {
     }
 
     async findByIsbn(isbn13: string): Promise<BookSearchResult | null> {
-        if (!this.takeBudget()) return null;
         try {
-            const res = await fetch(
-                this.url(`isbn:${encodeURIComponent(isbn13)}`),
-            );
-            if (res.status === 429) this.pauseAfterQuotaError();
-            if (!res.ok) return null;
-            const data: GoogleBooksResponse = await res.json();
-            const volume = data.items?.[0];
-            if (!volume) return null;
-            return normalize(volume);
+            const [book] = await this.lookup(`isbn:${isbn13}`);
+            return book ?? null;
         } catch (error) {
             logger.warn(
                 { err: error, isbn13 },
@@ -153,4 +147,37 @@ export class GoogleBooksService {
             return null;
         }
     }
+
+    /**
+     * Livres d'une requête, avec leur ISBN-13. Contrairement à `search`, une
+     * panne ou un budget épuisé n'est pas rendu comme une absence de résultat.
+     *
+     * @throws CatalogueUnavailableError
+     */
+    async lookup(
+        query: string,
+        signal?: AbortSignal,
+    ): Promise<BookSearchResult[]> {
+        if (!this.takeBudget())
+            throw new CatalogueUnavailableError("Google Books : budget épuisé");
+        let data: GoogleBooksResponse;
+        try {
+            const res = await fetch(this.url(encodeURIComponent(query)), {
+                signal,
+            });
+            if (res.status === 429) this.pauseAfterQuotaError();
+            if (!res.ok) throw new Error(`statut ${res.status}`);
+            data = await res.json();
+        } catch (error) {
+            throw new CatalogueUnavailableError(
+                `Google Books : ${error instanceof Error ? error.message : String(error)}`,
+            );
+        }
+        return (data.items ?? [])
+            .map(normalize)
+            .filter((r): r is BookSearchResult => r !== null);
+    }
 }
+
+/** Instance unique : recherche, aperçu et imports partagent le même budget. */
+export const googleBooks = new GoogleBooksService();

@@ -20,7 +20,7 @@ import {
 import { clampPagination } from "../../../utils/pagination";
 import { getCurrentUser } from "../../../utils/current-user";
 import { OpenLibraryService } from "../../../services/books/open-library.service";
-import { GoogleBooksService } from "../../../services/books/google-books.service";
+import { googleBooks as gbService } from "../../../services/books/google-books.service";
 import { AppError } from "../../../middlewares/error-handler";
 import { Context, UserActionType } from "../../../types/types";
 import { grantXpService } from "../../../services/grind/grant-xp-service";
@@ -55,7 +55,6 @@ const MAX_DB_PAGE = 20;
 const KNOWN_BOOKS_LIMIT = 200;
 
 const olService = new OpenLibraryService();
-const gbService = new GoogleBooksService();
 
 /** Partagé entre les requêtes : le cache sert à tous les visiteurs. */
 const externalBookSearch = new ExternalBookSearch({

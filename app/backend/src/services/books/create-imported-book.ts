@@ -1,3 +1,4 @@
+import { Author } from "../../database/entities/author/author";
 import { Book } from "../../database/entities/book/book";
 import { Category } from "../../database/entities/category/category";
 import { User } from "../../database/entities/user/user";
@@ -13,6 +14,9 @@ import {
 } from "./imported-book";
 
 const UNIQUE_VIOLATION = "23505";
+/** Tailles des colonnes : une source peut les dépasser. */
+const SUMMARY_MAX_LENGTH = 5000;
+const PUBLISHER_MAX_LENGTH = 255;
 
 const cloudinaryService = new CloudinaryService();
 
@@ -42,6 +46,8 @@ interface ImportedBookInput {
     user: User;
     /** Auteur saisi, utilisé seulement si `details` n'en a pas. */
     typedAuthor?: string | null;
+    /** Auteur du catalogue déjà identifié : son nom n'est plus cherché. */
+    knownAuthor?: Author | null;
 }
 
 /**
@@ -56,22 +62,27 @@ export async function createImportedBook({
     details,
     user,
     typedAuthor,
+    knownAuthor,
 }: ImportedBookInput): Promise<Book> {
     // Avant tout envoi de couverture : un import sans auteur est refusé.
     const authorName = importAuthorName(details.author, typedAuthor);
 
     const coverUrl = (await uploadBookCover(details.coverUrl)) ?? undefined;
-    const author = await getOrCreateAuthorByFullName(authorName, user);
+    const author =
+        knownAuthor ?? (await getOrCreateAuthorByFullName(authorName, user));
     const category = await importCategory(details.subjects ?? []);
 
     const book = Book.create({
         title: details.title,
-        summary: details.description ?? IMPORTED_SUMMARY_PLACEHOLDER,
+        summary:
+            details.description?.slice(0, SUMMARY_MAX_LENGTH) ??
+            IMPORTED_SUMMARY_PLACEHOLDER,
         isbn13,
         pageCount: details.pageCount ?? 0,
         publishedYear: details.year ?? 0,
         language: details.language ?? "fr",
-        publisher: details.publisher ?? "Inconnu",
+        publisher:
+            details.publisher?.slice(0, PUBLISHER_MAX_LENGTH) ?? "Inconnu",
         // Les sources ne donnent pas le format de façon fiable : le lecteur
         // le choisit en complétant la fiche.
         format: null,
