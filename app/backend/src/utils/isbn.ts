@@ -49,3 +49,8 @@ export function isbn10To13(isbn10: string): string {
     const first12 = `978${isbn10.slice(0, 9)}`;
     return first12 + isbn13CheckDigit(first12);
 }
+
+/** Préfixes des éditeurs anglophones : 978-0 et 978-1. */
+export function isEnglishIsbn13(isbn13: string): boolean {
+    return isbn13.startsWith("9780") || isbn13.startsWith("9781");
+}

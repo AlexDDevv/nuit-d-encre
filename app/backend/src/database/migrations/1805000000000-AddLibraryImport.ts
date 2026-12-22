@@ -41,6 +41,7 @@ export class AddLibraryImport1805000000000 implements MigrationInterface {
                 "publisher" character varying(255),
                 "publishedYear" integer,
                 "state" "public"."library_import_row_state_enum" NOT NULL DEFAULT 'PENDING',
+                "unknownToOpenLibrary" boolean NOT NULL DEFAULT false,
                 "attempts" integer NOT NULL DEFAULT 0,
                 "libraryImportId" uuid NOT NULL,
                 "bookId" uuid,

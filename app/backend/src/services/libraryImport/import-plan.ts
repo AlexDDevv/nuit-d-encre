@@ -53,6 +53,7 @@ export function toImportRow(
         publisher: input.publisher?.trim() || null,
         publishedYear: input.publishedYear ?? null,
         state: LibraryImportRowState.PENDING,
+        unknownToOpenLibrary: false,
         attempts: 0,
     });
 }

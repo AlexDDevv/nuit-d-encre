@@ -150,6 +150,8 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Intention : un nouveau lecteur arrive avec sa bibliothèque au lieu de repartir de zéro, sans fausser le classement.
 - Alternative écartée : le barème normal, qui aurait donné jusqu'à 100 XP par livre lu, donc plusieurs dizaines de milliers d'XP pour une grande bibliothèque.
 - Détails : un livre lu sans date reste sans date, et une note reprise garde une date ancienne, pour ne gonfler ni le défi ni le bilan de l'année. Reprendre ses notes est un choix explicite, car elles sont publiques. Une entrée ou une critique déjà présente n'est jamais modifiée.
+- Livres absents du catalogue : cherchés en tâche de fond, sur Open Library puis Google Books, et créés seulement si l'un des deux les connaît. Une panne ou un quota épuisé laisse le livre en attente au lieu de le déclarer introuvable, dans la limite de trois jours. Google Books est plafonné à 300 appels par jour pour les imports, afin de laisser du budget à la recherche.
+- Constat sur un export réel de 13 livres : plus de la moitié sans ISBN. Open Library range ses éditions par œuvre ; le titre du fichier est gardé, et l'ISBN est celui d'une édition du même titre.
 - Référence : migration `1805000000000`, `services/libraryImport/`.
 
 ### La catégorie d'un import : déduite, sinon « Autre »

@@ -1,5 +1,6 @@
 import { EntityManager, In, IsNull, MoreThan } from "typeorm";
 import { dataSource } from "../../database/config/datasource";
+import { Author } from "../../database/entities/author/author";
 import { Book } from "../../database/entities/book/book";
 import { BookReview } from "../../database/entities/book/bookReview";
 import { LibraryImport } from "../../database/entities/libraryImport/library-import";
@@ -226,13 +227,26 @@ async function applyMatches(
     );
 }
 
+/** Auteur du catalogue de même nom, à la ponctuation et aux accents près. */
+export async function findAuthorByName(name: string): Promise<Author | null> {
+    return Author.createQueryBuilder("author")
+        .where(
+            `${looseSql("author.firstname || ' ' || author.lastname")} = ${looseSql(":name")}`,
+            { name },
+        )
+        .orderBy("author.id", "ASC")
+        .getOne();
+}
+
 /**
- * Traite les lignes en attente dont le livre est déjà au catalogue. Tout ou
- * rien : relancé après un échec, il reprend les lignes restées en attente.
+ * Traite les lignes en attente (toutes, ou seulement `rowIds`) dont le livre
+ * est déjà au catalogue. Tout ou rien : relancé après un échec, il reprend les
+ * lignes restées en attente.
  */
 export async function importFromCatalogue(
     libraryImport: LibraryImport,
     user: User,
+    rowIds?: string[],
 ): Promise<void> {
     await dataSource.transaction(async (manager) => {
         await lockReader(manager, user.id);
@@ -240,9 +254,11 @@ export async function importFromCatalogue(
             where: {
                 libraryImport: { id: libraryImport.id },
                 state: LibraryImportRowState.PENDING,
+                ...(rowIds && { id: In(rowIds) }),
             },
             order: { position: "ASC" },
         });
+        if (rows.length === 0) return;
         const candidates = await findCandidates(manager, rows);
         await applyMatches(
             manager,

@@ -28,6 +28,7 @@ export interface GoogleBooksResponse {
 }
 
 export interface OpenLibraryWork {
+    key?: string;
     title: string;
     author_name?: string[];
     isbn?: string[];
@@ -37,6 +38,29 @@ export interface OpenLibraryWork {
     number_of_pages_median?: number;
     cover_i?: number;
     subject?: string[];
+    /** Édition qui correspond le mieux à la requête (une par œuvre). */
+    editions?: {
+        docs: {
+            title: string;
+            isbn?: string[];
+            language?: string[];
+            publisher?: string[];
+            cover_i?: number;
+        }[];
+    };
+}
+
+/** Édition telle que la donne `/works/<id>/editions.json`. */
+export interface OpenLibraryEdition {
+    title?: string;
+    isbn_13?: string[];
+    physical_format?: string;
+    publishers?: string[];
+    number_of_pages?: number;
+}
+
+export interface OpenLibraryWorkEditions {
+    entries: OpenLibraryEdition[];
 }
 
 export interface OpenLibrarySearchResponse {

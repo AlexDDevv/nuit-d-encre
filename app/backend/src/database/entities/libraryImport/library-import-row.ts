@@ -80,7 +80,11 @@ export class LibraryImportRow extends BaseEntity {
     })
     state!: LibraryImportRowState;
 
-    /** Recherches externes en échec (panne d'une source). */
+    /** Open Library ne connaît pas ce livre : au tour de Google Books. */
+    @Column({ type: "boolean", default: false })
+    unknownToOpenLibrary!: boolean;
+
+    /** Recherches externes en échec (panne) : ces lignes passent après les autres. */
     @Column({ type: "int", default: 0 })
     attempts!: number;
 

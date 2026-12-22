@@ -16,6 +16,7 @@ import {
     createLibraryImport,
     importFromCatalogue,
 } from "../../../services/libraryImport/library-import-service";
+import { wakeLibraryImportWorker } from "../../../services/libraryImport/library-import-worker";
 import { reportError } from "../../../services/monitoring/error-reporting";
 import { LibraryImportRowState } from "../../../types/library-import";
 import { Context } from "../../../types/types";
@@ -52,6 +53,7 @@ export class LibraryImportResolver {
             );
             reportError(error);
         }
+        wakeLibraryImportWorker();
         return libraryImport;
     }
 

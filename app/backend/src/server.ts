@@ -11,6 +11,10 @@ import { AccountEmailResolver } from "./graphql/resolvers/user/account-email-res
 import { customAuthChecker } from "./middlewares/auth-checker";
 import { formatError } from "./middlewares/format-error";
 import { QUERY_LIMITS, queryLimitsRule } from "./middlewares/query-limits";
+import {
+    startLibraryImportWorker,
+    stopLibraryImportWorker,
+} from "./services/libraryImport/library-import-worker";
 import { createAdmin } from "./scripts/create-admin";
 import { seedTitles } from "./scripts/seed-titles";
 import { CategoryResolver } from "./graphql/resolvers/category/category-resolver";
@@ -182,11 +186,14 @@ for (const name of ["COOKIE_SECRET", "JWT_SECRET", "APP_PORT"]) {
 
         // Purge du journal (13 mois) et des comptes inactifs (3 ans).
         startRetentionSchedule();
+        // Livres importés absents du catalogue, cherchés en tâche de fond.
+        startLibraryImportWorker();
 
         // Arrêt demandé par Docker (déploiement, redémarrage) : plus de
         // nouvelles requêtes, celles en cours finissent, erreurs envoyées.
         process.once("SIGTERM", () => {
             logger.info("Arrêt demandé (SIGTERM)");
+            stopLibraryImportWorker();
             void (async () => {
                 await server.stop();
                 await flushErrorReporting();
