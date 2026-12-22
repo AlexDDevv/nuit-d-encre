@@ -225,6 +225,7 @@ Nuit-d-Encre/
 │           │       ├── google-books.service.ts    # Intégration API Google Books
 │           │       ├── open-library.service.ts    # Intégration API Open Library
 │           │       ├── imported-book.ts           # IMPORTED_SUMMARY_PLACEHOLDER, isImportedBookIncomplete() (XP de complétion)
+│           │       ├── create-imported-book.ts    # createImportedBook() : fiche venue d'un catalogue externe (couverture, auteur, catégorie), sans XP ; titre unique par auteur
 │           │       ├── guess-category.ts          # guessCategory() : catégorie d'un import, genre dominant des étiquettes, sinon null (« Autre »)
 │           │       └── isbn-lookup.ts             # mergeIsbnLookup() : fiche d'un ISBN fusionnée (OL d'abord, Google Books pour le reste)
 │           ├── middlewares/

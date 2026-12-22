@@ -13,7 +13,6 @@ import { Book } from "../../../database/entities/book/book";
 import { BookReview } from "../../../database/entities/book/bookReview";
 import { notModerated } from "../../../utils/visibility";
 import { UserBook } from "../../../database/entities/user/user-book";
-import { Category } from "../../../database/entities/category/category";
 import {
     BookSearchPage,
     BookSearchResult,
@@ -22,16 +21,12 @@ import { clampPagination } from "../../../utils/pagination";
 import { getCurrentUser } from "../../../utils/current-user";
 import { OpenLibraryService } from "../../../services/books/open-library.service";
 import { GoogleBooksService } from "../../../services/books/google-books.service";
-import { CloudinaryService } from "../../../services/cloudinary.service";
 import { AppError } from "../../../middlewares/error-handler";
 import { Context, UserActionType } from "../../../types/types";
 import { grantXpService } from "../../../services/grind/grant-xp-service";
 import { xpKeys } from "../../../utils/xp-keys";
 import { normalizeIsbn13 } from "../../../utils/isbn";
-import {
-    getOrCreateAuthorByFullName,
-    parseFullName,
-} from "../../../utils/author-factory";
+import { parseFullName } from "../../../utils/author-factory";
 import { Author } from "../../../database/entities/author/author";
 import { enforceRateLimit } from "../../../middlewares/rate-limiter";
 import {
@@ -47,13 +42,11 @@ import {
 import { requireUser } from "../../../utils/current-user";
 import { isOwnerOrAdmin } from "../../../utils/authorizations";
 import { mergeIsbnLookup } from "../../../services/books/isbn-lookup";
-import { guessCategory } from "../../../services/books/guess-category";
-import { importAuthorName } from "../../../services/books/import-author";
 import {
-    FALLBACK_CATEGORY_NAME,
-    IMPORTED_SUMMARY_PLACEHOLDER,
-    isImportedBookIncomplete,
-} from "../../../services/books/imported-book";
+    createImportedBook,
+    uploadBookCover,
+} from "../../../services/books/create-imported-book";
+import { isImportedBookIncomplete } from "../../../services/books/imported-book";
 
 const DB_PAGE_SIZE = 24;
 /** Au-delà, l'offset coûte cher pour une page que personne ne lira. */
@@ -150,7 +143,6 @@ function authorName(book: Book): string {
 export class BookSearchResolver {
     private olService = olService;
     private gbService = gbService;
-    private cloudinaryService = new CloudinaryService();
 
     /**
      * Recherche dans la base, paginée (« Voir plus »). Les catalogues
@@ -346,12 +338,6 @@ export class BookSearchResolver {
         return { ...merged, sources };
     }
 
-    /** Image d'une source copiée sur Cloudinary ; null si absente ou refusée. */
-    private async uploadCover(sourceUrl?: string): Promise<string | null> {
-        if (!sourceUrl) return null;
-        return this.cloudinaryService.uploadFromUrl(sourceUrl, "books");
-    }
-
     /**
      * Cherche une couverture pour un livre qui n'en a pas : les deux sources
      * sont réinterrogées par l'ISBN-13, l'image passe par Cloudinary. Réservé
@@ -390,7 +376,7 @@ export class BookSearchResolver {
         enforceRateLimit("importBook", ctx.ip);
 
         const found = await this.lookupIsbn(book.isbn13);
-        const coverUrl = await this.uploadCover(found?.coverUrl);
+        const coverUrl = await uploadBookCover(found?.coverUrl);
         if (!coverUrl)
             throw new AppError(
                 "Aucune couverture trouvée pour cet ISBN",
@@ -434,65 +420,12 @@ export class BookSearchResolver {
                 "NotFoundError",
             );
 
-        // Avant tout envoi de couverture : un import sans auteur est refusé.
-        const authorFullName = importAuthorName(result.author, authorName);
-
-        // Couverture → Cloudinary (non bloquant si échec)
-        const coverUrl = (await this.uploadCover(result.coverUrl)) ?? undefined;
-
-        const author = await getOrCreateAuthorByFullName(authorFullName, user);
-
-        // Genre déduit des catalogues, « Autre » au moindre doute.
-        const categories = await Category.find({ order: { name: "ASC" } });
-        let category =
-            guessCategory(result.subjects ?? [], categories) ??
-            categories.find(({ name }) => name === FALLBACK_CATEGORY_NAME);
-        if (!category) {
-            category = Category.create({ name: FALLBACK_CATEGORY_NAME });
-            await category.save();
-        }
-
-        const book = Book.create({
-            title: result.title,
-            summary: result.description ?? IMPORTED_SUMMARY_PLACEHOLDER,
+        const book = await createImportedBook({
             isbn13,
-            pageCount: result.pageCount ?? 0,
-            publishedYear: result.year ?? 0,
-            language: result.language ?? "fr",
-            publisher: result.publisher ?? "Inconnu",
-            // Les sources ne donnent pas le format de façon fiable : le
-            // lecteur le choisit en complétant la fiche.
-            format: null,
-            coverUrl,
-            author,
-            category,
+            details: result,
             user,
-            isImported: true,
+            typedAuthor: authorName,
         });
-
-        try {
-            await book.save();
-        } catch (error: any) {
-            if (error.code === "23505") {
-                if (error.detail?.includes("title")) {
-                    throw new AppError(
-                        "Un livre avec ce titre existe déjà",
-                        409,
-                        "ConflictError",
-                    );
-                }
-                throw new AppError(
-                    "Ce livre est déjà dans la bibliothèque",
-                    409,
-                    "ConflictError",
-                );
-            }
-            throw new AppError(
-                "Erreur lors de l'import du livre",
-                500,
-                "InternalServerError",
-            );
-        }
 
         await grantXpService(user, UserActionType.BOOK_IMPORTED, {
             xpKey: xpKeys.isbn13(isbn13),
