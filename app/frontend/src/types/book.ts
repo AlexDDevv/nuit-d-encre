@@ -98,6 +98,8 @@ export interface BookSearchResult {
     description?: string;
     isInDatabase: boolean;
     source?: "open_library" | "google_books";
+    /** Aperçu : catalogues qui connaissent ce livre, fusionnés dans la fiche. */
+    sources?: string[] | null;
 }
 
 export type CreateBookInput = {

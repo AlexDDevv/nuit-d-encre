@@ -4,7 +4,7 @@ import { Glyph } from "./Glyph";
 import { langLabel, sourceInfo } from "./previewLabels";
 
 export function PreviewNotice({ book, wide = false }: PreviewNoticeProps) {
-    const { label: source } = sourceInfo(book.source);
+    const { label: source } = sourceInfo(book.sources);
     const lang = langLabel(book.language);
 
     const rows = [

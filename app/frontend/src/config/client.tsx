@@ -51,12 +51,12 @@ export const client = new ApolloClient({
                     },
                 },
             },
-            // Résultat externe sans id : identifié par son ISBN.
+            // Résultat externe (sans id) : jamais partagé entre deux queries.
+            // La carte d'un catalogue et l'aperçu, fusion des deux, ont le
+            // même ISBN sans avoir le même contenu.
             BookSearchResult: {
                 keyFields: (object) =>
-                    object.id
-                        ? `BookSearchResult:${object.id}`
-                        : `BookSearchResult:isbn:${object.isbn13}`,
+                    object.id ? `BookSearchResult:${object.id}` : false,
             },
         },
     }),

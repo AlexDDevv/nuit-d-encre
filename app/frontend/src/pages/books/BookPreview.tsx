@@ -46,7 +46,7 @@ export default function BookPreview() {
         );
     }
 
-    const { label: source } = sourceInfo(book.source);
+    const { label: source } = sourceInfo(book.sources);
     const loginHref = `/connexion?redirect=${encodeURIComponent(`/books/preview/${isbn13}`)}`;
 
     const handleImport = async (authorName?: string) => {

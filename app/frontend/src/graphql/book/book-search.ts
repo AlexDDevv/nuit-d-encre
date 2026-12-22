@@ -60,7 +60,7 @@ export const PREVIEW_BOOK = gql`
             pageCount
             description
             isInDatabase
-            source
+            sources
         }
     }
 `;

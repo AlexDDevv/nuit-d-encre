@@ -416,6 +416,7 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 
 - Problème : l'aperçu d'un livre fusionnait Open Library et Google Books champ par champ, mais l'import ne prenait que la première source qui répondait, presque toujours Open Library. Or Open Library ne fournit jamais ni résumé ni nombre de pages : un livre importé arrivait avec le résumé par défaut et 0 page alors que l'aperçu les montrait, et sans couverture quand seule Google Books en avait une.
 - Solution : une seule fusion (`mergeIsbnLookup`, `services/books/isbn-lookup.ts`), utilisée par l'aperçu, l'import et la recherche de couverture.
+- Suite (2026-12-22) : l'aperçu nomme les catalogues fusionnés (`sources`) au lieu du seul Open Library. Et un résultat de recherche externe n'est plus partagé dans le cache Apollo : identifié par son ISBN, il écrasait l'auteur et la source d'un aperçu déjà consulté, qui changeait ensuite à l'écran.
 
 ### Suppression de compte par l'admin qui échouait
 

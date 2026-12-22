@@ -340,7 +340,10 @@ export class BookSearchResolver {
             this.olService.findByIsbn(isbn13),
             this.gbService.findByIsbn(isbn13),
         ]);
-        return mergeIsbnLookup(ol, gb, isbn13);
+        const merged = mergeIsbnLookup(ol, gb, isbn13);
+        if (!merged) return null;
+        const sources = [ol, gb].flatMap((found) => found?.source ?? []);
+        return { ...merged, sources };
     }
 
     /** Image d'une source copiée sur Cloudinary ; null si absente ou refusée. */

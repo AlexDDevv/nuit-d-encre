@@ -73,6 +73,10 @@ export class BookSearchResult {
 
     @Field({ nullable: true })
     source?: string;
+
+    /** Aperçu : catalogues qui connaissent ce livre, fusionnés dans la fiche. */
+    @Field(() => [String], { nullable: true })
+    sources?: string[];
 }
 
 /** Page de la recherche en base : 24 livres, « Voir plus » tant que `hasMore`. */

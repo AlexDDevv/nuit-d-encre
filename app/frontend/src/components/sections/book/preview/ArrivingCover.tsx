@@ -85,7 +85,7 @@ function AccessionStamp({ short, code }: { short: string; code: string }) {
 }
 
 export function ArrivingCover({ book }: { book: BookSearchResult }) {
-    const { label, short } = sourceInfo(book.source);
+    const { label, short } = sourceInfo(book.sources);
     const code = (book.isbn13 ?? "").slice(-6) || "------";
 
     return (

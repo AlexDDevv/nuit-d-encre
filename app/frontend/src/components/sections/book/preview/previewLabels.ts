@@ -17,11 +17,17 @@ const LANG_LABELS: Record<string, string> = {
     ar: "Arabe",
 };
 
-export const sourceInfo = (source?: string) =>
-    (source && SOURCE_LABELS[source]) || {
-        label: "Source externe",
-        short: "EXTERNE",
+/** Catalogues d'où vient la fiche : les deux quand ils ont été fusionnés. */
+export const sourceInfo = (sources?: string[] | null) => {
+    const known = (sources ?? []).flatMap((name) => SOURCE_LABELS[name] ?? []);
+    if (known.length === 0)
+        return { label: "Source externe", short: "EXTERNE" };
+    if (known.length === 1) return known[0];
+    return {
+        label: known.map(({ label }) => label).join(" et "),
+        short: `${known.length} CATALOGUES`,
     };
+};
 
 export const langLabel = (lang?: string) =>
     lang ? (LANG_LABELS[lang.toLowerCase()] ?? lang.toUpperCase()) : null;
