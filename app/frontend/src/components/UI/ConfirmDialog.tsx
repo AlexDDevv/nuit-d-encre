@@ -7,7 +7,7 @@ import { ConfirmDialogProps } from "@/types/types";
 /**
  * Seule boîte de confirmation de l'application : question en en-tête de la
  * modale, contenu libre (rappel de l'élément), avertissement facultatif, puis
- * « Annuler » et l'action à parts égales. `danger` (défaut) pour une
+ * « Annuler » et l'action à parts égales, empilés sur mobile. `danger` (défaut) pour une
  * suppression, `default` pour une action réversible.
  */
 export function ConfirmDialog({
@@ -35,7 +35,7 @@ export function ConfirmDialog({
                     {warning}
                 </StateNote>
             )}
-            <div className="mt-6 grid grid-cols-2 gap-3">
+            <div className="mt-6 flex flex-col-reverse gap-2.5 sm:grid sm:grid-cols-2 sm:gap-3">
                 <Button
                     variant="outline"
                     fullWidth

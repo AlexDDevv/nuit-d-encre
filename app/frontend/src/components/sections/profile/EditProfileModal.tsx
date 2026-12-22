@@ -4,6 +4,7 @@ import { FaCheck, FaLock } from "react-icons/fa6";
 import DialogFrame from "@/components/UI/DialogFrame";
 import { useModalTransition } from "@/hooks/modal/useModalTransition";
 import Button from "@/components/UI/Button/Button";
+import { dialogActions } from "@/components/UI/dialogActions";
 import { Switch } from "@/components/UI/Switch/Switch";
 import { UPDATE_PROFILE, CHANGE_PASSWORD } from "@/graphql/user/profile";
 import { WHOAMI } from "@/graphql/user/auth";
@@ -367,7 +368,7 @@ export default function EditProfileModal({
                 <div className="mb-3 flex justify-center">
                     <Ornament width="w-10" />
                 </div>
-                <div className="flex items-center justify-end gap-2.5">
+                <div className={dialogActions}>
                     <Button
                         variant="text"
                         onClick={close}

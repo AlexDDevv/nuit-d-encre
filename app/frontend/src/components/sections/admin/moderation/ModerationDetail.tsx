@@ -1,7 +1,9 @@
+import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { LuExternalLink, LuEyeOff, LuUserX } from "react-icons/lu";
 import Modal from "@/components/UI/Modal";
 import Button from "@/components/UI/Button/Button";
+import { dialogActions } from "@/components/UI/dialogActions";
 import Pill from "@/components/UI/Pill";
 import StateNote from "@/components/UI/StateNote";
 import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
@@ -254,7 +256,7 @@ export default function ModerationDetail({
                                 fiche ne se masque jamais.
                             </p>
                         )}
-                        <div className="mt-2 flex flex-wrap justify-end gap-2.5">
+                        <div className={cn(dialogActions, "mt-2")}>
                             {item.status === "OPEN" && (
                                 <Button
                                     variant="secondary"

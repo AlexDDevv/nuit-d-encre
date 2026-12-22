@@ -1,3 +1,5 @@
+import { dialogActions } from "@/components/UI/dialogActions";
+import { cn } from "@/lib/utils";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery } from "@apollo/client";
 import { FaStar, FaTrashCan, FaCheck } from "react-icons/fa6";
@@ -201,7 +203,12 @@ export default function FavoriteBookModal({
             </div>
 
             {/* actions */}
-            <div className="border-hairline flex shrink-0 flex-wrap items-center justify-end gap-2.5 border-t border-dashed px-5 py-4 sm:px-8">
+            <div
+                className={cn(
+                    dialogActions,
+                    "border-hairline shrink-0 border-t border-dashed px-5 py-4 sm:px-8",
+                )}
+            >
                 {isFavorite && selectedRank != null && (
                     <Button
                         variant="destructiveGhost"
