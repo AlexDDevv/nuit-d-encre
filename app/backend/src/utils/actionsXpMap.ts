@@ -22,4 +22,5 @@ export const ActionXPMap: Record<UserActionType, number> = {
     [UserActionType.QUOTE_SHARED]: 0,
     [UserActionType.BOOK_LIST_PUBLISHED]: 20,
     [UserActionType.BOOK_LIST_SHARED]: 0,
+    [UserActionType.LIBRARY_IMPORTED]: 100,
 };

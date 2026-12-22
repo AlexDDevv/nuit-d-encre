@@ -26,6 +26,7 @@ export const SILENT_ACTION_TYPES: readonly UserActionType[] = [
     UserActionType.QUOTE_ADDED,
     UserActionType.QUOTE_LIKE_RECEIVED,
     UserActionType.BOOK_LIST_PUBLISHED,
+    UserActionType.LIBRARY_IMPORTED,
 ];
 
 /** Admin ou modérateur : l'équipe qui traite les signalements. */

@@ -113,6 +113,8 @@ export function describeAction(action: Pick<UserAction, "type" | "metadata">): {
             };
         case "BOOK_LIST_PUBLISHED":
             return { label: "A publié sa première liste" };
+        case "LIBRARY_IMPORTED":
+            return { label: "A importé sa bibliothèque" };
         default:
             return { label: "A gagné de l'expérience" };
     }

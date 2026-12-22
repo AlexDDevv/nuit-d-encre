@@ -45,7 +45,7 @@ function looseText(value: string | undefined): string {
 }
 
 /** Clé d'œuvre : deux éditions d'un même titre du même auteur se confondent. */
-function workKey(book: BookSearchResult): string {
+export function workKey(book: { title: string; author?: string }): string {
     return `${looseText(book.title)}|${looseText(book.author)}`;
 }
 

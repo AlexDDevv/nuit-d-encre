@@ -325,7 +325,7 @@ privés et les tables techniques (`XpGrant`, `EmailToken`) ne sont pas exposés.
 
 | Domaine          | Entités                                                                                                                             |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| **Utilisateur**  | `User`, `UserBook` (bibliothèque), `ReadingSession` (carnet), `UserActions` (journal d'activité), `UserFollow`, `EmailToken`        |
+| **Utilisateur**  | `User`, `UserBook` (bibliothèque), `ReadingSession` (carnet), `UserActions` (journal d'activité), `UserFollow`, `EmailToken`, `LibraryImport`, `LibraryImportRow` (import Goodreads) |
 | **Livre**        | `Book`, `BookReview`, `BookReviewComment`, `BookReviewVote`, `BookRecommendation`, `Quote`, `QuoteLike`, `BookList`, `BookListItem` |
 | **Référentiel**  | `Author`, `Category`                                                                                                                |
 | **Site**         | `SiteBanner`, `Report` (signalements)                                                                                               |
@@ -345,7 +345,7 @@ Les resolvers TypeGraphQL sont organisés par domaine :
 
 | Domaine          | Resolvers                                                                                                                                                      |
 | ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Utilisateur**  | `Auth`, `AccountEmail`, `UserBooks`, `ReadingSessions`, `YearInReview`, `Profile`, `UserActions`, `Feed`, `Follow`, `Notifications`, `Privacy`                 |
+| **Utilisateur**  | `Auth`, `AccountEmail`, `UserBooks`, `ReadingSessions`, `YearInReview`, `Profile`, `UserActions`, `Feed`, `Follow`, `Notifications`, `Privacy`, `LibraryImport` |
 | **Livre**        | `Books`, `BookSearch`, `BookReviews`, `BookReviewComments`, `BookReviewVotes`, `BookRecommendations`, `Recommendations`, `Quotes`, `BookLists`, `BookListItem` |
 | **Référentiel**  | `Authors`, `Category`                                                                                                                                          |
 | **Gamification** | `Title`, `Leaderboard`, `ReadingGoal`, `XpRewards`                                                                                                             |
@@ -374,6 +374,7 @@ niveau est dérivé du total, et les titres se débloquent par palier.
 | Livre importé                  | 30                          |
 | Vote « critique utile » reçu   | 20                          |
 | Série de 7 jours de lecture    | 50                          |
+| Bibliothèque importée          | 100 (une seule fois)        |
 | Citation relevée               | 20                          |
 | Première liste publique        | 20                          |
 | Jour de lecture                | 5                           |

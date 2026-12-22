@@ -144,6 +144,14 @@ Une bibliothèque en ligne sociale et gamifiée : chaque lecteur y tient sa bibl
 - Effet ou coût : revenir en arrière échoue si deux auteurs partagent déjà un titre, il faut alors les départager à la main. L'enregistrement d'un livre importé sort du resolver vers un service partagé par l'import unitaire et le futur import CSV.
 - Référence : migration `1804000000000`, `services/books/create-imported-book.ts`.
 
+### Import Goodreads : un forfait d'XP, et rien d'existant n'est touché
+
+- Décision : un import de bibliothèque rapporte 100 XP une seule fois par lecteur, et ses livres ne rapportent rien. Le fichier est lu dans le navigateur : critiques, notes privées et étagères ne sont pas envoyées.
+- Intention : un nouveau lecteur arrive avec sa bibliothèque au lieu de repartir de zéro, sans fausser le classement.
+- Alternative écartée : le barème normal, qui aurait donné jusqu'à 100 XP par livre lu, donc plusieurs dizaines de milliers d'XP pour une grande bibliothèque.
+- Détails : un livre lu sans date reste sans date, et une note reprise garde une date ancienne, pour ne gonfler ni le défi ni le bilan de l'année. Reprendre ses notes est un choix explicite, car elles sont publiques. Une entrée ou une critique déjà présente n'est jamais modifiée.
+- Référence : migration `1805000000000`, `services/libraryImport/`.
+
 ### La catégorie d'un import : déduite, sinon « Autre »
 
 - Décision : à l'import, les étiquettes de genre d'Open Library et de Google Books désignent un genre s'il en a au moins deux fois plus que le suivant. La catégorie est prise parmi celles que l'admin a créées, jamais créée par l'import. Au moindre doute (genres proches, « Fiction » seul, catégorie absente), le livre reste en « Autre ».

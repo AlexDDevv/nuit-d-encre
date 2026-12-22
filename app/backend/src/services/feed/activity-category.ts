@@ -30,6 +30,7 @@ export const ACTION_CATEGORY: Record<UserActionType, ActivityCategory> = {
     [UserActionType.BOOK_IMPORTED]: "added",
     [UserActionType.BOOK_LIST_SHARED]: "added",
     [UserActionType.BOOK_LIST_PUBLISHED]: "added",
+    [UserActionType.LIBRARY_IMPORTED]: "added",
     [UserActionType.BOOK_FINISHED]: "finished",
     [UserActionType.READING_GOAL_REACHED]: "finished",
     [UserActionType.READING_STREAK]: "finished",

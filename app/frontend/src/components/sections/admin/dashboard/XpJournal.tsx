@@ -4,6 +4,7 @@ import {
     LuBookOpen,
     LuCircleCheck,
     LuFlame,
+    LuImport,
     LuNotebookPen,
     LuQuote,
     LuFeather,
@@ -41,6 +42,7 @@ const XP_ICON: Record<UserActionType, IconType> = {
     QUOTE_SHARED: LuQuote,
     BOOK_LIST_PUBLISHED: LuList,
     BOOK_LIST_SHARED: LuList,
+    LIBRARY_IMPORTED: LuImport,
 };
 
 const XP_VERB: Record<UserActionType, string> = {
@@ -64,6 +66,7 @@ const XP_VERB: Record<UserActionType, string> = {
     QUOTE_SHARED: "a partagé une citation de",
     BOOK_LIST_PUBLISHED: "a publié sa première liste",
     BOOK_LIST_SHARED: "a partagé la liste",
+    LIBRARY_IMPORTED: "a importé sa bibliothèque",
 };
 
 export default function XpJournal({

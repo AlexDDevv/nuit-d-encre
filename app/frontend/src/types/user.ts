@@ -55,7 +55,8 @@ export type UserActionType =
     | "QUOTE_LIKE_RECEIVED"
     | "QUOTE_SHARED"
     | "BOOK_LIST_PUBLISHED"
-    | "BOOK_LIST_SHARED";
+    | "BOOK_LIST_SHARED"
+    | "LIBRARY_IMPORTED";
 
 export interface UserAction {
     type: UserActionType;

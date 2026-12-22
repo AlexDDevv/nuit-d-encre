@@ -16,4 +16,6 @@ export const xpKeys = {
     readingGoal: (year: number) => `reading-goal:${year}`,
     /** Une seule récompense par lecteur, quelle que soit la liste. */
     firstPublicList: () => "first-public-list",
+    /** Forfait d'import : une seule fois par lecteur, quel que soit le fichier. */
+    libraryImport: () => "library-import",
 };
