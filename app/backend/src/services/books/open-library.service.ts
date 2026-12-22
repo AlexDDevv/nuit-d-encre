@@ -6,6 +6,8 @@ import { logger } from "../../utils/logger";
 const BASE_URL = "https://openlibrary.org";
 const FIELDS =
     "title,author_name,isbn,publisher,first_publish_year,language,number_of_pages_median,cover_i";
+/** Une œuvre porte des centaines d'étiquettes : demandées pour un seul livre. */
+const ISBN_FIELDS = `${FIELDS},subject`;
 
 // Open Library uses ISO 639-2 codes; normalize to ISO 639-1
 const LANG_MAP: Record<string, string> = {
@@ -50,6 +52,7 @@ export function normalizeOpenLibraryWork(
         coverUrl: work.cover_i
             ? `https://covers.openlibrary.org/b/id/${work.cover_i}-M.jpg`
             : undefined,
+        subjects: work.subject,
         isInDatabase: false,
         source: "open_library",
     };
@@ -90,7 +93,7 @@ export class OpenLibraryService {
 
     async findByIsbn(isbn13: string): Promise<BookSearchResult | null> {
         try {
-            const url = `${BASE_URL}/search.json?isbn=${encodeURIComponent(isbn13)}&fields=${FIELDS}`;
+            const url = `${BASE_URL}/search.json?isbn=${encodeURIComponent(isbn13)}&fields=${ISBN_FIELDS}`;
             const res = await fetch(url);
             if (!res.ok) return null;
             const data: OpenLibrarySearchResponse = await res.json();

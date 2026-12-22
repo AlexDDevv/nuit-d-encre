@@ -4,7 +4,7 @@ import { logger } from "../../utils/logger";
 
 const BASE_URL = "https://www.googleapis.com/books/v1/volumes";
 const FIELDS =
-    "items(volumeInfo/title,volumeInfo/authors,volumeInfo/publishedDate,volumeInfo/publisher,volumeInfo/pageCount,volumeInfo/description,volumeInfo/language,volumeInfo/imageLinks,volumeInfo/industryIdentifiers)";
+    "items(volumeInfo/title,volumeInfo/authors,volumeInfo/publishedDate,volumeInfo/publisher,volumeInfo/pageCount,volumeInfo/description,volumeInfo/language,volumeInfo/categories,volumeInfo/imageLinks,volumeInfo/industryIdentifiers)";
 const DAY_MS = 24 * 60 * 60 * 1000;
 const QUOTA_PAUSE_MS = 60 * 60 * 1000;
 /**
@@ -48,6 +48,7 @@ function normalize(volume: GoogleBooksVolume): BookSearchResult | null {
         coverUrl: info.imageLinks?.thumbnail,
         pageCount: info.pageCount,
         description: info.description,
+        subjects: info.categories,
         isInDatabase: false,
         source: "google_books",
     };

@@ -38,6 +38,16 @@ describe("mergeIsbnLookup", () => {
         });
     });
 
+    it("réunit les étiquettes de genre des deux sources", () => {
+        expect(
+            mergeIsbnLookup(
+                { ...openLibrary, subjects: ["French fiction"] },
+                { ...googleBooks, subjects: ["Science fiction"] },
+                "9782253140870",
+            )?.subjects,
+        ).toEqual(["French fiction", "Science fiction"]);
+    });
+
     it("garde la couverture d'Open Library quand les deux en ont une", () => {
         const withCover = {
             ...openLibrary,

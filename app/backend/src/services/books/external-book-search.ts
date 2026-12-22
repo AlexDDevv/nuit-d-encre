@@ -1,3 +1,4 @@
+import { foldText } from "../../utils/fold-text";
 import { BookSearchResult } from "../../graphql/types/book-search-result";
 import { tryRateLimit } from "../../middlewares/rate-limiter";
 import { isbnQuery } from "../../utils/search-terms";
@@ -38,18 +39,9 @@ const TIMEOUT_MS = 8000;
 const CACHE_TTL_MS = 30 * 60 * 1000;
 const CACHE_MAX_ENTRIES = 500;
 
-function normalizeText(value: string | undefined): string {
-    return (value ?? "")
-        .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
-        .toLowerCase()
-        .replace(/\s+/g, " ")
-        .trim();
-}
-
 /** Sans accents, casse ni ponctuation : « Notre-Dame » vaut « notre dame ». */
 function looseText(value: string | undefined): string {
-    return normalizeText(value?.replace(/[^\p{L}\p{N}]+/gu, " "));
+    return foldText(value?.replace(/[^\p{L}\p{N}]+/gu, " "));
 }
 
 /** Clé d'œuvre : deux éditions d'un même titre du même auteur se confondent. */
@@ -136,7 +128,7 @@ export class ExternalBookSearch {
     }
 
     async search(query: string, ip: string): Promise<BookSearchResult[]> {
-        const key = normalizeText(query);
+        const key = foldText(query);
         const cached = this.cache.get(key);
         if (cached && cached.expiresAt > this.now()) return cached.results;
         if (cached) this.cache.delete(key);

@@ -14,6 +14,7 @@ interface GoogleBooksVolumeInfo {
     pageCount?: number;
     description?: string;
     language?: string;
+    categories?: string[];
     imageLinks?: { thumbnail?: string };
     industryIdentifiers?: GoogleBooksIdentifier[];
 }
@@ -35,6 +36,7 @@ export interface OpenLibraryWork {
     language?: string[];
     number_of_pages_median?: number;
     cover_i?: number;
+    subject?: string[];
 }
 
 export interface OpenLibrarySearchResponse {

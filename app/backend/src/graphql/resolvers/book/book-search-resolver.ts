@@ -47,6 +47,7 @@ import {
 import { requireUser } from "../../../utils/current-user";
 import { isOwnerOrAdmin } from "../../../utils/authorizations";
 import { mergeIsbnLookup } from "../../../services/books/isbn-lookup";
+import { guessCategory } from "../../../services/books/guess-category";
 import { importAuthorName } from "../../../services/books/import-author";
 import {
     FALLBACK_CATEGORY_NAME,
@@ -438,10 +439,11 @@ export class BookSearchResolver {
 
         const author = await getOrCreateAuthorByFullName(authorFullName, user);
 
-        // Catégorie par défaut
-        let category = await Category.findOne({
-            where: { name: FALLBACK_CATEGORY_NAME },
-        });
+        // Genre déduit des catalogues, « Autre » au moindre doute.
+        const categories = await Category.find({ order: { name: "ASC" } });
+        let category =
+            guessCategory(result.subjects ?? [], categories) ??
+            categories.find(({ name }) => name === FALLBACK_CATEGORY_NAME);
         if (!category) {
             category = Category.create({ name: FALLBACK_CATEGORY_NAME });
             await category.save();

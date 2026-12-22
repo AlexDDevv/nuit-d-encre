@@ -15,6 +15,8 @@ export function mergeIsbnLookup(
     const title = ol?.title ?? gb?.title;
     if (!title) return null;
 
+    const subjects = [...(ol?.subjects ?? []), ...(gb?.subjects ?? [])];
+
     return {
         title,
         author: ol?.author ?? gb?.author,
@@ -25,6 +27,7 @@ export function mergeIsbnLookup(
         coverUrl: ol?.coverUrl ?? gb?.coverUrl,
         description: ol?.description ?? gb?.description,
         pageCount: ol?.pageCount ?? gb?.pageCount,
+        subjects: subjects.length > 0 ? subjects : undefined,
         source: ol?.source ?? gb?.source,
         isInDatabase: false,
     };

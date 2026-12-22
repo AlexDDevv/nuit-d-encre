@@ -65,6 +65,9 @@ export class BookSearchResult {
     @Field({ nullable: true })
     description?: string;
 
+    /** Étiquettes de genre des catalogues (`guessCategory`) : non exposées. */
+    subjects?: string[];
+
     @Field()
     isInDatabase!: boolean;
 
