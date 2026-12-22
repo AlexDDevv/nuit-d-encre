@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { StatChipProps } from "@/types/types";
 
@@ -23,7 +24,7 @@ export default function StatChip({
             )}
             {Icon && <Icon size={12} aria-hidden="true" />}
             <span className="text-foreground font-mono font-medium">
-                {value}
+                {formatNumber(value)}
             </span>
             <span className="opacity-85">{label}</span>
         </span>

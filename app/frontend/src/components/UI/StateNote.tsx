@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { ReactNode, Ref } from "react";
 import { IconType } from "react-icons";
 import {
     LuCircleAlert,
@@ -48,6 +48,7 @@ export default function StateNote({
     title,
     icon,
     role,
+    ref,
     className,
     children,
 }: {
@@ -58,6 +59,8 @@ export default function StateNote({
     icon?: IconType;
     /** `alert` ou `status` quand l'encart apparaît après une action. */
     role?: "alert" | "status";
+    /** Pour amener le focus sur l'encart (refus d'un fichier). */
+    ref?: Ref<HTMLDivElement>;
     className?: string;
     children?: ReactNode;
 }) {
@@ -65,9 +68,11 @@ export default function StateNote({
     const Icon = icon ?? style.Icon;
     return (
         <div
+            ref={ref}
+            tabIndex={ref ? -1 : undefined}
             role={role}
             className={cn(
-                "flex items-start rounded-lg border",
+                "focus-visible:ring-ring flex items-start rounded-lg border focus:outline-none focus-visible:ring-2",
                 title ? "gap-3 px-4 py-3.5" : "gap-2.5 px-3 py-2.5",
                 style.box,
                 className,

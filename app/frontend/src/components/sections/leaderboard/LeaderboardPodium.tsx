@@ -1,9 +1,10 @@
+import { formatNumber } from "@/lib/format";
 import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { Link } from "react-router-dom";
 import LevelBadge from "@/components/sections/shared/LevelBadge";
 import { cn } from "@/lib/utils";
 import { interactiveCardShell } from "@/components/UI/cardShell";
-import { formatRank, formatXp } from "@/lib/leaderboard";
+import { formatRank } from "@/lib/leaderboard";
 import { LeaderboardPodiumProps, PodiumStepProps } from "@/types/types";
 import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import {
@@ -89,7 +90,7 @@ function PodiumStep({ entry, isViewer, place }: PodiumStepProps) {
                     className="font-quote shrink-0 whitespace-nowrap text-xl font-medium tabular-nums leading-none sm:text-2xl"
                     style={{ color: tint }}
                 >
-                    {formatXp(xp)}{" "}
+                    {formatNumber(xp)}{" "}
                     <span className="text-muted-foreground font-body text-xs font-bold tracking-wider">
                         XP
                     </span>
@@ -114,7 +115,7 @@ function PodiumStep({ entry, isViewer, place }: PodiumStepProps) {
             )}
             <Link
                 to={`/profil/${user.id}`}
-                aria-label={`Voir le profil de ${user.userName}${isViewer ? " (vous)" : ""}, ${formatRank(rank)}, ${formatXp(xp)} XP`}
+                aria-label={`Voir le profil de ${user.userName}${isViewer ? " (vous)" : ""}, ${formatRank(rank)}, ${formatNumber(xp)} XP`}
                 className={cn(
                     interactiveCardShell,
                     "text-primary sm:pt-4.5 z-10 grid w-full grid-cols-[minmax(0,1fr)] px-1.5 pb-3 pt-3 text-center [grid-template-areas:'stack'] motion-reduce:hover:scale-100 sm:px-3 sm:pb-4",

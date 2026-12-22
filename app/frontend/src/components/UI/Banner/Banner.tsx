@@ -114,6 +114,7 @@ const Banner = ({
     action,
     icon,
     eyebrow,
+    quiet = false,
     dismissible = false,
     onDismiss,
     className,
@@ -133,8 +134,10 @@ const Banner = ({
 
     return (
         <div
-            role={v.role}
-            aria-live={v.role === "alert" ? "assertive" : "polite"}
+            role={quiet ? undefined : v.role}
+            aria-live={
+                quiet ? undefined : v.role === "alert" ? "assertive" : "polite"
+            }
             className={cn(
                 baseClasses,
                 v.gold && "xp-sweep",

@@ -1,10 +1,10 @@
+import { countOf } from "@/lib/format";
 import { LuCheck } from "react-icons/lu";
 import Pill from "@/components/UI/Pill";
 import ProgressGauge from "@/components/UI/ProgressGauge";
 import { goalRatio } from "@/lib/readingGoal";
 import {
     busiestMonth,
-    countOf,
     goalOutcome,
     MONTH_NAMES,
     ofReader,

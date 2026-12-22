@@ -1,3 +1,4 @@
+import IconMedallion from "@/components/UI/IconMedallion";
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
 import { FaFeatherPointed, FaLock } from "react-icons/fa6";
@@ -151,13 +152,13 @@ export default function BookReviews({ book, pageLimit = 6 }: BookReviewsProps) {
             {/* état vide - au-dessus du formulaire */}
             {!hasReviews && (
                 <div className="border-border bg-sunken/40 mb-6 flex flex-col items-center gap-3 rounded-xl border-2 border-dashed px-6 py-14 text-center">
-                    <span className="ring-primary/25 bg-secondary/30 grid h-12 w-12 place-items-center rounded-full ring-1">
+                    <IconMedallion>
                         <FaFeatherPointed
                             size={18}
                             className="text-primary/70"
                             aria-hidden="true"
                         />
-                    </span>
+                    </IconMedallion>
                     <p className="text-foreground/85 font-quote text-lg italic">
                         Aucune critique pour l'instant.
                     </p>

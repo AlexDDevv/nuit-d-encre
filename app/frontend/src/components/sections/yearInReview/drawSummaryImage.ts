@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import {
     SummaryFigure,
     summaryColumns,
@@ -186,7 +187,7 @@ export async function drawSummaryImage(
         const x = gridLeft + cellWidth * (i % columns) + cellWidth / 2;
         const top = 806 + Math.floor(i / columns) * 242;
         ctx.fillStyle = gold;
-        fitText(ctx, figure.value.toLocaleString("fr-FR"), top + 100, {
+        fitText(ctx, formatNumber(figure.value), top + 100, {
             size: 120,
             min: 56,
             font: quote,

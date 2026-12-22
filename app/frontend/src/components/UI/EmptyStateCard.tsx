@@ -1,4 +1,5 @@
 import { ReactNode } from "react";
+import IconMedallion from "@/components/UI/IconMedallion";
 import { cn } from "@/lib/utils";
 
 export default function EmptyStateCard({
@@ -7,12 +8,18 @@ export default function EmptyStateCard({
     description,
     align = "start",
     iconSize = "sm",
+    titleAs: Title = "p",
+    actions,
 }: {
     icon: ReactNode;
     title: ReactNode;
     description: ReactNode;
     align?: "start" | "center";
     iconSize?: "sm" | "md";
+    /** `h2` quand la carte tient lieu de contenu de la page. */
+    titleAs?: "p" | "h2";
+    /** Boutons sous la description : empilés au téléphone, puis en ligne. */
+    actions?: ReactNode;
 }) {
     const centered = align === "center";
     return (
@@ -24,25 +31,28 @@ export default function EmptyStateCard({
                     : "items-start py-12",
             )}
         >
-            <span
-                className={cn(
-                    "ring-primary/25 bg-secondary/30 grid place-items-center rounded-full ring-1",
-                    iconSize === "md" ? "h-12 w-12" : "h-11 w-11",
-                )}
-            >
-                {icon}
-            </span>
-            <p
+            <IconMedallion size={iconSize}>{icon}</IconMedallion>
+            <Title
                 className={cn(
                     "text-foreground/85 font-quote text-lg italic",
                     !centered && "leading-snug",
                 )}
             >
                 {title}
-            </p>
+            </Title>
             <p className="text-muted-foreground font-body text-sm">
                 {description}
             </p>
+            {actions && (
+                <div
+                    className={cn(
+                        "mt-2 flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap",
+                        centered && "sm:justify-center",
+                    )}
+                >
+                    {actions}
+                </div>
+            )}
         </div>
     );
 }

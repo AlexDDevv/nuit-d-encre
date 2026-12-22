@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import { useScrollFade } from "@/hooks/scroll/useScrollFade";
 import { useEffect, useState } from "react";
 import { FaAward, FaChevronRight } from "react-icons/fa6";
@@ -206,11 +207,9 @@ export default function ProfileProgression({ user }: { user: User }) {
 
                     <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm">
                         <span className="text-foreground/90 font-body whitespace-nowrap font-bold">
-                            {user.xp.toLocaleString("fr-FR")}{" "}
+                            {formatNumber(user.xp)}{" "}
                             <span className="text-muted-foreground">
-                                {isMax
-                                    ? "XP"
-                                    : `/ ${need.toLocaleString("fr-FR")} XP`}
+                                {isMax ? "XP" : `/ ${formatNumber(need)} XP`}
                             </span>
                         </span>
                         {!isMax ? (
@@ -234,7 +233,7 @@ export default function ProfileProgression({ user }: { user: User }) {
                         <div className="text-primary/70 mt-1.5 text-center text-sm md:text-left">
                             Plus que{" "}
                             <span className="font-bold">
-                                {remaining.toLocaleString("fr-FR")} XP
+                                {formatNumber(remaining)} XP
                             </span>{" "}
                             pour devenir{" "}
                             <span className="font-quote italic">

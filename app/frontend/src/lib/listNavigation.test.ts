@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+    pageSlice,
     parsePageParam,
     readListReturn,
     withListParam,
@@ -83,5 +84,26 @@ describe("withListParam", () => {
                 "page",
             ),
         ).toBe("3");
+    });
+});
+
+// Risque : la dernière page annonce des livres qui n'existent pas, ou un
+// livre manque entre deux pages.
+describe("pageSlice", () => {
+    const items = Array.from({ length: 45 }, (_, i) => i + 1);
+
+    it("enchaîne les pages sans trou et borne la dernière au total", () => {
+        expect(pageSlice(items, 2, 20)).toMatchObject({ from: 21, to: 40 });
+        const last = pageSlice(items, 3, 20);
+        expect(last).toMatchObject({ from: 41, to: 45 });
+        expect(last.items).toEqual([41, 42, 43, 44, 45]);
+    });
+
+    it("ramène une page disparue à la dernière", () => {
+        expect(pageSlice(items.slice(0, 20), 3, 20)).toMatchObject({
+            page: 1,
+            from: 1,
+            to: 20,
+        });
     });
 });

@@ -45,6 +45,9 @@ export const variantClasses: Record<ButtonVariant, string> = {
     underlineText:
         "justify-center bg-transparent text-muted-foreground rounded-md underline decoration-2 decoration-transparent underline-offset-4 hover:text-primary hover:decoration-primary active:text-primary active:decoration-primary/70",
 
+    // Lien d'action posé dans un contenu, toujours souligné
+    link: "justify-start border-0 bg-transparent text-primary rounded-sm underline decoration-primary/40 underline-offset-4 hover:text-gold-bright hover:decoration-primary active:text-primary",
+
     // Cachets icône (sans contour : teinte dorée + léger enfoncement)
     icon: "justify-center bg-transparent text-muted-foreground hover:text-primary active:scale-[0.95]",
     iconUnderlined:
@@ -86,6 +89,7 @@ export const navSelectedClasses: Record<ButtonVariant, string> = {
     text: "",
     ghost: "",
     underlineText: "",
+    link: "",
     icon: "",
     iconUnderlined: "",
     hamburger: "",
@@ -106,6 +110,7 @@ export const IconClasses: Record<ButtonVariant, string> = {
     card: "cursor-pointer w-4 h-4 text-card-foreground group-hover:text-foreground text-lg",
     bookCard: "",
     underlineText: "",
+    link: "",
     text: "",
     destructive: "",
     destructiveGhost: "",
@@ -132,9 +137,13 @@ export const sizeClasses: Record<ButtonSize, string> = {
     md: "h-10 px-4 text-base",
     lg: "h-11 px-6 text-lg",
     xl: "h-12 px-8 text-xl",
+    // Action de page : cible tactile de 44 px, dans le corps du texte
+    touch: "h-11 px-5 text-base",
     icon: "size-10 p-0",
     // Cible tactile de 44 px (bouton icône posé à côté d'un bouton `lg`)
     iconLg: "size-11 p-0",
+    // Lien d'action : 44 px de haut, aligné sur le texte voisin
+    link: "h-11 px-0 text-sm",
     card: "p-4",
     bookCard: "p-5",
     searchResultCard: "p-4",

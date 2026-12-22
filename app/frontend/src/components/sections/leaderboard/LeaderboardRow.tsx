@@ -1,8 +1,9 @@
+import { formatNumber } from "@/lib/format";
 import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { Link } from "react-router-dom";
 import LevelBadge from "@/components/sections/shared/LevelBadge";
 import { cn } from "@/lib/utils";
-import { formatRank, formatXp, rankParts } from "@/lib/leaderboard";
+import { formatRank, rankParts } from "@/lib/leaderboard";
 import { LeaderboardEntryProps } from "@/types/types";
 import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
 import { LEVEL_PILL_CLASS, YOU_PILL_CLASS } from "./leaderboardStyles";
@@ -47,7 +48,7 @@ export default function LeaderboardRow({
                     <TruncatedTooltip>
                         <Link
                             to={`/profil/${user.id}`}
-                            aria-label={`Voir le profil de ${user.userName}${isViewer ? " (vous)" : ""}, ${formatRank(rank)}${tied ? " ex æquo" : ""}, ${formatXp(xp)} XP`}
+                            aria-label={`Voir le profil de ${user.userName}${isViewer ? " (vous)" : ""}, ${formatRank(rank)}${tied ? " ex æquo" : ""}, ${formatNumber(xp)} XP`}
                             className="text-primary font-body bg-size-[0%_2px] hover:bg-size-[100%_2px] focus-visible:bg-size-[100%_2px] min-w-0 truncate bg-[linear-gradient(hsl(43_59%_81%/0.6),hsl(43_59%_81%/0.6))] bg-left-bottom bg-no-repeat pb-0.5 text-sm font-bold transition-[background-size] duration-300 ease-out focus-visible:outline-none sm:text-base"
                         >
                             {user.userName}
@@ -68,7 +69,7 @@ export default function LeaderboardRow({
                 )}
             </div>
             <span className="text-primary font-quote shrink-0 text-right text-base font-medium tabular-nums sm:text-xl">
-                {formatXp(xp)}
+                {formatNumber(xp)}
                 <span className="text-muted-foreground font-body hidden text-xs font-bold tracking-wider sm:inline">
                     {" "}
                     XP

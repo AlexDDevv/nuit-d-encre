@@ -90,11 +90,6 @@ export const MONTH_NAMES = [
     "décembre",
 ] as const;
 
-/** « 1 livre », « 3 livres » ; nombre formaté à la française. */
-export function countOf(n: number, singular: string, plural: string): string {
-    return `${n.toLocaleString("fr-FR")} ${n >= 2 ? plural : singular}`;
-}
-
 export type SummaryFigure = { value: number; label: string };
 
 /**

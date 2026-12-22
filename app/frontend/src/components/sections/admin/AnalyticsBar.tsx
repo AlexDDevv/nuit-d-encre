@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import type { IconType } from "react-icons";
 import {
@@ -46,7 +47,7 @@ export function AnalyticsBar({
                                 {loading || value === undefined ? (
                                     <Skeleton className="inline-block h-6 w-12 align-middle" />
                                 ) : (
-                                    value.toLocaleString("fr-FR")
+                                    formatNumber(value)
                                 )}
                             </div>
                             <TruncatedTooltip>

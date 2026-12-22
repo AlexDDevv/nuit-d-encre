@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import TruncatedTooltip from "@/components/UI/Tooltip/TruncatedTooltip";
 import { Tooltip } from "@/components/UI/Tooltip/Tooltip";
 import { IconType } from "react-icons";
@@ -55,7 +56,7 @@ export default function ProfileStats({ stats }: ProfileStatsProps) {
                                     </Tooltip>
                                 ) : (
                                     <div className="text-foreground font-title text-xl font-black tracking-tight sm:text-3xl">
-                                        {value.toLocaleString("fr-FR")}
+                                        {formatNumber(value)}
                                     </div>
                                 )}
                                 <TruncatedTooltip>

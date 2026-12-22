@@ -333,3 +333,39 @@ export type DiscoverySectionProps = {
     itemClassName?: string;
     children: ReactNode;
 };
+
+export interface IconMedallionProps {
+    size?: "sm" | "md";
+    /** Icône décorative (`aria-hidden`). */
+    children: ReactNode;
+}
+
+export interface KickerProps {
+    children: ReactNode;
+    /** Lien de retour, cible de 44 px. */
+    to?: string;
+    className?: string;
+}
+
+export interface PageHeaderProps {
+    kicker: ReactNode;
+    kickerTo?: string;
+    title: string;
+    lead: string;
+    /** Action posée face au titre. */
+    aside?: ReactNode;
+    size?: "md" | "lg";
+    /** Pour amener le focus sur le titre quand la page change d'étape. */
+    titleRef?: Ref<HTMLHeadingElement>;
+    children?: ReactNode;
+}
+
+export interface ListPagerProps {
+    /** Rang du premier et du dernier élément affichés. */
+    from: number;
+    to: number;
+    total: number;
+    page: number;
+    perPage: number;
+    onPageChange: (page: number) => void;
+}

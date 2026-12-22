@@ -1,5 +1,6 @@
+import { formatNumber } from "@/lib/format";
 import Banner from "@/components/UI/Banner/Banner";
-import { formatPeriodXp, formatRank, formatXp } from "@/lib/leaderboard";
+import { formatPeriodXp, formatRank } from "@/lib/leaderboard";
 import { LeaderboardViewerBannerProps } from "@/types/types";
 
 /**
@@ -45,19 +46,19 @@ export default function LeaderboardViewerBanner({
             title={`Vous : ${formatRank(standing.rank)} · ${formatPeriodXp(standing.xp, period)}`}
         >
             <p>
-                Encore {formatXp(gap)} XP et votre nom rejoint les {places}{" "}
+                Encore {formatNumber(gap)} XP et votre nom rejoint les {places}{" "}
                 premiers.
             </p>
             <div className="mt-2.5 max-w-60">
                 <div className="mb-1 flex justify-between gap-3">
                     <span>Vous</span>
                     <span>
-                        {formatRank(lastRank)} place · {formatXp(lastXp)} XP
+                        {formatRank(lastRank)} place · {formatNumber(lastXp)} XP
                     </span>
                 </div>
                 <div
                     role="img"
-                    aria-label={`${formatXp(standing.xp)} XP sur les ${formatXp(lastXp)} XP de la ${formatRank(lastRank)} place`}
+                    aria-label={`${formatNumber(standing.xp)} XP sur les ${formatNumber(lastXp)} XP de la ${formatRank(lastRank)} place`}
                     className="bg-background h-1.5 overflow-hidden rounded-sm"
                 >
                     <div

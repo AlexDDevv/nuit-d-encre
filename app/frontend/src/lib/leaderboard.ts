@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import { parisDay } from "./readingSession";
 import { MONTH_NAMES } from "./yearInReview";
 import { LeaderboardEntry, LeaderboardPeriod } from "@/types/types";
@@ -15,11 +16,6 @@ export function rankParts(rank: number): { num: string; suffix: string } {
     return { num: String(rank), suffix: rank === 1 ? "er" : "e" };
 }
 
-/** « 1 240 » : séparateur de milliers à la française. */
-export function formatXp(xp: number): string {
-    return xp.toLocaleString("fr-FR");
-}
-
 /** « ce mois-ci » / « depuis l'inscription ». */
 export function periodPhrase(period: LeaderboardPeriod): string {
     return period === "MONTH" ? "ce mois-ci" : "depuis l'inscription";
@@ -27,7 +23,7 @@ export function periodPhrase(period: LeaderboardPeriod): string {
 
 /** « 1 240 XP ce mois-ci » / « 1 240 XP depuis l'inscription ». */
 export function formatPeriodXp(xp: number, period: LeaderboardPeriod): string {
-    return `${formatXp(xp)} XP ${periodPhrase(period)}`;
+    return `${formatNumber(xp)} XP ${periodPhrase(period)}`;
 }
 
 /** Rangs partagés par plusieurs lecteurs (ex æquo). */

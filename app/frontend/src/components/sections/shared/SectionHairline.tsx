@@ -1,19 +1,20 @@
 import { cn } from "@/lib/utils";
 
+/** Intertitre discret suivi d'un filet ; `h2` quand il ouvre une section. */
 export default function SectionHairline({
     label,
-    textClass = "text-sm",
+    as: Tag = "span",
+    textClass = Tag === "h2" ? "text-lg" : "text-sm",
 }: {
     label: string;
+    as?: "span" | "h2";
     textClass?: string;
 }) {
     return (
         <div className="flex items-center gap-2.5">
-            <span
-                className={cn("font-quote text-gold-muted italic", textClass)}
-            >
+            <Tag className={cn("font-quote text-gold-muted italic", textClass)}>
                 {label}
-            </span>
+            </Tag>
             <span className="bg-primary/20 h-px flex-1" />
         </div>
     );

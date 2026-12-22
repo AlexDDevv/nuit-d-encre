@@ -78,6 +78,13 @@ export interface BannerProps {
     eyebrow?: string;
 
     /**
+     * Bannière muette pour les lecteurs d'écran : contenu présent dès
+     * l'arrivée ou qui se met à jour seul (compteur), à ne pas relire.
+     * @default false
+     */
+    quiet?: boolean;
+
+    /**
      * Affiche un bouton de fermeture - la bannière gère son propre état dismissed
      * @default false
      */

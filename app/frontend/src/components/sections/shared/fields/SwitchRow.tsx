@@ -11,6 +11,7 @@ export default function SwitchRow({
     disabled,
     onCheckedChange,
 }: SwitchRowProps) {
+    const descriptionId = `${id}-description`;
     return (
         <div className="flex min-h-14 items-center justify-between gap-3 py-2">
             <span className="flex flex-col">
@@ -25,7 +26,10 @@ export default function SwitchRow({
                     />
                     {label}
                 </span>
-                <span className="text-muted-foreground font-body text-xs">
+                <span
+                    id={descriptionId}
+                    className="text-muted-foreground font-body text-xs"
+                >
                     {description}
                 </span>
             </span>
@@ -33,6 +37,7 @@ export default function SwitchRow({
                 checked={checked}
                 disabled={disabled}
                 aria-labelledby={id}
+                aria-describedby={descriptionId}
                 onCheckedChange={onCheckedChange}
             />
         </div>

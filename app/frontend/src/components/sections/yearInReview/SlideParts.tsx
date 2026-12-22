@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import { ReactNode } from "react";
 import BookCover from "@/components/sections/book/BookCover";
 import Eyebrow from "@/components/UI/Eyebrow";
@@ -210,9 +211,7 @@ export function BigFigure({
                     FIGURE_SIZES[size],
                 )}
             >
-                {typeof value === "number"
-                    ? value.toLocaleString("fr-FR")
-                    : value}
+                {typeof value === "number" ? formatNumber(value) : value}
             </p>
             {label && (
                 <p

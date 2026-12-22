@@ -1,9 +1,10 @@
+import { countOf } from "@/lib/format";
 import { LuHeart } from "react-icons/lu";
 import RatingStars from "@/components/sections/library/UI/RatingStars";
 import Passage from "@/components/sections/shared/Passage";
 import SpoilerBlock from "@/components/sections/shared/spoiler/SpoilerBlock";
 import ReaderAvatar from "@/components/UI/ReaderAvatar/ReaderAvatar";
-import { countOf, ofReader, shareInTen, voice } from "@/lib/yearInReview";
+import { ofReader, shareInTen, voice } from "@/lib/yearInReview";
 import { authorFullName, cn } from "@/lib/utils";
 import { SlideProps } from "@/types/types";
 import {

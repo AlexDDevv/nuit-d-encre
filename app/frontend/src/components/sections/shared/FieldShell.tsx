@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import { ReactNode } from "react";
 import { IconType } from "react-icons";
 import { LuCircleAlert, LuCircleCheck } from "react-icons/lu";
@@ -24,7 +25,7 @@ export function CharCounter({ value, max }: { value: number; max: number }) {
                       : "text-muted-foreground/75",
             )}
         >
-            {value.toLocaleString("fr-FR")} / {max.toLocaleString("fr-FR")}
+            {formatNumber(value)} / {formatNumber(max)}
             <span className="sr-only" aria-live="polite">
                 {over
                     ? "Limite de caractères dépassée"

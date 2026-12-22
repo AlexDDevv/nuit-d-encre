@@ -48,3 +48,17 @@ export function withListParam(
     next.delete(PAGE_PARAM);
     return next;
 }
+
+/** Page `page` d'une liste déjà chargée, et sa place (« 21 à 40 »). */
+export function pageSlice<T>(items: T[], page: number, perPage: number) {
+    const lastPage = Math.max(1, Math.ceil(items.length / perPage));
+    const current = Math.min(page, lastPage);
+    const start = (current - 1) * perPage;
+    const shown = items.slice(start, start + perPage);
+    return {
+        items: shown,
+        page: current,
+        from: start + 1,
+        to: start + shown.length,
+    };
+}

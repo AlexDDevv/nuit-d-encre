@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import TruncatedCell from "@/components/sections/admin/ui/TruncatedCell";
 import { useState } from "react";
 import { useAdminUsers } from "@/hooks/admin/useAdminUsers";
@@ -103,7 +104,7 @@ export function UsersTab() {
             tdClass: "text-right",
             cell: (u) => (
                 <span className="font-title text-foreground/85 text-sm font-bold">
-                    {u.xp.toLocaleString("fr-FR")}
+                    {formatNumber(u.xp)}
                 </span>
             ),
         },

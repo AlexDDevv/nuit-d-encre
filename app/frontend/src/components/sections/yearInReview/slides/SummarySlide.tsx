@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/format";
 import { Link, useLocation } from "react-router-dom";
 import { LuLock } from "react-icons/lu";
 import { NoticeRow } from "@/components/sections/shared/Notice";
@@ -58,14 +59,14 @@ export function SummarySlide({ review, subject }: SlideProps) {
                                 columns <= 2 ? "text-5xl" : "text-4xl",
                             )}
                         >
-                            {figure.value.toLocaleString("fr-FR")}
+                            {formatNumber(figure.value)}
                         </dd>
                     </div>
                 ))}
             </dl>
 
             {favorites.length > 0 && (
-                <div className="border-hairline border-y border-dashed">
+                <dl className="border-hairline border-y border-dashed">
                     {favorites.map(({ label, value }, i) => (
                         <NoticeRow
                             key={label}
@@ -75,7 +76,7 @@ export function SummarySlide({ review, subject }: SlideProps) {
                             tone="serif"
                         />
                     ))}
-                </div>
+                </dl>
             )}
 
             {subject.isOwner && !subject.isLibraryPublic && (

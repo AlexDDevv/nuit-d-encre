@@ -1,7 +1,28 @@
 import { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** Ligne clé/valeur d'une notice monospace (séparateur pointillé sauf la dernière). */
+const TECHNICAL_LABEL =
+    "text-xxs text-subtle-foreground tracking-label shrink-0 font-mono uppercase";
+
+const ROW_TONES = {
+    mono: {
+        label: TECHNICAL_LABEL,
+        value: "text-foreground/90 font-mono text-xs",
+    },
+    serif: {
+        label: TECHNICAL_LABEL,
+        value: "font-quote text-foreground text-lg",
+    },
+    figure: {
+        label: "text-muted-foreground font-body text-sm",
+        value: "text-foreground font-mono text-base font-medium",
+    },
+} as const;
+
+/**
+ * Ligne libellé / valeur (séparateur pointillé sauf la dernière), à poser dans
+ * une `<dl>`.
+ */
 export function NoticeRow({
     label,
     value,
@@ -13,8 +34,11 @@ export function NoticeRow({
     value: ReactNode;
     icon?: ReactNode;
     last?: boolean;
-    /** Valeur en chasse fixe (notice technique) ou en Garamond (récapitulatif). */
-    tone?: "mono" | "serif";
+    /**
+     * `mono` : notice technique ; `serif` : récapitulatif en Garamond ;
+     * `figure` : libellé en toutes lettres et chiffre (résultat d'un import).
+     */
+    tone?: keyof typeof ROW_TONES;
 }) {
     return (
         <div
@@ -23,20 +47,16 @@ export function NoticeRow({
                 !last && "border-hairline border-b border-dashed",
             )}
         >
-            <span className="text-xxs text-subtle-foreground tracking-label inline-flex shrink-0 items-center gap-2 font-mono uppercase">
-                {icon}
-                {label}
-            </span>
-            <span
+            <dt
                 className={cn(
-                    "text-right",
-                    tone === "mono"
-                        ? "text-foreground/90 font-mono text-xs"
-                        : "font-quote text-foreground text-lg",
+                    "inline-flex items-center gap-2",
+                    ROW_TONES[tone].label,
                 )}
             >
-                {value}
-            </span>
+                {icon}
+                {label}
+            </dt>
+            <dd className={cn("text-right", ROW_TONES[tone].value)}>{value}</dd>
         </div>
     );
 }
@@ -70,9 +90,9 @@ export default function NoticePanel({
                 </span>
                 <span className="bg-primary/20 h-px flex-1" />
             </div>
-            <div className={cn(wide && "grid gap-x-12 sm:grid-cols-2")}>
+            <dl className={cn(wide && "grid gap-x-12 sm:grid-cols-2")}>
                 {children}
-            </div>
+            </dl>
         </section>
     );
 }
